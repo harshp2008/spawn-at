@@ -1,0 +1,4 @@
+ assets/gnome/legacy/extension.js |  36 ++++++++
+ assets/gnome/modern/extension.js |  36 ++++++++
+ tests/window_state_leak_test.js  | 193 +++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 265 insertions(+)

@@ -1902,3 +1902,26 @@ The 170 are the runs whose `paint_source` is `wire` (the other 10 paint no windo
 - The PENDING tests (8 specs in the default run, 5 in the legacy run) were not judged by a human, so no claim is made about how those windows looked.
 - Not verified: the exit codes and the two "after" load figures quoted by the owner (see above); the cause of any single legacy flash; that the legacy rule is what 0.1.0 did.
 - Effect on 6.36: its open point (what a strict-flash run shows once the cursor surface is excluded) is answered for this pair of runs: legacy flashes remain, the default has none. The earlier run of 6.36 (6 of 28 specs failed 5 of 5) is a different run and is not compared here.
+
+### 6.38 The extension never forgot a closed window: fix and unit tests (2026-12-17)
+
+Labels: MEASURED = run on the owner's machine, output in `docs/evidence/window-state-leak-01/data/`; READ = read in the code; GUESS = not checked. Branch `fix/window-state-leak` (`301e1ab` fix, `d000600` tests), based on `main` `0305097`. GNOME Shell 46.0, mutter 46.2, Wayland, Ubuntu 24.04. No install, no change to the live extension, no restart of gnome-shell.
+
+**Why (READ).** The owner's gnome-shell reached 2.1 GB after 4.5 days with a stall of about 1 s every 11 s. In both extension copies `_getState(window)` adds a record to `_windowStates` for every window it is called on (every new window through `_claimInstructions`, every map through `_handleActorMap`), and nothing deleted one; `disable()` did not clear the map. So every closed `Meta.Window` stayed reachable until the Shell exited.
+
+**Change.** `_getState` connects `unmanaged` once, when it creates a record, to `_forgetWindow`, which disconnects the record's handlers, deletes the record, drops any hold in `_heldWindows`, and adds the window to a `WeakSet` of closed windows; `_getState` on a closed window returns a record it does not store. `disable()` disconnects every record's handlers and clears the map. Same 36 lines in `assets/gnome/modern/extension.js` and `assets/gnome/legacy/extension.js`.
+
+**Targeting (READ).** `_findWindow` searches the live window list by id, pid, `wm_class` and `gtk_application_id` and never reads `_windowStates`; arm names live in `_armedSpawns`. So names and targeting are unchanged; the new test "an armed name still claims its window" checks the claim before and after a close.
+
+**Results (MEASURED).**
+
+| Check | Branch | `main` `0305097` |
+| :-- | :-: | :-: |
+| `node --test tests/*.js` | 275 pass, 0 fail | 261 pass, 0 fail |
+| `tests/window_state_leak_test.js` (7 modern, 7 legacy) | 14 pass, 0 fail | not present |
+| `cargo test --locked -p spawn-at -p spawn-at-core -p xtask` | 734 pass, 0 fail | not re-run |
+| `cargo fmt --check`, `cargo clippy --locked --all-targets -- -D warnings` | clean | not re-run |
+
+500 open-and-close cycles leave 0 records (test). Before the fix the live shell (pid 6197, 12 to 37 minutes after log-in) used 427 to 439 MB with 3 to 6 windows open (`shell-growth-before-fix.tsv`).
+
+**Scope (what this does not show).** No run in a live or private GNOME Shell; no before-and-after memory figure; how much one leaked window held is not measured; the legacy copy was not run on GNOME 42 to 44. The deployed extension is the `fix/x11-texture-gate` tree (`extension.js` sha256 `8b176b…`), so deploying needs this change on that tree too. Whether the stalls come from this leak, from the Top Bar Organizer error loop (another extension), or both is a GUESS either way.

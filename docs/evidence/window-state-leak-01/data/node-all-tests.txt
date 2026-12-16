@@ -1,0 +1,591 @@
+[spawn-at] Watchdog deadline reached for cloaked actor; uncloaking unconditionally.
+✔ cloak: standard cloak and uncloak flow (2.555338ms)
+✔ cloak: watchdog uncloaks unconditionally on timeout (3.473543ms)
+✔ cloak: disable() unconditionally uncloaks all cloaked actors (0.57337ms)
+✔ cloak: destroyed actor during after-update is pruned and uncloaked (0.517854ms)
+✔ cloak: batch error finally block guarantees uncloak (0.923335ms)
+[spawn-at] Watchdog deadline reached for cloaked actor; uncloaking unconditionally.
+✔ dispatcher: executes Rust golden entry instruction pipeline in exact order (15.130156ms)
+[spawn-at] Watchdog deadline reached for cloaked actor; uncloaking unconditionally.
+✔ dispatcher: executes Rust golden resize-only instruction pipeline without move (7.020752ms)
+[spawn-at] Watchdog deadline reached for cloaked actor; uncloaking unconditionally.
+✔ dispatcher: executes Rust golden transform instruction pipeline in exact order (6.684913ms)
+[spawn-at] Watchdog deadline reached for cloaked actor; uncloaking unconditionally.
+✔ dispatcher: executes Rust golden position-only entry pipeline without WaitForCommit (6.115525ms)
+[spawn-at] Watchdog deadline reached for cloaked actor; uncloaking unconditionally.
+✔ dispatcher: executes Rust golden position-only transform pipeline without WaitForCommit (6.881994ms)
+[spawn-at] Watchdog deadline reached for cloaked actor; uncloaking unconditionally.
+[SpawnAt] Unknown instruction "UnknownOpcode" ignored
+✔ dispatcher: executes Rust golden unbounded transform instruction pipeline without clamp (6.950743ms)
+✔ dispatcher: unknown instruction causes immediate test failure rather than silent ignore (2.356194ms)
+[spawn-at] Watchdog deadline reached for cloaked actor; uncloaking unconditionally.
+[SpawnAt] Unknown instruction "UnknownOpcode" ignored
+[SpawnAt] Batch processing failed in mutex queue: Error: [SpawnAt] Unknown instruction "UnknownOpcode"
+✔ dispatcher: emits SpawnClaimed signal on success with target_id and placement geometry (7.194193ms)
+✔ dispatcher: emits SpawnClaimed signal with failure status on error (21.639797ms)
+✔ dispatcher: ProtocolVersion property is 7 (0.666886ms)
+✔ dispatcher: GetWindows returns protocol 5 metadata (monitor, state, workspace) (0.712932ms)
+✔ dispatcher: GetLayout returns schema_version 1 monitors (0.757587ms)
+✔ dispatcher: CloseWindow deletes target window gracefully (0.35066ms)
+[spawn-at] Watchdog deadline reached for cloaked actor; uncloaking unconditionally.
+✔ dispatcher: unmaximizes window before placement and re-asserts if client re-maximized (6.415509ms)
+[spawn-at] Watchdog deadline reached for cloaked actor; uncloaking unconditionally.
+✔ dispatcher (modern): structured trace logging captures snapshot, actor geometry, and window state transitions (9.188997ms)
+[spawn-at] Watchdog deadline reached for cloaked actor; uncloaking unconditionally.
+[spawn-at-time] +6.00ms | ANCHOR_RELEASED win=[id=101 pid=5432 class="org.gnome.TextEditor" app="" type=UNKNOWN proto=Wayland] reason=DISABLE
+✔ dispatcher (modern): snapshot gating for minimized window and pre-reveal unminimize sequence (7.171344ms)
+[spawn-at] Watchdog deadline reached for cloaked actor; uncloaking unconditionally.
+[spawn-at] Watchdog deadline reached for cloaked actor; uncloaking unconditionally.
+[spawn-at] Watchdog deadline reached for cloaked actor; uncloaking unconditionally.
+[spawn-at-time] +17.00ms | ANCHOR_RELEASED win=[id=101 pid=5432 class="org.gnome.TextEditor" app="" type=UNKNOWN proto=Wayland] reason=DISABLE
+✔ dispatcher (modern): snapshot gating for fully covered window (single and union) (18.555422ms)
+[spawn-at] Watchdog deadline reached for cloaked actor; uncloaking unconditionally.
+[SpawnAt] Unknown instruction "NonExistentInstruction" ignored
+✔ dispatcher (modern): snapshot gating for inactive workspace window (6.288298ms)
+✔ dispatcher (modern): cloak/uncloak balance and snapshot destruction on error and disable (1.005535ms)
+[spawn-at] Watchdog deadline reached for cloaked actor; uncloaking unconditionally.
+✔ dispatcher (modern): defers FocusWindow to batch reveal resulting in exactly one RAISE/ACTIVATE pair (61.587622ms)
+[spawn-at-time] +0.00ms | SET_LOGGING enabled=true
+[spawn-at-time] +0.00ms | TEST_ENABLED win=[id=999 pid=888 class="org.test.App" app="org.test.App" type=NORMAL proto=Wayland]
+✔ dispatcher (modern): failed batch executes deferred focus fallback and does not leave window cloaked (61.56979ms)
+✔ dispatcher (modern): FocusWindow on window without pending batch focuses immediately (1.285709ms)
+✔ dispatcher (modern): trace calls with logging disabled return immediately with zero GObject inspections (0.963197ms)
+✔ dispatcher (modern): trace event buffer drops and warns when exceeding capacity (0.694886ms)
+[spawn-at] Watchdog deadline reached for cloaked actor; uncloaking unconditionally.
+[spawn-at] Watchdog deadline reached for cloaked actor; uncloaking unconditionally.
+[spawn-at-time] +6.00ms | ANCHOR_RELEASED win=[id=101 pid=5432 class="org.gnome.TextEditor" app="" type=UNKNOWN proto=Wayland] reason=DISABLE
+[spawn-at] Watchdog deadline reached for cloaked actor; uncloaking unconditionally.
+[spawn-at] Watchdog deadline reached for cloaked actor; uncloaking unconditionally.
+[spawn-at-time] +6.00ms | ANCHOR_RELEASED win=[id=101 pid=5432 class="org.gnome.TextEditor" app="" type=UNKNOWN proto=Wayland] reason=DISABLE
+[spawn-at] Watchdog deadline reached for cloaked actor; uncloaking unconditionally.
+[spawn-at] Watchdog deadline reached for cloaked actor; uncloaking unconditionally.
+[spawn-at-time] +6.00ms | ANCHOR_RELEASED win=[id=101 pid=5432 class="org.gnome.TextEditor" app="" type=UNKNOWN proto=Wayland] reason=DISABLE
+[spawn-at] Watchdog deadline reached for cloaked actor; uncloaking unconditionally.
+[spawn-at] Watchdog deadline reached for cloaked actor; uncloaking unconditionally.
+[spawn-at-time] +6.00ms | ANCHOR_RELEASED win=[id=101 pid=5432 class="org.gnome.TextEditor" app="" type=UNKNOWN proto=Wayland] reason=DISABLE
+✔ dispatcher (modern): actor operation sequences are identical with logging on and off across all scenarios (49.134366ms)
+[spawn-at] Watchdog deadline reached for cloaked actor; uncloaking unconditionally.
+✔ dispatcher (modern): skipped effects set is clean after transform-of-minimized, allowing subsequent minimize to animate (7.256977ms)
+✔ dispatcher (modern): error mid-batch leaves skipped effects set clean (1.153396ms)
+✔ dispatcher (modern): disable() leaves skipped effects set clean (0.595151ms)
+✔ extension characterization: anchor math center on 1920x1080 (2.112885ms)
+✔ extension characterization: anchor math clamping out-of-bounds target (0.413229ms)
+✔ extension: clamp false bypasses bounding constraints (0.335152ms)
+✔ extension characterization: oversized window top-left priority (0.286547ms)
+✔ extension characterization: normalizeInstruction variants (1.521283ms)
+✔ validator: valid full golden instruction pipeline (1.40794ms)
+✔ validator: JSON string input support (0.294146ms)
+✔ validator: rejects malformed and adversarial inputs (2.028187ms)
+✔ tests/gi_loader.js (64.86517ms)
+✔ golden placement vectors cross-check modern and legacy anchor.js (3.68383ms)
+✔ non-GNOME Wayland without a terminal: notice, exit 1, nothing downloaded (85.045493ms)
+✔ --allow-unsupported installs, runs the installer with SPAWN_AT_BACKEND=x11 and does not forward the flag (36.886831ms)
+✔ supported environments print no notice, ask nothing and leave the backend variable alone (399.315498ms)
+[spawn-at] Watchdog deadline reached for cloaked actor; uncloaking unconditionally.
+✔ late resize: with no resize the sequence has no LATE_RESIZE_CORRECTED and the anchor is exact (16.008583ms)
+[spawn-at] Watchdog deadline reached for cloaked actor; uncloaking unconditionally.
+✔ late resize: a resize landing after UNCLOAK_4C is corrected before the reveal (11.842176ms)
+[spawn-at] Watchdog deadline reached for cloaked actor; uncloaking unconditionally.
+✔ late resize: a second resize during the extra frame wait is also corrected, with one extra wait at most (11.253765ms)
+[spawn-at] Watchdog deadline reached for cloaked actor; uncloaking unconditionally.
+✔ late resize: a window that never stops resizing is bounded (2 corrections) and still revealed (12.263991ms)
+[spawn-at] Watchdog deadline reached for cloaked actor; uncloaking unconditionally.
+✔ late resize: a resize caught by the original 4C check is not corrected a second time (6.664551ms)
+✔ launch key: a window whose startup id is the key claims exactly that entry (7.992358ms)
+✔ launch key: a startup id of another launch claims nothing (3.114314ms)
+✔ launch key: DisarmEntry withdraws the entry under the same key (1.068293ms)
+✔ contract: interface XML parity between modern and legacy D-Bus definitions, apart from the protocol-6 ResizeOutcome signal and the protocol-7 entry methods (2.755304ms)
+✔ dispatcher (legacy): ProtocolVersion property is 5 (0.399009ms)
+✔ dispatcher (legacy): GetWindows returns protocol 5 metadata (monitor, state, workspace) (1.101668ms)
+✔ dispatcher (legacy): GetLayout returns schema_version 1 monitors (1.814321ms)
+✔ dispatcher (legacy): CloseWindow deletes target window gracefully (0.562476ms)
+✔ dispatcher (legacy): executes Rust golden entry instruction pipeline (15.180858ms)
+✔ dispatcher (legacy): emits SpawnClaimed signal on success with target_id and placement geometry (6.834ms)
+✔ dispatcher (legacy): unmaximizes window before placement and re-asserts if client re-maximized (7.770874ms)
+✔ dispatcher (legacy): structured trace logging captures snapshot, actor geometry, and window state transitions (9.54048ms)
+[spawn-at-time] +6.00ms | ANCHOR_RELEASED win=[id=101 pid=5432 class="org.gnome.TextEditor" app="" type=NORMAL proto=Wayland] reason=DISABLE
+✔ dispatcher (legacy): snapshot gating for minimized window and pre-reveal unminimize sequence (8.097534ms)
+[spawn-at-time] +19.00ms | ANCHOR_RELEASED win=[id=101 pid=5432 class="org.gnome.TextEditor" app="" type=NORMAL proto=Wayland] reason=DISABLE
+✔ dispatcher (legacy): snapshot gating for fully covered window (single and union) (19.816242ms)
+[SpawnAt] Unknown instruction "NonExistentInstruction" ignored
+✔ dispatcher (legacy): snapshot gating for inactive workspace window (6.748295ms)
+✔ dispatcher (legacy): cloak/uncloak balance and snapshot destruction on error and disable (2.081841ms)
+✔ dispatcher (legacy): defers FocusWindow to batch reveal resulting in exactly one RAISE/ACTIVATE pair (62.274887ms)
+[spawn-at-time] +0.00ms | SET_LOGGING enabled=true
+[spawn-at-time] +0.00ms | TEST_ENABLED win=[id=999 pid=888 class="org.test.App" app="org.test.App" type=NORMAL proto=Wayland]
+✔ dispatcher (legacy): failed batch executes deferred focus fallback and does not leave window cloaked (62.255219ms)
+✔ dispatcher (legacy): FocusWindow on window without pending batch focuses immediately (1.544289ms)
+✔ dispatcher (legacy): trace calls with logging disabled return immediately with zero GObject inspections (1.05665ms)
+✔ dispatcher (legacy): trace event buffer drops and warns when exceeding capacity (0.691087ms)
+[spawn-at-time] +5.00ms | ANCHOR_RELEASED win=[id=101 pid=5432 class="org.gnome.TextEditor" app="" type=UNKNOWN proto=Wayland] reason=DISABLE
+[spawn-at-time] +6.00ms | ANCHOR_RELEASED win=[id=101 pid=5432 class="org.gnome.TextEditor" app="" type=UNKNOWN proto=Wayland] reason=DISABLE
+[spawn-at-time] +6.00ms | ANCHOR_RELEASED win=[id=101 pid=5432 class="org.gnome.TextEditor" app="" type=UNKNOWN proto=Wayland] reason=DISABLE
+[spawn-at-time] +5.00ms | ANCHOR_RELEASED win=[id=101 pid=5432 class="org.gnome.TextEditor" app="" type=UNKNOWN proto=Wayland] reason=DISABLE
+✔ dispatcher (legacy): actor operation sequences are identical with logging on and off across all scenarios (46.493218ms)
+✔ dispatcher (legacy): skipped effects set is clean after transform-of-minimized, allowing subsequent minimize to animate (6.144123ms)
+✔ dispatcher (legacy): error mid-batch leaves skipped effects set clean (0.944817ms)
+✔ dispatcher (legacy): disable() leaves skipped effects set clean (0.474009ms)
+✔ all required scenarios are present (2.038764ms)
+✔ golden script 01_fast_compliant_app.json: fast compliant app (1.430643ms)
+✔ golden script 02_slow_app_answers_before_cap.json: slow app answering before the cap (0.201723ms)
+✔ golden script 03_slow_app_answers_after_cap.json: slow app answering after the cap (0.323496ms)
+✔ golden script 04_answer_on_the_cap_boundary.json: answer on the cap boundary (0.18658ms)
+✔ golden script 05_refusing_app.json: refusing app (0.175548ms)
+✔ golden script 06_adjusted_minimum.json: adjusted to the app's minimum (0.207115ms)
+✔ golden script 07_adjusted_grid_snap.json: adjusted by a terminal grid (0.151475ms)
+✔ golden script 08_target_already_equal.json: target already equal (0.207347ms)
+✔ golden script 09_non_resizable.json: non-resizable window (0.302381ms)
+✔ golden script 09b_fullscreen.json: fullscreen window (1.896484ms)
+✔ golden script 09c_tiled.json: tiled window (0.11681ms)
+✔ golden script 10_resizes_twice_reaches_target.json: resizes twice, second size is the target (0.109646ms)
+✔ golden script 10b_resizes_twice_settles_elsewhere.json: resizes twice, neither is the target (0.076078ms)
+✔ golden script 10c_change_on_the_quiet_boundary.json: change on the quiet boundary (0.052374ms)
+✔ golden script 10d_unchanged_sample_does_not_restart_quiet.json: unchanged sample does not restart the quiet clock (0.061506ms)
+✔ golden script 11_grows_beyond_the_work_area.json: grows beyond the work area (0.044127ms)
+✔ golden script 12_hung_app_hard_limit.json: hung app reaching the hard limit (0.061919ms)
+✔ golden script 13_restless_app_hard_limit.json: restless app reaching the hard limit (0.117483ms)
+✔ golden script 14_hard_limit_beats_quiet_deadline.json: hard limit wins a tie with the quiet deadline (0.081436ms)
+✔ golden script 15_custom_quiet_window.json: policy override (0.045547ms)
+✔ the default policy equals the shared policy.json (one source of the numbers) (0.322761ms)
+✔ skip is checked before the equal-size check and in a fixed order (0.228835ms)
+✔ the first deadline is the cap, counted from the start time (0.139977ms)
+✔ a sample equal to the starting size is not an answer (0.14007ms)
+✔ done is sticky (0.161176ms)
+✔ a sample after an expired cap does not become a late Reached (0.115315ms)
+✔ the hard limit wins a tie with the quiet deadline (0.267239ms)
+✔ a cap beyond the hard limit reports the hard limit (0.126794ms)
+✔ waited_ms is relative to the start (0.11304ms)
+✔ the module is portable: no imports and no host APIs (0.843394ms)
+✔ wiring drives the machine like golden script 01_fast_compliant_app.json (15.878226ms)
+✔ wiring drives the machine like golden script 02_slow_app_answers_before_cap.json (1.616229ms)
+✔ wiring drives the machine like golden script 03_slow_app_answers_after_cap.json (1.366036ms)
+✔ wiring drives the machine like golden script 04_answer_on_the_cap_boundary.json (0.674725ms)
+✔ wiring drives the machine like golden script 05_refusing_app.json (0.667946ms)
+✔ wiring drives the machine like golden script 06_adjusted_minimum.json (0.612514ms)
+✔ wiring drives the machine like golden script 07_adjusted_grid_snap.json (0.508251ms)
+✔ wiring drives the machine like golden script 08_target_already_equal.json (0.50795ms)
+✔ wiring drives the machine like golden script 09_non_resizable.json (0.546442ms)
+✔ wiring drives the machine like golden script 09b_fullscreen.json (5.608809ms)
+✔ wiring drives the machine like golden script 09c_tiled.json (0.912986ms)
+✔ wiring drives the machine like golden script 10_resizes_twice_reaches_target.json (0.868931ms)
+✔ wiring drives the machine like golden script 10b_resizes_twice_settles_elsewhere.json (0.70842ms)
+✔ wiring drives the machine like golden script 10c_change_on_the_quiet_boundary.json (0.637115ms)
+✔ wiring drives the machine like golden script 10d_unchanged_sample_does_not_restart_quiet.json (0.657905ms)
+✔ wiring drives the machine like golden script 11_grows_beyond_the_work_area.json (0.446564ms)
+✔ wiring drives the machine like golden script 12_hung_app_hard_limit.json (0.53402ms)
+✔ wiring drives the machine like golden script 13_restless_app_hard_limit.json (2.178243ms)
+✔ wiring drives the machine like golden script 14_hard_limit_beats_quiet_deadline.json (2.08576ms)
+✔ wiring drives the machine like golden script 15_custom_quiet_window.json (0.649267ms)
+✔ native Wayland, fast app: reached at 20 ms, signal before SpawnClaimed, anchored for 800x600 (10.837692ms)
+✔ native Wayland, slow app: answering at 220 ms (inside the 250 ms cap) is still reached (2.926625ms)
+✔ native Wayland, refusing app: no answer by the cap is TimedOut at 250 ms, placed for the size it has (1.70767ms)
+✔ native Wayland, adjusted app: 494x292 at 40 ms, quiet for 30 ms, placed for 494x292 (not for the old size) (1.640248ms)
+✔ native Wayland, restless app that never settles: the hard limit ends the wait at 1500 ms and the batch still reveals (2.191243ms)
+✔ native Wayland, window that does not allow resize: Skipped at once, the frame is left as it is (1.04003ms)
+✔ native Wayland, fullscreen and tiled windows are Skipped (1.45908ms)
+✔ native Wayland: the actor allocation is not a sample (it started the 30 ms timer too early) (1.07656ms)
+✔ native Wayland: feature detection by presence, a window without allows_resize is treated as resizable (1.298859ms)
+✔ X11 window: keeps the original rule (strategy=legacy), no ResizeOutcome, allocation still watched (1.417313ms)
+✔ XWayland window (X11 client under a Wayland compositor): legacy strategy, labelled XWayland (1.14808ms)
+✔ native Wayland window without a size request keeps the original rule (0.966777ms)
+✔ a window that cannot say what it is (no get_client_type) keeps the original rule (0.691897ms)
+✔ override: an instruction without the fields logs no READY_WAIT_OVERRIDE and starts with cap=250 (0.699585ms)
+✔ override: strategy "auto" is the same as no override, line for line (1.85462ms)
+✔ override legacy: a native Wayland window takes the original rule and says why (0.695015ms)
+✔ override legacy: a refusing app ends on the old idle timeout (300 ms), not the 250 ms cap (0.932727ms)
+✔ override ready-wait: the machine as under auto, with the override recorded (0.674823ms)
+✔ override ready-wait on an X11 window: still the original rule, reported as unused (0.571014ms)
+✔ override cap_ms: a smaller cap turns a 100 ms answer into TimedOut at the new cap (1.217158ms)
+✔ override cap_ms: a larger cap waits for a 300 ms answer that the default cap would miss (0.981377ms)
+✔ override cap_ms together with legacy: the cap has nothing to apply to and is reported as unused (0.582926ms)
+✔ override: invalid values are ignored, named in the log, and the spawn runs with the defaults (1.037246ms)
+✔ override: scoped to the spawn that carries it, the next spawn on the same extension is back to the defaults (0.729369ms)
+✔ x11 observation: logging off adds no work (no handler on the actor, no timer, no X11_OBS line) (0.730593ms)
+[spawn-at-time] +0.00ms | SET_LOGGING enabled=true
+[spawn-at-time] +1.00ms | X11_OBS_START win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] kind=X11 wayland=false client_type=1 id=301 mono_ms=0.000 damaged=available first_frame=available
+[spawn-at-time] +1.00ms | BATCH_STEP win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] inst=Cloak
+[spawn-at-time] +1.00ms | CLOAK win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] opacity=0 frame=(50,90,400x300)
+[spawn-at-time] +1.00ms | BATCH_STEP win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] inst=SetSize
+[spawn-at-time] +1.00ms | SET_SIZE_REQUEST win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] requestedSize=(800x600) clampedSafeSize=(800x600) reportedMinSize=(0x0) preFrame=(50,90,400x300) bufferRect=(50,90,400x300)
+[spawn-at-time] +1.00ms | X11_OBS_MARK win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] what=set_size id=301 mono_ms=0.000
+[spawn-at-time] +1.00ms | AFTER_SET_SIZE win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] opacity=0 frame=(50,90,800x600)
+[spawn-at-time] +1.00ms | BATCH_STEP win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] inst=WaitForCommit
+[spawn-at-time] +1.00ms | READY_WAIT_START win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] strategy=legacy kind=X11 why=not-native-wayland timeoutMs=300
+[spawn-at-time] +1.00ms | COMMIT_SAMPLE win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] source=initial frame=(800x600) last=(800x600)
+[spawn-at-time] +1.00ms | COMMIT_RESOLVED win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] reason=AT_TARGET finalFrame=(800x600) target=(800x600) safe=(800x600)
+[spawn-at-time] +1.00ms | X11_OBS_MARK win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] what=commit_resolved id=301 mono_ms=0.000
+[spawn-at-time] +1.00ms | READY_WAIT_RESOLVED win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] strategy=legacy outcome=none elapsed_ms=0.0 reason=AT_TARGET
+[spawn-at-time] +1.00ms | BATCH_STEP win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] inst=SetPositionAnchored
+[spawn-at-time] +1.00ms | FALLBACK_USED win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] reason="min size unreported" usingFrame=(800x600)
+[spawn-at-time] +1.00ms | APPLY_ANCHOR win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] eff=(800x600) bounds=(0,40,1920x1040) final=(1104,464)
+[spawn-at-time] +1.00ms | POSITION_SET win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] preFrame=(50,90,800x600) postFrame=(1104,464,800x600) bufferRect=(1104,464,800x600) actor=(undefined,undefined) delta=(1054,374)
+[spawn-at-time] +1.00ms | AFTER_SET_POSITION_ANCHORED win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] opacity=0 frame=(1104,464,800x600)
+[spawn-at-time] +1.00ms | BATCH_STEP win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] inst=Uncloak
+[spawn-at-time] +1.00ms | UNCLOAK_4A win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] delay=0ms (skipped)
+[spawn-at-time] +1.00ms | UNCLOAK_4B win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] wantWake=true clamped=false isVte=false
+[spawn-at-time] +1.00ms | UNCLOAK_4C win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] positioned=(800x600) actual=(800x600) needsReanchor=false
+[spawn-at-time] +3.00ms | X11_OBS_SIGNAL win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] signal=damaged id=301 mono_ms=5.000 seq=1 texture=(800x600) texture_via=shaped>multi actor=(800x600) frame=(1104,464,800x600) buffer=(1104,464,800x600)
+[spawn-at-time] +3.00ms | X11_OBS_SIGNAL win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] signal=first-frame id=301 mono_ms=6.000 seq=2 texture=(800x600) texture_via=shaped>multi actor=(800x600) frame=(1104,464,800x600) buffer=(1104,464,800x600)
+[spawn-at-time] +3.00ms | UNCLOAK win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] opacity=255 frame=(1104,464,800x600)
+[spawn-at-time] +3.00ms | UNCLOAK_4D_REVEAL win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] requestedSize=(800x600) postFrame=(1104,464,800x600) bufferRect=(1104,464,800x600)
+[spawn-at-time] +3.00ms | X11_OBS_MARK win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] what=reveal id=301 mono_ms=50.000
+[spawn-at-time] +3.00ms | ANCHOR_ARMED win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11]
+[spawn-at-time] +4.00ms | X11_OBS_END win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] id=301 reason=reveal+500ms mono_ms=550.000 damaged=1 first_frame=1
+[spawn-at-time] +4.00ms | ANCHOR_RELEASED win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] reason=DISABLE
+✔ x11 observation: logging on writes the joinable lines, connects damaged and first-frame, and leaves no handler after the tail (4.125814ms)
+[spawn-at-time] +0.00ms | SET_LOGGING enabled=true
+[spawn-at-time] +0.00ms | X11_OBS_START win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] kind=X11 wayland=false client_type=1 id=301 mono_ms=0.000 damaged=unavailable first_frame=unavailable
+[spawn-at-time] +0.00ms | X11_OBS_NOTE win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] damaged unavailable
+[spawn-at-time] +0.00ms | X11_OBS_NOTE win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] thawed unavailable
+[spawn-at-time] +0.00ms | BATCH_STEP win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] inst=Cloak
+[spawn-at-time] +0.00ms | CLOAK win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] opacity=0 frame=(50,90,400x300)
+[spawn-at-time] +0.00ms | BATCH_STEP win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] inst=SetSize
+[spawn-at-time] +0.00ms | SET_SIZE_REQUEST win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] requestedSize=(800x600) clampedSafeSize=(800x600) reportedMinSize=(0x0) preFrame=(50,90,400x300) bufferRect=(50,90,400x300)
+[spawn-at-time] +0.00ms | X11_OBS_MARK win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] what=set_size id=301 mono_ms=0.000
+[spawn-at-time] +0.00ms | AFTER_SET_SIZE win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] opacity=0 frame=(50,90,800x600)
+[spawn-at-time] +0.00ms | BATCH_STEP win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] inst=WaitForCommit
+[spawn-at-time] +0.00ms | READY_WAIT_START win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] strategy=legacy kind=X11 why=not-native-wayland timeoutMs=300
+[spawn-at-time] +0.00ms | COMMIT_SAMPLE win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] source=initial frame=(800x600) last=(800x600)
+[spawn-at-time] +0.00ms | COMMIT_RESOLVED win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] reason=AT_TARGET finalFrame=(800x600) target=(800x600) safe=(800x600)
+[spawn-at-time] +0.00ms | X11_OBS_MARK win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] what=commit_resolved id=301 mono_ms=0.000
+[spawn-at-time] +0.00ms | READY_WAIT_RESOLVED win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] strategy=legacy outcome=none elapsed_ms=0.0 reason=AT_TARGET
+[spawn-at-time] +0.00ms | BATCH_STEP win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] inst=SetPositionAnchored
+[spawn-at-time] +0.00ms | FALLBACK_USED win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] reason="min size unreported" usingFrame=(800x600)
+[spawn-at-time] +0.00ms | APPLY_ANCHOR win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] eff=(800x600) bounds=(0,40,1920x1040) final=(1104,464)
+[spawn-at-time] +0.00ms | POSITION_SET win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] preFrame=(50,90,800x600) postFrame=(1104,464,800x600) bufferRect=(1104,464,800x600) actor=(undefined,undefined) delta=(1054,374)
+[spawn-at-time] +0.00ms | AFTER_SET_POSITION_ANCHORED win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] opacity=0 frame=(1104,464,800x600)
+[spawn-at-time] +0.00ms | BATCH_STEP win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] inst=Uncloak
+[spawn-at-time] +0.00ms | UNCLOAK_4A win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] delay=0ms (skipped)
+[spawn-at-time] +0.00ms | UNCLOAK_4B win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] wantWake=true clamped=false isVte=false
+[spawn-at-time] +0.00ms | UNCLOAK_4C win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] positioned=(800x600) actual=(800x600) needsReanchor=false
+[spawn-at-time] +1.00ms | UNCLOAK win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] opacity=255 frame=(1104,464,800x600)
+[spawn-at-time] +1.00ms | UNCLOAK_4D_REVEAL win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] requestedSize=(800x600) postFrame=(1104,464,800x600) bufferRect=(1104,464,800x600)
+[spawn-at-time] +1.00ms | X11_OBS_MARK win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] what=reveal id=301 mono_ms=50.000
+[spawn-at-time] +1.00ms | ANCHOR_ARMED win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11]
+[spawn-at-time] +1.00ms | X11_OBS_END win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] id=301 reason=reveal+500ms mono_ms=550.000 damaged=0 first_frame=0
+✔ x11 observation: the batch gives the same frame, the same wait lines and the same signals with logging on as off (3.014456ms)
+[spawn-at-time] +0.00ms | SET_LOGGING enabled=true
+[spawn-at-time] +1.00ms | X11_OBS_START win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] kind=X11 wayland=false client_type=1 id=301 mono_ms=0.000 damaged=unavailable first_frame=available
+[spawn-at-time] +1.00ms | X11_OBS_NOTE win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] damaged unavailable
+[spawn-at-time] +1.00ms | BATCH_STEP win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] inst=Cloak
+[spawn-at-time] +1.00ms | CLOAK win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] opacity=0 frame=(50,90,400x300)
+[spawn-at-time] +1.00ms | BATCH_STEP win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] inst=SetSize
+[spawn-at-time] +1.00ms | SET_SIZE_REQUEST win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] requestedSize=(800x600) clampedSafeSize=(800x600) reportedMinSize=(0x0) preFrame=(50,90,400x300) bufferRect=(50,90,400x300)
+[spawn-at-time] +1.00ms | X11_OBS_MARK win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] what=set_size id=301 mono_ms=0.000
+[spawn-at-time] +1.00ms | AFTER_SET_SIZE win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] opacity=0 frame=(50,90,800x600)
+[spawn-at-time] +1.00ms | BATCH_STEP win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] inst=WaitForCommit
+[spawn-at-time] +1.00ms | READY_WAIT_START win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] strategy=legacy kind=X11 why=not-native-wayland timeoutMs=300
+[spawn-at-time] +1.00ms | COMMIT_SAMPLE win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] source=initial frame=(800x600) last=(800x600)
+[spawn-at-time] +1.00ms | COMMIT_RESOLVED win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] reason=AT_TARGET finalFrame=(800x600) target=(800x600) safe=(800x600)
+[spawn-at-time] +1.00ms | X11_OBS_MARK win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] what=commit_resolved id=301 mono_ms=0.000
+[spawn-at-time] +1.00ms | READY_WAIT_RESOLVED win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] strategy=legacy outcome=none elapsed_ms=0.0 reason=AT_TARGET
+[spawn-at-time] +1.00ms | BATCH_STEP win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] inst=SetPositionAnchored
+[spawn-at-time] +1.00ms | FALLBACK_USED win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] reason="min size unreported" usingFrame=(800x600)
+[spawn-at-time] +1.00ms | APPLY_ANCHOR win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] eff=(800x600) bounds=(0,40,1920x1040) final=(1104,464)
+[spawn-at-time] +1.00ms | POSITION_SET win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] preFrame=(50,90,800x600) postFrame=(1104,464,800x600) bufferRect=(1104,464,800x600) actor=(undefined,undefined) delta=(1054,374)
+[spawn-at-time] +1.00ms | AFTER_SET_POSITION_ANCHORED win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] opacity=0 frame=(1104,464,800x600)
+[spawn-at-time] +1.00ms | BATCH_STEP win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] inst=Uncloak
+[spawn-at-time] +1.00ms | UNCLOAK_4A win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] delay=0ms (skipped)
+[spawn-at-time] +1.00ms | UNCLOAK_4B win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] wantWake=true clamped=false isVte=false
+[spawn-at-time] +1.00ms | UNCLOAK_4C win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] positioned=(800x600) actual=(800x600) needsReanchor=false
+[spawn-at-time] +1.00ms | UNCLOAK win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] opacity=255 frame=(1104,464,800x600)
+[spawn-at-time] +1.00ms | UNCLOAK_4D_REVEAL win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] requestedSize=(800x600) postFrame=(1104,464,800x600) bufferRect=(1104,464,800x600)
+[spawn-at-time] +1.00ms | X11_OBS_MARK win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] what=reveal id=301 mono_ms=50.000
+[spawn-at-time] +1.00ms | ANCHOR_ARMED win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11]
+[spawn-at-time] +1.00ms | X11_OBS_END win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] id=301 reason=reveal+500ms mono_ms=550.000 damaged=0 first_frame=0
+[spawn-at-time] +1.00ms | SET_LOGGING enabled=true
+[spawn-at-time] +2.00ms | X11_OBS_START win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] kind=X11 wayland=false client_type=1 id=301 mono_ms=650.000 damaged=unavailable first_frame=available
+[spawn-at-time] +2.00ms | BATCH_STEP win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] inst=Cloak
+[spawn-at-time] +2.00ms | CLOAK win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] opacity=0 frame=(50,90,400x300)
+[spawn-at-time] +2.00ms | BATCH_STEP win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] inst=SetSize
+[spawn-at-time] +2.00ms | SET_SIZE_REQUEST win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] requestedSize=(800x600) clampedSafeSize=(800x600) reportedMinSize=(0x0) preFrame=(50,90,400x300) bufferRect=(50,90,400x300)
+[spawn-at-time] +2.00ms | X11_OBS_MARK win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] what=set_size id=301 mono_ms=650.000
+[spawn-at-time] +2.00ms | AFTER_SET_SIZE win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] opacity=0 frame=(50,90,800x600)
+[spawn-at-time] +2.00ms | BATCH_STEP win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] inst=WaitForCommit
+[spawn-at-time] +2.00ms | READY_WAIT_START win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] strategy=legacy kind=X11 why=not-native-wayland timeoutMs=300
+[spawn-at-time] +2.00ms | COMMIT_SAMPLE win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] source=initial frame=(800x600) last=(800x600)
+[spawn-at-time] +2.00ms | COMMIT_RESOLVED win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] reason=AT_TARGET finalFrame=(800x600) target=(800x600) safe=(800x600)
+[spawn-at-time] +2.00ms | X11_OBS_MARK win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] what=commit_resolved id=301 mono_ms=650.000
+[spawn-at-time] +2.00ms | READY_WAIT_RESOLVED win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] strategy=legacy outcome=none elapsed_ms=0.0 reason=AT_TARGET
+[spawn-at-time] +2.00ms | BATCH_STEP win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] inst=SetPositionAnchored
+[spawn-at-time] +2.00ms | FALLBACK_USED win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] reason="min size unreported" usingFrame=(800x600)
+[spawn-at-time] +2.00ms | APPLY_ANCHOR win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] eff=(800x600) bounds=(0,40,1920x1040) final=(1104,464)
+[spawn-at-time] +2.00ms | POSITION_SET win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] preFrame=(50,90,800x600) postFrame=(1104,464,800x600) bufferRect=(1104,464,800x600) actor=(undefined,undefined) delta=(1054,374)
+[spawn-at-time] +2.00ms | AFTER_SET_POSITION_ANCHORED win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] opacity=0 frame=(1104,464,800x600)
+[spawn-at-time] +2.00ms | BATCH_STEP win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] inst=Uncloak
+[spawn-at-time] +2.00ms | UNCLOAK_4A win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] delay=0ms (skipped)
+[spawn-at-time] +2.00ms | UNCLOAK_4B win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] wantWake=true clamped=false isVte=false
+[spawn-at-time] +2.00ms | UNCLOAK_4C win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] positioned=(800x600) actual=(800x600) needsReanchor=false
+[spawn-at-time] +2.00ms | UNCLOAK win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] opacity=255 frame=(1104,464,800x600)
+[spawn-at-time] +2.00ms | UNCLOAK_4D_REVEAL win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] requestedSize=(800x600) postFrame=(1104,464,800x600) bufferRect=(1104,464,800x600)
+[spawn-at-time] +2.00ms | X11_OBS_MARK win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] what=reveal id=301 mono_ms=700.000
+[spawn-at-time] +2.00ms | ANCHOR_ARMED win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11]
+[spawn-at-time] +2.00ms | X11_OBS_END win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] id=301 reason=reveal+500ms mono_ms=1200.000 damaged=0 first_frame=0
+[spawn-at-time] +2.00ms | ANCHOR_RELEASED win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] reason=DISABLE
+[spawn-at-time] +2.00ms | ANCHOR_RELEASED win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] reason=DISABLE
+✔ x11 observation: damaged missing is logged once as a note and does not stop the batch (2.039611ms)
+[spawn-at-time] +0.00ms | SET_LOGGING enabled=true
+[spawn-at-time] +0.00ms | BATCH_STEP win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=Wayland] inst=Cloak
+[spawn-at-time] +0.00ms | CLOAK win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=Wayland] opacity=0 frame=(50,90,400x300)
+[spawn-at-time] +0.00ms | BATCH_STEP win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=Wayland] inst=SetSize
+[spawn-at-time] +0.00ms | SET_SIZE_REQUEST win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=Wayland] requestedSize=(800x600) clampedSafeSize=(800x600) reportedMinSize=(0x0) preFrame=(50,90,400x300) bufferRect=(50,90,400x300)
+[spawn-at-time] +0.00ms | AFTER_SET_SIZE win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=Wayland] opacity=0 frame=(50,90,400x300)
+[spawn-at-time] +0.00ms | BATCH_STEP win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=Wayland] inst=WaitForCommit
+[spawn-at-time] +0.00ms | READY_WAIT_START win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=Wayland] strategy=ready-wait kind=NativeWayland target=(800x600) current=(400x300) cap=250 quiet=30 hard=1500
+[spawn-at-time] +0.00ms | COMMIT_SAMPLE win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=Wayland] source=initial frame=(400x300) last=(400x300)
+[spawn-at-time] +0.00ms | COMMIT_RESOLVED win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=Wayland] reason=TIMEOUT_NO_CHANGE finalFrame=(400x300) target=(800x600) safe=(800x600)
+[spawn-at-time] +0.00ms | READY_WAIT_RESOLVED win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=Wayland] strategy=ready-wait outcome=timed-out elapsed_ms=250.0 waited_ms=250 reason=cap finalFrame=(400x300) target=(800x600)
+[spawn-at-time] +0.00ms | BATCH_STEP win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=Wayland] inst=SetPositionAnchored
+[spawn-at-time] +0.00ms | FALLBACK_USED win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=Wayland] reason="min size unreported" usingFrame=(400x300)
+[spawn-at-time] +0.00ms | APPLY_ANCHOR win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=Wayland] eff=(400x300) bounds=(0,40,1920x1040) final=(1504,764)
+[spawn-at-time] +0.00ms | POSITION_SET win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=Wayland] preFrame=(50,90,400x300) postFrame=(1504,764,400x300) bufferRect=(1504,764,400x300) actor=(undefined,undefined) delta=(1454,674)
+[spawn-at-time] +0.00ms | AFTER_SET_POSITION_ANCHORED win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=Wayland] opacity=0 frame=(1504,764,400x300)
+[spawn-at-time] +0.00ms | BATCH_STEP win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=Wayland] inst=Uncloak
+[spawn-at-time] +0.00ms | UNCLOAK_4A win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=Wayland] delay=0ms (skipped)
+[spawn-at-time] +0.00ms | UNCLOAK_4B win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=Wayland] wantWake=true clamped=false isVte=false
+[spawn-at-time] +0.00ms | UNCLOAK_4C win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=Wayland] positioned=(400x300) actual=(400x300) needsReanchor=false
+[spawn-at-time] +0.00ms | UNCLOAK win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=Wayland] opacity=255 frame=(1504,764,400x300)
+[spawn-at-time] +0.00ms | UNCLOAK_4D_REVEAL win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=Wayland] requestedSize=(800x600) postFrame=(1504,764,400x300) bufferRect=(1504,764,400x300)
+[spawn-at-time] +0.00ms | ANCHOR_ARMED win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=Wayland]
+[spawn-at-time] +0.00ms | ANCHOR_RELEASED win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=Wayland] reason=DISABLE
+✔ x11 observation: a native Wayland window is never watched, even with logging on (1.082506ms)
+[spawn-at-time] +0.00ms | SET_LOGGING enabled=true
+[spawn-at-time] +0.00ms | X11_OBS_START win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] kind=X11 wayland=false client_type=1 id=301 mono_ms=0.000 damaged=available first_frame=available
+[spawn-at-time] +0.00ms | BATCH_STEP win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] inst=Cloak
+[spawn-at-time] +0.00ms | CLOAK win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] opacity=0 frame=(50,90,400x300)
+[spawn-at-time] +0.00ms | BATCH_STEP win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] inst=SetSize
+[spawn-at-time] +0.00ms | SET_SIZE_REQUEST win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] requestedSize=(800x600) clampedSafeSize=(800x600) reportedMinSize=(0x0) preFrame=(50,90,400x300) bufferRect=(50,90,400x300)
+[spawn-at-time] +0.00ms | X11_OBS_MARK win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] what=set_size id=301 mono_ms=0.000
+[spawn-at-time] +0.00ms | AFTER_SET_SIZE win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] opacity=0 frame=(50,90,800x600)
+[spawn-at-time] +0.00ms | BATCH_STEP win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] inst=WaitForCommit
+[spawn-at-time] +0.00ms | READY_WAIT_START win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] strategy=legacy kind=X11 why=not-native-wayland timeoutMs=300
+[spawn-at-time] +0.00ms | COMMIT_SAMPLE win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] source=initial frame=(800x600) last=(800x600)
+[spawn-at-time] +0.00ms | COMMIT_RESOLVED win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] reason=AT_TARGET finalFrame=(800x600) target=(800x600) safe=(800x600)
+[spawn-at-time] +0.00ms | X11_OBS_MARK win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] what=commit_resolved id=301 mono_ms=0.000
+[spawn-at-time] +0.00ms | READY_WAIT_RESOLVED win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] strategy=legacy outcome=none elapsed_ms=0.0 reason=AT_TARGET
+[spawn-at-time] +0.00ms | BATCH_STEP win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] inst=SetPositionAnchored
+[spawn-at-time] +0.00ms | FALLBACK_USED win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] reason="min size unreported" usingFrame=(800x600)
+[spawn-at-time] +0.00ms | APPLY_ANCHOR win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] eff=(800x600) bounds=(0,40,1920x1040) final=(1104,464)
+[spawn-at-time] +0.00ms | POSITION_SET win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] preFrame=(50,90,800x600) postFrame=(1104,464,800x600) bufferRect=(1104,464,800x600) actor=(undefined,undefined) delta=(1054,374)
+[spawn-at-time] +0.00ms | AFTER_SET_POSITION_ANCHORED win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] opacity=0 frame=(1104,464,800x600)
+[spawn-at-time] +0.00ms | BATCH_STEP win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] inst=Uncloak
+[spawn-at-time] +0.00ms | UNCLOAK_4A win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] delay=0ms (skipped)
+[spawn-at-time] +0.00ms | UNCLOAK_4B win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] wantWake=true clamped=false isVte=false
+[spawn-at-time] +0.00ms | UNCLOAK_4C win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] positioned=(800x600) actual=(800x600) needsReanchor=false
+[spawn-at-time] +0.00ms | UNCLOAK win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] opacity=255 frame=(1104,464,800x600)
+[spawn-at-time] +0.00ms | UNCLOAK_4D_REVEAL win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] requestedSize=(800x600) postFrame=(1104,464,800x600) bufferRect=(1104,464,800x600)
+[spawn-at-time] +0.00ms | X11_OBS_MARK win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] what=reveal id=301 mono_ms=50.000
+[spawn-at-time] +0.00ms | ANCHOR_ARMED win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11]
+[spawn-at-time] +0.00ms | X11_OBS_END win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] id=301 reason=disabled mono_ms=50.000 damaged=0 first_frame=0
+[spawn-at-time] +0.00ms | ANCHOR_RELEASED win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] reason=DISABLE
+✔ x11 observation: disabling the extension ends a running watch and disconnects it (1.057773ms)
+[spawn-at-time] +0.00ms | SET_LOGGING enabled=true
+[spawn-at-time] +0.00ms | X11_OBS_START win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] kind=X11 wayland=false client_type=1 id=301 mono_ms=0.000 damaged=available first_frame=available
+[spawn-at-time] +0.00ms | BATCH_STEP win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] inst=Cloak
+[spawn-at-time] +0.00ms | CLOAK win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] opacity=0 frame=(50,90,400x300)
+[spawn-at-time] +0.00ms | BATCH_STEP win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] inst=SetSize
+[spawn-at-time] +0.00ms | SET_SIZE_REQUEST win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] requestedSize=(800x600) clampedSafeSize=(800x600) reportedMinSize=(0x0) preFrame=(50,90,400x300) bufferRect=(50,90,400x300)
+[spawn-at-time] +0.00ms | X11_OBS_MARK win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] what=set_size id=301 mono_ms=0.000
+[spawn-at-time] +0.00ms | AFTER_SET_SIZE win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] opacity=0 frame=(50,90,800x600)
+[spawn-at-time] +0.00ms | BATCH_STEP win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] inst=WaitForCommit
+[spawn-at-time] +0.00ms | READY_WAIT_START win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] strategy=legacy kind=X11 why=not-native-wayland timeoutMs=300
+[spawn-at-time] +0.00ms | COMMIT_SAMPLE win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] source=initial frame=(800x600) last=(800x600)
+[spawn-at-time] +0.00ms | COMMIT_RESOLVED win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] reason=AT_TARGET finalFrame=(800x600) target=(800x600) safe=(800x600)
+[spawn-at-time] +0.00ms | X11_OBS_MARK win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] what=commit_resolved id=301 mono_ms=0.000
+[spawn-at-time] +0.00ms | READY_WAIT_RESOLVED win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] strategy=legacy outcome=none elapsed_ms=0.0 reason=AT_TARGET
+[spawn-at-time] +0.00ms | BATCH_STEP win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] inst=SetPositionAnchored
+[spawn-at-time] +0.00ms | FALLBACK_USED win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] reason="min size unreported" usingFrame=(800x600)
+[spawn-at-time] +0.00ms | APPLY_ANCHOR win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] eff=(800x600) bounds=(0,40,1920x1040) final=(1104,464)
+[spawn-at-time] +0.00ms | POSITION_SET win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] preFrame=(50,90,800x600) postFrame=(1104,464,800x600) bufferRect=(1104,464,800x600) actor=(undefined,undefined) delta=(1054,374)
+[spawn-at-time] +0.00ms | AFTER_SET_POSITION_ANCHORED win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] opacity=0 frame=(1104,464,800x600)
+[spawn-at-time] +0.00ms | BATCH_STEP win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] inst=Uncloak
+[spawn-at-time] +0.00ms | UNCLOAK_4A win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] delay=0ms (skipped)
+[spawn-at-time] +0.00ms | UNCLOAK_4B win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] wantWake=true clamped=false isVte=false
+[spawn-at-time] +0.00ms | UNCLOAK_4C win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] positioned=(800x600) actual=(800x600) needsReanchor=false
+[spawn-at-time] +1.00ms | X11_OBS_SIGNAL win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] signal=damaged id=301 mono_ms=5.000 seq=1 texture=(800x600) texture_via=shaped>multi actor=(800x600) frame=(1104,464,800x600) buffer=(1104,464,800x600)
+[spawn-at-time] +1.00ms | X11_OBS_SIGNAL win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] signal=thawed id=301 mono_ms=8.000 seq=2 texture=(800x600) texture_via=shaped>multi actor=(800x600) frame=(1104,464,800x600) buffer=(1104,464,800x600)
+[spawn-at-time] +1.00ms | UNCLOAK win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] opacity=255 frame=(1104,464,800x600)
+[spawn-at-time] +1.00ms | UNCLOAK_4D_REVEAL win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] requestedSize=(800x600) postFrame=(1104,464,800x600) bufferRect=(1104,464,800x600)
+[spawn-at-time] +1.00ms | X11_OBS_MARK win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] what=reveal id=301 mono_ms=50.000
+[spawn-at-time] +1.00ms | ANCHOR_ARMED win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11]
+[spawn-at-time] +1.00ms | X11_OBS_END win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] id=301 reason=reveal+500ms mono_ms=550.000 damaged=1 first_frame=0 thawed=1
+[spawn-at-time] +0.00ms | SET_LOGGING enabled=true
+[spawn-at-time] +0.00ms | X11_OBS_START win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] kind=X11 wayland=false client_type=1 id=301 mono_ms=0.000 damaged=available first_frame=available
+[spawn-at-time] +0.00ms | BATCH_STEP win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] inst=Cloak
+[spawn-at-time] +0.00ms | CLOAK win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] opacity=0 frame=(50,90,400x300)
+[spawn-at-time] +0.00ms | BATCH_STEP win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] inst=SetSize
+[spawn-at-time] +0.00ms | SET_SIZE_REQUEST win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] requestedSize=(800x600) clampedSafeSize=(800x600) reportedMinSize=(0x0) preFrame=(50,90,400x300) bufferRect=(50,90,400x300)
+[spawn-at-time] +0.00ms | X11_OBS_MARK win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] what=set_size id=301 mono_ms=0.000
+[spawn-at-time] +0.00ms | AFTER_SET_SIZE win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] opacity=0 frame=(50,90,800x600)
+[spawn-at-time] +0.00ms | BATCH_STEP win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] inst=WaitForCommit
+[spawn-at-time] +0.00ms | READY_WAIT_START win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] strategy=legacy kind=X11 why=not-native-wayland timeoutMs=300
+[spawn-at-time] +0.00ms | COMMIT_SAMPLE win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] source=initial frame=(800x600) last=(800x600)
+[spawn-at-time] +0.00ms | COMMIT_RESOLVED win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] reason=AT_TARGET finalFrame=(800x600) target=(800x600) safe=(800x600)
+[spawn-at-time] +0.00ms | X11_OBS_MARK win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] what=commit_resolved id=301 mono_ms=0.000
+[spawn-at-time] +0.00ms | READY_WAIT_RESOLVED win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] strategy=legacy outcome=none elapsed_ms=0.0 reason=AT_TARGET
+[spawn-at-time] +0.00ms | BATCH_STEP win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] inst=SetPositionAnchored
+[spawn-at-time] +0.00ms | FALLBACK_USED win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] reason="min size unreported" usingFrame=(800x600)
+[spawn-at-time] +0.00ms | APPLY_ANCHOR win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] eff=(800x600) bounds=(0,40,1920x1040) final=(1104,464)
+[spawn-at-time] +0.00ms | POSITION_SET win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] preFrame=(50,90,800x600) postFrame=(1104,464,800x600) bufferRect=(1104,464,800x600) actor=(undefined,undefined) delta=(1054,374)
+[spawn-at-time] +0.00ms | AFTER_SET_POSITION_ANCHORED win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] opacity=0 frame=(1104,464,800x600)
+[spawn-at-time] +0.00ms | BATCH_STEP win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] inst=Uncloak
+[spawn-at-time] +0.00ms | UNCLOAK_4A win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] delay=0ms (skipped)
+[spawn-at-time] +0.00ms | UNCLOAK_4B win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] wantWake=true clamped=false isVte=false
+[spawn-at-time] +0.00ms | UNCLOAK_4C win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] positioned=(800x600) actual=(800x600) needsReanchor=false
+[spawn-at-time] +1.00ms | X11_OBS_SIGNAL win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] signal=damaged id=301 mono_ms=5.000 seq=1 texture=(800x600) texture_via=shaped>multi actor=(800x600) frame=(1104,464,800x600) buffer=(1104,464,800x600)
+[spawn-at-time] +1.00ms | UNCLOAK win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] opacity=255 frame=(1104,464,800x600)
+[spawn-at-time] +1.00ms | UNCLOAK_4D_REVEAL win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] requestedSize=(800x600) postFrame=(1104,464,800x600) bufferRect=(1104,464,800x600)
+[spawn-at-time] +1.00ms | X11_OBS_MARK win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] what=reveal id=301 mono_ms=50.000
+[spawn-at-time] +1.00ms | ANCHOR_ARMED win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11]
+[spawn-at-time] +1.00ms | X11_OBS_END win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=X11] id=301 reason=reveal+500ms mono_ms=550.000 damaged=1 first_frame=0
+✔ thawed: an X11 batch logs it as a signal line; the frame and the wait lines are those of a batch without it (3.041209ms)
+[spawn-at-time] +0.00ms | SET_LOGGING enabled=true
+[spawn-at-time] +0.00ms | BATCH_STEP win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=Wayland] inst=Cloak
+[spawn-at-time] +0.00ms | CLOAK win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=Wayland] opacity=0 frame=(50,90,400x300)
+[spawn-at-time] +0.00ms | BATCH_STEP win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=Wayland] inst=SetSize
+[spawn-at-time] +0.00ms | SET_SIZE_REQUEST win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=Wayland] requestedSize=(800x600) clampedSafeSize=(800x600) reportedMinSize=(0x0) preFrame=(50,90,400x300) bufferRect=(50,90,400x300)
+[spawn-at-time] +0.00ms | AFTER_SET_SIZE win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=Wayland] opacity=0 frame=(50,90,400x300)
+[spawn-at-time] +0.00ms | BATCH_STEP win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=Wayland] inst=WaitForCommit
+[spawn-at-time] +0.00ms | READY_WAIT_START win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=Wayland] strategy=ready-wait kind=NativeWayland target=(800x600) current=(400x300) cap=250 quiet=30 hard=1500
+[spawn-at-time] +0.00ms | COMMIT_SAMPLE win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=Wayland] source=initial frame=(400x300) last=(400x300)
+[spawn-at-time] +1.00ms | COMMIT_RESOLVED win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=Wayland] reason=TIMEOUT_NO_CHANGE finalFrame=(400x300) target=(800x600) safe=(800x600)
+[spawn-at-time] +1.00ms | READY_WAIT_RESOLVED win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=Wayland] strategy=ready-wait outcome=timed-out elapsed_ms=250.0 waited_ms=250 reason=cap finalFrame=(400x300) target=(800x600)
+[spawn-at-time] +1.00ms | BATCH_STEP win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=Wayland] inst=SetPositionAnchored
+[spawn-at-time] +1.00ms | FALLBACK_USED win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=Wayland] reason="min size unreported" usingFrame=(400x300)
+[spawn-at-time] +1.00ms | APPLY_ANCHOR win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=Wayland] eff=(400x300) bounds=(0,40,1920x1040) final=(1504,764)
+[spawn-at-time] +1.00ms | POSITION_SET win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=Wayland] preFrame=(50,90,400x300) postFrame=(1504,764,400x300) bufferRect=(1504,764,400x300) actor=(undefined,undefined) delta=(1454,674)
+[spawn-at-time] +1.00ms | AFTER_SET_POSITION_ANCHORED win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=Wayland] opacity=0 frame=(1504,764,400x300)
+[spawn-at-time] +1.00ms | BATCH_STEP win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=Wayland] inst=Uncloak
+[spawn-at-time] +1.00ms | UNCLOAK_4A win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=Wayland] delay=0ms (skipped)
+[spawn-at-time] +1.00ms | UNCLOAK_4B win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=Wayland] wantWake=true clamped=false isVte=false
+[spawn-at-time] +1.00ms | UNCLOAK_4C win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=Wayland] positioned=(400x300) actual=(400x300) needsReanchor=false
+[spawn-at-time] +1.00ms | UNCLOAK win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=Wayland] opacity=255 frame=(1504,764,400x300)
+[spawn-at-time] +1.00ms | UNCLOAK_4D_REVEAL win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=Wayland] requestedSize=(800x600) postFrame=(1504,764,400x300) bufferRect=(1504,764,400x300)
+[spawn-at-time] +1.00ms | ANCHOR_ARMED win=[id=301 pid=7301 class="verify.ready.wiring" app="" type=UNKNOWN proto=Wayland]
+✔ thawed: a native Wayland window is never watched, even if its actor emits it (1.46678ms)
+✔ automatic threshold: 239 characters stay a table, 240 become records (4.149192ms)
+✔ the threshold counts the text of a cell, not its markup (0.657076ms)
+✔ outside project/ nothing converts by itself (0.285271ms)
+✔ a table with one column never converts by itself (2.479437ms)
+✔ records directive converts any table on any page, and the comment is consumed (1.087223ms)
+✔ table directive beats the automatic rule and keeps the table and its comment (0.335746ms)
+✔ key=N uses column N as the key and the other columns as fields (1.256224ms)
+✔ bad directives and keys fail loudly (2.612263ms)
+✔ empty cells are left out, and a short row is padded (0.962477ms)
+✔ a column without a header text is labelled by its number (0.586187ms)
+✔ the key stacks above the fields when the median key is over 48 characters (0.905885ms)
+✔ links, ids, inline code, emphasis and break points are carried over unchanged (0.416601ms)
+✔ the list is a role=list of list items with a description list per item (0.333195ms)
+✔ without a table, or without a directive on a short table, the page is unchanged (0.222848ms)
+✔ two tables on a page are decided one by one (0.272132ms)
+✔ a field of 40 characters is short, one of 41 is long; markup does not count (0.512537ms)
+✔ the short fields come first in the markup, each group in the column order of the table (0.475981ms)
+✔ a row with only short fields, or only long ones, keeps the column order (0.326467ms)
+✔ each card is ordered on its own: a field that is long in one row is short in another (0.338659ms)
+✔ links and ids in a short field stay with it when it moves before a long field (0.633642ms)
+✔ empty cells are left out and do not leave a gap in the new order (3.035172ms)
+✔ steps: keys that all start with a whole number give an ordered list of numbers and notes (1.029369ms)
+✔ steps: "6.22", "A1", a number after a word and a mixed list are not steps (0.900393ms)
+✔ steps: the note keeps its inner HTML, and parentheses around all of it are removed once (1.730623ms)
+✔ style=steps and style=cards decide, alone or with key=N (2.779789ms)
+✔ style=steps on keys that are not all numbers fails, naming the table, the row and the key (1.04509ms)
+✔ style options: parsing, errors, and style on site: table (2.573363ms)
+✔ the stacked key rule applies to steps as well, counting the whole key cell (1.632677ms)
+✔ a list whose median key is over 48 characters gets records-sentence, with records-stack (2.208651ms)
+✔ short keys are never sentence keys: gutter cards, titled cards, steps (1.60446ms)
+✔ a field of 400 characters keeps the gutter, one of 401 makes the list titled (0.907041ms)
+✔ titled counts the text of a field, not its markup, and not empty cells (2.873216ms)
+✔ the rule is per list: one long field in one row titles every card of the list (1.331723ms)
+✔ short bodies are unchanged: no field over 400 characters, no stacked class (0.699224ms)
+✔ titled markup is the stacked markup: key first, short fields, then long fields (0.699833ms)
+✔ steps are never titled by length, and style=steps wins over a long field (0.853023ms)
+✔ style=cards keeps the gutter for a long body, style=titled forces the title for short ones (1.017258ms)
+✔ style=titled on numbered keys is titled cards, not steps; with key=N it names the title column (0.936025ms)
+✔ titled applies by itself under project/ too, once the table converts (0.620281ms)
+✔ the build hook converts under project/ only, skips project/index.html, and reports a bad page (45.811712ms)
+[SpawnAt] Queue limit (16) reached for target "win11-clipboard-history", dropping oldest
+[SpawnAt] Invalid instructions: Expected property name or '}' in JSON at position 1 (line 1 column 2)
+✔ stale arm: the D-Bus XML declares ArmSpawnEntry (sss) and DisarmEntry (ss -> b), ArmSpawn stays (ss) (2.485619ms)
+✔ stale arm: visible-then-hide, the withdrawn arm is not served to the next window (2.942555ms)
+✔ stale arm: without a disarm the older arm is served first (the bug as reported) (0.525066ms)
+✔ stale arm: hidden re-show still claims its own arm, and leaves no entry behind (0.351543ms)
+✔ stale arm: concurrent launches keep arm order, and one disarm leaves the others armed (0.533738ms)
+✔ stale arm: DisarmEntry refuses an unknown key, a wrong target, an empty key and a repeat (0.703763ms)
+✔ stale arm: disarming the last entry drops the queue and the window hold (0.426521ms)
+✔ stale arm: race, the window is claimed before the disarm arrives (0.47932ms)
+✔ stale arm: race, the disarm arrives before the window (0.706772ms)
+✔ stale arm: ArmSpawn with two arguments (an old CLI) and DisarmSpawn behave as before (0.91759ms)
+✔ stale arm: keyed arms respect the 16-entry cap, and the dropped one cannot be disarmed (1.637568ms)
+✔ stale arm: invalid instructions in ArmSpawnEntry queue nothing (0.339012ms)
+✔ stale arm: the 15 s expiry still removes a keyed arm nobody claimed or withdrew (30.269625ms)
+✔ stale arm: ArmSpawnEntry with an empty target arms the wildcard like ArmSpawn does (0.671719ms)
+✔ no override fields: the validated arguments are exactly {timeout_ms}, as before (3.17238ms)
+✔ strategy legacy and ready-wait are kept, auto adds nothing (0.329811ms)
+✔ cap_ms is kept from 1 to the hard limit 1500 and nowhere else (0.909868ms)
+✔ invalid strategy values are dropped and named, never thrown (0.551554ms)
+✔ one invalid field does not drop the valid one, and both are reported separately (0.345946ms)
+✔ an ignored value is cut to 32 characters so it cannot flood the log (0.283859ms)
+✔ the override never rescues an invalid timeout_ms: that still rejects the instruction (0.891778ms)
+✔ a whole instruction list with an override validates, in order (0.649527ms)
+✔ the legacy validator (GNOME 42-44 extension, no ready-wait) drops the fields and still accepts the instruction (0.711245ms)
+✔ DefocusWindow desktop mode: clears input focus and key focus, raises and activates nothing (3.864184ms)
+✔ DefocusWindow window mode: raises then activates the named destination, not the source (1.026793ms)
+✔ DefocusWindow window mode: destination can be a window id (0.559823ms)
+✔ DefocusWindow window mode: unknown destination falls back to the most recently used other window (0.63393ms)
+✔ DefocusWindow window mode with an empty destination behaves like the MRU fallback (0.557005ms)
+✔ DefocusWindow mru mode: skips the source, minimized windows and skip_taskbar windows (0.504499ms)
+✔ DefocusWindow with no other usable window falls back to clearing input focus (0.4139ms)
+✔ DefocusWindow of an unknown target returns false and changes nothing (0.590859ms)
+✔ SetWindowState maximize and unmaximize call the window once each and return true (0.908217ms)
+✔ SetWindowState minimize and unminimize call the window once each and return true (0.879319ms)
+✔ SetWindowState restore on a minimized, maximized window unminimizes first, then unmaximizes (0.579812ms)
+✔ SetWindowState restore on a maximized window only unmaximizes (0.417384ms)
+✔ SetWindowState restore on a minimized window only unminimizes (0.255275ms)
+✔ SetWindowState restore on a normal window does nothing but still returns true (0.247892ms)
+✔ SetWindowState with an unknown state string returns false and changes nothing (0.242222ms)
+✔ SetWindowState of an unknown target returns false and changes nothing (0.254822ms)
+✔ SetWindowState resolves the target by pid and by wm class as well as by id (0.264937ms)
+✔ FocusWindow, DefocusWindow and SetWindowState return false for a window on another workspace (0.425945ms)
+✔ modern: a window's state is removed when the window closes (2.883523ms)
+✔ modern: the state survives while the window is open (no second placement) (0.356436ms)
+✔ modern: a late lookup after close does not store a new entry (0.302703ms)
+✔ modern: closing a held window also releases the hold (0.261992ms)
+✔ modern: disable() disconnects every handler and empties the map (0.306221ms)
+✔ modern: an armed name still claims its window, and the claim is forgotten on close (1.452902ms)
+✔ modern: many open-and-close cycles leave the map empty (1.645844ms)
+✔ legacy: a window's state is removed when the window closes (1.280263ms)
+✔ legacy: the state survives while the window is open (no second placement) (0.351844ms)
+✔ legacy: a late lookup after close does not store a new entry (0.376754ms)
+✔ legacy: closing a held window also releases the hold (0.233134ms)
+✔ legacy: disable() disconnects every handler and empties the map (0.183921ms)
+✔ legacy: an armed name still claims its window, and the claim is forgotten on close (1.059456ms)
+✔ legacy: many open-and-close cycles leave the map empty (1.705187ms)
+✔ only XWayland and X11 windows are watched (2.830692ms)
+✔ log lines have a fixed shape with the ids, the sizes and the clock (1.28999ms)
+✔ logging off: nothing is connected, no timer, no log line, no feature check (2.667937ms)
+✔ a native Wayland window is not watched even with logging on (0.397834ms)
+✔ a watch logs start, marks, each signal with sizes, and ends 500 ms after the reveal with no handler left (2.50868ms)
+✔ the window going away ends the watch at once and disconnects everything (0.640364ms)
+✔ disabling the extension ends every watch (0.718968ms)
+✔ damaged missing: noted once, first-frame is still watched; the check is by signal lookup, not version (0.917915ms)
+✔ logging switched off mid-watch: emissions are silent, the end still disconnects (0.581652ms)
+✔ a host that throws never throws into the emission, and the watch can still end (1.020118ms)
+✔ a second start for the same window is ignored (0.415116ms)
+✔ texture reader: the first accessor (shaped>multi) wins and is named (0.694979ms)
+✔ texture reader: a failing first accessor falls through to the plane, and the name says so (0.700647ms)
+✔ texture reader: the old (wrong) shape fails with the real error text of each accessor, never "na" alone (0.639467ms)
+✔ texture reader: no get_texture, a null texture and a NaN size are each reported (0.74698ms)
+✔ texture reader: the log line names the accessor or the error, and stays one word per field (0.312199ms)
+✔ thawed is connected and logged as a signal line with the clock and the sizes, and counted in the end line (0.935189ms)
+✔ without a thaw the end line is exactly what it was before (no thawed field) (0.399712ms)
+✔ thawed missing: noted once, the other signals are still watched (0.404336ms)
+✔ a host that throws never throws into the thawed emission; a native Wayland window connects nothing (0.355372ms)
+✔ logging off: thawed adds no handler and no line (0.157451ms)
+ℹ tests 275
+ℹ suites 0
+ℹ pass 275
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 660.052436

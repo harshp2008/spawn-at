@@ -80,3 +80,7 @@ These entries were the "Updates after the first implementation" table of [Design
 - 2026-10-16, same branch: the TUI's own refocus used an id read once at start through a 500 ms query whose failure was swallowed. It then sent a fire-and-forget `focus --no-wait` that was never checked or retried, right after an asynchronous close.
 - 2026-10-16, branch `fix/tui-verdict-feedback`: the TUI stopped running a test or the verdict teardown inside the key handler. `TuiApp::handle_key` queues a `Pending` step that the event loop runs after the next redraw (`tui/app/queue.rs`).
 - 2026-10-16, same branch: so the "synchronously on the UI thread" statements of sections 1 to 6 describe the code as it was when the design was written. The focus memory (`remember_focus`) is also used after the automatic part of a Both or Human test (`SetupSession::restore_focus`).
+
+## Extension fixes
+
+- 2026-12-17, branch `fix/window-state-leak`: the extension's per-window record (`_windowStates`) was never deleted, so closed windows stayed in GNOME Shell's memory. Found while looking for why the owner's gnome-shell reached 2.1 GB after 4.5 days. The record is now removed on `unmanaged` and cleared on `disable()`, in both copies. Measurements: [TEST_LOG.md](TEST_LOG.md) 6.38; evidence: `docs/evidence/window-state-leak-01/`.

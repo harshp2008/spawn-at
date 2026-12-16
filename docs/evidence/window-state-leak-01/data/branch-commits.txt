@@ -1,0 +1,3 @@
+d000600 test(gnome): cover window state cleanup on close and disable
+301e1ab fix(gnome): forget a window's state when it closes
+0305097 Merge pull request #98 from harshp2008/docs/evidence-02-to-05
