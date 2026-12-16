@@ -98,3 +98,13 @@ leave the map empty.
 
 - Not merged and not deployed, so nothing on the machine changed. Delete the branch to drop it.
 - After a merge: `git revert` the two commits (`301e1ab` fix, `d000600` tests).
+
+## Installed (MEASURED)
+
+2026-12-17 01:51 IST, at the owner's word ("Install it"). Backup:
+`~/.local/share/spawn-at-backups/2026-12-17-window-state-leak/extension.js.before` (sha256 `8b176b…`).
+New `extension.js` from `fix/window-state-leak-on-gate` = `fix/x11-texture-gate` `d5b9464` plus the
+two commits cherry-picked (`f2608af`, `bee8d04`), sha256 `413a9ee…`; 290 of 290 node tests on that
+branch. Against the installed file: 36 lines added, 0 removed; all other extension files identical.
+After the copy `gnome-extensions info` showed Enabled yes, State ACTIVE, and the journal had no
+spawn-at line. The code loads at the next log-out. Undo: copy the backup back, then log out.

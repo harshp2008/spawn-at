@@ -2,7 +2,8 @@
 title: "6.38 Does the extension keep closed windows in memory?"
 ---
 
-**Status:** open. The fix is written and tested, but it has not been loaded in a live session yet.
+**Status:** open. The fix is written, tested and installed on the owner's machine (2026-12-17,
+at the owner's word). It loads at the next log-out; its effect on memory is not measured yet.
 
 **What we asked.** The owner's GNOME Shell grew to 2.1 GB after 4.5 days and froze for about a
 second every 11 seconds. Does spawn-at's extension hold on to windows after they close?
@@ -49,16 +50,36 @@ How much of the 2.1 GB came from this is not measured yet.
 
 ## Not run
 
-- The fixed extension has not been loaded in a live or private GNOME Shell. The live session still
-  runs the older extension.
+- The fixed extension has not run yet. It is installed, but the live session still runs the older
+  code until the next log-out.
 - No before-and-after memory measurement yet. A logger samples GNOME Shell's memory every 4.5
   minutes and keeps running for 2 to 3 days.
 - The legacy copy was not run on a GNOME 42 to 44 Shell.
 
+## Installed on the owner's machine
+
+On 2026-12-17 at 01:51 IST, with the owner's yes, one file was replaced:
+
+| Item | Value |
+| :-- | :-- |
+| File replaced | `~/.local/share/gnome-shell/extensions/spawn-at@harsh.local/extension.js` |
+| Backup of the old file | `~/.local/share/spawn-at-backups/2026-12-17-window-state-leak/extension.js.before` (sha256 `8b176b…`) |
+| New file | from branch `fix/window-state-leak-on-gate` (sha256 `413a9ee…`) |
+| Why that branch | the installed extension was the texture-gate build (`fix/x11-texture-gate`, `d5b9464`), not `main`. The fix was copied onto that build so nothing else changed: the new file has the same 36 added lines and no removed ones, and every other file of the extension is unchanged. 290 of 290 JavaScript tests pass on that branch |
+| When it takes effect | at the next log-out and log-in. GNOME Shell on Wayland does not reload an extension's code while it runs |
+
 ## How to undo
 
-The change is only on the branch `fix/window-state-leak`; nothing is installed. To drop it, delete
-the branch. After a merge, revert its two commits (`301e1ab` fix and `d000600` tests).
+- **On the machine:** copy the backup back, then log out and in.
+
+  ```sh
+  cp ~/.local/share/spawn-at-backups/2026-12-17-window-state-leak/extension.js.before \
+     ~/.local/share/gnome-shell/extensions/spawn-at@harsh.local/extension.js
+  ```
+
+- **In the code:** the change is only on the branches `fix/window-state-leak` and
+  `fix/window-state-leak-on-gate`; nothing is pushed or merged. To drop it, delete the branches.
+  After a merge, revert the fix and test commits (`301e1ab` and `d000600` on the first branch).
 
 ## Corrections
 

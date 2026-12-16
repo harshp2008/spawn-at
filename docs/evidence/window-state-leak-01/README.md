@@ -16,7 +16,7 @@ never deleted. This run fixes that and records the tests.
 | Machine | the owner's laptop, Ubuntu 24.04, kernel 7.0.0-44-generic, Intel Meteor Lake |
 | Shell | GNOME Shell 46.0, mutter 46.2, Wayland, fractional scaling on |
 | Live gnome-shell | pid 6197 (new log-in at about 01:05 IST); not restarted by this run |
-| Deployed extension | `fix/x11-texture-gate` tree (`extension.js` sha256 `8b176b…`); **unchanged by this run** |
+| Deployed extension | before: `fix/x11-texture-gate` tree (`extension.js` sha256 `8b176b…`); after 01:51 IST: `fix/window-state-leak-on-gate` (`413a9ee…`), backup kept (see findings) |
 | Branch | `fix/window-state-leak`: `301e1ab` fix, `d000600` tests |
 | Worktree | a separate git worktree; the main checkout was not touched |
 | Node tests | `node --test tests/*.js` with `tests/gi_loader.js` stand-ins |
@@ -37,4 +37,5 @@ never deleted. This run fixes that and records the tests.
 
 ## Not changed
 
-No install, no uninstall, no edit to the live extension, no restart of gnome-shell, nothing pushed.
+No `spawn-at install` or `uninstall`, no restart of gnome-shell, nothing pushed or merged. One live
+file was replaced at the owner's word (01:51 IST), with a backup; see `findings.md`, "Installed".
