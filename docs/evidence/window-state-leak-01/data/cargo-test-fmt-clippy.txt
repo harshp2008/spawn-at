@@ -1,0 +1,59 @@
+   Compiling thiserror v1.0.69
+   Compiling thiserror-impl v1.0.69
+test commands::state_command_tests::test_apply_focus_policy_unsupported_backend_errors_except_for_no_focus ... ok
+test commands::state_command_tests::test_run_defocus_unsupported_backend_error_names_defocus_window ... ok
+test commands::state_command_tests::test_run_focus_driver_error_reaches_the_caller ... ok
+test commands::state_command_tests::test_run_focus_unsupported_backend_error_names_focus_window ... ok
+test commands::state_command_tests::test_state_command_driver_error_reaches_the_caller ... ok
+test commands::state_command_tests::test_state_commands_unsupported_backend_error_names_set_window_state ... ok
+test commands::tests::test_close_stale_extension_error ... ok
+test commands::tests::test_close_unknown_id_errors ... ok
+test commands::tests::test_close_unsupported_backend_error ... ok
+test config::tests::test_old_config_with_latest_cached_version_loads_without_error ... ok
+test platform::linux::config_store::tests::test_unreadable_file_is_an_error ... ok
+test platform::linux::gnome::logout::tests::test_read_errors_need_logout ... ok
+test platform::linux::gnome::needs_logout::tests::test_classify_changed_unchanged_first_install_and_errors ... ok
+test platform::linux::gnome::tests_control::test_gnome_driver_control_calls_on_an_extension_without_the_methods_are_ipc_errors ... ok
+test platform::linux::gnome::tests_control::test_gnome_driver_transform_window_batch_error_is_ipc_error ... ok
+test platform::linux::sway::ipc::tests::test_truncated_frames_are_io_errors ... ok
+test platform::linux::sway::tests::test_connect_to_a_missing_socket_is_an_error_naming_the_variable ... ok
+test platform::linux::sway::tests::test_connect_to_a_socket_that_is_not_sway_is_an_error ... ok
+test platform::linux::sway::tests::test_connect_to_a_socket_with_unexpected_json_is_an_error ... ok
+test platform::linux::gnome::tests_entry::test_disarm_entry_dbus_failure_is_an_ipc_error ... ok
+test platform::linux::sway::tests_write::test_a_refused_command_is_an_error_with_sways_text ... ok
+test platform::linux::sway::tests_write::test_post_spawn_without_arm_is_an_error ... ok
+test platform::linux::sway::types::tests::test_parse_errors_name_the_reply ... ok
+test target::tests::test_ambiguity_error_multiple_matches ... ok
+test target::tests::test_focused_no_focused_window_returns_error ... ok
+test target::tests::test_no_match_returns_error ... ok
+test result: ok. 488 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.15s
+test test_validation_errors_name_the_allowed_values ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test test_forced_sway_with_a_file_instead_of_a_socket_is_a_clear_error ... ok
+test test_forced_sway_with_a_socket_that_is_not_sway_is_a_clear_error ... ok
+test test_forced_sway_with_swaysock_empty_is_a_clear_error ... ok
+test test_forced_sway_with_a_missing_socket_is_a_clear_error ... ok
+test test_forced_sway_with_swaysock_unset_is_a_clear_error ... ok
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test geometry::tests::test_resolve_workarea_multi_monitor_and_errors ... ok
+test result: ok. 60 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test docs_check::tests::test_directives_each_error ... ok
+test docs_check::tests::test_check_reports_directive_errors_with_origin ... ok
+test docs_mirror::tests::test_link_to_an_unlisted_docs_file_is_an_error ... ok
+test docs_mirror::tests::test_notes_link_to_a_non_version_file_is_an_error ... ok
+test result: ok. 139 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+FMT
+fmt-ok
+CLIPPY
+    Checking dialoguer v0.11.0
+    Checking zbus v4.4.0
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 16.93s
+EXIT=0

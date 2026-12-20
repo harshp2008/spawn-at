@@ -1,0 +1,22 @@
+✔ modern: a window's state is removed when the window closes (2.674229ms)
+✔ modern: the state survives while the window is open (no second placement) (0.311629ms)
+✔ modern: a late lookup after close does not store a new entry (0.301166ms)
+✔ modern: closing a held window also releases the hold (0.269347ms)
+✔ modern: disable() disconnects every handler and empties the map (0.291465ms)
+✔ modern: an armed name still claims its window, and the claim is forgotten on close (1.324039ms)
+✔ modern: many open-and-close cycles leave the map empty (1.529254ms)
+✔ legacy: a window's state is removed when the window closes (1.237428ms)
+✔ legacy: the state survives while the window is open (no second placement) (0.351916ms)
+✔ legacy: a late lookup after close does not store a new entry (0.36443ms)
+✔ legacy: closing a held window also releases the hold (0.252502ms)
+✔ legacy: disable() disconnects every handler and empties the map (0.20441ms)
+✔ legacy: an armed name still claims its window, and the claim is forgotten on close (0.979959ms)
+✔ legacy: many open-and-close cycles leave the map empty (1.778799ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 186.367141

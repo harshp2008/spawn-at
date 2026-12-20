@@ -1,0 +1,27 @@
+Read-only look at the live machine, 2026-12-20 10:31 to 10:34 IST. Nothing was changed.
+
+sha256 of the installed extension.js (modified 2026-12-17 01:51:19 IST)
+413a9ee28366df772cdc8160fe64d47e2225d38fd572977b7647eb62c8daa457  ~/.local/share/gnome-shell/extensions/spawn-at@harsh.local/extension.js
+413a9ee28366df772cdc8160fe64d47e2225d38fd572977b7647eb62c8daa457  fix/window-state-leak-on-gate bee8d04: assets/gnome/modern/extension.js
+413a9ee28366df772cdc8160fe64d47e2225d38fd572977b7647eb62c8daa457  git merge-tree of fix/window-state-leak and fix/x11-texture-gate: assets/gnome/modern/extension.js
+372912a3f068a65e7cdd4cd79c13680daf35ecbb4a70b48faebf1f0e2a5d5764  fix/window-state-leak 1dc14f0: assets/gnome/modern/extension.js
+8b176b3acbe259dcd3bfe67177ffa0c39d2e0e64d6050e8874451bb68964b322  ~/.local/share/spawn-at-backups/2026-12-17-window-state-leak/extension.js.before
+
+gnome-shell process (ps)
+    PID                  STARTED ELAPSED   RSS     TIME
+   6613 Fri Dec 18 15:27:46 2026  155192 1047140 05:26:46
+
+gnome-shell journal lines per boot (journalctl -b N _COMM=gnome-shell)
+boot  from (IST)        to (IST)          stack_position assertion  [spawn-at] lines  "appIndicator is undefined"
+-4    2026-12-10 00:58  2026-12-12 12:30  38                        0                 2223
+-3    2026-12-12 12:30  2026-12-17 01:02  112                       0                 10978
+-2    2026-12-17 01:02  2026-12-17 11:15  3                         0                 0
+-1    2026-12-17 11:16  2026-12-18 15:26  38                        0                 0
+ 0    2026-12-18 15:27  (still running)   26                        321               0
+
+The assertion: meta_window_set_stack_position_no_sync: assertion 'window->stack_position >= 0' failed
+  boot 0: first 2026-12-18 15:42:48, last 2026-12-18 21:14:41
+The spawn-at line: [spawn-at] Window is oversized (960x1040); bottom/right margins ignored to keep top-left reachable.
+  all 321 between 2026-12-18 17:07:59 and 17:08:14
+"uncatchable": 0 in boots -6 to 0
+Lines of either kind after 2026-12-20 10:28: none

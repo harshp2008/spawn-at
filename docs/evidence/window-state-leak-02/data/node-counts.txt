@@ -1,0 +1,37 @@
+Counts printed by node (v24.24.0) on 2026-12-20. The two checks-*.txt files show only "node exit 0",
+because the filter used there dropped node's count lines; these are from a second run of the same
+command.
+
+main 0305097, node --test tests/*.js
+ℹ tests 261
+ℹ pass 261
+ℹ fail 0
+
+fix/window-state-leak 1dc14f0, node --test tests/*.js
+ℹ tests 275
+ℹ pass 275
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+
+fix/window-state-leak 1dc14f0, node --test tests/window_state_leak_test.js
+ℹ tests 14
+ℹ pass 14
+ℹ fail 0
+
+fix/window-state-leak-on-gate bee8d04, node --test tests/*.js
+ℹ tests 290
+ℹ pass 290
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+
+fix/window-state-leak-on-gate bee8d04, node --test tests/window_state_leak_test.js
+ℹ tests 14
+ℹ pass 14
+ℹ fail 0
+
+fix/window-state-leak-on-gate bee8d04 without tests/window_state_leak_test.js
+ℹ tests 276
+ℹ pass 276
+ℹ fail 0

@@ -1,0 +1,40 @@
+1dc14f0
+node exit 0
+fmt exit 0
+   Compiling spawn-at v0.2.4 (/home/harsh/Documents/GITHUB PROJECTS/spawn-at-leakfix-wt)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.47s
+clippy exit 0
+## spawn-at
+     Running unittests src/main.rs (target/debug/deps/spawn_at-ab55a173b15b599c)
+test result: ok. 488 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.11s
+     Running tests/config_cli_test.rs (target/debug/deps/config_cli_test-22085776e1f5136b)
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+     Running tests/install_notice_cli_test.rs (target/debug/deps/install_notice_cli_test-b543e72721650955)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/no_tty_cli_test.rs (target/debug/deps/no_tty_cli_test-6dd175431c301301)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/sway_backend_cli_test.rs (target/debug/deps/sway_backend_cli_test-e8dede09009a1e40)
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+     Running tests/unsupported_desktop_cli_test.rs (target/debug/deps/unsupported_desktop_cli_test-5d986f225e655ffa)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/version_cli_test.rs (target/debug/deps/version_cli_test-f196c6e38c1ba75b)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test exit 0
+## spawn-at-core
+     Running unittests src/lib.rs (target/debug/deps/spawn_at_core-59ed367e56ee9dee)
+test result: ok. 60 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/golden_placement.rs (target/debug/deps/golden_placement-961b491c44314045)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/ready_wait_vectors.rs (target/debug/deps/ready_wait_vectors-2dce67b6fc6853dd)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests spawn_at_core
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test exit 0
+## xtask
+     Running unittests src/main.rs (target/debug/deps/xtask-72b1f9c8efce12c7)
+test result: ok. 139 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+     Running tests/burn_cpu_test.rs (target/debug/deps/burn_cpu_test-052a3c528c581484)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+test exit 0
+
+[exited with code 0]

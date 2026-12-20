@@ -86,6 +86,9 @@ listed, ignored ones included. Add `--ignored` after `--list` to count only the 
 listed minus ignored. `--list` runs nothing. **Do not quote a bare `cargo test --workspace` number**
 for `spawn-at-verify`: it builds the crate without its features and gives a different set of tests.
 
+Added after the Node row was counted: `tests/window_state_leak_test.js`, 14 tests (2026-12-17). They
+are not in the Node row or the totals above.
+
 The counts per binary and per module are in [Test plan](/spawn-at/project/test-plan/#12-counts-per-binary).
 
 ## What `spawn-at-verify` checks

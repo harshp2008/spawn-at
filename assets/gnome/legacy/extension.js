@@ -56,6 +56,9 @@ class SpawnAtExtension {
         this._disabled = false;
         this._timerIds = new Set();
         this._windowStates = new Map();
+        // Windows whose 'unmanaged' has fired. _getState gives them a state it does not store, so
+        // a late call for a closed window cannot leave an entry no 'unmanaged' will ever remove.
+        this._closedWindows = new WeakSet();
         this._heldWindows = new Set();
         this._batchQueue = [];
         this._batchBusy = false;
@@ -143,6 +146,15 @@ class SpawnAtExtension {
         this._wildcardTarget = null;
         this._armedSpawns.clear();
         this._heldWindows.clear();
+
+        // Per-window states: drop each one's 'unmanaged' and discovery handlers, then the map.
+        // Without this the map (and every window in it) outlives the extension until shell exit,
+        // and a still-connected notify::wm-class retry could claim on a disabled extension.
+        for (const [window, state] of this._windowStates) {
+            this._disconnectDiscoveryHandlers(window, state);
+            this._safeDisconnect(window, state.unmanagedId);
+        }
+        this._windowStates.clear();
 
         // Cloak manager teardown (uncloaks all actors unconditionally)
         this._cloakManager?.disable();
@@ -369,10 +381,34 @@ class SpawnAtExtension {
                 mapped: false,
                 dispatched: false,
                 notifyIds: [],
+                unmanagedId: 0,
             };
+            // A closed window gets a state that is never stored: its 'unmanaged' has already
+            // fired, so nothing would ever remove the entry.
+            if (this._closedWindows.has(window))
+                return state;
             this._windowStates.set(window, state);
+            // The state lives exactly as long as the window. 'dispatched' must survive while the
+            // window is open (it stops a second placement on a later map); nothing reads the
+            // state after the window closes. Window targeting (_findWindow) reads the live window
+            // list, never this map. Test doubles without connect() keep the entry until disable().
+            if (typeof window?.connect === 'function')
+                state.unmanagedId = this._tryConnect(window, 'unmanaged', () => this._forgetWindow(window));
         }
         return state;
+    }
+
+    // Called on 'unmanaged': drop the window's state, its signal handlers and any hold on it.
+    _forgetWindow(window) {
+        const state = this._windowStates.get(window);
+        if (state) {
+            this._disconnectDiscoveryHandlers(window, state);
+            this._safeDisconnect(window, state.unmanagedId);
+            state.unmanagedId = 0;
+        }
+        this._windowStates.delete(window);
+        this._heldWindows.delete(window);
+        this._closedWindows.add(window);
     }
 
     _getIdentifiers(window) {

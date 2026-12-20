@@ -1902,3 +1902,52 @@ The 170 are the runs whose `paint_source` is `wire` (the other 10 paint no windo
 - The PENDING tests (8 specs in the default run, 5 in the legacy run) were not judged by a human, so no claim is made about how those windows looked.
 - Not verified: the exit codes and the two "after" load figures quoted by the owner (see above); the cause of any single legacy flash; that the legacy rule is what 0.1.0 did.
 - Effect on 6.36: its open point (what a strict-flash run shows once the cursor surface is excluded) is answered for this pair of runs: legacy flashes remain, the default has none. The earlier run of 6.36 (6 of 28 specs failed 5 of 5) is a different run and is not compared here.
+
+### 6.42 The extension never forgot a closed window: fix and unit tests (2026-12-17)
+
+**Numbering (2026-12-20).** This section was first written as 6.38, and the commit `e1cf4ce` still says so. 6.38 to 6.41 belong to draft pages on `exp/x11-flash-02`, so it was renumbered before it was published.
+
+Labels: MEASURED = run on the owner's machine, output in `docs/evidence/window-state-leak-01/data/`; READ = read in the code; GUESS = not checked. Branch `fix/window-state-leak` (`301e1ab` fix, `d000600` tests), based on `main` `0305097`. GNOME Shell 46.0, mutter 46.2, Wayland, Ubuntu 24.04. No install, no change to the live extension, no restart of gnome-shell.
+
+**Why (READ).** The owner's gnome-shell reached 2.1 GB after 4.5 days with a stall of about 1 s every 11 s. In both extension copies `_getState(window)` adds a record to `_windowStates` for every window it is called on (every new window through `_claimInstructions`, every map through `_handleActorMap`), and nothing deleted one; `disable()` did not clear the map. So every closed `Meta.Window` stayed reachable until the Shell exited.
+
+**Change.** `_getState` connects `unmanaged` once, when it creates a record, to `_forgetWindow`, which disconnects the record's handlers, deletes the record, drops any hold in `_heldWindows`, and adds the window to a `WeakSet` of closed windows; `_getState` on a closed window returns a record it does not store. `disable()` disconnects every record's handlers and clears the map. Same 36 lines in `assets/gnome/modern/extension.js` and `assets/gnome/legacy/extension.js`.
+
+**Targeting (READ).** `_findWindow` searches the live window list by id, pid, `wm_class` and `gtk_application_id` and never reads `_windowStates`; arm names live in `_armedSpawns`. So names and targeting are unchanged; the new test "an armed name still claims its window" checks the claim before and after a close.
+
+**Results (MEASURED).**
+
+| Check | Branch | `main` `0305097` |
+| :-- | :-: | :-: |
+| `node --test tests/*.js` | 275 pass, 0 fail | 261 pass, 0 fail |
+| `tests/window_state_leak_test.js` (7 modern, 7 legacy) | 14 pass, 0 fail | not present |
+| `cargo test --locked -p spawn-at -p spawn-at-core -p xtask` | 734 pass, 0 fail | not re-run |
+| `cargo fmt --check`, `cargo clippy --locked --all-targets -- -D warnings` | clean | not re-run |
+
+500 open-and-close cycles leave 0 records (test). Before the fix the live shell (pid 6197, 12 to 37 minutes after log-in) used 427 to 439 MB with 3 to 6 windows open (`shell-growth-before-fix.tsv`).
+
+**Scope (what this does not show).** No run in a live or private GNOME Shell; no before-and-after memory figure; how much one leaked window held is not measured; the legacy copy was not run on GNOME 42 to 44. The deployed extension is the `fix/x11-texture-gate` tree (`extension.js` sha256 `8b176b…`), so deploying needs this change on that tree too. Whether the stalls come from this leak, from the Top Bar Organizer error loop (another extension), or both is a GUESS either way.
+
+**Installed (2026-12-17 01:51 IST, owner's yes).** `~/.local/share/gnome-shell/extensions/spawn-at@harsh.local/extension.js` (sha256 `8b176b…`, the `fix/x11-texture-gate` `d5b9464` build) was backed up to `~/.local/share/spawn-at-backups/2026-12-17-window-state-leak/extension.js.before` and replaced with the file from `fix/window-state-leak-on-gate` (`d5b9464` plus the fix and test commits cherry-picked, `f2608af`, `bee8d04`; sha256 `413a9ee…`; 290 of 290 node tests pass there). The new file differs from the old by 36 added lines and none removed; every other extension file is byte-identical to the installed one (MEASURED, `cmp` and `diff`). `gnome-extensions info` afterwards: Enabled yes, State ACTIVE; no spawn-at line in the user journal. The new code loads at the next log-out. Undo: copy the backup back and log out.
+
+**Correction (2026-12-20).** The labels line above says "no change to the live extension". That held for the tests only; the file was installed afterwards, as the "Installed" paragraph says. See 6.43 for what was checked since.
+
+### 6.43 Check of the leak fix before publishing it (2026-12-20)
+
+Labels as in 6.42. Output in `docs/evidence/window-state-leak-02/`. Started 10:30 IST, model Claude Opus 5.5. Branches `fix/window-state-leak` (`301e1ab` to `1dc14f0`) and `fix/window-state-leak-on-gate` (`f2608af` to `bee8d04`).
+
+**Review (READ).** Both copies on both branches have the same 36 added lines. The "window closed" handler is connected once per record and disconnected on close and in `disable()`; a closed window never gets a stored record; `disable()` clears the handlers and the map; `_heldWindows` is cleaned; a window that stays open keeps its record. No bug found, no code changed.
+
+**Tests (MEASURED).**
+
+| Check | `main` `0305097` | `fix/window-state-leak` | `fix/window-state-leak-on-gate` |
+| :-- | :-: | :-: | :-: |
+| `node --test tests/*.js` | 261 pass, 0 fail | 275 pass, 0 fail | 290 pass, 0 fail |
+| `cargo test --locked`, `spawn-at` / `spawn-at-core` / `xtask` | not run | 529 / 64 / 141 pass, 0 fail | 529 / 64 / 141 pass, 0 fail |
+| `cargo fmt --check`, `cargo clippy --locked --all-targets -- -D warnings` | not run | clean | clean |
+
+**Live machine (MEASURED, read only).** The installed `extension.js` (sha256 `413a9ee…`) is the one on `fix/window-state-leak-on-gate`. It was written on 2026-12-17 at 01:51 IST and GNOME Shell (pid 6613) started on 2026-12-18 at 15:27 IST, so the fix is loaded. The Shell used 1,047 MB after 43 hours: one sample, with nothing to compare it to.
+
+**Scope (what this does not show).** No before-and-after memory figure: the memory log stopped at the restart on 2026-12-17 at 11:12 IST and has only old-code samples (120, from 437 MB to 434 MB over 10 hours). The leak is not shown to be the cause of the 2.1 GB or the freezes. The Top Bar Organizer error was logged 10,978 times in that session and 0 times in the 3 sessions since, so both suspects went away together.
+
+**Journal.** 26 `meta_window_set_stack_position_no_sync` assertions in the current session, the last on 2026-12-18 at 21:14. They are not new: 112 in the session before the fix. 321 "Window is oversized" notices from spawn-at within 15 seconds on 2026-12-18 at 17:08; the cause was not traced. No line of either kind appeared during this run.
