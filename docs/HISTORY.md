@@ -83,4 +83,4 @@ These entries were the "Updates after the first implementation" table of [Design
 
 ## Extension fixes
 
-- 2026-12-17, branch `fix/window-state-leak`: the extension's per-window record (`_windowStates`) was never deleted, so closed windows stayed in GNOME Shell's memory. Found while looking for why the owner's gnome-shell reached 2.1 GB after 4.5 days. The record is now removed on `unmanaged` and cleared on `disable()`, in both copies. Measurements: [TEST_LOG.md](TEST_LOG.md) 6.38; evidence: `docs/evidence/window-state-leak-01/`.
+- 2026-12-17, branch `fix/window-state-leak`: the extension's per-window record (`_windowStates`) was never deleted, so closed windows stayed in GNOME Shell's memory. Found while looking for why the owner's gnome-shell reached 2.1 GB after 4.5 days. The record is now removed on `unmanaged` and cleared on `disable()`, in both copies. Measurements: [TEST_LOG.md](TEST_LOG.md) 6.42; evidence: `docs/evidence/window-state-leak-01/`.

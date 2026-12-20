@@ -1,5 +1,5 @@
 ---
-title: "6.38 Does the extension keep closed windows in memory?"
+title: "6.42 Does the extension keep closed windows in memory?"
 ---
 
 **Status:** open. The fix is written, tested and installed on the owner's machine (2026-12-17,
@@ -90,4 +90,4 @@ None.
 - `docs/evidence/window-state-leak-01/README.md`: setup and what was not changed
 - `docs/evidence/window-state-leak-01/findings.md`: the change, the tests, MEASURED / READ / GUESS
 - `docs/evidence/window-state-leak-01/data/`: raw test output, the memory log, file hashes
-- `docs/TEST_LOG.md`, section 6.38
+- `docs/TEST_LOG.md`, section 6.42

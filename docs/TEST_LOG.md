@@ -1903,7 +1903,9 @@ The 170 are the runs whose `paint_source` is `wire` (the other 10 paint no windo
 - Not verified: the exit codes and the two "after" load figures quoted by the owner (see above); the cause of any single legacy flash; that the legacy rule is what 0.1.0 did.
 - Effect on 6.36: its open point (what a strict-flash run shows once the cursor surface is excluded) is answered for this pair of runs: legacy flashes remain, the default has none. The earlier run of 6.36 (6 of 28 specs failed 5 of 5) is a different run and is not compared here.
 
-### 6.38 The extension never forgot a closed window: fix and unit tests (2026-12-17)
+### 6.42 The extension never forgot a closed window: fix and unit tests (2026-12-17)
+
+**Numbering (2026-12-20).** This section was first written as 6.38, and the commit `e1cf4ce` still says so. 6.38 to 6.41 belong to draft pages on `exp/x11-flash-02`, so it was renumbered before it was published.
 
 Labels: MEASURED = run on the owner's machine, output in `docs/evidence/window-state-leak-01/data/`; READ = read in the code; GUESS = not checked. Branch `fix/window-state-leak` (`301e1ab` fix, `d000600` tests), based on `main` `0305097`. GNOME Shell 46.0, mutter 46.2, Wayland, Ubuntu 24.04. No install, no change to the live extension, no restart of gnome-shell.
 

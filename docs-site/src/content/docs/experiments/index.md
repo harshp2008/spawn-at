@@ -83,7 +83,7 @@ check and has no record here.
 
 | ID | Experiment | Verdict |
 | :--- | :--- | :--- |
-| [6.38](/spawn-at/experiments/6-38-window-state-leak/) | Does the extension keep closed windows in memory? | Yes, it did; fixed on a branch, live effect not measured yet |
+| [6.42](/spawn-at/experiments/6-42-window-state-leak/) | Does the extension keep closed windows in memory? | Yes, it did; fixed on a branch, live effect not measured yet |
 
 ## Proposed and not run
 
@@ -119,7 +119,7 @@ that writes each tag records:
 
 ## Sources
 
-- `docs/TEST_LOG.md` (sections 6.25 to 6.35, and 6.38)
+- `docs/TEST_LOG.md` (sections 6.25 to 6.35, and 6.42)
 - `assets/gnome/modern/commit.js`, `assets/gnome/modern/extension.js`, `assets/gnome/modern/x11_observe.js` (the log tags)
 - `crates/spawn-at-verify/src/bin/fixture/trace.rs` (`FIRST_PAINT`)
 - `docs/KNOWLEDGE.md` ("Dead ends")
