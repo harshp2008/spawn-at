@@ -4,6 +4,42 @@ Design proposal, 2026-12-20. Nothing here is built. Labels: **MEASURED** = run, 
 machine, with the source named. **READ** = read in source code or documentation. **GUESS** = reasoning,
 not tested.
 
+## Result of step 1 (2026-12-20)
+
+Added after the run. The text below this section is the proposal as it was written before. Data:
+[`docs/evidence/native-wayland-choice-01/`](../evidence/native-wayland-choice-01/findings.md).
+
+**Advice: drop the feature.** By the rule in section 6, it is abandoned if all 60 runs of part A are
+Wayland windows. They are.
+
+| App | Normal log-in: Wayland | Normal log-in: X11 | Without `XDG_SESSION_TYPE`: Wayland | Without it: X11 |
+| :-- | --: | --: | --: | --: |
+| Qt 5 Assistant | 10 of 10 | 0 | 0 | 5 of 5 |
+| Qt 6 Assistant | 10 of 10 | 0 | 5 of 5 | 0 |
+| Chrome 159 | 10 of 10 | 0 | 0 | 5 of 5 |
+| VS Code 1.138 | 10 of 10 | 0 | 0 | 5 of 5 |
+| GNOME Text Editor | 10 of 10 | 0 | not in the plan | not in the plan |
+| eog | 10 of 10 | 0 | not in the plan | not in the plan |
+| Extra: `ffplay` (SDL 2) | 0 | 5 of 5 | not run | not run |
+| Extra: Firefox 158, without the snap wrapper | 5 of 5 | 0 | not run | not run |
+
+All numbers are MEASURED. In a normal log-in, 0 of 60 runs of the six apps had a bad frame.
+
+- **`ffplay` is the only app that picked X11.** 2 of its 5 runs had a blank frame, for 13 ms at most. If you
+  start SDL 2 apps with spawn-at, `SDL_VIDEODRIVER=wayland` in front of the command may be enough (not
+  run).
+- **Part B:** without the variable, 7 of 15 runs of Qt 5, Chrome and VS Code had blank frames, up to
+  161 ms. As section 6 says, a warning about the missing variable is the better fix for that.
+- **A bug in the way Qt windows grow on Wayland.** When the app opened at 700x500 and was asked for 1100x760,
+  3 of 5 runs kept the old size and were placed for it. More Qt windows on Wayland would mean more of
+  this.
+- **Step 0 can miss apps.** `xlsclients` did not list `ffplay` in 5 of 5 runs.
+
+**If the owner wants step 2 anyway:** for `ffplay` alone about 105 runs (30 controls, 20 on X11, 40 with the
+flag, 15 failure cases), about 13 minutes at 7 seconds each (GUESS). For the apps of the plan it
+stays at 285 runs. They take longer than the 40 minutes given below, because a VS Code run took 22 seconds
+(MEASURED). Building the flag comes on top.
+
 ## Summary
 
 The idea: when spawn-at starts a Qt or Chromium app, start it as a Wayland app and not through XWayland
