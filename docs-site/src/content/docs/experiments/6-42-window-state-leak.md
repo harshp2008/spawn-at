@@ -99,6 +99,9 @@ last sample. The memory log has not been started again, so nothing is measuring 
 Each sample also asks GNOME Shell for its list of windows, and the check was only allowed to start a log
 that leaves the Shell alone (MEASURED, `docs/evidence/post-merge-cleanup-01/data/logger.txt`).
 
+**Added 2026-12-21.** A different sampler that only reads `/proc` has been running since 2026-12-20
+11:29 IST. Its numbers have not been analysed yet.
+
 **Added (2026-12-20).** The Top Bar Organizer error was logged 10,978 times in the session that reached
 2.1 GB, and 0 times in the 3 sessions after it (MEASURED, same file). Both suspects went away at about
 the same time, so a calmer laptop now does not show which one was the cause.

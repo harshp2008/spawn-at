@@ -1987,4 +1987,6 @@ Evidence: `docs/evidence/post-merge-cleanup-01/`. Model Claude Opus 5.5, from 10
 
 **Memory logger.** Stopped since the restart on 2026-12-17 at 11:15 IST and not started again, because each sample also calls GNOME Shell over D-Bus. So there is still no measurement of the leak fix.
 
+Added 2026-12-21: a different sampler that only reads `/proc` has been running since 2026-12-20 11:29 IST, after this check. Its numbers have not been analysed.
+
 **Bugs found.** None. The notice speaks of ignored margins with `--area unbounded` too, where no margin applies. **To undo after a merge:** `git revert -m 1 <merge commit>`.

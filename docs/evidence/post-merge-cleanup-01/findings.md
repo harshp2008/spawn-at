@@ -56,6 +56,10 @@ source code. **GUESS** = reasoning, not tested.
 - It stopped at 11:15:37 on 2026-12-17, when the laptop restarted (MEASURED).
 - It reads `/proc` and the journal. But each sample also asks GNOME Shell for its list of windows over
   D-Bus. This run was only allowed to start a logger that leaves the Shell alone, so it was not started.
+- Added 2026-12-21: a different sampler, which only reads `/proc`, has been running since 2026-12-20
+  11:29 IST, after this check. It records the Shell's memory, threads and open files every 270 s
+  (MEASURED, its script and process start time). Its numbers have not been analysed, so the memory
+  saved by the leak fix is still not measured.
 
 ## CI and the site (MEASURED, `data/ci-runs.txt`)
 
