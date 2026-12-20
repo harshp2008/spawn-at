@@ -2,8 +2,8 @@
 title: "6.42 Does the extension keep closed windows in memory?"
 ---
 
-**Status:** open. The fix is written, tested and installed on the owner's machine (2026-12-17,
-at the owner's word). It loads at the next log-out; its effect on memory is not measured yet.
+**Status:** open. The fix is written, tested and in use on the owner's machine. Its effect on memory
+is not measured yet. The text below is from 2026-12-17; the corrections at the end are newer.
 
 **What we asked.** The owner's GNOME Shell grew to 2.1 GB after 4.5 days and froze for about a
 second every 11 seconds. Does spawn-at's extension hold on to windows after they close?
@@ -83,11 +83,25 @@ On 2026-12-17 at 01:51 IST, with the owner's yes, one file was replaced:
 
 ## Corrections
 
-None.
+**Correction (2026-12-20).** The summary says the fix is "certain" to stop the records piling up. That
+is too strong. It was shown with stand-in windows under node, not inside GNOME Shell.
+
+**Correction (2026-12-20).** "The fixed extension has not run yet" is out of date. GNOME Shell was
+started again on 2026-12-18 at 15:27 IST with the fixed file in place (MEASURED,
+`docs/evidence/window-state-leak-02/data/live-state.txt`).
+
+**Correction (2026-12-20).** The memory log did not keep running for 2 to 3 days. It stopped when the
+laptop restarted on 2026-12-17 at 11:12 IST, so it has no samples of the fixed extension. There is
+still no before-and-after figure.
+
+**Added (2026-12-20).** The Top Bar Organizer error was logged 10,978 times in the session that reached
+2.1 GB, and 0 times in the 3 sessions after it (MEASURED, same file). Both suspects went away at about
+the same time, so a calmer laptop now does not show which one was the cause.
 
 ## Sources
 
 - `docs/evidence/window-state-leak-01/README.md`: setup and what was not changed
 - `docs/evidence/window-state-leak-01/findings.md`: the change, the tests, MEASURED / READ / GUESS
 - `docs/evidence/window-state-leak-01/data/`: raw test output, the memory log, file hashes
-- `docs/TEST_LOG.md`, section 6.42
+- `docs/evidence/window-state-leak-02/`: the check of 2026-12-20, with the source of the corrections
+- `docs/TEST_LOG.md`, sections 6.42 and 6.43

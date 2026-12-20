@@ -108,3 +108,17 @@ two commits cherry-picked (`f2608af`, `bee8d04`), sha256 `413a9ee…`; 290 of 29
 branch. Against the installed file: 36 lines added, 0 removed; all other extension files identical.
 After the copy `gnome-extensions info` showed Enabled yes, State ACTIVE, and the journal had no
 spawn-at line. The code loads at the next log-out. Undo: copy the backup back, then log out.
+
+## Corrections
+
+Added 2026-12-20, from [`window-state-leak-02`](../window-state-leak-02/findings.md).
+
+- **Limits of this run.** It measured no before-and-after memory figure. It does not show that the leak
+  caused the 2.1 GB or the freezes. The Top Bar Organizer error loop is another candidate: 10,978
+  errors in the session that reached 2.1 GB, 0 in the 3 sessions after it.
+- "How to undo" says nothing on the machine changed. That was wrong from 01:51 IST on 2026-12-17, when
+  the file was installed. The section "Installed" is right.
+- "Not run" says the logger keeps running for 2 to 3 days. It stopped at the restart on 2026-12-17 at
+  11:12 IST and has no samples of the fixed code.
+- The fixed code has been loaded since: GNOME Shell started on 2026-12-18 at 15:27 IST.
+- The record moved from section 6.38 to 6.42, because 6.38 to 6.41 were taken by draft pages.
