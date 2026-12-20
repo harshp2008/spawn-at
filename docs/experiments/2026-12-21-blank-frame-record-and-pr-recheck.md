@@ -21,6 +21,10 @@ The success rule was not met, so there is no fix pull request. Runs with a blank
 | Chrome, already running | 19 | 0 |
 | All | 110 of 240 | 8 of 240 |
 
+Correction (2026-12-21, later): the two Chrome rows are not reliable, because a keyring password
+dialog dimmed the private screen in those runs. See `docs/evidence/x11-blank-frame-02/`, where Chrome
+was measured again.
+
 Corrected: the freeze of about 0.96 s was not a single case. 2 runs froze the private Shell for more
 than half a second (561 and 959 ms).
 

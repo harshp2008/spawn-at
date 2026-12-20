@@ -404,6 +404,8 @@ A blank frame is a new window shown at the right size with nothing drawn in it. 
 | Chrome, first start | 29 | 7 | 202 ms |
 | Chrome, already running | 19 | 0 | 25 ms |
 
+Correction (2026-12-21): the two Chrome rows are not reliable. A keyring password dialog dimmed the private screen in these runs. Measured again with the dialog prevented in 6.50 (`x11-blank-frame-02`): 24 and 30 of 40 blank on main. The editor-reset and calculator frames counted here are the app's old picture in a corner, not fully see-through frames. 6.50 also disagrees on Qt (13 against 24 of 40) and the warm editor (8 against 4).
+
 **Not shipped.** The success rule was written before the runs and the check failed all five parts. It allowed at most 2 of 40 blank runs, under 20 ms extra, and no new old sizes, wrong sizes or cap hits. Reading pixels also stops the Shell while it runs: over 100 ms in 12 of 237 runs, over 500 ms in 2 (561 and 959 ms).
 
 **Ruled out.** Counting repaints, waiting for repaints to stop, and `get_image`. A fixed 60 ms wait was only replayed on the data, not run.

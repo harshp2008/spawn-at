@@ -60,13 +60,22 @@ MEASURED, `data/blankframes.txt` and `data/compare.txt`.
 | Chrome, cold | 29 of 40 | see-through or half see-through | 130 ms, 300 ms or more |
 | Chrome, warm | 19 of 40 | half see-through, mostly black | 27 ms, 54 ms |
 
+Correction (2026-12-21): two things in this table are wrong. (1) The editor-reset and calculator
+frames are not see-through: they show the app's old picture at its old size in a corner, and the rest
+is see-through. (2) The Chrome rows are not reliable. In these runs a "Choose password for new
+keyring" dialog was open on the private screen and dimmed it. Chrome was measured again with the
+dialog prevented in `x11-blank-frame-02`: 24 of 40 blank first starts and 30 of 40 already running,
+fully see-through. That run also found Qt 5 blank in 13 of 40 and the warm editor in 8 of 40 on main,
+against 24 and 4 here (same rig and sizes, a different session).
+
 - It is usually 1 frame per run. In cold Chrome the median is 5 frames. MEASURED.
 - In 3 of 40 cold Chrome runs no good frame came within 300 ms. MEASURED.
 - Every blank run had at least 1 repaint at the final size before the window was shown. It then had
   more repaints (median 1 to 3) before the first good frame. The good frame follows the last of them
   within about 1 ms. MEASURED. So "a repaint happened" does not mean "the app has drawn".
 - In 8 cold Chrome runs no repaint at all came between the reveal and the first good frame. MEASURED.
-- The half see-through Chrome frames may be GNOME's own fade-in. GUESS.
+- The half see-through Chrome frames may be GNOME's own fade-in. GUESS. Correction (2026-12-21): they
+  were taken while a keyring dialog dimmed the screen (see above); this guess is withdrawn.
 
 ## Ideas, and what happened to each
 
@@ -97,6 +106,10 @@ About the two `get_image` calls:
   every such case first, and the private Shell did not crash in these runs. MEASURED.
 - The sync counter does not move for a resize made by a program on Mutter 46, and the newer counter
   cannot be read from the extension. READ (`docs/TEST_LOG.md` 6.33 and 6.34, `x11-flash-05`).
+  Correction (2026-12-21): Mutter sends no sync request for our resize, but a request that we send
+  just before the resize is answered (10 of 10 traced runs in each of six cells, `x11-blank-frame-02`).
+  So "no usable signal" in the table above is too strong; it is usable, but only from outside the
+  Shell, and waiting for it failed that run's success rule.
 
 ## Before and after
 
