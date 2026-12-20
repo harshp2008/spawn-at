@@ -23,6 +23,33 @@ This is a check of the documentation build, not a placement experiment. It stand
 
 **Scope (what this does not show).** "Last updated" says that the file changed, not that its facts were checked. The deploy to GitHub Pages was not run. To undo after a merge: `git revert b920552 8dbd957 2732609 dfd3744`.
 
+### 6.48 Why Qt windows sometimes keep their old size on Wayland (2026-12-20)
+
+Evidence: `docs/evidence/qt-wayland-size-01/`. Model Claude Opus 5.5, 12:10 to 13:23 and 16:19 to 16:36 IST, branch `fix/qt-wayland-size`, first commit `ba060c4`, last commit the one that adds this entry, based on `main` `9aa9458`. Private GNOME Shell 46.0 without a screen. 6.45 to 6.47 are in other pull requests.
+
+**Cause (MEASURED, 40 recorded app starts; READ in Qt 5.15 / 6.4.2 and Mutter 46.2).** Qt sometimes commits a size-hint change after the new window size and before the new picture. Mutter cuts the size to the old picture and keeps it. The early commit was there in 15 of 15 stuck starts and in 0 of 25 good ones.
+
+**Fix.** The extension looks for a picture of the requested size in a window that is not. It asks for a height 1 px smaller and then for the real one. Native Wayland only, both copies.
+
+**Wrong final size (MEASURED).**
+
+| Case | Before | After | Windows repaired |
+| :-- | --: | --: | --: |
+| Qt 5, 700x500 to 1100x760 | 18 of 45 | 0 of 45 | 13 |
+| Qt 6, 700x500 to 1100x760 | 14 of 45 | 0 of 45 | 11 |
+| Qt 5 and Qt 6, 700x900 to 1100x760 | 5 of 30 | 0 of 30 | 2 |
+| Qt 5 and Qt 6, saved size the same or larger | 0 of 40 | 0 of 40 | 0 |
+| `gnome-text-editor` and `eog` | 0 of 32 | 0 of 32 | 0 |
+| Chrome | 0 of 10 | 0 of 10 | 0 |
+
+A repaired window was shown a median of 30 ms after the request (at most 60 ms). Chrome, old and new code back to back: median 29.2 and 28.3 ms, 20 runs each.
+
+**Dead end.** Asking for the same size again repaired 13 of 16 windows only: Qt does not commit the same picture twice.
+
+**Checks.** Node 315 pass (25 new). `cargo fmt --check` and `cargo clippy` clean. Rust `spawn-at` / `spawn-at-core` / `xtask` / `spawn-at-verify` 529 / 64 / 148 / 639 pass, 5 ignored.
+
+**Not run.** GNOME versions other than 46 (the copy for 42 to 44 has only node tests), fractional scaling, other Qt apps, the owner's real session. **To undo:** `git revert ba060c4`.
+
 ### 6.10 Placement resize specs: set, loader rule and live results (2026-10-12)
 
 **Specs (17, category placement).** Every spec states `margin = 16` and its fixture minimum (`min_width` / `min_height` under `[subject]`, passed to the fixture as `--min-width` / `--min-height`); expectations come from the oracle (`max(requested, minimum)` per axis, anchor for that final size, far-edge containment), never from pixel values in the spec. The `[matrix]` mechanism was **not usable**: it substitutes only strings (`schema/matrix.rs:115-143`, not `expect.rect.size` or the minimum fields) and builds a cartesian product, so paired sizes such as 200x150 / 800x600 cannot be expressed. One file per case instead.
