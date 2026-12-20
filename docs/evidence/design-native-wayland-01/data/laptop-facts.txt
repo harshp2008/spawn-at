@@ -1,0 +1,40 @@
+Read on the owner's laptop on 2026-12-20 with read-only commands. No app was started.
+Ubuntu 24.04, GNOME Shell 46.0-0ubuntu6~24.04.18, mutter 46.2-1ubuntu0.24.04.18.
+
+Chrome 159.0.8154.107, already running
+  main process: no switch with "ozone" in its name; no OZONE*, GDK_BACKEND or CHROME_* variable
+  child processes: 45 with --ozone-platform=wayland
+  /opt/google/chrome/google-chrome is a Bash script
+
+Another Electron app already running: 2 child processes with --ozone-platform=wayland
+
+VS Code 1.138.0, Electron 42.10.0 (from the text strings of its program file), not running
+  /usr/share/code/bin/code is a shell script
+
+Qt 5: libqt5gui5t64 5.15.13+dfsg-1ubuntu1, qtwayland5 5.15.13-1
+  package changelog, 5.15.6+dfsg-3: "Backport upstream patch to use Wayland platform plugin on GNOME
+  Wayland sessions by default (closes: #954781)"
+  libQt5Gui.so.5.15.13 holds the text "XDG_SESSION_TYPE" but not "XDG_CURRENT_DESKTOP" and not the old
+  warning "Ignoring XDG_SESSION_TYPE=wayland on Gnome"
+  installed programs that need Qt 5 widgets: qt5-assistant, stacer, rviz2, turtlesim and other ROS tools
+
+Qt 6: libqt6gui6t64 6.4.2+dfsg-21.1build5, qt6-wayland 6.4.2-5build3
+  installed programs: assistant-qt6, designer-qt6, linguist-qt6, flameshot, qpwgraph, qsynth
+
+GTK: libgtk-3-0t64 3.24.41-4ubuntu1.3, libgtk-4-1 4.14.5+ds-0ubuntu0.10
+SDL: libsdl2-2.0-0 2.30.0+dfsg-1ubuntu3.1
+Java: the module files of OpenJDK 21 and 25 hold the name XToolkit (224 and 219 times) and the name
+  WLToolkit (the Wayland toolkit) 0 times
+
+rviz2 (ROS Jazzy): its program file holds the texts XDG_SESSION_TYPE, wayland, -platform,
+  QT_QPA_PLATFORM and xcb next to each other
+
+Krita (flatpak 5.3.5): sockets=x11; unset-environment=QT_QPA_PLATFORM
+ONLYOFFICE (snap 10.0.0): snap.yaml sets DISABLE_WAYLAND: '1'
+Firefox (snap 158.0-2): has both the wayland and the x11 connection
+
+From the earlier run x11-flash-05 (branch exp/x11-flash-05-ds):
+  time from WINDOW_CREATED to DISPATCH on Wayland, 20 runs each
+    Chrome        min 196.8  median 246.2  max 682.5 ms
+    Qt Assistant  min  21.4  median  27.5  max  37.1 ms
+  all 40: source=claim, resize outcome=reached

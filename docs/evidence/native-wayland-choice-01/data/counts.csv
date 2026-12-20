@@ -1,0 +1,16 @@
+cell,runs,wayland,x11,runs_with_a_bad_frame,size_right,place_right,closed_normally
+C-xterm,2,0,2,0,0,0,2
+C-qt5-forced-x11,2,0,2,1,2,2,2
+A-qt5,10,10,0,0,9,9,10
+A-qt6,10,10,0,0,8,8,10
+A-chrome,10,10,0,0,10,10,10
+A-editor,10,10,0,0,10,10,10
+A-eog,10,10,0,0,10,10,10
+A-code,1,1,0,not analysed,1,1,0
+A-code3,10,10,0,0,10,10,2
+B-qt5,5,0,5,4,5,5,5
+B-qt6,5,5,0,0,5,5,5
+B-chrome,5,0,5,3,5,5,5
+B-code,5,0,5,0,5,5,0
+X-ffplay,5,0,5,2,5,5,5
+X-firefox,5,5,0,0,5,5,3

@@ -23,6 +23,43 @@ This is a check of the documentation build, not a placement experiment. It stand
 
 **Scope (what this does not show).** "Last updated" says that the file changed, not that its facts were checked. The deploy to GitHub Pages was not run. To undo after a merge: `git revert b920552 8dbd957 2732609 dfd3744`.
 
+### 6.46 Design: starting apps as native Wayland windows (2026-12-20)
+
+A design, not a test: nothing was built and no app was started. It stands here and not at the end so that its pull request does not conflict with the one that adds 6.45. Design: `docs/design/native-wayland-launch.md`. Evidence: `docs/evidence/design-native-wayland-01/`. Model Claude Opus 5.5, branch `docs/design-native-wayland`, based on `main` `9aa9458`; the first commit adds the design, the last one this record.
+
+**What was found.** Earlier runs on Wayland: 0 bad of 350 (Chrome 40, Qt 5.15 40, GTK apps 270) (MEASURED). Every X11 run in those tests was forced onto X11 by the test tool; no run let the app choose (MEASURED). Chrome 159 on the owner's laptop uses Wayland without a switch (MEASURED). The installed Qt 5.15.13 has the Debian patch that chooses Wayland on GNOME (READ).
+
+**Advice.** Do not build a switch yet. First run about 80 short runs without a switch and count which apps still use X11.
+
+**Not run.** The test plan, and any check of what Qt, VS Code or Firefox choose. **Bugs found.** None. **To undo after a merge:** `git revert -m 1 <merge commit>`.
+
+### 6.47 Which apps pick Wayland by themselves (2026-12-20)
+
+Step 1 of the test plan in `docs/design/native-wayland-launch.md`. spawn-at started each app in a private GNOME Shell 46.0 without a screen, and nothing told the app whether to use Wayland or X11. Run from 11:33 to 11:53 IST. Model Claude Opus 5.5, branch `docs/design-native-wayland`, product code the same as `main` `9aa9458`. First commit `d723aea`, then `4e761e1`, last commit the one that adds this entry. Evidence: `docs/evidence/native-wayland-choice-01/`.
+
+**Results (MEASURED).**
+
+| App | Normal log-in: runs | Wayland | X11 | Runs with a bad frame | Without `XDG_SESSION_TYPE`: runs | Wayland | X11 | Runs with a bad frame |
+| :-- | --: | --: | --: | --: | --: | --: | --: | --: |
+| Qt 5 Assistant | 10 | 10 | 0 | 0 | 5 | 0 | 5 | 4 |
+| Qt 6 Assistant | 10 | 10 | 0 | 0 | 5 | 5 | 0 | 0 |
+| Chrome 159 | 10 | 10 | 0 | 0 | 5 | 0 | 5 | 3 |
+| VS Code 1.138 | 10 | 10 | 0 | 0 | 5 | 0 | 5 | 0 |
+| GNOME Text Editor | 10 | 10 | 0 | 0 | - | - | - | - |
+| eog | 10 | 10 | 0 | 0 | - | - | - | - |
+| Extra: `ffplay` (SDL 2) | 5 | 0 | 5 | 2 | - | - | - | - |
+| Extra: Firefox 158, without the snap wrapper | 5 | 5 | 0 | 0 | - | - | - | - |
+
+The plan's 80 runs are the first six rows: 60 of 60 Wayland in a normal log-in, and 5 of 20 without the variable. On top came 10 extra runs, 4 runs of known X11 windows (4 of 4 seen as X11) and 1 stopped VS Code run (Wayland). The kind of window comes from GNOME Shell itself; a watcher on the X server agreed in 95 of 95 runs.
+
+**Verdict.** Drop the feature: by the plan's rule it is abandoned when all 60 runs are Wayland. `ffplay` is the one exception.
+
+**Bugs found.** (1) Qt on Wayland can keep its old size: in 3 of 5 runs that had to grow from 700x500 to 1100x760, the window stayed 700x500 for GNOME Shell and was placed for that size. Older data shows it in 5 of 40 runs. Cause not known, not fixed. (2) VS Code did not close on request in 14 of 16 runs in the test session.
+
+**Safety.** The real GNOME Shell kept pid 6613. 0 new lines about spawn-at or a window assertion from it; 347 such lines in this boot before and after. The check that the test was cut off from the real session passed 35 of 35 times.
+
+**Not run.** Step 2, a real screen, the Firefox snap itself, an app that is already open, other GNOME versions. **To undo after a merge:** `git revert -m 1 <merge commit>`; before a merge, revert the last commit, `4e761e1` and `d723aea`.
+
 ### 6.10 Placement resize specs: set, loader rule and live results (2026-10-12)
 
 **Specs (17, category placement).** Every spec states `margin = 16` and its fixture minimum (`min_width` / `min_height` under `[subject]`, passed to the fixture as `--min-width` / `--min-height`); expectations come from the oracle (`max(requested, minimum)` per axis, anchor for that final size, far-edge containment), never from pixel values in the spec. The `[matrix]` mechanism was **not usable**: it substitutes only strings (`schema/matrix.rs:115-143`, not `expect.rect.size` or the minimum fields) and builds a cartesian product, so paired sizes such as 200x150 / 800x600 cannot be expressed. One file per case instead.
