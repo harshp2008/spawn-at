@@ -150,6 +150,11 @@ fn entry_for(file: &str) -> Option<&'static Entry> {
     MIRRORED.iter().find(|e| e.file == file)
 }
 
+/// The file of `docs/` that `project/<slug>.md` is written from. `docs_dates` reads its history.
+pub fn project_source(slug: &str) -> Option<&'static str> {
+    MIRRORED.iter().find(|e| e.slug == slug).map(|e| e.file)
+}
+
 /// Problems with the list against the `.md` file names present in `docs/`: a file that is neither
 /// mirrored nor excluded, a mirrored file that does not exist, a slug or an order used twice, a
 /// slug with a character other than `a-z`, `0-9` and `-`.
@@ -781,6 +786,15 @@ fn notes_version_key(stem: &str) -> Option<(u32, u32, u32, u32, u32)> {
 /// of a version would be dropped or kept depending on how the site builds its addresses.
 fn notes_slug(stem: &str) -> String {
     stem.replace('.', "-")
+}
+
+/// The file of `docs_dir/release-notes/` that `release-notes/<slug>.md` is written from:
+/// `0.2.0-beta.1.md` for `0-2-0-beta-1`. `docs_dates` reads its history.
+pub fn notes_source(docs_dir: &Path, slug: &str) -> Option<String> {
+    let names = md_names(&docs_dir.join("release-notes")).ok()?;
+    names
+        .into_iter()
+        .find(|name| notes_slug(name.trim_end_matches(".md")) == slug)
 }
 
 /// Link rule for a file of `docs/release-notes/`: a sibling notes file (or `index.md`) becomes

@@ -14,6 +14,8 @@ scratch/
 /docs-site/src/content/docs/project/*
 !/docs-site/src/content/docs/project/index.md
 /docs-site/src/content/docs/release-notes/
+# The dates of the pages, read from git at build time by `cargo xtask docs-dates`.
+/docs-site/src/generated/
 # Starlight build: installed packages, the built site, Astro's generated types and cache.
 /docs-site/node_modules/
 /docs-site/dist/

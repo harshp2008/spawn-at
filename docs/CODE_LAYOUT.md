@@ -11,7 +11,7 @@ What is in the repository now. The file list below is generated from the tracked
 | `.` (package `spawn-at`) | The CLI and the installer. Binary `spawn-at`. | The only default member (`default-members = ["."]` in `Cargo.toml`), so plain `cargo build` / `cargo test` cover only this package. |
 | `crates/spawn-at-core` | Pure logic with no I/O: geometry, driver trait and batch types, ready-wait state machine, settings, wait override, resize report. | Modules in `src/lib.rs`: `driver`, `geometry`, `ready_wait`, `resize_report`, `settings`, `wait_override`. |
 | `crates/spawn-at-verify` | Developer-only verification harness (binary `spawn-at-verify`, plus the `fixture` test-window binary). Never in the release tarball. | Features `fixture` and `tui`; name it with `-p spawn-at-verify --features tui,fixture`. |
-| `crates/xtask` | Repository tooling (`cargo xtask ...`): comment-only check, doc coverage, `burn-cpu`, the documentation-site commands (`docs-site`, `docs-cli-reference`, `docs-mirror`, `docs-check-src`, `docs-check-html`) and the release checks of `release.yml` (`check-release-version`, `release-notes`). | No dependencies. |
+| `crates/xtask` | Repository tooling (`cargo xtask ...`): comment-only check, doc coverage, `burn-cpu`, the documentation-site commands (`docs-site`, `docs-cli-reference`, `docs-mirror`, `docs-dates`, `docs-check-src`, `docs-check-html`) and the release checks of `release.yml` (`check-release-version`, `release-notes`). | No dependencies. |
 
 Outside the crates: `assets/gnome/{modern,legacy}/` (the GNOME Shell extensions, embedded into the binary), `tests/*.js` (Node tests for the extension), `tests/ready_wait_vectors/` (golden event scripts run by both a Rust test and a Node test), `verify/` (test specs and suite definitions read by `spawn-at-verify`), `tests/fixtures/sway/` (JSON and event lines recorded from a private headless Sway 1.9, read by the Sway unit tests and by `tests/sway_backend_cli_test.rs`), `scripts/` (`smoke-live.sh`, `sway-headless.sh` (a private headless Sway for the Sway backend tests, see [DESIGN_SWAY.md](DESIGN_SWAY.md)), `sway-live.sh` (the Sway live cases, run inside that private Sway), and thin wrappers for `cargo xtask`, among them `check-comment-only-product.sh`), `install.sh`, `.github/workflows/` (`ci.yml`, `release.yml`, `docs.yml`), `docs-site/` (the Starlight user guide: `astro.config.mjs`, `package.json` and `src/content/docs/`; see "Documentation site" below).
 
@@ -120,6 +120,7 @@ Outside the crates: `assets/gnome/{modern,legacy}/` (the GNOME Shell extensions,
 | `crates/xtask/src/doc_coverage.rs` | `check-doc-coverage`: text scan for undocumented items, merged with the compiler lint. |
 | `crates/xtask/src/docs_check.rs` | `docs-check-src`: checks the markdown of the site (`docs-site/src/content/docs`) and the Starlight config before the site is built. |
 | `crates/xtask/src/docs_cli.rs` | `docs-cli-reference`: writes one Starlight page per `spawn-at` command from the built binary's own `--help` output, and fails if a command that `--help` lists has no page. |
+| `crates/xtask/src/docs_dates.rs` | `docs-dates`: writes the dates that every documentation page shows, read from git. |
 | `crates/xtask/src/docs_html.rs` | `docs-check-html`: checks the assembled site (Astro output plus `api/`) without any network access. |
 | `crates/xtask/src/docs_images.rs` | The image rules of `docs-check-src`: a reference needs an existing file in `docs-site/public/img/`, alt text and no address on another site; reports the size of the folder and the placeholders. |
 | `crates/xtask/src/docs_site.rs` | `docs-site`: builds the whole documentation site the way CI does, and checks it. |
@@ -332,6 +333,7 @@ Node.js and npm must be installed (the major version CI uses is in `docs-site/.n
 ```bash
 cargo xtask docs-site                      # everything below, in CI order; site in target/docs-site/site/
 cargo xtask docs-cli-reference --bin target/debug/spawn-at   # only the generated reference (needs the built binary)
+cargo xtask docs-dates                     # the Created and Last updated dates, from git (needs the generated pages)
 cargo xtask docs-check-src                 # markdown and astro.config.mjs: front matter, sidebar, Sources, forbidden text
 (cd docs-site && npm ci --ignore-scripts && npm run build)   # the Starlight site alone, into docs-site/dist/
 RUSTDOCFLAGS="-D warnings -A rustdoc::invalid_html_tags" cargo doc --no-deps --workspace --exclude xtask --locked
@@ -343,7 +345,8 @@ cargo xtask docs-check-html target/docs-site/site --generated-dir api/   # links
 `(<INDEX>, ...)` in `src/cli/args.rs`, which clap prints and rustdoc reads as an unclosed HTML tag;
 fixing it would change `--help`. Every other rustdoc warning fails the build.
 
-`.github/workflows/docs.yml` runs the same command on every pull request and, on a push to `main`,
+`.github/workflows/docs.yml` runs the same command with `--require-full-history` (a shallow checkout
+would leave the pages without dates, so it fails) on every pull request and, on a push to `main`,
 deploys to GitHub Pages once the owner has enabled Pages with the "GitHub Actions" source. It makes
 no third-party request: no external fonts, scripts or analytics, and Astro's telemetry is off
 (`ASTRO_TELEMETRY_DISABLED=1` in the workflow, the npm scripts and the xtask command).

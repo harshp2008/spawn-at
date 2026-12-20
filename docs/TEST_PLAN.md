@@ -69,17 +69,18 @@ the policy check.
 
 | Module (`src/main.rs`) | Tests |
 | :-- | --: |
+| `docs_mirror` | 34 |
 | `docs_check` | 33 |
-| `docs_mirror` | 29 |
 | `docs_cli` | 17 |
-| `release` | 13 |
+| `release` | 17 |
 | `docs_warn` | 12 |
 | `docs_html` | 11 |
+| `docs_dates` | 7 |
 | `burn_cpu` | 6 |
 | `docs_images` | 4 |
 | `docs_site` | 3 |
 | `compiler_docs` | 2 |
-| Unit tests | 130 |
+| Unit tests | 146 |
 | `tests/burn_cpu_test.rs` (runs the built binary) | 2 |
 
 `spawn-at-verify`, by binary and feature set (a dash means the binary is not built with that set):
