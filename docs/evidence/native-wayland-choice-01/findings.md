@@ -73,6 +73,8 @@ it opened at 700x500 and spawn-at asked for 1100x760, 3 of 5 runs went wrong (Qt
   2 of 10 and 2 of 10, `x11-flash-03` 1 of 10, `x11-flash-05` 0 of 10. Nobody had written it down as a bug.
 - The bad-frame count does not see it, because that count compares each frame with the final one.
 - The cause is not known.
+- Added 2026-12-21: a later run the same day found the cause and has a fix, in pull request #104
+  (`qt-wayland-size-01`). This page says what was known when it was written.
 
 **2. VS Code does not close in the test session.** In 14 of 16 runs two close requests were not enough.
 In the 13 of them that the tool handled, it ended VS Code by its own process number. Run 03 saw the same.
