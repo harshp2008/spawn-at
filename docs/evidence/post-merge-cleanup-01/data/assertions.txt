@@ -1,0 +1,48 @@
+"meta_window_set_stack_position_no_sync: assertion 'window->stack_position >= 0' failed"
+GNOME Shell journal, read with journalctl on 2026-12-20. The line names no app and no window.
+
+The 26 of the session that started on 2026-12-18 at 15:27:46 IST, with journal lines within about 1 s:
+15:42:48 15:43:20 15:43:52 15:44:30 15:45:14   no app named
+15:59:00                                       a program was started 0.1 s later, not named
+16:51:11                                       a USB hub was dropping out, no app named
+16:51:17 16:51:23 16:51:45 16:51:57            Flameshot (screenshot tool) was started 0.2 to 0.4 s before
+20:13:21 20:13:56 20:14:23 20:15:02 20:15:30   a program was started about 0.1 s later, not named
+21:08:23 21:09:08 21:09:52 21:10:37 21:11:21   no app named; one every 34 to 45 s
+21:12:06 21:12:50 21:13:26 21:14:07 21:14:41   the same
+
+Per day, all 32 days the journal covers (2,816 lines, all with the same text):
+2026-11-17	26
+2026-11-18	27
+2026-11-19	11
+2026-11-20	18
+2026-11-21	42
+2026-11-22	6
+2026-11-23	20
+2026-11-24	21
+2026-11-25	7
+2026-11-26	5
+2026-11-27	8
+2026-11-28	25
+2026-11-29	24
+2026-11-30	25
+2026-12-01	13
+2026-12-02	14
+2026-12-03	9
+2026-12-04	1936
+2026-12-05	258
+2026-12-06	20
+2026-12-07	15
+2026-12-08	55
+2026-12-09	13
+2026-12-10	13
+2026-12-11	26
+2026-12-12	1
+2026-12-13	43
+2026-12-14	58
+2026-12-15	1
+2026-12-16	9
+2026-12-17	14
+2026-12-18	53
+
+Of the 53 on 2026-12-18, 27 are from the session before the 15:27 log-in.
+Busiest hour on 2026-12-04: 16:00 to 17:00, 904 lines.
