@@ -23,6 +23,16 @@ This is a check of the documentation build, not a placement experiment. It stand
 
 **Scope (what this does not show).** "Last updated" says that the file changed, not that its facts were checked. The deploy to GitHub Pages was not run. To undo after a merge: `git revert b920552 8dbd957 2732609 dfd3744`.
 
+### 6.46 Design: starting apps as native Wayland windows (2026-12-20)
+
+A design, not a test: nothing was built and no app was started. It stands here and not at the end so that its pull request does not conflict with the one that adds 6.45. Design: `docs/design/native-wayland-launch.md`. Evidence: `docs/evidence/design-native-wayland-01/`. Model Claude Opus 5.5, branch `docs/design-native-wayland`, based on `main` `9aa9458`; the first commit adds the design, the last one this record.
+
+**What was found.** Earlier runs on Wayland: 0 bad of 350 (Chrome 40, Qt 5.15 40, GTK apps 270) (MEASURED). Every X11 run in those tests was forced onto X11 by the test tool; no run let the app choose (MEASURED). Chrome 159 on the owner's laptop uses Wayland without a switch (MEASURED). The installed Qt 5.15.13 has the Debian patch that chooses Wayland on GNOME (READ).
+
+**Advice.** Do not build a switch yet. First run about 80 short runs without a switch and count which apps still use X11.
+
+**Not run.** The test plan, and any check of what Qt, VS Code or Firefox choose. **Bugs found.** None. **To undo after a merge:** `git revert -m 1 <merge commit>`.
+
 ### 6.10 Placement resize specs: set, loader rule and live results (2026-10-12)
 
 **Specs (17, category placement).** Every spec states `margin = 16` and its fixture minimum (`min_width` / `min_height` under `[subject]`, passed to the fixture as `--min-width` / `--min-height`); expectations come from the oracle (`max(requested, minimum)` per axis, anchor for that final size, far-edge containment), never from pixel values in the spec. The `[matrix]` mechanism was **not usable**: it substitutes only strings (`schema/matrix.rs:115-143`, not `expect.rect.size` or the minimum fields) and builds a cartesian product, so paired sizes such as 200x150 / 800x600 cannot be expressed. One file per case instead.
