@@ -94,6 +94,11 @@ started again on 2026-12-18 at 15:27 IST with the fixed file in place (MEASURED,
 laptop restarted on 2026-12-17 at 11:12 IST, so it has no samples of the fixed extension. There is
 still no before-and-after figure.
 
+**Correction (2026-12-20, later the same day).** The restart was at 11:15 IST. 11:12 was the time of the
+last sample. The memory log has not been started again, so nothing is measuring the fixed extension now.
+Each sample also asks GNOME Shell for its list of windows, and the check was only allowed to start a log
+that leaves the Shell alone (MEASURED, `docs/evidence/post-merge-cleanup-01/data/logger.txt`).
+
 **Added (2026-12-20).** The Top Bar Organizer error was logged 10,978 times in the session that reached
 2.1 GB, and 0 times in the 3 sessions after it (MEASURED, same file). Both suspects went away at about
 the same time, so a calmer laptop now does not show which one was the cause.
