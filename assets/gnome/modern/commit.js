@@ -7,6 +7,7 @@
  * - waitForFrames: waits for compositor stage updates before uncloaking.
  * - waitForReady: the ready-wait machine (ready_wait.js) for native Wayland windows.
  * - waitForTexture: the texture gate for X11 and XWayland windows, run after waitForCommit.
+ * - waitForX11Settle: a fixed timer after the texture gate, off unless `x11_settle_ms` is sent.
  */
 
 import { ReadyWait, mergePolicy } from './ready_wait.js';
@@ -25,6 +26,13 @@ export const X11_GATE_CAP_MS = 250;
 // The gate looks at the texture this often. No compositor signal says "a new buffer was attached"
 // while the window is cloaked, so the size is polled; a mean of 2 ms is added to a match.
 const X11_GATE_POLL_MS = 4;
+
+// The fixed extra wait after the gate (waitForX11Settle), used when WaitForCommit has no
+// `x11_settle_ms` field (`wait.x11_settle_ms`). A texture of the right size does not mean the app
+// has drawn into it: XWayland commits the new, empty buffer before the app's picture arrives. It is
+// 0 (off) because 60 ms gave more wrong final sizes than no wait for gnome-calculator (10 of 40
+// against 6 of 40, docs/evidence/x11-blank-frame-02).
+export const X11_SETTLE_MS = 0;
 
 /**
  * The `reason=` text of the READY_WAIT_RESOLVED line: why the machine stopped.
@@ -249,6 +257,27 @@ export class CommitLatch {
                 capTimer = 0;
                 const seen = look();
                 finish(seen.matched ? 'texture-matched' : 'cap', seen);
+            });
+        });
+    }
+
+    /**
+     * Keeps an X11 client window hidden for `ms` more after the texture gate. It looks at nothing:
+     * it only gives the app time to draw its first picture at the new size.
+     *
+     * @param {object} window - Meta.Window of an X11 or XWayland client
+     * @param {number} ms - the wait; 0 or less returns at once and logs nothing
+     * @returns {Promise<void>}
+     */
+    waitForX11Settle(window, ms) {
+        if (!(ms > 0))
+            return Promise.resolve();
+        return new Promise(resolve => {
+            const helper = this._helper;
+            const startedAt = helper.nowMs();
+            helper.addTimer(ms, () => {
+                helper.logTime('X11_SETTLE', `ms=${ms} waited_ms=${(helper.nowMs() - startedAt).toFixed(1)}`, window);
+                resolve();
             });
         });
     }

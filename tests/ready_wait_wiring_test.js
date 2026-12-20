@@ -872,6 +872,63 @@ test('texture gate: native Wayland with strategy legacy (no size request, or for
     }
 });
 
+// ---------------------------------------------------------------------------------------------
+// 6. The fixed X11 wait after the gate (CommitLatch.waitForX11Settle, `x11_settle_ms`). Off by
+//    default (X11_SETTLE_MS is 0); only gated windows wait, so native Wayland and legacy never do.
+// ---------------------------------------------------------------------------------------------
+
+const settleLines = r => r.logs.filter(e => e.tag === 'X11_SETTLE').map(e => e.extra);
+
+test('x11 settle: with no field nothing waits and nothing is logged (the default is 0)', async () => {
+    const r = await runBatch({ kind: 'x11' });
+    assert.deepEqual(settleLines(r), []);
+    assert.equal(r.elapsed, REST_OF_BATCH_MS);
+});
+
+test('x11 settle: 60 holds a gated X11 window 60 ms after the gate, then places it', async () => {
+    const r = await runBatch({ kind: 'x11' }, undefined, withWait({ x11_settle_ms: 60 }));
+    assert.deepEqual(settleLines(r), ['ms=60 waited_ms=60.0']);
+    assert.equal(r.elapsed, 60 + REST_OF_BATCH_MS);
+    assert.equal(r.line('READY_WAIT_OVERRIDE'), 'strategy=none cap_ms=none x11_settle_ms=60 unused=none ignored=none');
+    assert.deepEqual(r.names, ['SpawnClaimed']);
+    assert.deepEqual(rect(r.frame), [1104, 464, 800, 600]);
+});
+
+test('x11 settle: the wait starts when the gate ends, so it adds to a 70 ms texture wait', async () => {
+    const stale = (sim, _w, actor) => { actor.setTexture(...STALE); sim.at(70, () => actor.setTexture(800, 600)); };
+    const r = await runBatch({ kind: 'x11' }, stale, withWait({ x11_settle_ms: 60 }));
+    assert.ok(r.elapsed >= 130 + REST_OF_BATCH_MS && r.elapsed <= 134 + REST_OF_BATCH_MS, `batch took ${r.elapsed} ms`);
+});
+
+test('x11 settle: 0 sent explicitly is off', async () => {
+    const r = await runBatch({ kind: 'x11' }, undefined, withWait({ x11_settle_ms: 0 }));
+    assert.deepEqual(settleLines(r), []);
+    assert.equal(r.elapsed, REST_OF_BATCH_MS);
+});
+
+test('x11 settle: native Wayland never waits, and the override line says the field was unused', async () => {
+    const r = await runBatch({}, (sim, w) => sim.at(20, () => w.respond(800, 600)), withWait({ x11_settle_ms: 60 }));
+    assert.deepEqual(settleLines(r), []);
+    assert.match(r.line('READY_WAIT_RESOLVED'), /outcome=reached elapsed_ms=20\.0 /);
+    assert.equal(r.line('READY_WAIT_OVERRIDE'), 'strategy=none cap_ms=none x11_settle_ms=60 unused=x11_settle_ms(no-texture-gate) ignored=none');
+});
+
+test('x11 settle: strategy legacy turns it off along with the gate', async () => {
+    const r = await runBatch({ kind: 'x11' }, undefined, withWait({ strategy: 'legacy', x11_settle_ms: 60 }));
+    assert.deepEqual(settleLines(r), []);
+    assert.equal(r.elapsed, REST_OF_BATCH_MS);
+});
+
+test('x11 settle: values outside 0..500 or not whole numbers are ignored and named, the spawn waits 0', async () => {
+    for (const bad of [501, -1, 1.5, '60', null]) {
+        const r = await runBatch({ kind: 'x11' }, undefined, withWait({ x11_settle_ms: bad }));
+        assert.deepEqual(settleLines(r), [], String(bad));
+        assert.match(r.line('READY_WAIT_OVERRIDE'), new RegExp(`ignored=x11_settle_ms=${JSON.stringify(bad).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`), String(bad));
+    }
+    const r = await runBatch({ kind: 'x11' }, undefined, withWait({ x11_settle_ms: 500 }));
+    assert.deepEqual(settleLines(r), ['ms=500 waited_ms=500.0']);
+});
+
 test('texture gate: disabling the extension mid-wait does not run the rest of the batch', async () => {
     const rig = makeRig();
     const window = createWindow({ kind: 'x11' });

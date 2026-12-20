@@ -1137,6 +1137,31 @@ mod tests {
         );
     }
 
+    /// `x11_settle_ms` from the file is sent as written, 0 included (an explicit value, like an
+    /// explicit `cap_ms = 250`); a file without it sends no field.
+    #[tokio::test]
+    async fn test_x11_settle_from_the_file_is_sent_as_written() {
+        for (n, want) in [
+            (
+                60,
+                r#"{"WaitForCommit":{"timeout_ms":300,"x11_settle_ms":60}}"#,
+            ),
+            (
+                0,
+                r#"{"WaitForCommit":{"timeout_ms":300,"x11_settle_ms":0}}"#,
+            ),
+        ] {
+            let file = format!("[wait]\nx11_settle_ms = {n}\n");
+            let (b, warnings) = arm_with_wait_flags_and_config(None, None, from_file(&file)).await;
+            assert!(warnings.is_empty(), "{warnings:?}");
+            assert!(
+                instruction_bytes(&b).contains(want),
+                "{}",
+                instruction_bytes(&b)
+            );
+        }
+    }
+
     /// A malformed file or a bad value never fails the spawn: the warnings are printed, the rest
     /// of the file still applies, and a bad flag falls back to the file value.
     #[tokio::test]
