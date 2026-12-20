@@ -1,0 +1,220 @@
+--- tools-orig/src/run.rs
++++ rig/docs/evidence/x11-flash-03/tools/src/run.rs
+@@ -332,6 +332,61 @@
+             small: (700, 500),
+             large: (1000, 700),
+         },
++        // NATIVE-WAYLAND-CHOICE-01: two apps that only run with --plain (no backend switch).
++        App {
++            id: "qt6-assistant",
++            toolkit: "Qt 6.4 Widgets",
++            class_x11: "assistant",
++            class_wl: "assistant",
++            argv: &["/usr/lib/qt6/bin/assistant"],
++            env_x11: &[],
++            env_wl: &[],
++            wayland: true,
++            profile: false,
++            kill_ok: true,
++            settle_ms: 3000,
++            small: (700, 500),
++            large: (1100, 760),
++        },
++        App {
++            // The snap's Firefox binary started directly, outside the snap sandbox: inside it the
++            // private socket under /tmp is out of reach and ~/snap would be written.
++            id: "firefox-direct",
++            toolkit: "Gecko (snap binary, run directly)",
++            class_x11: "firefox",
++            class_wl: "firefox",
++            argv: &[
++                "/snap/firefox/current/usr/lib/firefox/firefox",
++                "--no-remote",
++                "--new-instance",
++                "--profile",
++                "{PROFILE}",
++                "about:blank",
++            ],
++            env_x11: &[],
++            env_wl: &[],
++            wayland: true,
++            profile: true,
++            kill_ok: true,
++            settle_ms: 4500,
++            small: (700, 500),
++            large: (1100, 760),
++        },
++        App {
++            id: "ffplay",
++            toolkit: "SDL 2",
++            class_x11: "ffplay",
++            class_wl: "ffplay",
++            argv: &["ffplay", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc=size=640x360:rate=30"],
++            env_x11: &[],
++            env_wl: &[],
++            wayland: true,
++            profile: false,
++            kill_ok: true,
++            settle_ms: 3000,
++            small: (700, 500),
++            large: (1100, 760),
++        },
+         // X11-FLASH-03: more toolkits for RUNBOOK-03b. Class names are the first guess and are
+         // checked by the runbook's smoke step (`status=ok` and a window id for 1 run each).
+         App {
+@@ -459,6 +514,8 @@
+     sizes: Option<((u32, u32), (u32, u32))>,
+     max_runs: Option<usize>,
+     ack_restart: bool,
++    /// No backend switch at all: the app picks Wayland or X11 itself (NATIVE-WAYLAND-CHOICE-01).
++    plain: bool,
+     shell_log: Option<PathBuf>,
+     shell_pid_file: Option<PathBuf>,
+ }
+@@ -480,12 +537,18 @@
+         sizes: None,
+         max_runs: None,
+         ack_restart: false,
++        plain: false,
+         shell_log: None,
+         shell_pid_file: None,
+     };
+     let mut i = 0;
+     while i < args.len() {
+         let flag = args[i].as_str();
++        if flag == "--plain" {
++            o.plain = true;
++            i += 1;
++            continue;
++        }
+         if flag == "--probe" || flag == "--ack-restart" {
+             if flag == "--probe" {
+                 o.probe = true;
+@@ -885,7 +948,8 @@
+         plan.truncate(m);
+     }
+     let done = done_keys(&progress_path);
+-    let key_of = |n: usize, p: &Planned| format!("{}:{}:{}:{}", n, app.id, if p.wayland { "wayland" } else { "x11" }, p.size_case);
++    let mode_of = |p: &Planned| if o.plain { "plain" } else if p.wayland { "wayland" } else { "x11" };
++    let key_of = |n: usize, p: &Planned| format!("{}:{}:{}:{}", n, app.id, mode_of(p), p.size_case);
+     let todo = plan.iter().enumerate().filter(|(n, p)| !done.contains(&key_of(*n, p))).count();
+ 
+     let resumed = !done.is_empty() || o.out.join("meta.json").exists();
+@@ -1025,6 +1089,9 @@
+         let argv: Vec<String> = app
+             .argv
+             .iter()
++            // --plain: leave out `--ozone-platform={OZONE}`, so nothing names a backend.
++            // `--disable-gpu` (VS Code entry only) is left out too: a person does not type it.
++            .filter(|a| !(o.plain && (a.contains("{OZONE}") || **a == "--disable-gpu")))
+             .map(|a| {
+                 a.replace("{OZONE}", ozone)
+                     .replace("{PROFILE}", &profile.as_ref().map(|d| d.display().to_string()).unwrap_or_default())
+@@ -1032,7 +1099,9 @@
+                     .replace("{CHROME_PROFILE}", &std::env::var("XFLASH_CHROME_PROFILE").unwrap_or_default())
+             })
+             .collect();
+-        let class = if p.wayland { app.class_wl } else { app.class_x11 };
++        // --plain: the extension matches part of a name and ignores case, so the Wayland name of
++        // these apps also matches their X11 class.
++        let class = if (p.wayland || o.plain) && !app.class_wl.is_empty() { app.class_wl } else { app.class_x11 };
+         let out_f = o.out.join("tmp_stdout.txt");
+         let err_f = o.out.join("tmp_stderr.txt");
+         let sf = File::create(&out_f).map_err(|e| e.to_string())?;
+@@ -1044,9 +1113,17 @@
+         }
+         cmd.args(["--no-focus", "--anchor", "bottom-right", "--size", &size.0.to_string(), &size.1.to_string(), "-m", "24", "--json", "--"]);
+         cmd.args(&argv);
+-        for (k, v) in if p.wayland { app.env_wl } else { app.env_x11 } {
++        for (k, v) in if p.wayland || o.plain { app.env_wl } else { app.env_x11 } {
++            // --plain: only the settings backend of the sandbox may pass, never a display switch.
++            if o.plain && *k != "GSETTINGS_BACKEND" {
++                continue;
++            }
+             cmd.env(k, v);
+         }
++        // Part B of the plan: spawn-at, and so the app, is started without the session type.
++        if std::env::var("XFLASH_NO_SESSION_TYPE").is_ok() {
++            cmd.env_remove("XDG_SESSION_TYPE");
++        }
+         cmd.stdin(Stdio::null()).stdout(sf).stderr(ef);
+         let load = read_loadavg();
+         let log_before: u64 = o.shell_log.as_ref().and_then(|p| fs::metadata(p).ok()).map(|m| m.len()).unwrap_or(0);
+@@ -1101,9 +1178,22 @@
+                         .find_map(|e| e.strip_prefix(&format!("{}=", k)).map(|v| js(v)))
+                         .unwrap_or_else(|| "null".into())
+                 };
+-                format!("{{\"DESKTOP_STARTUP_ID\":{},\"XDG_ACTIVATION_TOKEN\":{}}}", get("DESKTOP_STARTUP_ID"), get("XDG_ACTIVATION_TOKEN"))
++                let names = [
++                    "DESKTOP_STARTUP_ID", "XDG_ACTIVATION_TOKEN", "XDG_SESSION_TYPE", "XDG_CURRENT_DESKTOP", "WAYLAND_DISPLAY", "DISPLAY",
++                    "QT_QPA_PLATFORM", "GDK_BACKEND", "MOZ_ENABLE_WAYLAND", "SDL_VIDEODRIVER", "ELECTRON_OZONE_PLATFORM_HINT", "PSH_SB",
++                ];
++                let all: Vec<String> = names.iter().map(|k| format!("{}:{}", js(k), get(k))).collect();
++                format!("{{{}}}", all.join(","))
+             })
+             .unwrap_or_else(|| "null".into());
++        // Second, independent witness of the window kind: the X11 clients of the PRIVATE X display
++        // while the window is open (DISPLAY comes from `psh`, which refuses the live one).
++        let xclients = sh_out("xlsclients", &[]).lines().map(|l| l.trim().to_string()).collect::<Vec<_>>().join("; ");
++        // The display sockets in use cannot be read from /proc reliably; the arguments can.
++        let app_args = wpid
++            .and_then(|p| fs::read(format!("/proc/{}/cmdline", p)).ok())
++            .map(|raw| raw.split(|b| *b == 0 || *b == b' ').filter_map(|a| std::str::from_utf8(a).ok()).filter(|a| a.contains("ozone") || a.contains("platform")).collect::<Vec<_>>().join(" "))
++            .unwrap_or_default();
+ 
+         // ---- graceful close; a signal only to a pid whose window is already gone ----
+         let mut closed = false;
+@@ -1124,6 +1214,29 @@
+                 }
+                 let _ = attempt;
+             }
++            // VS Code ignores the close request in this rig (run 03 saw the same). In --plain mode
++            // end it by pid, and only if its command line names THIS run's own profile directory.
++            if let (false, true, Some(pid), Some(d)) = (closed, o.plain && app.id == "code", wpid, &profile) {
++                let cl = fs::read(format!("/proc/{}/cmdline", pid)).unwrap_or_default();
++                if String::from_utf8_lossy(&cl).contains(&format!("{}/ext", d.display())) {
++                    signal(pid, libc::SIGTERM);
++                    killed.push_str("TERM-window-open ");
++                    let t0 = Instant::now();
++                    let mut hard = false;
++                    while t0.elapsed() < Duration::from_secs(15) {
++                        if !hard && t0.elapsed() > Duration::from_secs(3) && pid_alive(pid) {
++                            signal(pid, libc::SIGKILL);
++                            killed.push_str("KILL-window-open ");
++                            hard = true;
++                        }
++                        if window_entry(&windows_json(), w).is_none() {
++                            closed = true;
++                            break;
++                        }
++                        std::thread::sleep(Duration::from_millis(200));
++                    }
++                }
++            }
+             if closed {
+                 let user_pid = wpid.map(|p| pre_pids.contains(&p)).unwrap_or(true);
+                 if let (Some(pid), true) = (wpid, app.kill_ok && !user_pid) {
+@@ -1180,12 +1293,12 @@
+         };
+         let status = if wid.is_none() { "no_window" } else if !closed { "not_closed" } else if timed_out { "timed_out" } else { "ok" };
+         let rec = format!(
+-            "{{\"run\":{},\"key\":{},\"app\":{},\"toolkit\":{},\"mode\":{},\"size_case\":{},\"cond\":{},\"req_w\":{},\"req_h\":{},\"window_id\":{},\"win_pid\":{},\"exit\":{},\"timed_out\":{},\"t_start\":{},\"t_return\":{},\"t_settled\":{},\"t_end\":{},\"loadavg\":{},\"closed\":{},\"focused_at_close\":{},\"killed\":{},\"app_env\":{},\"shell_warn\":{},\"final\":{},\"spawn_json\":{},\"stderr\":{}}}\n",
++            "{{\"run\":{},\"key\":{},\"app\":{},\"toolkit\":{},\"mode\":{},\"size_case\":{},\"cond\":{},\"req_w\":{},\"req_h\":{},\"window_id\":{},\"win_pid\":{},\"exit\":{},\"timed_out\":{},\"t_start\":{},\"t_return\":{},\"t_settled\":{},\"t_end\":{},\"loadavg\":{},\"closed\":{},\"focused_at_close\":{},\"killed\":{},\"app_env\":{},\"xclients\":{},\"app_backend_args\":{},\"shell_warn\":{},\"final\":{},\"spawn_json\":{},\"stderr\":{}}}\n",
+             n,
+             js(&key),
+             js(app.id),
+             js(app.toolkit),
+-            js(if p.wayland { "wayland" } else { "x11" }),
++            js(mode_of(p)),
+             js(p.size_case),
+             js(&o.cond),
+             size.0,
+@@ -1203,6 +1316,8 @@
+             focused_at_close,
+             js(&killed),
+             app_env,
++            js(&xclients),
++            js(&app_args),
+             shell_warn,
+             entry
+                 .as_deref()

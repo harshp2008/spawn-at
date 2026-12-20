@@ -1,0 +1,404 @@
+== before the rig starts 2026-12-20 11:33:31 IST
+live gnome-shell: pid 6613, started Fri Dec 18 15:27:46 2026
+live journal since 2026-12-20 11:33:31: 0 lines naming spawn-at or a window assertion
+isolation: OK
+== rig started 2026-12-20 11:33:36 IST
+live gnome-shell: pid 6613, started Fri Dec 18 15:27:46 2026
+live journal since 2026-12-20 11:33:31: 0 lines naming spawn-at or a window assertion
+rig  XDG_SESSION_TYPE=wayland
+rig  DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/xflash-priv.QO9tHp/run/bus
+rig  WAYLAND_DISPLAY=xflash-wl
+rig  XDG_RUNTIME_DIR=/tmp/xflash-priv.QO9tHp/run
+rig  DISPLAY=:2
+rig  XDG_CURRENT_DESKTOP=ubuntu:GNOME
+live DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DISPLAY=:0
+rig gnome-shell: pid 1444785 (gnome-shell)
+isolation: OK
+== before C-xterm 2026-12-20 11:33:44 IST
+live gnome-shell: pid 6613, started Fri Dec 18 15:27:46 2026
+live journal since 2026-12-20 11:33:31: 0 lines naming spawn-at or a window assertion
+rig  XDG_SESSION_TYPE=wayland
+rig  DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/xflash-priv.QO9tHp/run/bus
+rig  WAYLAND_DISPLAY=xflash-wl
+rig  XDG_RUNTIME_DIR=/tmp/xflash-priv.QO9tHp/run
+rig  DISPLAY=:2
+rig  XDG_CURRENT_DESKTOP=ubuntu:GNOME
+live DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DISPLAY=:0
+rig gnome-shell: pid 1444785 (gnome-shell)
+isolation: OK
+== after C-xterm 2026-12-20 11:34:06 IST
+live gnome-shell: pid 6613, started Fri Dec 18 15:27:46 2026
+live journal since 2026-12-20 11:33:31: 0 lines naming spawn-at or a window assertion
+rig  XDG_SESSION_TYPE=wayland
+rig  DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/xflash-priv.QO9tHp/run/bus
+rig  WAYLAND_DISPLAY=xflash-wl
+rig  XDG_RUNTIME_DIR=/tmp/xflash-priv.QO9tHp/run
+rig  DISPLAY=:2
+rig  XDG_CURRENT_DESKTOP=ubuntu:GNOME
+live DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DISPLAY=:0
+rig gnome-shell: pid 1444785 (gnome-shell)
+isolation: OK
+== before C-qt5-forced-x11 2026-12-20 11:34:06 IST
+live gnome-shell: pid 6613, started Fri Dec 18 15:27:46 2026
+live journal since 2026-12-20 11:33:31: 0 lines naming spawn-at or a window assertion
+rig  XDG_SESSION_TYPE=wayland
+rig  DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/xflash-priv.QO9tHp/run/bus
+rig  WAYLAND_DISPLAY=xflash-wl
+rig  XDG_RUNTIME_DIR=/tmp/xflash-priv.QO9tHp/run
+rig  DISPLAY=:2
+rig  XDG_CURRENT_DESKTOP=ubuntu:GNOME
+live DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DISPLAY=:0
+rig gnome-shell: pid 1444785 (gnome-shell)
+isolation: OK
+== after C-qt5-forced-x11 2026-12-20 11:34:29 IST
+live gnome-shell: pid 6613, started Fri Dec 18 15:27:46 2026
+live journal since 2026-12-20 11:33:31: 0 lines naming spawn-at or a window assertion
+rig  XDG_SESSION_TYPE=wayland
+rig  DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/xflash-priv.QO9tHp/run/bus
+rig  WAYLAND_DISPLAY=xflash-wl
+rig  XDG_RUNTIME_DIR=/tmp/xflash-priv.QO9tHp/run
+rig  DISPLAY=:2
+rig  XDG_CURRENT_DESKTOP=ubuntu:GNOME
+live DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DISPLAY=:0
+rig gnome-shell: pid 1444785 (gnome-shell)
+isolation: OK
+== before A-qt5 2026-12-20 11:34:29 IST
+live gnome-shell: pid 6613, started Fri Dec 18 15:27:46 2026
+live journal since 2026-12-20 11:33:31: 0 lines naming spawn-at or a window assertion
+rig  XDG_SESSION_TYPE=wayland
+rig  DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/xflash-priv.QO9tHp/run/bus
+rig  WAYLAND_DISPLAY=xflash-wl
+rig  XDG_RUNTIME_DIR=/tmp/xflash-priv.QO9tHp/run
+rig  DISPLAY=:2
+rig  XDG_CURRENT_DESKTOP=ubuntu:GNOME
+live DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DISPLAY=:0
+rig gnome-shell: pid 1444785 (gnome-shell)
+isolation: OK
+== after A-qt5 2026-12-20 11:35:42 IST
+live gnome-shell: pid 6613, started Fri Dec 18 15:27:46 2026
+live journal since 2026-12-20 11:33:31: 0 lines naming spawn-at or a window assertion
+rig  XDG_SESSION_TYPE=wayland
+rig  DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/xflash-priv.QO9tHp/run/bus
+rig  WAYLAND_DISPLAY=xflash-wl
+rig  XDG_RUNTIME_DIR=/tmp/xflash-priv.QO9tHp/run
+rig  DISPLAY=:2
+rig  XDG_CURRENT_DESKTOP=ubuntu:GNOME
+live DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DISPLAY=:0
+rig gnome-shell: pid 1444785 (gnome-shell)
+isolation: OK
+== before A-qt6 2026-12-20 11:35:56 IST
+live gnome-shell: pid 6613, started Fri Dec 18 15:27:46 2026
+live journal since 2026-12-20 11:33:31: 0 lines naming spawn-at or a window assertion
+rig  XDG_SESSION_TYPE=wayland
+rig  DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/xflash-priv.QO9tHp/run/bus
+rig  WAYLAND_DISPLAY=xflash-wl
+rig  XDG_RUNTIME_DIR=/tmp/xflash-priv.QO9tHp/run
+rig  DISPLAY=:2
+rig  XDG_CURRENT_DESKTOP=ubuntu:GNOME
+live DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DISPLAY=:0
+rig gnome-shell: pid 1444785 (gnome-shell)
+isolation: OK
+== after A-qt6 2026-12-20 11:37:10 IST
+live gnome-shell: pid 6613, started Fri Dec 18 15:27:46 2026
+live journal since 2026-12-20 11:33:31: 0 lines naming spawn-at or a window assertion
+rig  XDG_SESSION_TYPE=wayland
+rig  DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/xflash-priv.QO9tHp/run/bus
+rig  WAYLAND_DISPLAY=xflash-wl
+rig  XDG_RUNTIME_DIR=/tmp/xflash-priv.QO9tHp/run
+rig  DISPLAY=:2
+rig  XDG_CURRENT_DESKTOP=ubuntu:GNOME
+live DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DISPLAY=:0
+rig gnome-shell: pid 1444785 (gnome-shell)
+isolation: OK
+== before A-chrome 2026-12-20 11:37:10 IST
+live gnome-shell: pid 6613, started Fri Dec 18 15:27:46 2026
+live journal since 2026-12-20 11:33:31: 0 lines naming spawn-at or a window assertion
+rig  XDG_SESSION_TYPE=wayland
+rig  DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/xflash-priv.QO9tHp/run/bus
+rig  WAYLAND_DISPLAY=xflash-wl
+rig  XDG_RUNTIME_DIR=/tmp/xflash-priv.QO9tHp/run
+rig  DISPLAY=:2
+rig  XDG_CURRENT_DESKTOP=ubuntu:GNOME
+live DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DISPLAY=:0
+rig gnome-shell: pid 1444785 (gnome-shell)
+isolation: OK
+== after A-chrome 2026-12-20 11:38:41 IST
+live gnome-shell: pid 6613, started Fri Dec 18 15:27:46 2026
+live journal since 2026-12-20 11:33:31: 0 lines naming spawn-at or a window assertion
+rig  XDG_SESSION_TYPE=wayland
+rig  DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/xflash-priv.QO9tHp/run/bus
+rig  WAYLAND_DISPLAY=xflash-wl
+rig  XDG_RUNTIME_DIR=/tmp/xflash-priv.QO9tHp/run
+rig  DISPLAY=:2
+rig  XDG_CURRENT_DESKTOP=ubuntu:GNOME
+live DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DISPLAY=:0
+rig gnome-shell: pid 1444785 (gnome-shell)
+isolation: OK
+== before A-editor 2026-12-20 11:38:47 IST
+live gnome-shell: pid 6613, started Fri Dec 18 15:27:46 2026
+live journal since 2026-12-20 11:33:31: 0 lines naming spawn-at or a window assertion
+rig  XDG_SESSION_TYPE=wayland
+rig  DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/xflash-priv.QO9tHp/run/bus
+rig  WAYLAND_DISPLAY=xflash-wl
+rig  XDG_RUNTIME_DIR=/tmp/xflash-priv.QO9tHp/run
+rig  DISPLAY=:2
+rig  XDG_CURRENT_DESKTOP=ubuntu:GNOME
+live DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DISPLAY=:0
+rig gnome-shell: pid 1444785 (gnome-shell)
+isolation: OK
+== after A-editor 2026-12-20 11:39:57 IST
+live gnome-shell: pid 6613, started Fri Dec 18 15:27:46 2026
+live journal since 2026-12-20 11:33:31: 0 lines naming spawn-at or a window assertion
+rig  XDG_SESSION_TYPE=wayland
+rig  DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/xflash-priv.QO9tHp/run/bus
+rig  WAYLAND_DISPLAY=xflash-wl
+rig  XDG_RUNTIME_DIR=/tmp/xflash-priv.QO9tHp/run
+rig  DISPLAY=:2
+rig  XDG_CURRENT_DESKTOP=ubuntu:GNOME
+live DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DISPLAY=:0
+rig gnome-shell: pid 1444785 (gnome-shell)
+isolation: OK
+== before A-eog 2026-12-20 11:39:57 IST
+live gnome-shell: pid 6613, started Fri Dec 18 15:27:46 2026
+live journal since 2026-12-20 11:33:31: 0 lines naming spawn-at or a window assertion
+rig  XDG_SESSION_TYPE=wayland
+rig  DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/xflash-priv.QO9tHp/run/bus
+rig  WAYLAND_DISPLAY=xflash-wl
+rig  XDG_RUNTIME_DIR=/tmp/xflash-priv.QO9tHp/run
+rig  DISPLAY=:2
+rig  XDG_CURRENT_DESKTOP=ubuntu:GNOME
+live DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DISPLAY=:0
+rig gnome-shell: pid 1444785 (gnome-shell)
+isolation: OK
+== after A-eog 2026-12-20 11:41:15 IST
+live gnome-shell: pid 6613, started Fri Dec 18 15:27:46 2026
+live journal since 2026-12-20 11:33:31: 0 lines naming spawn-at or a window assertion
+rig  XDG_SESSION_TYPE=wayland
+rig  DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/xflash-priv.QO9tHp/run/bus
+rig  WAYLAND_DISPLAY=xflash-wl
+rig  XDG_RUNTIME_DIR=/tmp/xflash-priv.QO9tHp/run
+rig  DISPLAY=:2
+rig  XDG_CURRENT_DESKTOP=ubuntu:GNOME
+live DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DISPLAY=:0
+rig gnome-shell: pid 1444785 (gnome-shell)
+isolation: OK
+== before A-code 2026-12-20 11:41:15 IST
+live gnome-shell: pid 6613, started Fri Dec 18 15:27:46 2026
+live journal since 2026-12-20 11:33:31: 0 lines naming spawn-at or a window assertion
+rig  XDG_SESSION_TYPE=wayland
+rig  DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/xflash-priv.QO9tHp/run/bus
+rig  WAYLAND_DISPLAY=xflash-wl
+rig  XDG_RUNTIME_DIR=/tmp/xflash-priv.QO9tHp/run
+rig  DISPLAY=:2
+rig  XDG_CURRENT_DESKTOP=ubuntu:GNOME
+live DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DISPLAY=:0
+rig gnome-shell: pid 1444785 (gnome-shell)
+isolation: OK
+== after A-code 2026-12-20 11:41:42 IST
+live gnome-shell: pid 6613, started Fri Dec 18 15:27:46 2026
+live journal since 2026-12-20 11:33:31: 0 lines naming spawn-at or a window assertion
+rig  XDG_SESSION_TYPE=wayland
+rig  DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/xflash-priv.QO9tHp/run/bus
+rig  WAYLAND_DISPLAY=xflash-wl
+rig  XDG_RUNTIME_DIR=/tmp/xflash-priv.QO9tHp/run
+rig  DISPLAY=:2
+rig  XDG_CURRENT_DESKTOP=ubuntu:GNOME
+live DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DISPLAY=:0
+rig gnome-shell: pid 1444785 (gnome-shell)
+isolation: OK
+== before A-code2 2026-12-20 11:42:20 IST
+live gnome-shell: pid 6613, started Fri Dec 18 15:27:46 2026
+live journal since 2026-12-20 11:33:31: 0 lines naming spawn-at or a window assertion
+rig  XDG_SESSION_TYPE=wayland
+rig  DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/xflash-priv.QO9tHp/run/bus
+rig  WAYLAND_DISPLAY=xflash-wl
+rig  XDG_RUNTIME_DIR=/tmp/xflash-priv.QO9tHp/run
+rig  DISPLAY=:2
+rig  XDG_CURRENT_DESKTOP=ubuntu:GNOME
+live DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DISPLAY=:0
+rig gnome-shell: pid 1444785 (gnome-shell)
+isolation: OK
+== after A-code2 2026-12-20 11:42:21 IST
+live gnome-shell: pid 6613, started Fri Dec 18 15:27:46 2026
+live journal since 2026-12-20 11:33:31: 0 lines naming spawn-at or a window assertion
+rig  XDG_SESSION_TYPE=wayland
+rig  DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/xflash-priv.QO9tHp/run/bus
+rig  WAYLAND_DISPLAY=xflash-wl
+rig  XDG_RUNTIME_DIR=/tmp/xflash-priv.QO9tHp/run
+rig  DISPLAY=:2
+rig  XDG_CURRENT_DESKTOP=ubuntu:GNOME
+live DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DISPLAY=:0
+rig gnome-shell: pid 1444785 (gnome-shell)
+isolation: OK
+== before A-code3 2026-12-20 11:42:33 IST
+live gnome-shell: pid 6613, started Fri Dec 18 15:27:46 2026
+live journal since 2026-12-20 11:33:31: 0 lines naming spawn-at or a window assertion
+rig  XDG_SESSION_TYPE=wayland
+rig  DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/xflash-priv.QO9tHp/run/bus
+rig  WAYLAND_DISPLAY=xflash-wl
+rig  XDG_RUNTIME_DIR=/tmp/xflash-priv.QO9tHp/run
+rig  DISPLAY=:2
+rig  XDG_CURRENT_DESKTOP=ubuntu:GNOME
+live DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DISPLAY=:0
+rig gnome-shell: pid 1444785 (gnome-shell)
+isolation: OK
+== after A-code3 2026-12-20 11:46:26 IST
+live gnome-shell: pid 6613, started Fri Dec 18 15:27:46 2026
+live journal since 2026-12-20 11:33:31: 0 lines naming spawn-at or a window assertion
+rig  XDG_SESSION_TYPE=wayland
+rig  DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/xflash-priv.QO9tHp/run/bus
+rig  WAYLAND_DISPLAY=xflash-wl
+rig  XDG_RUNTIME_DIR=/tmp/xflash-priv.QO9tHp/run
+rig  DISPLAY=:2
+rig  XDG_CURRENT_DESKTOP=ubuntu:GNOME
+live DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DISPLAY=:0
+rig gnome-shell: pid 1444785 (gnome-shell)
+isolation: OK
+== before B-qt5 2026-12-20 11:46:41 IST
+live gnome-shell: pid 6613, started Fri Dec 18 15:27:46 2026
+live journal since 2026-12-20 11:33:31: 0 lines naming spawn-at or a window assertion
+rig  XDG_SESSION_TYPE=wayland
+rig  DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/xflash-priv.QO9tHp/run/bus
+rig  WAYLAND_DISPLAY=xflash-wl
+rig  XDG_RUNTIME_DIR=/tmp/xflash-priv.QO9tHp/run
+rig  DISPLAY=:2
+rig  XDG_CURRENT_DESKTOP=ubuntu:GNOME
+live DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DISPLAY=:0
+rig gnome-shell: pid 1444785 (gnome-shell)
+isolation: OK
+== after B-qt5 2026-12-20 11:47:22 IST
+live gnome-shell: pid 6613, started Fri Dec 18 15:27:46 2026
+live journal since 2026-12-20 11:33:31: 0 lines naming spawn-at or a window assertion
+rig  XDG_SESSION_TYPE=wayland
+rig  DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/xflash-priv.QO9tHp/run/bus
+rig  WAYLAND_DISPLAY=xflash-wl
+rig  XDG_RUNTIME_DIR=/tmp/xflash-priv.QO9tHp/run
+rig  DISPLAY=:2
+rig  XDG_CURRENT_DESKTOP=ubuntu:GNOME
+live DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DISPLAY=:0
+rig gnome-shell: pid 1444785 (gnome-shell)
+isolation: OK
+== before B-qt6 2026-12-20 11:47:23 IST
+live gnome-shell: pid 6613, started Fri Dec 18 15:27:46 2026
+live journal since 2026-12-20 11:33:31: 0 lines naming spawn-at or a window assertion
+rig  XDG_SESSION_TYPE=wayland
+rig  DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/xflash-priv.QO9tHp/run/bus
+rig  WAYLAND_DISPLAY=xflash-wl
+rig  XDG_RUNTIME_DIR=/tmp/xflash-priv.QO9tHp/run
+rig  DISPLAY=:2
+rig  XDG_CURRENT_DESKTOP=ubuntu:GNOME
+live DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DISPLAY=:0
+rig gnome-shell: pid 1444785 (gnome-shell)
+isolation: OK
+== after B-qt6 2026-12-20 11:48:03 IST
+live gnome-shell: pid 6613, started Fri Dec 18 15:27:46 2026
+live journal since 2026-12-20 11:33:31: 0 lines naming spawn-at or a window assertion
+rig  XDG_SESSION_TYPE=wayland
+rig  DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/xflash-priv.QO9tHp/run/bus
+rig  WAYLAND_DISPLAY=xflash-wl
+rig  XDG_RUNTIME_DIR=/tmp/xflash-priv.QO9tHp/run
+rig  DISPLAY=:2
+rig  XDG_CURRENT_DESKTOP=ubuntu:GNOME
+live DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DISPLAY=:0
+rig gnome-shell: pid 1444785 (gnome-shell)
+isolation: OK
+== before B-chrome 2026-12-20 11:48:04 IST
+live gnome-shell: pid 6613, started Fri Dec 18 15:27:46 2026
+live journal since 2026-12-20 11:33:31: 0 lines naming spawn-at or a window assertion
+rig  XDG_SESSION_TYPE=wayland
+rig  DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/xflash-priv.QO9tHp/run/bus
+rig  WAYLAND_DISPLAY=xflash-wl
+rig  XDG_RUNTIME_DIR=/tmp/xflash-priv.QO9tHp/run
+rig  DISPLAY=:2
+rig  XDG_CURRENT_DESKTOP=ubuntu:GNOME
+live DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DISPLAY=:0
+rig gnome-shell: pid 1444785 (gnome-shell)
+isolation: OK
+== after B-chrome 2026-12-20 11:48:55 IST
+live gnome-shell: pid 6613, started Fri Dec 18 15:27:46 2026
+live journal since 2026-12-20 11:33:31: 0 lines naming spawn-at or a window assertion
+rig  XDG_SESSION_TYPE=wayland
+rig  DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/xflash-priv.QO9tHp/run/bus
+rig  WAYLAND_DISPLAY=xflash-wl
+rig  XDG_RUNTIME_DIR=/tmp/xflash-priv.QO9tHp/run
+rig  DISPLAY=:2
+rig  XDG_CURRENT_DESKTOP=ubuntu:GNOME
+live DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DISPLAY=:0
+rig gnome-shell: pid 1444785 (gnome-shell)
+isolation: OK
+== before B-code 2026-12-20 11:48:55 IST
+live gnome-shell: pid 6613, started Fri Dec 18 15:27:46 2026
+live journal since 2026-12-20 11:33:31: 0 lines naming spawn-at or a window assertion
+rig  XDG_SESSION_TYPE=wayland
+rig  DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/xflash-priv.QO9tHp/run/bus
+rig  WAYLAND_DISPLAY=xflash-wl
+rig  XDG_RUNTIME_DIR=/tmp/xflash-priv.QO9tHp/run
+rig  DISPLAY=:2
+rig  XDG_CURRENT_DESKTOP=ubuntu:GNOME
+live DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DISPLAY=:0
+rig gnome-shell: pid 1444785 (gnome-shell)
+isolation: OK
+== after B-code 2026-12-20 11:51:11 IST
+live gnome-shell: pid 6613, started Fri Dec 18 15:27:46 2026
+live journal since 2026-12-20 11:33:31: 0 lines naming spawn-at or a window assertion
+rig  XDG_SESSION_TYPE=wayland
+rig  DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/xflash-priv.QO9tHp/run/bus
+rig  WAYLAND_DISPLAY=xflash-wl
+rig  XDG_RUNTIME_DIR=/tmp/xflash-priv.QO9tHp/run
+rig  DISPLAY=:2
+rig  XDG_CURRENT_DESKTOP=ubuntu:GNOME
+live DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DISPLAY=:0
+rig gnome-shell: pid 1444785 (gnome-shell)
+isolation: OK
+== before X-ffplay 2026-12-20 11:51:25 IST
+live gnome-shell: pid 6613, started Fri Dec 18 15:27:46 2026
+live journal since 2026-12-20 11:33:31: 0 lines naming spawn-at or a window assertion
+rig  XDG_SESSION_TYPE=wayland
+rig  DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/xflash-priv.QO9tHp/run/bus
+rig  WAYLAND_DISPLAY=xflash-wl
+rig  XDG_RUNTIME_DIR=/tmp/xflash-priv.QO9tHp/run
+rig  DISPLAY=:2
+rig  XDG_CURRENT_DESKTOP=ubuntu:GNOME
+live DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DISPLAY=:0
+rig gnome-shell: pid 1444785 (gnome-shell)
+isolation: OK
+== after X-ffplay 2026-12-20 11:52:08 IST
+live gnome-shell: pid 6613, started Fri Dec 18 15:27:46 2026
+live journal since 2026-12-20 11:33:31: 0 lines naming spawn-at or a window assertion
+rig  XDG_SESSION_TYPE=wayland
+rig  DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/xflash-priv.QO9tHp/run/bus
+rig  WAYLAND_DISPLAY=xflash-wl
+rig  XDG_RUNTIME_DIR=/tmp/xflash-priv.QO9tHp/run
+rig  DISPLAY=:2
+rig  XDG_CURRENT_DESKTOP=ubuntu:GNOME
+live DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DISPLAY=:0
+rig gnome-shell: pid 1444785 (gnome-shell)
+isolation: OK
+== before X-firefox 2026-12-20 11:52:08 IST
+live gnome-shell: pid 6613, started Fri Dec 18 15:27:46 2026
+live journal since 2026-12-20 11:33:31: 0 lines naming spawn-at or a window assertion
+rig  XDG_SESSION_TYPE=wayland
+rig  DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/xflash-priv.QO9tHp/run/bus
+rig  WAYLAND_DISPLAY=xflash-wl
+rig  XDG_RUNTIME_DIR=/tmp/xflash-priv.QO9tHp/run
+rig  DISPLAY=:2
+rig  XDG_CURRENT_DESKTOP=ubuntu:GNOME
+live DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DISPLAY=:0
+rig gnome-shell: pid 1444785 (gnome-shell)
+isolation: OK
+== after X-firefox 2026-12-20 11:53:26 IST
+live gnome-shell: pid 6613, started Fri Dec 18 15:27:46 2026
+live journal since 2026-12-20 11:33:31: 0 lines naming spawn-at or a window assertion
+rig  XDG_SESSION_TYPE=wayland
+rig  DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/xflash-priv.QO9tHp/run/bus
+rig  WAYLAND_DISPLAY=xflash-wl
+rig  XDG_RUNTIME_DIR=/tmp/xflash-priv.QO9tHp/run
+rig  DISPLAY=:2
+rig  XDG_CURRENT_DESKTOP=ubuntu:GNOME
+live DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DISPLAY=:0
+rig gnome-shell: pid 1444785 (gnome-shell)
+isolation: OK
+== rig stopped 2026-12-20 11:53:50 IST
+live gnome-shell: pid 6613, started Fri Dec 18 15:27:46 2026
+live journal since 2026-12-20 11:33:31: 0 lines naming spawn-at or a window assertion
+isolation: OK

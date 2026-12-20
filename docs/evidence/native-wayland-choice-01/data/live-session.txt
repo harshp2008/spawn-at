@@ -1,0 +1,9 @@
+# Live session, read only. Taken 2026-12-20 11:55:26 IST. Run started 2026-12-20 11:33:31.
+live gnome-shell now:    6613 Fri Dec 18 15:27:46 2026
+lines from pid 6613 in this boot that match spawn-at|meta_window_|focus_window|uncatchable
+before the run: 347
+after the run:  347
+new since the start: 0
+all lines from pid 6613 since the start: 0
+lines of the user's systemd since the start that contain the folder name spawn-at-design-wt (start and end of the memory-limit scopes): 16
+other processes, lines with spawn-at since the start: 
