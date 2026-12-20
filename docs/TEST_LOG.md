@@ -2,6 +2,27 @@
 
 This is the dated experiment and measurement log that used to be the second half of [TEST_PLAN.md](TEST_PLAN.md). The text of each section is unchanged; the sections moved here as they were. Each old section still has its heading in TEST_PLAN.md with a link to the same section here, so citations of the form "TEST_PLAN 6.x" still resolve. **Raw results and scripts are not in the repository.** Paths such as `scratch/p23r/`, `scratch/p33_syncclient.py`, `scratch/ab_batch.sh` or `verify-results/...` name gitignored working files of the author's machine (the result directories `scratch/p23r` to `scratch/p36r` are now archived outside the repository). A reader of the repository cannot open them or re-run those scripts; the numbers in the text are what is kept.
 
+### 6.44 "Created" and "Last updated" on every docs page (2026-12-20)
+
+This is a check of the documentation build, not a placement experiment. It stands here and not at the end so that its pull request does not conflict with the one that adds 6.42 and 6.43. Evidence: `docs/evidence/docs-dates-01/`. Model Claude Opus 5.5, about 10:37 to 10:50 IST, branch `docs/dates-created-updated`, commits `dfd3744` to `b920552`, based on `main` `0305097`.
+
+**What changed.** `cargo xtask docs-dates` reads from git when each page was first added. Starlight's own setting gives the day a page last changed. A page that is copied from `docs/` takes both dates from its source file. `docs.yml` now fetches the full history and fails without it.
+
+**Results (MEASURED).**
+
+| Check | Result |
+| :-- | :-- |
+| Dates on the built pages against git | 113 of 113 pages match; the "page not found" page has none |
+| Site built from a clone with one commit | 0 of 91 pages show a date, as intended |
+| `docs-dates --require-full-history` in that clone | fails with exit 1 |
+| `cargo test --locked`, `spawn-at` / `spawn-at-core` / `xtask` | 529 / 64 / 148 pass, 0 fail (7 new in `xtask`) |
+| `node --test tests/*.js` | 261 pass, 0 fail |
+| `cargo fmt --check`, `cargo clippy`, `cargo xtask docs-site` | clean, pass |
+
+**Bug found.** The new tests made a `docs_cli` test fail once with "Text file busy". Both now share one lock; 30 of 30 repeated runs passed.
+
+**Scope (what this does not show).** "Last updated" says that the file changed, not that its facts were checked. The deploy to GitHub Pages was not run. To undo after a merge: `git revert b920552 8dbd957 2732609 dfd3744`.
+
 ### 6.10 Placement resize specs: set, loader rule and live results (2026-10-12)
 
 **Specs (17, category placement).** Every spec states `margin = 16` and its fixture minimum (`min_width` / `min_height` under `[subject]`, passed to the fixture as `--min-width` / `--min-height`); expectations come from the oracle (`max(requested, minimum)` per axis, anchor for that final size, far-edge containment), never from pixel values in the spec. The `[matrix]` mechanism was **not usable**: it substitutes only strings (`schema/matrix.rs:115-143`, not `expect.rect.size` or the minimum fields) and builds a cartesian product, so paired sizes such as 200x150 / 800x600 cannot be expressed. One file per case instead.

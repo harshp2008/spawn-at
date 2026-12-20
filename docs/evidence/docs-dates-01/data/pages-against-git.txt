@@ -1,0 +1,16 @@
+Built site of 2026-12-20 (commit b920552's code), compared with git. Git dates are UTC days from
+  created: git log --diff-filter=A --follow --format=%ad --date=format-local:%Y-%m-%d -- <source>  (oldest)
+  updated: git log -1 --format=%cd --date=format-local:%Y-%m-%d -- <source>
+
+All pages: pages 114, match git 113, differ 0, without dates: 404.html
+
+Five of them, as the page shows them:
+install: Created: 2026-10-16. Last updated: 2026-10-24.
+project/config: Created: 2026-10-13. Last updated: 2026-10-20.
+experiments/6-33-sync-counter-moves-on-repaint: Created: 2026-10-17. Last updated: 2026-10-19.
+release-notes/0-2-0: Created: 2026-10-17. Last updated: 2026-10-24.
+reference/spawn-at-spawn: Created: 2026-09-29. Last updated: 2026-10-21.
+
+Sources: install and 6-33 are their own file, project/config is docs/CONFIG.md, release-notes/0-2-0 is
+docs/release-notes/0.2.0.md (renamed on 2026-10-24, so without --follow it would say 2026-10-24),
+reference/* is the six source files that hold the --help text.
