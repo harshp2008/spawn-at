@@ -2,6 +2,31 @@
 
 This is the dated experiment and measurement log that used to be the second half of [TEST_PLAN.md](TEST_PLAN.md). The text of each section is unchanged; the sections moved here as they were. Each old section still has its heading in TEST_PLAN.md with a link to the same section here, so citations of the form "TEST_PLAN 6.x" still resolve. **Raw results and scripts are not in the repository.** Paths such as `scratch/p23r/`, `scratch/p33_syncclient.py`, `scratch/ab_batch.sh` or `verify-results/...` name gitignored working files of the author's machine (the result directories `scratch/p23r` to `scratch/p36r` are now archived outside the repository). A reader of the repository cannot open them or re-run those scripts; the numbers in the text are what is kept.
 
+### 6.49 Blank frames on X11 after the texture gate (2026-12-20)
+
+A blank frame is a new window shown at the right size with nothing drawn in it. This entry stands here and not at the end so that it does not conflict with open pull requests. Evidence: `docs/evidence/x11-blank-frame-01/`. Models Claude Opus 5.5 (runs) and Claude Sonnet 5.5 (write-up), branch `docs/x11-blank-frame-record`, based on `main` `9aa9458`. No product code changed.
+
+**What was tried.** A throwaway change that reads a thin column of the window's pixels and keeps the window hidden until it sees something that is not black. Private headless GNOME Shell 46.0 and Xwayland, 40 runs for each app and build.
+
+**Results (MEASURED).** Runs with a blank frame, out of 40:
+
+| App | main | with the pixel check | extra wait, median |
+| :-- | --: | --: | --: |
+| Text editor, saved size deleted | 19 | 1 | 41 ms |
+| Text editor, one already open | 4 | 0 | 36 ms |
+| Calculator | 15 | 0 | 28 ms |
+| Qt Assistant | 24 | 0 | 21 ms |
+| Chrome, first start | 29 | 7 | 202 ms |
+| Chrome, already running | 19 | 0 | 25 ms |
+
+**Not shipped.** The success rule was written before the runs and the check failed all five parts. It allowed at most 2 of 40 blank runs, under 20 ms extra, and no new old sizes, wrong sizes or cap hits. Reading pixels also stops the Shell while it runs: over 100 ms in 12 of 237 runs, once 959 ms.
+
+**Ruled out.** Counting repaints, waiting for repaints to stop, and `get_image`. A fixed 60 ms wait was only replayed on the data, not run.
+
+**The run was stopped.** At 00:13 on 2026-12-21 the live Shell's journal had 4 new `[spawn-at] Window is oversized` lines from 23:21. The private Shell had done nothing since 18:03. No more runs were made.
+
+**Scope (what this does not show).** Real GNOME-on-Xorg, a real screen, other GNOME versions and other apps were not tried.
+
 ### 6.44 "Created" and "Last updated" on every docs page (2026-12-20)
 
 This is a check of the documentation build, not a placement experiment. It stands here and not at the end so that its pull request does not conflict with the one that adds 6.42 and 6.43. Evidence: `docs/evidence/docs-dates-01/`. Model Claude Opus 5.5, about 10:37 to 10:50 IST, branch `docs/dates-created-updated`, commits `dfd3744` to `b920552`, based on `main` `0305097`.
