@@ -25,6 +25,8 @@ A repaired window was shown a median of 30 ms after the request (at most 60 ms).
 
 **Dead end.** Asking for the same size again repaired 13 of 16 windows only: Qt does not commit the same picture twice.
 
+**The live Shell.** It kept its process number for the whole run. It logged `meta_window_set_stack_position_no_sync: assertion 'window->stack_position >= 0' failed`, which stopped the suite once at 13:23. That line is chronic on this machine (33 of the 34 days from 2026-11-17 to 2026-12-20), also comes with the private Shell off, and is treated as unrelated.
+
 **Checks.** Node 315 pass (25 new). `cargo fmt --check` and `cargo clippy` clean. Rust `spawn-at` / `spawn-at-core` / `xtask` / `spawn-at-verify` 529 / 64 / 148 / 639 pass, 5 ignored.
 
 **Not run.** GNOME versions other than 46 (the copy for 42 to 44 has only node tests), fractional scaling, other Qt apps, the owner's real session. **To undo:** `git revert ba060c4`.
