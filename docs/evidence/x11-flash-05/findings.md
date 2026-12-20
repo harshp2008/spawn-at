@@ -119,6 +119,8 @@ Request 900x700, 40 runs per variant:
   (`samples/editor-1100-gate-warm-blank-first-frame.png`: 1100x760, mean 0, max 0). Qt and Chrome
   are near-black (means 0.00045 and 0.0024) with the final texture size. The compositor already has
   a final-size buffer; nothing is painted in it yet. **M**
+  - Added 2026-12-21: the editor sample above is from a warm run. With the saved size deleted, the
+    editor's blank frame, and the calculator's, are see-through rather than black (`x11-blank-frame-01`).
 - **How long**: editor 65–75 ms (gate warm 1100), 10.8/17.4 ms (cold-reset 1100); Qt 5–23 ms;
   Chrome 12–34 ms warm and 150–300+ ms cold (04 **R**); calculator up to 37.8 ms. Capture mode.
 - **Signals** (per bad run, from `runs.csv` joined to `probe-runs.csv`; negative extra = rule fires

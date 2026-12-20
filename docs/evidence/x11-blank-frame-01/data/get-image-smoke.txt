@@ -1,0 +1,22 @@
+# Smoke runs that read pixels with WindowActor.get_image (throwaway code, private Shell). Every check ran out its time budget; none saw content.
+V-calc X11_CONTENT_RESOLVED reason=cap waited_ms=163.3 budget=164 samples=7 cost_ms=85.27 worst_ms=40.01 get_image_ms=74.89 png_write_ms=6.52 png_read_ms=2.27
+V-chrome-cold X11_CONTENT_RESOLVED reason=cap waited_ms=248.5 budget=220 samples=3 cost_ms=145.88 worst_ms=59.95 get_image_ms=127.66 png_write_ms=12.86 png_read_ms=3.23
+V-chrome-cold X11_CONTENT_RESOLVED reason=cap waited_ms=249.8 budget=241 samples=4 cost_ms=133.26 worst_ms=82.53 get_image_ms=113.13 png_write_ms=9.91 png_read_ms=5.50
+V-chrome-warm X11_CONTENT_RESOLVED reason=cap waited_ms=247.3 budget=243 samples=26 cost_ms=116.08 worst_ms=12.49 get_image_ms=79.33 png_write_ms=22.62 png_read_ms=9.62
+V-chrome-warm X11_CONTENT_RESOLVED reason=cap waited_ms=250.0 budget=237 samples=27 cost_ms=110.88 worst_ms=10.71 get_image_ms=72.62 png_write_ms=25.65 png_read_ms=8.88
+V-editor-reset X11_CONTENT_RESOLVED reason=cap waited_ms=181.3 budget=177 samples=6 cost_ms=119.96 worst_ms=62.44 get_image_ms=52.49 png_write_ms=22.13 png_read_ms=2.51
+V-editor-warm X11_CONTENT_RESOLVED reason=cap waited_ms=265.9 budget=250 samples=8 cost_ms=197.03 worst_ms=49.28 get_image_ms=174.68 png_write_ms=16.57 png_read_ms=4.09
+V-editor-warm X11_CONTENT_RESOLVED reason=cap waited_ms=236.7 budget=227 samples=8 cost_ms=164.68 worst_ms=38.53 get_image_ms=136.49 png_write_ms=21.39 png_read_ms=4.78
+V-qt5 X11_CONTENT_RESOLVED reason=cap waited_ms=250.2 budget=245 samples=14 cost_ms=78.33 worst_ms=13.70 get_image_ms=54.63 png_write_ms=14.65 png_read_ms=5.68
+V-qt5 X11_CONTENT_RESOLVED reason=cap waited_ms=241.2 budget=240 samples=11 cost_ms=102.63 worst_ms=50.75 get_image_ms=49.98 png_write_ms=47.04 png_read_ms=3.38
+W-calc X11_CONTENT_RESOLVED reason=cap waited_ms=171.0 budget=159 samples=6 cost_ms=111.32 worst_ms=53.81 get_image_ms=104.02 png_write_ms=4.17 png_read_ms=2.13
+W-calc X11_CONTENT_RESOLVED reason=cap waited_ms=168.0 budget=159 samples=7 cost_ms=89.96 worst_ms=18.02 get_image_ms=77.91 png_write_ms=7.56 png_read_ms=3.42
+W-chrome-cold X11_CONTENT_RESOLVED reason=cap waited_ms=242.9 budget=234 samples=4 cost_ms=107.97 worst_ms=53.53 get_image_ms=86.55 png_write_ms=12.28 png_read_ms=5.18
+W-chrome-cold X11_CONTENT_RESOLVED reason=cap waited_ms=227.6 budget=227 samples=5 cost_ms=125.08 worst_ms=47.56 get_image_ms=97.33 png_write_ms=16.80 png_read_ms=5.92
+W-chrome-warm X11_CONTENT_RESOLVED reason=cap waited_ms=230.3 budget=230 samples=22 cost_ms=126.87 worst_ms=29.09 get_image_ms=98.24 png_write_ms=18.76 png_read_ms=6.49
+W-chrome-warm X11_CONTENT_RESOLVED reason=cap waited_ms=234.6 budget=231 samples=24 cost_ms=126.16 worst_ms=17.38 get_image_ms=74.48 png_write_ms=33.50 png_read_ms=13.80
+W-editor-reset X11_CONTENT_RESOLVED reason=cap waited_ms=154.5 budget=155 samples=5 cost_ms=118.36 worst_ms=65.70 get_image_ms=107.89 png_write_ms=6.88 png_read_ms=2.38
+W-editor-warm X11_CONTENT_RESOLVED reason=cap waited_ms=658.0 budget=250 samples=1 cost_ms=655.82 worst_ms=655.82 get_image_ms=647.05 png_write_ms=4.74 png_read_ms=2.45
+W-editor-warm X11_CONTENT_RESOLVED reason=cap waited_ms=230.1 budget=229 samples=8 cost_ms=144.83 worst_ms=34.24 get_image_ms=119.49 png_write_ms=16.30 png_read_ms=6.40
+W-qt5 X11_CONTENT_RESOLVED reason=cap waited_ms=253.3 budget=245 samples=12 cost_ms=152.10 worst_ms=18.18 get_image_ms=134.53 png_write_ms=11.55 png_read_ms=4.09
+W-qt5 X11_CONTENT_RESOLVED reason=cap waited_ms=210.4 budget=204 samples=9 cost_ms=162.02 worst_ms=45.22 get_image_ms=130.51 png_write_ms=17.18 png_read_ms=7.06
