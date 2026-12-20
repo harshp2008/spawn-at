@@ -54,6 +54,10 @@ docs-check-src` fails when:
 A page that adds new content therefore needs, in the same commit, its sidebar entry. Put the summary
 first, then the body, then `## Not verified`, then `## Sources` last.
 
+The "Created" and "Last updated" dates at the foot of a page are read from git when the site is built,
+so never write them in the page or its front matter. "Last updated" means the file changed, not that
+its facts were checked again.
+
 ## Style rules
 
 These rules are about how a page reads, not what it claims (that is the truth rule above). They come
@@ -521,12 +525,14 @@ cargo xtask docs-site                       # everything, in CI order; site in t
 cargo xtask docs-check-src                  # markdown, sidebar, Sources, forbidden text
 cargo xtask docs-cli-reference --bin target/debug/spawn-at   # only the generated reference
 cargo xtask docs-mirror                     # only the Project documents pages, from docs/
+cargo xtask docs-dates                      # only the dates of the pages, from git
 cargo xtask docs-check-html target/docs-site/site --generated-dir api/   # links, ids, dashes, requests
 ```
 
 `docs-site` needs Node and npm (the major version is in `docs-site/.nvmrc`) and runs `npm ci
 --ignore-scripts` in `docs-site/`. Set `ASTRO_TELEMETRY_DISABLED=1` for any manual `astro` or `npm`
-run there. The CI job is `.github/workflows/docs.yml`; it runs the same command on every pull request.
+run there. The CI job is `.github/workflows/docs.yml`; it runs the same command on every pull request,
+with `--require-full-history` so that a checkout without the git history fails.
 The checks above are listed in `docs/CODE_LAYOUT.md` ("Documentation site").
 
 ## Review checklist
@@ -629,6 +635,7 @@ pages already written from it.
 | :-- | :-- |
 | Title | A plain question, for example "Does the texture gate remove the X11 flash?". It is the front-matter `title:`; the body starts with `##` |
 | Status | One line: **Status:** open, **Status:** closed or **Status:** superseded |
+| Run date | One line: **Run date:** and the day of the run as YYYY-MM-DD, or the first and last day. Write it by hand: git knows when the page was added, not when the run was done |
 | Summary | Three short paragraphs: what we asked, what we did, what we found and how sure we are |
 | Result table | The numbers, one row per group, with n and the before and after columns when there are two conditions |
 | What it means | What changes for someone using spawn-at, in user terms |
