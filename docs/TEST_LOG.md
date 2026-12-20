@@ -1757,6 +1757,10 @@ Labels: CONFIRMED = measured or read in this section; HYPOTHESIS = not tested. R
 | smaller 1 | 0.08 ms | -2.85 ms | -3.16 ms | 0 | 2 (+5.8) |
 | smaller 2 | 0.07 ms | -3.19 ms | -2.93 ms | 0 | 2 (+6.5) |
 
+Correction (2026-12-21): the reading below about order is now measured, and it holds. In
+x11-blank-frame-02 (6.50) a request sent just before the resize was answered with counter A in 10 of
+10 traced runs in each of six cells (text editor twice, calculator, Qt 5, Chrome twice).
+
 **Under the decision rules fixed in the prompt: BAD for this send timing** ("A never moves"). The big batches (20 per spec idle and loaded, the slow client, the already-painted case, the send-delay comparison) were **not run**, as the prompt asks when A never changes.
 
 **Why, my reading (HYPOTHESIS; not verified against GTK's source, which is not on this machine).** The sync protocol orders the request before the resize: a window manager sends `_NET_WM_SYNC_REQUEST` first and then resizes; a toolkit keeps the value from the message as "pending" and only associates it with the next configure it processes, then sets the basic counter to that value after it has repainted for that configure. Our message arrived after the configure had already been processed and no later configure came, so the value may simply have stayed pending. If that is right, the request has to be sent before the resize (for example as soon as the watcher sees the new window, before Mutter resizes it), which is a different design from the one tested. Not tried here.
@@ -1972,3 +1976,32 @@ Labels as in 6.42. Output in `docs/evidence/window-state-leak-02/`. Started 10:3
 **Scope (what this does not show).** No before-and-after memory figure: the memory log stopped at the restart on 2026-12-17 at 11:12 IST and has only old-code samples (120, from 437 MB to 434 MB over 10 hours). The leak is not shown to be the cause of the 2.1 GB or the freezes. The Top Bar Organizer error was logged 10,978 times in that session and 0 times in the 3 sessions since, so both suspects went away together.
 
 **Journal.** 26 `meta_window_set_stack_position_no_sync` assertions in the current session, the last on 2026-12-18 at 21:14. They are not new: 112 in the session before the fix. 321 "Window is oversized" notices from spawn-at within 15 seconds on 2026-12-18 at 17:08; the cause was not traced. No line of either kind appeared during this run.
+
+### 6.50 Where the X11 blank frame comes from, and a 60 ms wait for it (2026-12-21)
+
+A blank frame is a new window shown at the right size with nothing drawn in it. Evidence: `docs/evidence/x11-blank-frame-02/`. Private headless GNOME Shell 46.0 with Xwayland 23.2.6, branch `fix/x11-blank-frame-wait`. The live session was not touched.
+
+**What is on screen (MEASURED, `data/arms-summary.txt`).** Qt Assistant and the text editor with one window already open: opaque black. Chrome: fully see-through. The calculator and the editor with its saved size deleted: their old picture in a corner, the rest see-through.
+
+**Where it comes from (READ and MEASURED).** After our resize XWayland makes a new, empty window picture. The X-side trace saw it in 59 of 60 runs. Mutter allows commits again after its own next paint whether the app has drawn or not (`src/x11/window-x11.c` 1438-1446, `src/compositor/meta-window-actor-x11.c` 1303-1308). The texture gate only compares sizes, so it lets the empty picture through.
+
+**Results (MEASURED).** Runs with a blank frame, out of 40, taken in turns:
+
+| App | main | 60 ms wait | waiting for the sync answer |
+| :-- | --: | --: | --: |
+| Text editor, saved size deleted | 12 | 0 | 2 |
+| Text editor, one already open | 8 | 0 | 0 |
+| Calculator | 10 | 0 | 4 |
+| Qt Assistant | 13 | 0 | 0 |
+| Chrome, first start | 24 | 21 | 2 |
+| Chrome, already running | 30 | 6 | 0 |
+
+The 60 ms wait added 44 to 87 ms to the median time until shown. The sync answer added up to 196.5 ms and hit its 250 ms limit in 41 of 240 runs.
+
+**Shipped, off by default.** The new setting `wait.x11_settle_ms` is the 60 ms wait. The rule set before the run said "no more wrong final sizes". The calculator ended at its own size in 10 of 40 runs with the wait and 6 of 40 without, so the wait is off by default. A later check of 80 more runs each found 18 against 22.
+
+**Chrome's first start (MEASURED, 10 runs).** The window appears 42.9 ms before our request. Its first content comes 297.8 ms after it. A wait that waits for real content cannot stay under 20 ms extra for it.
+
+**Disagrees with 6.49.** On main, Qt was blank in 13 of 40 runs here and 24 of 40 in 6.49. The warm editor was 8 here and 4 there. Same rig and sizes, a different session. 6.49's Chrome counts were taken with a keyring dialog dimming the private screen, so they are not reliable.
+
+**Scope (what this does not show).** Real GNOME on Xorg (to be tested on the old laptop), a real screen, other GNOME versions and other apps were not tried.

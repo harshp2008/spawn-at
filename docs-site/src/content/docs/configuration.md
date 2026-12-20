@@ -11,7 +11,7 @@ settings existed.
 | :--- | :--- | :--- | :--- |
 | `wait.cap_ms` | not sent: the extension uses its own default, 250 ms (it was 150 ms in development builds) | whole milliseconds, 1 to 1500 | The longest the extension waits for an app to answer a size request before it shows the window anyway. For an XWayland or X11 window it is also the longest the texture gate waits for the surface texture to reach the buffer rect size |
 | `wait.strategy` | `auto` | `auto`, `legacy`, `ready-wait` | Which rule waits for the resized window. `auto` lets the extension choose; `legacy` is the 30 ms quiet rule, with no texture gate for XWayland and X11 windows; `ready-wait` is the newer wait on GNOME Wayland |
-| `wait.x11_settle_ms` | 0 (off) | whole milliseconds, 0 to 500 | After 0.2.4 (not in a release yet). A fixed extra wait after the texture gate, for XWayland and X11 windows that `spawn` resizes. It gives the app time to draw at the new size, so the window does not appear empty. 60 removed most empty first frames in a private test, but each such window then appears 60 ms later, and Chrome's first start is still empty. Never used for native Wayland windows; `wait.strategy legacy` turns it off too |
+| `wait.x11_settle_ms` | 0 (off) | whole milliseconds, 0 to 500 | After 0.2.4 (not in a release yet). A fixed extra wait after the texture gate for XWayland and X11 windows that `spawn` resizes, so the app has drawn before the window is shown. Never used for native Wayland windows; `wait.strategy legacy` turns it off too |
 | `spawn.window_timeout_ms` | 2000 | whole milliseconds, 200 to 60000 | How long `spawn` waits for the new window to appear before it warns that it did not (applies to the extension's claim and again to the fallback poll) |
 
 ## The `config` command
@@ -122,8 +122,9 @@ anything.
   cold): raise `spawn.window_timeout_ms` (try 8000).
 - To compare with the behaviour before 0.2: `spawn-at config set wait.strategy legacy`.
 - XWayland or X11 windows that appear black or see-through for a moment:
-  `spawn-at config set wait.x11_settle_ms 60` (after 0.2.4, not in a release yet). It costs 60 ms on
-  every such window. `spawn-at config unset wait.x11_settle_ms` turns it off again.
+  `spawn-at config set wait.x11_settle_ms 60` (after 0.2.4, not in a release yet). In a private test
+  it removed most of those frames, but Chrome's first start still showed one. It costs 60 ms on every
+  such window. `spawn-at config unset wait.x11_settle_ms` turns it off again.
 
 ## Environment variables
 
