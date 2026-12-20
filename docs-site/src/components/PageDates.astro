@@ -1,0 +1,26 @@
+---
+// The "Created" and "Last updated" dates under every page. Replaces Starlight's LastUpdated, which
+// shows only the second one. Both come from git at build time, as UTC days; no page states a date.
+//
+// `cargo xtask docs-dates` writes ../generated/page-dates.json: the day each page was added and,
+// for a page generated from another file, the day that file last changed. For every other page the
+// second date is the one Starlight finds itself (`lastUpdated: true` in astro.config.mjs).
+//
+// Nothing is shown when the map is missing (the step was not run), when its history is not
+// `full` (in a shallow clone git gives wrong dates, to Starlight as well), or when the page is not
+// committed yet. The glob gives an empty object, not a build error, when there is no such file.
+const maps = import.meta.glob('../generated/page-dates.json', { eager: true, import: 'default' });
+const map = Object.values(maps)[0];
+const { entry, lastUpdated } = Astro.locals.starlightRoute;
+const dates = map?.history === 'full' ? map.pages[entry.filePath] : undefined;
+const updated = dates?.updated ?? lastUpdated?.toISOString().slice(0, 10);
+---
+
+{
+	dates && updated && (
+		<p>
+			Created: <time datetime={dates.created}>{dates.created}</time>. Last updated:{' '}
+			<time datetime={updated}>{updated}</time>.
+		</p>
+	)
+}

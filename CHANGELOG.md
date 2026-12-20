@@ -9,6 +9,7 @@ All notable changes to this project are recorded here. The format follows
 ### Changed
 
 - Release notes moved from `docs/RELEASE_NOTES_<version>.md` to `docs/release-notes/<version>.md`, with an `index.md` and notes for 0.2.2, 0.2.3 and 0.2.4. The documentation site shows them in a "Release notes" menu group. `release.yml` now runs `cargo xtask check-release-notes` and fails a tag whose notes page is missing or not listed in the index. Documentation and release tooling only; the program, the extension and `install.sh` are unchanged.
+- Every page of the documentation site shows when it was created and when it was last updated. Both dates are read from git when the site is built. "Last updated" means that the file changed, not that its facts were checked again. Documentation only; the program, the extension and `install.sh` are unchanged.
 
 ### Fixed
 

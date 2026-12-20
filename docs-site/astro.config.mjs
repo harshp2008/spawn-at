@@ -32,6 +32,10 @@ export default defineConfig({
         './src/styles/toc-toggle.css',
       ],
       head: [{ tag: 'script', content: tocToggle }],
+      // The dates at the foot of every page come from git. Starlight finds when a page last
+      // changed; the component adds when it was created (`cargo xtask docs-dates`).
+      lastUpdated: true,
+      components: { LastUpdated: './src/components/PageDates.astro' },
       // The order follows the reader's path: the introduction, then installing and using it (with
       // the commands), where it works, the reference, the findings and experiments, the documents
       // of the project, and the pages for people who work on it last. Every group is `collapsed`:
