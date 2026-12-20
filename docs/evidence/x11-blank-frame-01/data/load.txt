@@ -1,0 +1,13 @@
+# 1-minute load average at each run, median and largest per cell (from each run's runs.jsonl).
+main editor-reset: runs 40, median 2.81, largest 3.84
+main editor-warm: runs 40, median 2.95, largest 4.25
+main calc: runs 40, median 2.53, largest 2.93
+main qt5: runs 40, median 1.81, largest 2.98
+main chrome-cold: runs 40, median 2.51, largest 4.09
+main chrome-warm: runs 40, median 2.67, largest 4.25
+candidate editor-reset: runs 40, median 2.93, largest 4.12
+candidate editor-warm: runs 40, median 3.95, largest 5.62
+candidate calc: runs 40, median 2.53, largest 4.27
+candidate qt5: runs 40, median 2.17, largest 3.20
+candidate chrome-cold: runs 40, median 2.93, largest 4.71
+candidate chrome-warm: runs 40, median 1.91, largest 4.46

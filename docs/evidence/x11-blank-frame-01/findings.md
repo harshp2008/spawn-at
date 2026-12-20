@@ -11,7 +11,7 @@ extension can look at them.
 
 No fix ships. Reading a few pixels before showing the window removed 102 of the 110 runs with a blank
 frame, but it failed all five parts of the success rule below. It added more than 20 ms in every case,
-and once it froze the private Shell for 0.96 s.
+and in 2 runs it froze the private Shell for more than half a second (0.56 and 0.96 s).
 
 What it means for someone using spawn-at: on X11 and XWayland, a new window can still show one empty
 frame for a few tens of milliseconds. Chrome's first start can show it for longer.
@@ -143,7 +143,7 @@ Shell 46.0, `composite_to_stream`). MEASURED per run, the longest single read:
 - median 24 ms;
 - over 16.7 ms (one screen frame at 60 Hz) in 167 of 237 runs;
 - over 100 ms in 12 runs;
-- over 500 ms in 2 runs, both warm editor, the longest 959 ms.
+- over 500 ms in 2 runs, both warm editor: 561 and 959 ms.
 
 While the Shell is stopped, the whole desktop is stopped. How long this takes on a real screen and
 graphics card was not measured.
@@ -173,7 +173,11 @@ MEASURED, `data/live-journal.txt`.
   established what.
 - The same line is in the journal on 2026-11-30, 12-04 and 12-18.
 - The stop rule covers any new line that names spawn-at. No more runs were made, and the private Shell
-  was stopped. The branch was not pushed.
+  was stopped. The branch was not pushed until the owner answered.
+- Added 2026-12-21: the owner says these 4 lines came neither from this run nor from the owner's
+  orchestrating session, which launched no windows then. They are treated as unrelated and were not
+  looked into further. This replaces "it was not established" as the decision; what did write them is
+  still not known.
 - 12 lines of the known `meta_window_set_stack_position_no_sync` assertion also appeared. The owner had
   accepted that line.
 

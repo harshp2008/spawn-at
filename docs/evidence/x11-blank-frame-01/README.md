@@ -23,6 +23,7 @@ Answer: not with what was tried. See `findings.md`.
 | `data/candidate-raw_gate.js.txt` | the throwaway pixel check (kept as text, not part of the product) |
 | `data/candidate-extension.diff` | the two-line change that called it |
 | `data/live-journal.txt` | the live Shell's journal lines that stopped the run |
+| `data/load.txt` | the computer's load during each cell |
 
 The rig is the one from `x11-flash-05`, run with `tools/warm-cell.sh` for the warm cells. The analysis
 scripts and the screenshots stayed in `scratch/`, which is not committed.

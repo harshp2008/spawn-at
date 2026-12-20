@@ -404,11 +404,11 @@ A blank frame is a new window shown at the right size with nothing drawn in it. 
 | Chrome, first start | 29 | 7 | 202 ms |
 | Chrome, already running | 19 | 0 | 25 ms |
 
-**Not shipped.** The success rule was written before the runs and the check failed all five parts. It allowed at most 2 of 40 blank runs, under 20 ms extra, and no new old sizes, wrong sizes or cap hits. Reading pixels also stops the Shell while it runs: over 100 ms in 12 of 237 runs, once 959 ms.
+**Not shipped.** The success rule was written before the runs and the check failed all five parts. It allowed at most 2 of 40 blank runs, under 20 ms extra, and no new old sizes, wrong sizes or cap hits. Reading pixels also stops the Shell while it runs: over 100 ms in 12 of 237 runs, over 500 ms in 2 (561 and 959 ms).
 
 **Ruled out.** Counting repaints, waiting for repaints to stop, and `get_image`. A fixed 60 ms wait was only replayed on the data, not run.
 
-**The run was stopped.** At 00:13 on 2026-12-21 the live Shell's journal had 4 new `[spawn-at] Window is oversized` lines from 23:21. The private Shell had done nothing since 18:03. No more runs were made.
+**The run was stopped.** At 00:13 on 2026-12-21 the live Shell's journal had 4 new `[spawn-at] Window is oversized` lines from 23:21. The private Shell had done nothing since 18:03. No more runs were made. The owner then said the 4 lines came neither from this run nor from the orchestrating session, and to treat them as unrelated.
 
 **Scope (what this does not show).** Real GNOME-on-Xorg, a real screen, other GNOME versions and other apps were not tried.
 
