@@ -1,0 +1,20 @@
+The shell memory logger: ~/.local/share/shell-leak-log/log.sh, output shell-growth.tsv in the same folder.
+
+How it was started (user journal):
+2026-12-17T01:10:13 systemd: Started shell-leak-log.service - ~/.local/share/shell-leak-log/log.sh.
+2026-12-17T01:14:03 stopped and started again
+2026-12-17T01:15:56 stopped and started again
+2026-12-17T11:15:37 stopped for the last time
+There is no unit file for it now, no cron entry and no autostart entry ("LoadState=not-found").
+
+Restart of the laptop: the old boot's last line is 11:15:43, the new boot's first line is 11:16:03.
+Last sample in the file: 11:12.
+
+What each sample does, every 270 s:
+- reads /proc/<gnome-shell pid>/status, stat and task/<pid>/stat
+- reads the user journal of that pid
+- calls GNOME Shell over D-Bus:
+    gdbus call --session --dest org.gnome.Shell
+      --object-path /org/gnome/Shell/Extensions/Windows
+      --method org.gnome.Shell.Extensions.Windows.List
+  This asks the Window Calls extension for the list of windows. It runs inside GNOME Shell.

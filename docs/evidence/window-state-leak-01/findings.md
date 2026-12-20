@@ -120,5 +120,7 @@ Added 2026-12-20, from [`window-state-leak-02`](../window-state-leak-02/findings
   the file was installed. The section "Installed" is right.
 - "Not run" says the logger keeps running for 2 to 3 days. It stopped at the restart on 2026-12-17 at
   11:12 IST and has no samples of the fixed code.
+- Added later on 2026-12-20: the restart was at 11:15 IST; 11:12 was the last sample. The logger has not
+  been started again. Why: [`post-merge-cleanup-01`](../post-merge-cleanup-01/findings.md).
 - The fixed code has been loaded since: GNOME Shell started on 2026-12-18 at 15:27 IST.
 - The record moved from section 6.38 to 6.42, because 6.38 to 6.41 were taken by draft pages.

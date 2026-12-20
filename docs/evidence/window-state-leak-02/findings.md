@@ -79,6 +79,11 @@ are in the journal. None appeared during this run, so the run went on. The reaso
   Not checked: what asked for the placements. Writing the same line 321 times is noise worth a later
   look.
 
+Added later on 2026-12-20: both are now traced in
+[`post-merge-cleanup-01`](../post-merge-cleanup-01/findings.md). A test script asked for the 321
+placements. The memory logger stopped with the restart at 11:15 IST (its last sample is from 11:12), and
+it has not been started again.
+
 ## Corrections to window-state-leak-01
 
 - "Not merged and not deployed, so nothing on the machine changed" was wrong once the file was

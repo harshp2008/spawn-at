@@ -1972,3 +1972,21 @@ Labels as in 6.42. Output in `docs/evidence/window-state-leak-02/`. Started 10:3
 **Scope (what this does not show).** No before-and-after memory figure: the memory log stopped at the restart on 2026-12-17 at 11:12 IST and has only old-code samples (120, from 437 MB to 434 MB over 10 hours). The leak is not shown to be the cause of the 2.1 GB or the freezes. The Top Bar Organizer error was logged 10,978 times in that session and 0 times in the 3 sessions since, so both suspects went away together.
 
 **Journal.** 26 `meta_window_set_stack_position_no_sync` assertions in the current session, the last on 2026-12-18 at 21:14. They are not new: 112 in the session before the fix. 321 "Window is oversized" notices from spawn-at within 15 seconds on 2026-12-18 at 17:08; the cause was not traced. No line of either kind appeared during this run.
+
+**Correction (2026-12-20, later the same day).** The cause of the 321 notices is now known: see 6.45. The restart was at 11:15 IST; 11:12 was the last sample of the memory log.
+
+### 6.45 Checks after merging #99, #95 and #101 (2026-12-20)
+
+Evidence: `docs/evidence/post-merge-cleanup-01/`. Model Claude Opus 5.5, from 10:55 IST, branch `docs/post-merge-cleanup`, first commit `57242ae`, based on `main` `9aa9458`. Journal, GitHub and file reads only; nothing was sent to the live Shell.
+
+**CI and the site (MEASURED).** `9aa9458` (#101, the last merge): CI pass, Docs pass, deployed. `58ea386` (#99) and `8132b88` (#95): CI and Docs cancelled, because the next merge came 39 and 68 seconds later. Two live pages show both dates.
+
+**The 321 "Window is oversized" notices (MEASURED).** Expected. A test script of another project moved a 960x1040 Chrome window with `spawn-at transform --area unbounded` in a loop, on a 1464x915 second screen. 320 of 321 fall inside the script's own 10-second phase, the last one is its closing move.
+
+**The 26 Mutter assertions (MEASURED).** Not new. The same line appears on 32 of 32 days from 2026-11-17 to 2026-12-18, 2,816 times. 4 of the 26 came within 0.4 s of starting Flameshot; for 22 no app is named. The cause is not known.
+
+**Memory logger.** Stopped since the restart on 2026-12-17 at 11:15 IST and not started again, because each sample also calls GNOME Shell over D-Bus. So there is still no measurement of the leak fix.
+
+Added 2026-12-21: a different sampler that only reads `/proc` has been running since 2026-12-20 11:29 IST, after this check. Its numbers have not been analysed.
+
+**Bugs found.** None. The notice speaks of ignored margins with `--area unbounded` too, where no margin applies. **To undo after a merge:** `git revert -m 1 <merge commit>`.

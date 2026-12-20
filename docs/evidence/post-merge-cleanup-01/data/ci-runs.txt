@@ -1,0 +1,15 @@
+gh run view, 2026-12-20. Workflow runs for the three merge commits on main.
+
+58ea386 (#99, merged 05:23:08 UTC)  CI   50585642691  cancelled  check=cancelled, check-other-os=cancelled
+58ea386                             Docs 50585642695  cancelled  docs=cancelled, pages-status=success, deploy=cancelled
+8132b88 (#95, merged 05:23:47 UTC)  CI   50585700737  cancelled  check=cancelled, check-other-os=cancelled
+8132b88                             Docs 50585700794  cancelled  docs=cancelled, pages-status=success, deploy=cancelled
+9aa9458 (#101, merged 05:24:55 UTC) CI   50585794996  success    check=success, check-other-os=success
+9aa9458                             Docs 50585794998  success    docs=success, pages-status=success, deploy=success
+
+Both workflows have "cancel-in-progress: true" with one group per branch, so a newer push to main
+cancels the runs of the older one.
+
+Live site, read over the web on 2026-12-20 after the deploy:
+https://harshp2008.github.io/spawn-at/install/         Created: 2026-10-16. Last updated: 2026-10-24.
+https://harshp2008.github.io/spawn-at/project/config/  Created: 2026-10-13. Last updated: 2026-10-20.
