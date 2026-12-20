@@ -1,0 +1,29 @@
+--- tools-before-src/run.rs
++++ rig/docs/evidence/x11-flash-03/tools/src/run.rs
+@@ -1112,6 +1112,10 @@
+             cmd.args(["-c", class]);
+         }
+         cmd.args(["--no-focus", "--anchor", "bottom-right", "--size", &size.0.to_string(), &size.1.to_string(), "-m", "24", "--json", "--"]);
++        // QT-WAYLAND-SIZE-01: a wrapper that records the app's Wayland messages, then `exec`s it.
++        if let Ok(w) = std::env::var("XFLASH_WRAP") {
++            cmd.arg(w);
++        }
+         cmd.args(&argv);
+         for (k, v) in if p.wayland || o.plain { app.env_wl } else { app.env_x11 } {
+             // --plain: only the settings backend of the sandbox may pass, never a display switch.
+@@ -1125,6 +1129,15 @@
+             cmd.env_remove("XDG_SESSION_TYPE");
+         }
+         cmd.stdin(Stdio::null()).stdout(sf).stderr(ef);
++        // QT-WAYLAND-SIZE-01: put the app's saved window size back before every run.
++        if let Ok(script) = std::env::var("XFLASH_PRE_RUN") {
++            let ok = Command::new("sh").arg(&script).status().map(|s| s.success()).unwrap_or(false);
++            if !ok {
++                stopped = format!("the pre-run script failed before run {n}");
++                prog.event("stop", &format!("\"reason\":{}", js(&stopped)));
++                break;
++            }
++        }
+         let load = read_loadavg();
+         let log_before: u64 = o.shell_log.as_ref().and_then(|p| fs::metadata(p).ok()).map(|m| m.len()).unwrap_or(0);
+         let t_start = mono_ns();

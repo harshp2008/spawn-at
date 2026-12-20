@@ -1,0 +1,11 @@
+label,wid,vis_frames,frame_gap_med_ms,first_vis_rect,first_vis_tex,final_rect,final_tex,bad_tex,bad_ms_tex,shots,bad_px,hard_px,old_size,blank,bad_ms_px,first_good_px_ms,regress_px,R,D,A,L_last_ms,R_first_ms,reveal_to_first_frame_ms,reveal_to_tex_final_ms,size_changed_after,pos_changed_after,gate_open_first,note
+google-chrome|plain|idle|small,327114810,1,4.5,700x500,945x1060,700x500,945x1060,0,0.00,1,0,0,0,0,0.00,0.0,0,0,0,0,,,5.3,0.0,0,0,false,
+google-chrome|plain|idle|small,327114811,1,3.6,700x500,945x1060,700x500,945x1060,0,0.00,1,0,0,0,0,0.00,0.0,0,0,0,0,,,4.9,0.0,0,0,false,
+google-chrome|plain|idle|small,327114812,1,4.3,700x500,945x1060,700x500,945x1060,0,0.00,1,0,0,0,0,0.00,0.0,0,0,0,0,,,5.2,0.0,0,0,false,
+google-chrome|plain|idle|small,327114813,5,2.2,700x500,945x1060,700x500,945x1060,0,0.00,5,0,0,0,0,0.00,0.0,0,0,0,0,,,1.2,0.0,0,0,false,
+google-chrome|plain|idle|large,327114814,1,4.3,1100x760,1536x1060,1100x760,1536x1060,0,0.00,1,0,0,0,0,0.00,0.0,0,0,0,0,,,1.0,0.0,0,0,false,
+google-chrome|plain|idle|small,327114815,3,2.3,700x500,945x1060,700x500,945x1060,0,0.00,3,0,0,0,0,0.00,0.0,0,0,0,0,,,6.3,0.0,0,0,false,
+google-chrome|plain|idle|large,327114816,4,2.7,1100x760,1536x1060,1100x760,1536x1060,0,0.00,4,0,0,0,0,0.00,0.0,0,0,0,0,,,2.5,0.0,0,0,false,
+google-chrome|plain|idle|large,327114817,5,2.4,1100x760,1536x1060,1100x760,1536x1060,0,0.00,5,0,0,0,0,0.00,0.0,0,0,0,0,,,3.0,0.0,0,0,false,
+google-chrome|plain|idle|large,327114818,6,2.4,1100x760,1536x1060,1100x760,1536x1060,0,0.00,6,0,0,0,0,0.00,0.0,0,0,0,0,,,1.1,0.0,0,0,false,
+google-chrome|plain|idle|large,327114819,2,2.3,1100x760,1536x1060,1100x760,1536x1060,0,0.00,2,0,0,0,0,0.00,0.0,0,0,0,0,,,1.9,0.0,0,0,false,

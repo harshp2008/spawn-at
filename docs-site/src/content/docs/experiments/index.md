@@ -111,6 +111,7 @@ that writes each tag records:
 | `UNCLOAK_4C` | A check before the reveal: the size the window was positioned at against its size now (`needsReanchor=true` when they differ). |
 | `ANCHOR_CORRECTION` | A window moved to keep its anchor after its size changed (`from` and `to` positions). |
 | `LATE_RESIZE_CORRECTED` | The same kind of move made right before the reveal, when the frame size differs from the size it was positioned at. |
+| `STUCK_FRAME_REPAIR` | A native Wayland window drew the requested size but its frame kept another one; the extension asks for a height 1 px smaller (`n=1`) or 2 px smaller (`n=2`) and then for the real one. |
 | `ANCHOR_RELEASED` | The extension stopped tracking the anchor of a window; `reason=` says why. |
 | `ARM_SPAWN` | The extension received a registration of a placement for a target name, before the program starts. |
 | `READY_WAIT_START`, `READY_WAIT_RESOLVED` | The start and the end of the wait for a window to be ready, with `strategy=ready-wait` or `legacy`; the end gives `outcome`, `elapsed_ms` and `reason`. |

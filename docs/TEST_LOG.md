@@ -2,6 +2,35 @@
 
 This is the dated experiment and measurement log that used to be the second half of [TEST_PLAN.md](TEST_PLAN.md). The text of each section is unchanged; the sections moved here as they were. Each old section still has its heading in TEST_PLAN.md with a link to the same section here, so citations of the form "TEST_PLAN 6.x" still resolve. **Raw results and scripts are not in the repository.** Paths such as `scratch/p23r/`, `scratch/p33_syncclient.py`, `scratch/ab_batch.sh` or `verify-results/...` name gitignored working files of the author's machine (the result directories `scratch/p23r` to `scratch/p36r` are now archived outside the repository). A reader of the repository cannot open them or re-run those scripts; the numbers in the text are what is kept.
 
+### 6.48 Why Qt windows sometimes keep their old size on Wayland (2026-12-20)
+
+Evidence: `docs/evidence/qt-wayland-size-01/`. Model Claude Opus 5.5, 12:10 to 13:23 and 16:19 to 16:36 IST, branch `fix/qt-wayland-size`, first commit `ba060c4`, last commit the one that places this entry here, based on `main` `9aa9458`. Private GNOME Shell 46.0 without a screen. 6.45 to 6.47 are in other pull requests.
+
+**Cause (MEASURED, 40 recorded app starts; READ in Qt 5.15 / 6.4.2 and Mutter 46.2).** Qt sometimes commits a size-hint change after the new window size and before the new picture. Mutter cuts the size to the old picture and keeps it. The early commit was there in 15 of 15 stuck starts and in 0 of 25 good ones.
+
+**Fix.** The extension looks for a window whose picture has the requested size while its frame has another. It asks for a height 1 px smaller and then for the real one. Native Wayland only, both copies.
+
+**Wrong final size (MEASURED).**
+
+| Case | Before | After | Windows repaired |
+| :-- | --: | --: | --: |
+| Qt 5, 700x500 to 1100x760 | 18 of 45 | 0 of 45 | 13 |
+| Qt 6, 700x500 to 1100x760 | 14 of 45 | 0 of 45 | 11 |
+| Qt 5 and Qt 6, 700x900 to 1100x760 | 5 of 30 | 0 of 30 | 2 |
+| Qt 5 and Qt 6, saved size the same or larger | 0 of 40 | 0 of 40 | 0 |
+| `gnome-text-editor` and `eog` | 0 of 32 | 0 of 32 | 0 |
+| Chrome | 0 of 10 | 0 of 10 | 0 |
+
+A repaired window was shown a median of 30 ms after the request (at most 60 ms). Chrome, old and new code back to back: median 29.2 and 28.3 ms, 20 runs each.
+
+**Dead end.** Asking for the same size again repaired 13 of 16 windows only: Qt does not commit the same picture twice.
+
+**The live Shell.** It kept its process number for the whole run. It logged `meta_window_set_stack_position_no_sync: assertion 'window->stack_position >= 0' failed`, which stopped the suite once at 13:23. That line is chronic on this machine (33 of the 34 days from 2026-11-17 to 2026-12-20), also comes with the private Shell off, and is treated as unrelated.
+
+**Checks.** Node 315 pass (25 new). `cargo fmt --check` and `cargo clippy` clean. Rust `spawn-at` / `spawn-at-core` / `xtask` / `spawn-at-verify` 529 / 64 / 148 / 639 pass, 5 ignored.
+
+**Not run.** GNOME versions other than 46 (the copy for 42 to 44 has only node tests), fractional scaling, other Qt apps, the owner's real session. **To undo:** `git revert ba060c4`.
+
 ### 6.44 "Created" and "Last updated" on every docs page (2026-12-20)
 
 This is a check of the documentation build, not a placement experiment. It stands here and not at the end so that its pull request does not conflict with the one that adds 6.42 and 6.43. Evidence: `docs/evidence/docs-dates-01/`. Model Claude Opus 5.5, about 10:37 to 10:50 IST, branch `docs/dates-created-updated`, commits `dfd3744` to `b920552`, based on `main` `0305097`.
