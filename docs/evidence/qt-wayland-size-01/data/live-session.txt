@@ -1,0 +1,65 @@
+# The live session, read only. Taken 2026-12-20 16:35:59 IST.
+live gnome-shell now:    6613 Fri Dec 18 15:27:46 2026
+
+## Lines from pid 6613 since the run began (2026-12-20 12:13:48) that name spawn-at, a window assertion or any assertion
+2026-12-20T13:20:56  gnome-shell[6613]: meta_window_set_stack_position_no_sync: assertion 'window->stack_position >= 0' failed
+2026-12-20T13:36:00  gnome-shell[6613]: meta_window_set_stack_position_no_sync: assertion 'window->stack_position >= 0' failed
+2026-12-20T14:02:50  gnome-shell[6613]: meta_window_set_stack_position_no_sync: assertion 'window->stack_position >= 0' failed
+2026-12-20T14:22:27  gnome-shell[6613]: meta_window_set_stack_position_no_sync: assertion 'window->stack_position >= 0' failed
+2026-12-20T14:22:27  gnome-shell[6613]: meta_window_set_stack_position_no_sync: assertion 'window->stack_position >= 0' failed
+2026-12-20T14:22:27  gnome-shell[6613]: meta_window_set_stack_position_no_sync: assertion 'window->stack_position >= 0' failed
+2026-12-20T15:43:38  gnome-shell[6613]: meta_window_set_stack_position_no_sync: assertion 'window->stack_position >= 0' failed
+2026-12-20T15:43:38  gnome-shell[6613]: meta_window_set_stack_position_no_sync: assertion 'window->stack_position >= 0' failed
+2026-12-20T15:43:38  gnome-shell[6613]: meta_window_set_stack_position_no_sync: assertion 'window->stack_position >= 0' failed
+2026-12-20T15:43:40  gnome-shell[6613]: meta_wayland_buffer_process_damage: assertion 'buffer->resource' failed
+2026-12-20T15:49:06  gnome-shell[6613]: meta_window_set_stack_position_no_sync: assertion 'window->stack_position >= 0' failed
+2026-12-20T16:17:10  gnome-shell[6613]: meta_window_set_stack_position_no_sync: assertion 'window->stack_position >= 0' failed
+
+The private Shell was off from 13:22:38 to 16:19:20 and again from 16:21:27,
+apart from 16:26:38 to 16:35:43 (the Chrome comparison).
+
+## meta_window_set_stack_position_no_sync, lines per day, all GNOME Shells of this computer
+     26 2026-11-17
+     27 2026-11-18
+     11 2026-11-19
+     18 2026-11-20
+     42 2026-11-21
+      6 2026-11-22
+     20 2026-11-23
+     21 2026-11-24
+      7 2026-11-25
+      5 2026-11-26
+      8 2026-11-27
+     25 2026-11-28
+     24 2026-11-29
+     25 2026-11-30
+     13 2026-12-01
+     14 2026-12-02
+      9 2026-12-03
+   1936 2026-12-04
+    258 2026-12-05
+     20 2026-12-06
+     15 2026-12-07
+     55 2026-12-08
+     13 2026-12-09
+     13 2026-12-10
+     26 2026-12-11
+      1 2026-12-12
+     43 2026-12-13
+     58 2026-12-14
+      1 2026-12-15
+      9 2026-12-16
+     14 2026-12-17
+     53 2026-12-18
+     11 2026-12-20
+
+## meta_wayland_buffer_process_damage, lines per day
+      2 2026-11-19
+      1 2026-11-20
+      1 2026-11-29
+      1 2026-12-01
+      1 2026-12-05
+      7 2026-12-07
+      1 2026-12-08
+      1 2026-12-10
+      1 2026-12-20
