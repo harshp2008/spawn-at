@@ -45,6 +45,10 @@ const GEOMETRY_FLOOR_W = 100;
 const GEOMETRY_FLOOR_H = 60;
 const ANCHOR_RETIRE_QUIET_MS = 1000;
 const FRAME_WAIT_CEILING_MS = 50;
+// _watchStuckFrame: how often it looks, and how long after the size request it gives up.
+const STUCK_FRAME_POLL_MS = 10;
+const STUCK_FRAME_WATCH_MS = 1500;
+const STUCK_FRAME_MAX_REPAIRS = 2;
 
 class SpawnAtExtension {
 
@@ -828,9 +832,93 @@ class SpawnAtExtension {
     }
 
     async _stepWaitForCommit(ctx, args) {
+        if (ctx.safeW !== null && ctx.safeH !== null && this._isNativeWayland(ctx.window))
+            this._watchStuckFrame(ctx);
         ctx.commit = await this._commitLatch.waitForCommit(
             ctx.window, ctx.actor, args.timeout_ms,
             ctx.targetW, ctx.targetH, ctx.safeW, ctx.safeH);
+    }
+
+    // False for X11 and XWayland windows, and when the window cannot say what it is.
+    _isNativeWayland(window) {
+        const type = this._try(() => window.get_client_type?.(), null);
+        return type !== null && type !== undefined &&
+            (type === Meta.WindowClientType?.WAYLAND || type === 0);
+    }
+
+    // Native Wayland only. Repairs a window that drew the requested size but whose frame did not
+    // follow.
+    //
+    // Qt 5.15 and 6.4 answer a resize with set_window_geometry(new size), then sometimes commit a
+    // size-hint change while the old, smaller buffer is still attached. Mutter cuts the geometry to
+    // that buffer (meta_wayland_shell_surface_determine_geometry) and does not work it out again
+    // when the new buffer comes, so get_frame_rect() keeps the old size and the window is placed
+    // for it.
+    //
+    // Asking for the same size again does not help: Qt sends the geometry, but commits nothing
+    // because its buffer has not changed. So the repair asks for a height 1 px smaller, which Qt has
+    // to draw and which fits inside the attached buffer, and for the real height once the frame has
+    // followed. If that answer is cut as well, it is done once more with 2 px.
+    // Measured on GNOME 46 only; this copy for GNOME 42 to 44 was not run.
+    //
+    // The drawn size is the buffer rect without the shadow margin the window had before the request.
+    // Nothing is sent unless the drawn size is the requested size and the frame is not. The watch
+    // ends when the frame has the requested size, when the window answered with another size that
+    // it also drew, or after STUCK_FRAME_WATCH_MS; that can be after the reveal, where the reactive
+    // anchor moves the window for its new size.
+    _watchStuckFrame(ctx) {
+        const { window, safeW, safeH, preSetSizeFrame: frame0, preSetSizeBuf: buf0 } = ctx;
+        if (frame0.width === safeW && frame0.height === safeH)
+            return;
+
+        const marginW = buf0.width - frame0.width;
+        const marginH = buf0.height - frame0.height;
+        let looksLeft = STUCK_FRAME_WATCH_MS / STUCK_FRAME_POLL_MS;
+        let repairs = 0;
+        let waitingForSmaller = false;
+
+        const ask = (frame, height) => {
+            if (window.move_resize_frame)
+                window.move_resize_frame(true, frame.x, frame.y, safeW, height);
+            else
+                window.resize(true, safeW, height);
+        };
+
+        const check = () => {
+            if (this._disabled || this._closedWindows.has(window) || this._userIsGrabbing() ||
+                this._isMaximized(window) || this._isFullscreen(window))
+                return;
+
+            const frame = window.get_frame_rect();
+            if (frame.width === safeW && frame.height === safeH)
+                return;
+
+            const lastLook = --looksLeft <= 0;
+            const buf = window.get_buffer_rect ? window.get_buffer_rect() : frame;
+            const drawnW = buf.width - marginW;
+            const drawnH = buf.height - marginH;
+            if (waitingForSmaller) {
+                if (lastLook || (frame.width === safeW && frame.height === safeH - repairs)) {
+                    waitingForSmaller = false;
+                    ask(frame, safeH);
+                }
+            } else if (drawnW === safeW && drawnH === safeH) {
+                if (repairs === STUCK_FRAME_MAX_REPAIRS || lastLook)
+                    return;
+                repairs++;
+                waitingForSmaller = true;
+                this.logTime('STUCK_FRAME_REPAIR',
+                    `n=${repairs} frame=(${frame.width}x${frame.height}) drawn=(${drawnW}x${drawnH}) target=(${safeW}x${safeH})`,
+                    window);
+                ask(frame, safeH - repairs);
+            } else if (repairs === 0 && drawnW === frame.width && drawnH === frame.height &&
+                (frame.width !== frame0.width || frame.height !== frame0.height)) {
+                return;
+            }
+            if (!lastLook)
+                this._addTimer(STUCK_FRAME_POLL_MS, check);
+        };
+        this._addTimer(STUCK_FRAME_POLL_MS, check);
     }
 
     _stepPosition(ctx, payload) {
