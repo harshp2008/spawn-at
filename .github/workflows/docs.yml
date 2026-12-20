@@ -31,7 +31,11 @@ jobs:
     permissions:
       contents: read
     steps:
+      # The whole history: the pages show when they were created and last changed, read from git.
+      # The default checkout has one commit, which would date every page to that commit.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
       - uses: dtolnay/rust-toolchain@686976e191b89faba57d3206551f0f330d8cb249 # stable
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
       # Same action and pin as ci.yml. The Node major comes from docs-site/.nvmrc (24, as in
@@ -50,8 +54,10 @@ jobs:
       # rewritten by smart punctuation and third-party requests. The checks use no network.
       # rustdoc runs with one lint allowed, rustdoc::invalid_html_tags: see RUSTDOC_FLAGS in
       # crates/xtask/src/docs_site.rs.
+      # --require-full-history fails the job if the checkout above is shallow again; without it the
+      # site would be published with no dates.
       - name: Build and check the site
-        run: cargo xtask docs-site
+        run: cargo xtask docs-site --require-full-history
 
       - name: Upload the site
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'

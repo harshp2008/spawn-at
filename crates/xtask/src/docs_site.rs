@@ -2,8 +2,8 @@
 //!
 //! Steps, in order, each of which stops the run on failure: build the `spawn-at` binary; write
 //! the CLI reference from its `--help`; write the "Project documents" pages from `docs/`
-//! (`docs_mirror`); check the site's markdown and Starlight config; install
-//! the npm packages (`npm ci`, or reuse `docs-site/node_modules` when it is newer than
+//! (`docs_mirror`); read the dates of the pages from git (`docs_dates`); check the site's markdown
+//! and Starlight config; install the npm packages (`npm ci`, or reuse `docs-site/node_modules` when it is newer than
 //! `package.json` and `package-lock.json`); `astro build` (Starlight, with Pagefind search);
 //! `cargo doc` with warnings as errors; copy the Astro output and the rustdoc output (under
 //! `api/`) into one directory; check that directory for broken links, missing ids, rewritten
@@ -14,7 +14,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::SystemTime;
 
-use crate::{docs_check, docs_cli, docs_html, docs_mirror};
+use crate::{docs_check, docs_cli, docs_dates, docs_html, docs_mirror};
 
 /// Warnings are errors, except one lint. The help text of `--monitor` is the doc comment
 /// `Target monitor selector (<INDEX>, 'cursor', or 'primary')` in `src/cli/args.rs`; clap prints
@@ -102,15 +102,22 @@ fn npm(args: &[&str]) -> Command {
     cmd
 }
 
-/// Entry point of `cargo xtask docs-site [--bin P] [--out DIR] [--clean-install]`.
+/// Entry point of `cargo xtask docs-site [--bin P] [--out DIR] [--clean-install]
+/// [--require-full-history]`. CI passes the last flag, so a shallow checkout fails there; without
+/// it the site is built with no dates on its pages.
 pub fn run(args: &[String]) -> Result<(), String> {
     let mut bin = PathBuf::from("target/debug/spawn-at");
     let mut site = PathBuf::from(DEFAULT_SITE);
     let mut clean_install = false;
+    let mut dates_args = Vec::new();
     let mut it = args.iter();
     while let Some(flag) = it.next() {
         if flag == "--clean-install" {
             clean_install = true;
+            continue;
+        }
+        if flag == "--require-full-history" {
+            dates_args.push(flag.clone());
             continue;
         }
         let value = it.next().ok_or_else(|| format!("{flag} needs a value"))?;
@@ -132,6 +139,9 @@ pub fn run(args: &[String]) -> Result<(), String> {
 
     step("mirror docs/ pages into the project section");
     docs_mirror::run(&[])?;
+
+    step("read the dates of the pages from git");
+    docs_dates::run(&dates_args)?;
 
     step("check the site source");
     docs_check::run(&[])?;

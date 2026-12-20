@@ -1,7 +1,7 @@
 //! xtask: Internal developer and CI tooling for spawn-at.
 //!
 //! Provides `check-comment-only`, `check-doc-coverage`, `burn-cpu`, the documentation-site
-//! commands (`docs-site`, `docs-cli-reference`, `docs-mirror`, `docs-check-src`,
+//! commands (`docs-site`, `docs-cli-reference`, `docs-mirror`, `docs-dates`, `docs-check-src`,
 //! `docs-check-html`) and the release checks of `release.yml` (`check-release-version`,
 //! `check-release-notes`, `release-notes`) without
 //! external dependencies.
@@ -15,6 +15,7 @@ mod compiler_docs;
 mod doc_coverage;
 mod docs_check;
 mod docs_cli;
+mod docs_dates;
 mod docs_html;
 mod docs_images;
 mod docs_mirror;
@@ -24,6 +25,16 @@ mod release;
 
 use std::env;
 use std::process::exit;
+
+/// Held by every unit test that starts a process. `docs_cli` writes a stand-in script and runs it;
+/// a process forked by another test while the script is still open for writing makes that run fail
+/// with "Text file busy". The lock keeps the write and the runs of one test apart from the forks
+/// of the others, which are the `git` commands of `docs_dates`.
+#[cfg(test)]
+fn process_lock() -> std::sync::MutexGuard<'static, ()> {
+    static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    LOCK.lock().unwrap_or_else(|e| e.into_inner())
+}
 
 fn main() {
     let mut args = env::args().skip(1);
@@ -35,9 +46,12 @@ fn main() {
             eprintln!("  check-comment-only <git-rev> [path]");
             eprintln!("  check-doc-coverage [path...]");
             eprintln!("  burn-cpu --threads N --seconds S");
-            eprintln!("  docs-site [--bin P] [--out DIR] [--clean-install]");
+            eprintln!(
+                "  docs-site [--bin P] [--out DIR] [--clean-install] [--require-full-history]"
+            );
             eprintln!("  docs-cli-reference [--bin P] [--out DIR] [--config FILE]");
             eprintln!("  docs-mirror [--docs DIR] [--out DIR] [--config FILE] [--notes-out DIR]");
+            eprintln!("  docs-dates [--repo DIR] [--out FILE] [--require-full-history]");
             eprintln!("  docs-check-src [DOCS_DIR] [--config FILE] [--warnings-full]");
             eprintln!("  docs-check-html <site-dir> [--site-prefix P] [--generated-dir DIR]");
             eprintln!("  check-release-version [<tag>]");
@@ -78,13 +92,14 @@ fn main() {
             let rest: Vec<String> = args.collect();
             burn_cpu::run_burn_cpu(&rest);
         }
-        "docs-site" | "docs-cli-reference" | "docs-mirror" | "docs-check-src"
+        "docs-site" | "docs-cli-reference" | "docs-mirror" | "docs-dates" | "docs-check-src"
         | "docs-check-html" => {
             let rest: Vec<String> = args.collect();
             let result = match subcommand.as_str() {
                 "docs-site" => docs_site::run(&rest),
                 "docs-cli-reference" => docs_cli::run(&rest),
                 "docs-mirror" => docs_mirror::run(&rest),
+                "docs-dates" => docs_dates::run(&rest),
                 "docs-check-src" => docs_check::run(&rest),
                 _ => docs_html::run(&rest),
             };
@@ -109,7 +124,8 @@ fn main() {
             eprintln!("Unknown subcommand: {}", other);
             eprintln!(
                 "Available subcommands: check-comment-only, check-doc-coverage, burn-cpu, \
-                 docs-site, docs-cli-reference, docs-mirror, docs-check-src, docs-check-html, \
+                 docs-site, docs-cli-reference, docs-mirror, docs-dates, docs-check-src, \
+                 docs-check-html, \
                  check-release-version, check-release-notes, release-notes"
             );
             exit(1);

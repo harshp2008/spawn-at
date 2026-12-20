@@ -1,0 +1,23 @@
+git clone --depth 1 of main, then the dates step of this branch.
+
+cargo xtask docs-dates
+==> WARNING: this is a shallow clone, so git does not know when files were added. The pages of this build show no dates.
+exit 0
+{
+  "history": "shallow",
+  "pages": {}
+}
+
+cargo xtask docs-dates --require-full-history
+docs-dates failed:
+this is a shallow clone, so git does not know when files were added. The pages would have no dates. In a workflow, set `fetch-depth: 0` on actions/checkout; in a clone, run `git fetch --unshallow`.
+exit 1
+
+git clone --depth 1 of this branch at b920552, then docs-mirror, docs-dates and npm run build
+(without the CLI reference pages, so 91 pages and not 114):
+91 page(s) built, exit 0
+pages showing Created: 0, showing Last updated: 0
+
+The wrong date this prevents, for install.md:
+  in the shallow clone git says 2026-12-20
+  in the full repository git says 2026-10-24

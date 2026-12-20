@@ -60,7 +60,7 @@ This is the one table of counts. Other pages point here.
 | :-- | --: | --: | :-- |
 | `spawn-at` | 520 | 0 | `cargo test --locked -p spawn-at -- --list` |
 | `spawn-at-core` | 64 | 0 | `cargo test --locked -p spawn-at-core -- --list` |
-| `xtask` | 132 | 0 | `cargo test --locked -p xtask -- --list` |
+| `xtask` | 148 | 0 | `cargo test --locked -p xtask -- --list` |
 | `spawn-at-verify`, no features | 435 | 0 | `cargo test --locked -p spawn-at-verify -- --list` |
 | `spawn-at-verify`, `tui` | 600 | 1 | `cargo test --locked -p spawn-at-verify --features tui -- --list` |
 | `spawn-at-verify`, `tui,fixture` (what CI runs) | 626 | 5 | `cargo test --locked -p spawn-at-verify --features tui,fixture -- --list` |
@@ -94,6 +94,9 @@ Added after the Node row was counted: `tests/window_state_leak_test.js`, 14 test
 are not in the Node row or the totals above.
 
 The counts per binary and per module are in [Test plan](/spawn-at/project/test-plan/#12-counts-per-binary).
+
+The `xtask` row was counted again on 2026-12-20: 148 tests, 7 of them for `docs-dates`. No other row
+was counted again, and the totals above still use the October count of 132.
 
 ## What `spawn-at-verify` checks
 

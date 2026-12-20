@@ -444,17 +444,10 @@ Options:
         dir
     }
 
-    /// Held by every test that writes and then runs the stand-in script. A process forked by one
-    /// test while another test still has the script open for writing makes that test's `exec` fail
-    /// with "Text file busy"; the lock keeps the write and the runs of one test apart from the
-    /// forks of the others.
-    #[cfg(unix)]
-    static SCRIPT_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
-
     #[cfg(unix)]
     fn fake_cli(dir: &Path) -> (std::sync::MutexGuard<'static, ()>, PathBuf) {
         use std::os::unix::fs::PermissionsExt;
-        let guard = SCRIPT_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let guard = crate::process_lock();
         let script = dir.join("fake-spawn-at");
         let body = "#!/bin/sh\n\
             case \"$*\" in\n\
