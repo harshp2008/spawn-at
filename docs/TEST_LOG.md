@@ -1928,6 +1928,26 @@ The 170 are the runs whose `paint_source` is `wire` (the other 10 paint no windo
 - Not verified: the exit codes and the two "after" load figures quoted by the owner (see above); the cause of any single legacy flash; that the legacy rule is what 0.1.0 did.
 - Effect on 6.36: its open point (what a strict-flash run shows once the cursor surface is excluded) is answered for this pair of runs: legacy flashes remain, the default has none. The earlier run of 6.36 (6 of 28 specs failed 5 of 5) is a different run and is not compared here.
 
+### 6.51 A helper outside the Shell that waits for real X11 content (2026-12-21)
+
+Evidence: `docs/evidence/x11-blank-frame-03/`. Private headless GNOME Shell 46.0 with Xwayland 23.2.6, branch `docs/x11-xwatch-helper` (on top of `fix/x11-blank-frame-wait`). Live session never touched.
+
+**What was tried.** A throwaway helper program outside the Shell reads XWayland's own picture of each window (5 strips, a 5x5 grid of 4x4 patches). A patch is empty when every pixel is exactly see-through or black. At 20 of 25 drawn patches it tells a test copy of the extension, which keeps the window hidden until then, cap 250 ms. It refuses any X display but the private one (refused `:0`, `:1`, `:3`; accepted `:2`).
+
+**Results (MEASURED, `data/runs.csv`).** Runs with a bad frame (at least 10% of the window see-through, black or the GNOME background colour), main against helper: text editor with saved size deleted 28 / 4 of 40, editor one already open 20 / 0, calculator 34 / 4 of 80, eog (GTK 3) 13 / 4, Qt 5 38 / 0, Qt 6 37 / 1, VS Code 0 / 0, Chrome first start 33 / 1, Chrome already running 28 / 1. All: 231 / 15 of 400. Median added delay: editor one open +12.3 ms, Chrome already running +14.3 ms, Chrome first start +94.8 ms. Wrong final sizes: calculator 14 / 14 of 80.
+
+**Success rule (set before the run): failed.** Editor first start 4 of 40 and eog 4 of 40 (limit 2); 9 helper cap hits. The editor and calculator failures are the first app start in a new session, which draws 790 to 930 ms late. The eog failure is a thin right-edge strip outside the sampled grid. Nothing was built into spawn-at.
+
+**Chrome first start with a 1000 ms cap:** 0 of 40 bad, median shown 123.4 ms (main 28.5 ms), worst 1129 ms. The owner decides any default.
+
+**One core (slow laptop), 40 runs each, main / 60 ms / helper:** editor 25 / 2 / 4, Qt 5 39 / 0 / 0, Chrome already running 40 / 33 / 0 bad. The helper still waits long enough where 60 ms does not, but Chrome's median reveal goes to 148.5 ms.
+
+**What a person can check:** `visual/` has a contact sheet and a 1/10-speed video per app. The probe's own blank test, used in 6.50 and earlier, misses many flashes (99 of 360 main runs, against 231 of 400 by the stricter test).
+
+Correction (2026-12-21): the blank counts in 6.50 come from the probe's own test and are too low; see 6.51.
+
+Not run: real Xorg, a real screen, other GNOME versions, the legacy extension, Tauri (not installed).
+
 ### 6.50 Where the X11 blank frame comes from, and a 60 ms wait for it (2026-12-21)
 
 A blank frame is a new window shown at the right size with nothing drawn in it. Evidence: `docs/evidence/x11-blank-frame-02/`. Private headless GNOME Shell 46.0 with Xwayland 23.2.6, branch `fix/x11-blank-frame-wait`. The live session was not touched. This entry stands here, not at the end, so that it does not conflict with open pull requests.

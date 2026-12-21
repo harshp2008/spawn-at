@@ -26,6 +26,13 @@ Run 2026-12-21 00:58 to 03:50 IST, model Claude Opus 5.5. Private headless GNOME
   app answered. A prototype that waited for the answer left 8 of 240 runs blank. But it failed the
   rule: it hit its 250 ms limit in 41 of 240 runs, and it added 185 ms for Chrome's first start.
   Chrome's first start draws so late that no wait for real content can stay under 20 ms extra.
+- Correction (2026-12-21, from x11-blank-frame-03): the blank counts on this page come from the
+  probe's own blank test. Contact sheets and a stricter pixel test in x11-blank-frame-03 show that
+  test misses many bad frames a person would see. These are one black or see-through frame after a
+  good one, and the empty window showing the GNOME background colour. In that run main had 99 of 360
+  runs blank by the probe, and 231 of 400 by the stricter test. So the counts here are too low,
+  above all for main. The comparison between versions on this page was made with the same test, so
+  it is not reversed.
 
 ## Words used here
 
@@ -249,6 +256,8 @@ answers with its next paint, and without a resize nothing makes it paint soon.
 
 ## Corrections
 
+- This page (2026-12-21, later): the blank counts undercount what a person sees; see the dated line
+  under "In short" and `docs/evidence/x11-blank-frame-03/`.
 - This page (2026-12-21): the extra calculator check first said main 22 of 80 wrong final sizes and
   28 each over 120 runs. Recounted from the raw run files: main 21 of 80, wait 18 of 80; 27 and 28
   over 120. Section 5 has the details. `data/calc-check.txt` was added then.
