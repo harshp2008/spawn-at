@@ -1,0 +1,19 @@
+gnome-calculator, 900x700 and 900x701, private headless GNOME Shell 46.0. Recounted 2026-12-21 from runs.jsonl (final size) and probe-runs.csv (column 15 blank frames, column 14 old-size frames).
+M = main's extension, W = the 60 ms wait. Rounds 2 and 3 are the main comparison (20 runs each); rounds 4 and 5 are the extra check (40 runs each).
+M2: runs 20, wrong final size 4, runs with a blank frame 5, runs with an old-size frame 1
+M3: runs 20, wrong final size 2, runs with a blank frame 5, runs with an old-size frame 1
+M4: runs 40, wrong final size 9, runs with a blank frame 9, runs with an old-size frame 4
+M5: runs 40, wrong final size 12, runs with a blank frame 14, runs with an old-size frame 2
+W2: runs 20, wrong final size 7, runs with a blank frame 0, runs with an old-size frame 0
+W3: runs 20, wrong final size 3, runs with a blank frame 0, runs with an old-size frame 0
+W4: runs 40, wrong final size 7, runs with a blank frame 0, runs with an old-size frame 0
+W5: runs 40, wrong final size 11, runs with a blank frame 1, runs with an old-size frame 1
+Every wrong final size is the calculator at its own size (360 wide, 492 to 504 high):
+  M2:  3 360x492; 1 360x502;
+  M3:  2 360x492;
+  M4:  3 360x492; 1 360x502; 5 360x504;
+  M5:  9 360x492; 1 360x500; 2 360x504;
+  W2:  7 360x492;
+  W3:  3 360x492;
+  W4:  7 360x492;
+  W5:  9 360x492; 1 360x502; 1 360x504;

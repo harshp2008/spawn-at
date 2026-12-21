@@ -19,8 +19,9 @@ Run 2026-12-21 00:58 to 03:50 IST, model Claude Opus 5.5. Private headless GNOME
 - With the wait, the calculator ended at the wrong size in 10 of 40 runs, against 6 of 40 without it.
   That may be chance, but the rule set before the run was "no more wrong final sizes". So the wait
   ships **off**. Users can turn it on with `spawn-at config set wait.x11_settle_ms 60`. A later check
-  of 80 more calculator runs each found 18 wrong with the wait against 22 without, so the owner may
-  want to turn it on by default.
+  of 80 more calculator runs each found 18 wrong with the wait against 21 without (27 against 28
+  over all 120 runs), so the owner may want to turn it on by default. Correction (2026-12-21): this
+  line first said 22 without; see the correction in section 5.
 - The best real signal is the app's own answer to an X11 sync request sent before the resize. Every
   app answered. A prototype that waited for the answer left 8 of 240 runs blank. But it failed the
   rule: it hit its 250 ms limit in 41 of 240 runs, and it added 185 ms for Chrome's first start.
@@ -168,10 +169,17 @@ Other counts, of 40 per cell:
 
 Extra calculator check, made after these results to see whether 10 against 6 is real. It does not
 change the decision, which follows the rule set before the run. 80 more runs each, in turns
-(`data/calc-check.txt`): wrong final size main 22 of 80, wait 18 of 80. Blank: main 23 of 80, wait 1
-of 80. Old-size: main 6, wait 1. Over all 120 runs: 28 wrong sizes each. So the wait shows no sign of
-causing wrong sizes; the calculator's own shrink varies from session to session. The owner can
+(`data/calc-check.txt`): wrong final size main 21 of 80, wait 18 of 80. Blank: main 23 of 80, wait 1
+of 80. Old-size: main 6, wait 1. Over all 120 runs: wrong final size main 27, wait 28. So the wait
+shows no clear sign of causing wrong sizes; the calculator's own shrink varies from session to session. The owner can
 decide to turn the wait on by default with this.
+
+Correction (2026-12-21): this paragraph first said main 22 of 80 and "28 wrong sizes each" over 120
+runs. Both came from adding up size lists by hand, and the main cell `M5` was read as 13 wrong when
+its `runs.jsonl` holds 12. Recounted from the raw files: main 21 of 80 (9 and 12), wait 18 of 80 (7
+and 11); over 120 runs main 27 (6 + 21), wait 28 (10 + 18). `data/calc-check.txt` was also missing
+until this correction (the command that wrote it was blocked by a safety hook and the rerun left it
+out); it now holds the per-cell recount.
 
 ## 6. The success rule (set before the run)
 
@@ -241,6 +249,9 @@ answers with its next paint, and without a resize nothing makes it paint soon.
 
 ## Corrections
 
+- This page (2026-12-21): the extra calculator check first said main 22 of 80 wrong final sizes and
+  28 each over 120 runs. Recounted from the raw run files: main 21 of 80, wait 18 of 80; 27 and 28
+  over 120. Section 5 has the details. `data/calc-check.txt` was added then.
 - x11-blank-frame-01 (PR #105) said the blank frames of the calculator and of the editor with its
   saved size deleted were "see-through". They are the app's old picture in a corner, the rest
   see-through. Fixed on that branch with a dated line.

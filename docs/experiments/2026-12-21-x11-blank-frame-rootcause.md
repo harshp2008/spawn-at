@@ -21,7 +21,9 @@ it, and it points at `docs/evidence/x11-blank-frame-02/`.
 `wait.x11_settle_ms`, default 0 (off), in commit `9cb5740`. Revert that commit to undo it. Off by
 default because, with the wait, the calculator ended at the wrong size in 10 of 40 runs against 6 of
 40 on main, and the rule set before the run said no more wrong sizes. A later check of 80 more runs
-each found 18 against 22, so the owner may decide to turn it on.
+each found 18 with the wait against 21 without, so the owner may decide to turn it on.
+Correction (2026-12-21): this first said 22 without, a hand-count error; recounted from the raw
+run files (`docs/evidence/x11-blank-frame-02/data/calc-check.txt`).
 
 ## Counts
 

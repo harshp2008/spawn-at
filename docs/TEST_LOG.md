@@ -1949,7 +1949,7 @@ A blank frame is a new window shown at the right size with nothing drawn in it. 
 
 The 60 ms wait added 44 to 87 ms to the median time until shown. The sync answer added up to 196.5 ms and hit its 250 ms limit in 41 of 240 runs.
 
-**Shipped, off by default.** The new setting `wait.x11_settle_ms` is the 60 ms wait. The rule set before the run said "no more wrong final sizes". The calculator ended at its own size in 10 of 40 runs with the wait and 6 of 40 without, so the wait is off by default. A later check of 80 more runs each found 18 against 22.
+**Shipped, off by default.** The new setting `wait.x11_settle_ms` is the 60 ms wait. The rule set before the run said "no more wrong final sizes". The calculator ended at its own size in 10 of 40 runs with the wait and 6 of 40 without, so the wait is off by default. A later check of 80 more runs each found 18 with the wait against 21 without (27 against 28 over all 120 runs). Correction (2026-12-21): this first said 22 without; the main cell M5 was hand-counted as 13 wrong, its raw file holds 12.
 
 **Chrome's first start (MEASURED, 10 runs).** The window appears 42.9 ms before our request. Its first content comes 297.8 ms after it. A wait that waits for real content cannot stay under 20 ms extra for it.
 
