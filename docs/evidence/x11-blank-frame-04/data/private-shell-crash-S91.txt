@@ -1,0 +1,50 @@
+# Private headless Shell of batch S91 (pid 1310574), main laptop, GNOME 46.0. Copied from the rig's shell log.
+# Trimmed: stack traces cut to file:line; long messages cut at 200 characters.
+== Stack trace for context 0x5b849f14e920 ==
+  #0 resource:///org/gnome/shell/ui/environment.js:294
+  #1 cloak.js:97
+  #2 cloak.js:114
+  #3 resource:///org/gnome/shell/ui/init.js:21
+(gnome-shell:1310574): Gjs-CRITICAL **: 00:18:52.848: Object .MetaWindowActorX11 (0x5b84a362ac30), has been already disposed — impossible to set any property on it. This might be caused by the object 
+== Stack trace for context 0x5b849f14e920 ==
+  #0 cloak.js:98
+  #1 cloak.js:114
+  #2 resource:///org/gnome/shell/ui/init.js:21
+(gnome-shell:1310574): Gjs-CRITICAL **: 00:18:52.848: Object .MetaWindowActorX11 (0x5b84a362ac30), has been already disposed — impossible to get any property from it. This might be caused by the objec
+== Stack trace for context 0x5b849f14e920 ==
+  #0 cloak.js:99
+  #1 cloak.js:114
+  #2 resource:///org/gnome/shell/ui/init.js:21
+(gnome-shell:1310574): GNOME Shell-CRITICAL **: 00:18:55.926: [spawn-at-time] +848242.13ms | ARM_SPAWN target="ffplay"
+(gnome-shell:1310574): GNOME Shell-CRITICAL **: 00:18:56.192: [spawn-at-time] +848501.68ms | WINDOW_CREATED win=[1567860129 ffplay] actorFound=true
+(gnome-shell:1310574): GNOME Shell-CRITICAL **: 00:18:56.192: [spawn-at-time] +848508.64ms | ACTOR_MAP win=[1567860129 ffplay]
+(gnome-shell:1310574): GNOME Shell-CRITICAL **: 00:18:56.192: [spawn-at-time] +848508.66ms | DISPATCH win=[1567860129 ffplay] instructionsCount=5
+(gnome-shell:1310574): GNOME Shell-CRITICAL **: 00:18:57.929: [spawn-at-time] +850246.43ms | DISARM_ENTRY target="ffplay" entry="spawn-at-1365303-1797878935923_TIME0" removed=false
+(gnome-shell:1310574): Gjs-CRITICAL **: 00:18:57.954: Object .MetaWindowActorX11 (0x5b84a362ac30), has been already disposed — impossible to access it. This might be caused by the object having been d
+== Stack trace for context 0x5b849f14e920 ==
+  #0 resource:///org/gnome/gjs/modules/core/overrides/GObject.js:702
+  #1 extension.js:236
+  #2 extension.js:213
+  #3 extension.js:236
+  #4 extension.js:957
+  #5 extension.js:1005
+  #6 extension.js:251
+  #7 resource:///org/gnome/shell/ui/init.js:21
+(gnome-shell:1310574): GLib-GObject-CRITICAL **: 00:18:57.954: ../../../gobject/gsignal.c:2685: instance '0x5b84a362ac30' has no handler with id '164684'
+(gnome-shell:1310574): Gjs-CRITICAL **: 00:18:57.954: Object .MetaWindowActorX11 (0x5b84a362ac30), has been already disposed — impossible to access it. This might be caused by the object having been d
+== Stack trace for context 0x5b849f14e920 ==
+  #0 resource:///org/gnome/gjs/modules/core/overrides/GObject.js:702
+  #1 extension.js:236
+  #2 extension.js:213
+  #3 extension.js:236
+  #4 extension.js:911
+  #5 self-hosted:1461
+  #6 self-hosted:852
+  #7 resource:///org/gnome/shell/ui/init.js:21
+(gnome-shell:1310574): GLib-GObject-CRITICAL **: 00:18:57.954: ../../../gobject/gsignal.c:2685: instance '0x5b84a362ac30' has no handler with id '164681'
+(gnome-shell:1310574): libmutter-CRITICAL **: 00:18:57.954: meta_window_get_work_area_for_monitor: assertion 'which_monitor >= 0' failed
+(gnome-shell:1310574): GNOME Shell-WARNING **: 00:18:57.954: [spawn-at] Window is oversized (700x500); bottom/right margins ignored to keep top-left reachable.
+**
+libmutter:ERROR:../src/core/window.c:5532:meta_window_get_workspaces: code should not be reached
+Bail out! libmutter:ERROR:../src/core/window.c:5532:meta_window_get_workspaces: code should not be reached
+(EE) failed to read Wayland events: Connection reset by peer

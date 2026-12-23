@@ -25,6 +25,29 @@ the result directories (`scratch/p23r` to `scratch/p36r`) are archived outside i
 `verify-results/...` are gitignored working files. The throwaway clients, watchers and the shim used
 in the X11 experiments are not in the repository either. The numbers in the log are what is kept.
 
+## Machines
+
+Two laptops run these experiments. Results from one are not comparable with results from the other.
+
+**Records from 2026-12-23 on ran on OLD-LAPTOP unless they say otherwise. Records before that ran on
+the main laptop.**
+
+| Item | Main laptop | OLD-LAPTOP |
+| :-- | :-- | :-- |
+| Model | HP Laptop 15-fd1xxx | ASUS VivoBook X521FL |
+| Processor | Intel Core Ultra 7 155H, 22 threads | Intel Core i7-10510U, 8 threads |
+| Graphics | Intel Arc (Meteor Lake-P) | Intel UHD (CometLake-U GT2) and NVIDIA MX250 |
+| Memory | 22 GiB | 7.1 GiB |
+| System | Ubuntu 24.04.5 LTS | Ubuntu 26.04.1 LTS |
+| Kernel | 7.0.0-56-generic | 7.0.0-56-generic |
+| GNOME Shell | 46.0 | 50.1 |
+| Mutter | 46.2-1ubuntu0.24.04.18 | 50.1-0ubuntu2.6 |
+| XWayland | 23.2.6-1ubuntu0.8 | 24.1.10-1ubuntu0.1 |
+| Built-in display | eDP-1, 1920x1080 | eDP-1, 1920x1080 at 59.98 Hz, scale 1.0 |
+
+The main laptop's values were read on 2026-12-23. Private test Shells use their own virtual screen of
+1920x1080, not the built-in display.
+
 ## GNOME placement and the late resize (2026-10-12)
 
 | ID | Experiment | Verdict |
@@ -85,6 +108,15 @@ check and has no record here.
 | :--- | :--- | :--- |
 | [6.42](/spawn-at/experiments/6-42-window-state-leak/) | Does the extension keep closed windows in memory? | Yes, it did; fixed on a branch, live effect not measured yet |
 
+## X11 blank window and the outside helper (2026-12-21 to 23)
+
+Sections 6.50 and 6.51 of the log have no record here yet.
+
+| ID | Experiment | Machine | Verdict |
+| :--- | :--- | :--- | :--- |
+| [6.52](/spawn-at/experiments/6-52-x11-helper-round-2/) | Can a helper that also reads window edges stop the X11 blank window? | main | Fewer blank runs, pass rule not met; stopped by two Shell crashes |
+| [6.53](/spawn-at/experiments/6-53-x11-helper-gnome-50/) | Does the helper behave the same on GNOME 50, and do longer limits help? | OLD-LAPTOP | Far fewer bad frames on ordinary apps, none at 1000 ms or more; no help for black or clear apps; a third Shell crash |
+
 ## Proposed and not run
 
 | ID | Experiment | State |
@@ -119,7 +151,8 @@ that writes each tag records:
 
 ## Sources
 
-- `docs/TEST_LOG.md` (sections 6.25 to 6.35, and 6.42)
+- `docs/TEST_LOG.md` (sections 6.25 to 6.35, 6.42, 6.52 and 6.53)
+- `docs/experiments/README.md` (the two machines)
 - `assets/gnome/modern/commit.js`, `assets/gnome/modern/extension.js`, `assets/gnome/modern/x11_observe.js` (the log tags)
 - `crates/spawn-at-verify/src/bin/fixture/trace.rs` (`FIRST_PAINT`)
 - `docs/KNOWLEDGE.md` ("Dead ends")

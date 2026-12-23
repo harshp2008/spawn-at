@@ -1,0 +1,43 @@
+Private Shell crash, 2026-12-23 23:04:33 IST, batch S225 (10,000 ms cap), cell S225-never (slowwin never).
+Machine: OLD-LAPTOP, GNOME Shell 50.1, mutter 50.1. Private Shell pid 729835 (gone). Live Shell pid 4500, started 15:39:23, unchanged.
+Lines of the private Shell's log from the last window's creation to the end, each cut to 200 characters; stack frames shortened.
+
+(gnome-shell:729835): GNOME Shell-CRITICAL **: 23:04:31.322: [spawn-at-time] +372292.36ms | WINDOW_CREATED win=[id=2211925072 pid=736577 class="slowwin" app="" type=NORMAL proto=X11] actorFound=true
+(gnome-shell:729835): GNOME Shell-CRITICAL **: 23:04:31.335: [spawn-at-time] +372312.00ms | ACTOR_MAP win=[id=2211925072 pid=736577 class="slowwin" app="" type=NORMAL proto=X11]
+(gnome-shell:729835): GNOME Shell-CRITICAL **: 23:04:31.335: [spawn-at-time] +372312.08ms | DISPATCH win=[id=2211925072 pid=736577 class="slowwin" app="" type=NORMAL proto=X11] instructionsCount=5
+(gnome-shell:729835): Gjs-CRITICAL **: 23:04:33.069: Object MetaWindowActorX11 (0x5f7d5e15dc00), has been already disposed — impossible to access it. This might be caused by the object having been des
+== Stack trace for context 0x5f7d5c874e60 ==
+#1   5f7d5c941a28 i   <test copy>/spawn-at@harsh.local/extension.js:236
+#2   7ffc73665f60 b   <test copy>/spawn-at@harsh.local/extension.js:213
+#3   5f7d5c941998 i   <test copy>/spawn-at@harsh.local/extension.js:236
+#4   5f7d5c9418e8 i   <test copy>/spawn-at@harsh.local/extension.js:957
+#5   7ffc73666970 b   <test copy>/spawn-at@harsh.local/extension.js:1005
+#6   7ffc736669b0 I   <test copy>/spawn-at@harsh.local/extension.js:251
+(gnome-shell:729835): GLib-GObject-CRITICAL **: 23:04:33.069: ../../../gobject/gsignal.c:2723: instance '0x5f7d5e15dc00' has no handler with id '42775'
+(gnome-shell:729835): Gjs-CRITICAL **: 23:04:33.069: Object MetaWindowActorX11 (0x5f7d5e15dc00), has been already disposed — impossible to access it. This might be caused by the object having been des
+== Stack trace for context 0x5f7d5c874e60 ==
+#1   5f7d5c941b40 i   <test copy>/spawn-at@harsh.local/extension.js:236
+#2   7ffc736665e0 b   <test copy>/spawn-at@harsh.local/extension.js:213
+#3   5f7d5c941ab0 i   <test copy>/spawn-at@harsh.local/extension.js:236
+#4   5f7d5c941990 i   <test copy>/spawn-at@harsh.local/extension.js:911
+(gnome-shell:729835): GLib-GObject-CRITICAL **: 23:04:33.069: ../../../gobject/gsignal.c:2723: instance '0x5f7d5e15dc00' has no handler with id '42772'
+(gnome-shell:729835): libmutter-CRITICAL **: 23:04:33.070: meta_window_get_work_area_for_monitor: assertion 'which_monitor >= 0' failed
+(gnome-shell:729835): GNOME Shell-WARNING **: 23:04:33.070: [spawn-at] Window is oversized (1000x700); bottom/right margins ignored to keep top-left reachable.
+**
+libmutter:ERROR:../src/core/window.c:6043:meta_window_get_workspaces: code should not be reached
+Bail out! libmutter:ERROR:../src/core/window.c:6043:meta_window_get_workspaces: code should not be reached
+(EE) failed to write to Xwayland fd: Broken pipe
+
+Last lines of the rig's isolation log for this cell:
+== after S225-never 2026-12-23 23:04:47 IST load 1.12 0.90 0.99
+live gnome-shell: pid 4500, started Wed Dec 23 15:39:23 2026
+live journal since 2026-12-23 17:14:51: stack_position 0, oversized 0, monitor-burst 0 in 0 burst(s), other 0
+BAD: psh refused
+rig gnome-shell: pid 729835 ()
+BAD: private Shell log
+3322:(gnome-shell:729835): libmutter-CRITICAL **: 23:04:33.070: meta_window_get_work_area_for_monitor: assertion 'which_monitor >= 0' failed
+isolation: FAILED
+== rig stopped, S225 2026-12-23 23:04:52 IST load 1.11 0.90 0.99
+live gnome-shell: pid 4500, started Wed Dec 23 15:39:23 2026
+live journal since 2026-12-23 17:14:51: stack_position 0, oversized 0, monitor-burst 0 in 0 burst(s), other 0
+isolation: OK

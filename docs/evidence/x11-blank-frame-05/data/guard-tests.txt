@@ -1,0 +1,24 @@
+xready DISPLAY=:0 exit=4: xready: REFUSED: DISPLAY :0 is not the private :2
+xnoise DISPLAY=:0 exit=4: xnoise: REFUSED: DISPLAY :0 is not the private :2
+xwatch DISPLAY=:0 exit=4: xwatch: REFUSED: DISPLAY :0 is not the private :2
+slowwin DISPLAY=:0 exit=4: slowwin: REFUSED: DISPLAY :0 is not the private :2
+xready DISPLAY=:1 exit=4: xready: REFUSED: DISPLAY :1 is not the private :2
+xnoise DISPLAY=:1 exit=4: xnoise: REFUSED: DISPLAY :1 is not the private :2
+xwatch DISPLAY=:1 exit=4: xwatch: REFUSED: DISPLAY :1 is not the private :2
+slowwin DISPLAY=:1 exit=4: slowwin: REFUSED: DISPLAY :1 is not the private :2
+xready DISPLAY=:3 exit=4: xready: REFUSED: DISPLAY :3 is not the private :2
+xnoise DISPLAY=:3 exit=4: xnoise: REFUSED: DISPLAY :3 is not the private :2
+xwatch DISPLAY=:3 exit=4: xwatch: REFUSED: DISPLAY :3 is not the private :2
+slowwin DISPLAY=:3 exit=4: slowwin: REFUSED: DISPLAY :3 is not the private :2
+xready DISPLAY=:2 exit=124: xready: accepted: private :2 held by private Shell 58629 (sandbox /tmp/xflash-priv.XXXXXX)
+xnoise DISPLAY=:2 exit=124: xnoise: accepted: private :2 held by private Shell 58629 (sandbox /tmp/xflash-priv.XXXXXX)
+xwatch DISPLAY=:2 exit=124: xwatch: accepted: private :2 held by private Shell 58629 (sandbox /tmp/xflash-priv.XXXXXX)
+slowwin DISPLAY=:2 exit=124: slowwin: accepted: private :2 held by private Shell 58629 (sandbox /tmp/xflash-priv.XXXXXX)
+xwatch: REFUSED: PSH_SB empty (not inside psh)
+xwatch exit=4
+slowwin: REFUSED: PSH_SB empty (not inside psh)
+slowwin exit=4
+fake sandbox says private=:0, live=:0: exit=4: xready: REFUSED: DISPLAY :0 is the live one
+fake sandbox says private=:0, live=(blank): exit=4: xready: REFUSED: /tmp/.X11-unix/X0 is held by the live Shell or its child
+fake sandbox says private=:1, live=(blank): exit=4: xready: REFUSED: /tmp/.X11-unix/X1 is held by the live Shell or its child
+fake sandbox says private=:3, live=(blank): exit=124: xready: accepted: private :3 held by private Shell 58629 (sandbox /tmp/xflash-priv.XXXXXX/guardtest/fake)

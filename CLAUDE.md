@@ -79,6 +79,8 @@ Why: we must always be able to see what we tried, what we saw, and what we still
 
 When: after every run that measures or tests something, big or small, and after anything that changes what we believe. Do it before you send your final report. Runs that found nothing, or failed, are written down too.
 
+Machine: every record names the machine the run used and its specs (maker and model, CPU, GPU, RAM, kernel, distro, GNOME Shell and mutter, XWayland, displays and scale). The two laptops are listed in docs/experiments/README.md; never pool or compare their results without a machine column.
+
 Where things go:
 - Small raw data, logs and sample files: docs/evidence/<run-name>/data/
 - The story of the run in plain English: docs/evidence/<run-name>/findings.md. README.md in the same folder says what the run was and how to read the files.
