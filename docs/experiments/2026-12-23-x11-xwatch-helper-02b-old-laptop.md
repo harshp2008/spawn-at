@@ -71,7 +71,7 @@ No decision from the prompt is still open.
 - 23:05 onwards: analysis of the data already collected, write-up, docs checks, local commits.
 
 - 24 Dec, after the run: the owner's standing yes of 23 Dec is to publish to GitHub without asking,
-  and not to merge. The branch is pushed (no force) with one draft pull request on
+  and not to merge. The branch is pushed (no force) with one draft pull request, #108, on
   `docs/x11-xwatch-helper`. Only documentation was edited for this; no build or test run was started,
   because another run was measuring on this laptop.
 
