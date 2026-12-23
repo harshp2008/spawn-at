@@ -1,7 +1,11 @@
 # X11 content helper on the old laptop: rig port and GNOME 50 baseline (CC-X11-XWATCH-HELPER-02b)
 
 **Status:** stopped. A crash of the private test Shell at 23:04:33 ended the last step (the stop
-rule). Started 2026-12-23 17:10 IST, rig idle from 23:05 IST. No push and no pull request.
+rule). Started 2026-12-23 17:10 IST, rig idle from 23:05 IST. The run ended with no push and no pull
+request. Both followed on 24 Dec, on the owner's standing yes (see Done).
+
+**Next:** the private Shell crash gets its own investigation in a later run, before anyone raises the
+wait above 250 ms.
 
 **Machine: OLD-LAPTOP.** Results here are not comparable with the 21 Dec results, which ran on the
 main laptop (GNOME 46.0).
@@ -33,8 +37,8 @@ main laptop (GNOME 46.0).
 
 - 17:12 committed the round 2 progress log and two dead ends (`8c634a0`).
 - 17:10 to 17:17 Task A: rig ported, private GNOME 50 Shell started, guards tested.
-- 17:13 the owner answered decision 3 (addendum 1): X11 tests continue on OLD-LAPTOP until he says
-  otherwise.
+- 17:13 the owner answered decision 3 (addendum 1): X11 tests continue on OLD-LAPTOP until the owner
+  says otherwise.
 - 17:15 the owner installed ffplay, xterm, eog, Xvfb, Node 22, npm and python3-numpy (apt log). No
   package was installed by this session.
 - 17:18 Task B smoke started.
@@ -66,10 +70,17 @@ No decision from the prompt is still open.
   Stopped; nothing rerun or investigated. Live Shell unchanged, no rig process or sandbox left.
 - 23:05 onwards: analysis of the data already collected, write-up, docs checks, local commits.
 
+- 24 Dec, after the run: the owner's standing yes of 23 Dec is to publish to GitHub without asking,
+  and not to merge. The branch is pushed (no force) with one draft pull request on
+  `docs/x11-xwatch-helper`. Only documentation was edited for this; no build or test run was started,
+  because another run was measuring on this laptop.
+
 ### To do
 
-- Nothing in this run. Waiting on the owner: whether to push and open the draft pull request although
-  the run ended in a crash, and what to do about the crash.
+- Nothing in this run.
+- A later run: investigate the private Shell crash of 23:04:33 (the same chain as on GNOME 46). It
+  comes before anyone raises the wait above 250 ms. It is not known whether the released extension
+  can hit it.
 
 ### Counts
 
