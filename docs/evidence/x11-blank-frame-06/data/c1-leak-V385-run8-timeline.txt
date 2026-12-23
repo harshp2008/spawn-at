@@ -1,0 +1,79 @@
+    7.2  X   resize {}
+    7.3  X   dmg {}
+    7.3  X   fill {'noised': 532, 'cost': 3.06}
+    7.5      Mutter applied a commit
+    9.6  XWL <- wl_buffer#37.release()
+   10.4  X   check {'mode': 'noise', 'good': 16, 'ready': 0, 'cost': 0.44}
+   10.9  X   check {'mode': 'noise', 'good': 16, 'ready': 0, 'cost': 0.41}
+   11.3  X   dmg {}
+   11.3  X   check {'mode': 'noise', 'good': 16, 'ready': 0, 'cost': 0.36}
+   19.8  XWL -> wl_surface#27.attach(wl_buffer#30, 0, 0)
+   19.8  XWL -> wl_surface#27.frame(new id wl_callback#40)
+   19.8  XWL -> wl_surface#27.damage_buffer(0, 0, 750, 570)
+   19.8  XWL -> wl_surface#27.commit()
+   20.7  XWL <- wl_buffer#33.release()
+   21.4      PAINT hidden
+   22.2  XWL <- wl_callback#40.done(44280411)
+   22.3  XWL <- wl_callback#17.done(44280411)
+   22.3  X   present {'mode': 'other', 'ust_ms': 44280411.709}
+   23.6  XWL -> wl_surface#39.attach(wl_buffer#40, 0, 0)
+   23.6  XWL -> wl_surface#39.damage_buffer(0, 0, 1150, 810)
+   23.6  XWL -> wl_surface#39.frame(new id wl_callback#37)
+   23.7  XWL -> wl_surface#39.commit()
+   24.5      Mutter applied a commit
+   25.0  XWL <- wl_buffer#34.release()
+   30.2  XWL -> wl_surface#39.attach(wl_buffer#35, 0, 0)
+   30.2  XWL -> wl_surface#39.damage_buffer(0, 0, 1150, 810)
+   30.2  XWL -> wl_surface#39.commit()
+   30.3  X   dmg {}
+   30.3  X   check {'mode': 'noise', 'good': 45, 'ready': 1, 'cost': 2.65}
+   31.3      PAINT hidden
+   32.9  XWL <- wl_callback#37.done(44280420)
+   33.0  X   restore {'zeroed': 0, 'left': 0, 'cost': 0.73}
+   33.4      Mutter applied a commit
+   33.8  X   present {'mode': 'flip', 'ust_ms': 44280422.396}
+   34.0  X   dmg {}
+   34.0  X   post {'left': 0, 'patches': 0, 'cost': 2.89}
+   35.6  XWL -> wl_surface#39.attach(wl_buffer#17, 0, 0)
+   35.6  XWL -> wl_surface#39.damage_buffer(0, 0, 1, 1)
+   35.6  XWL -> wl_surface#39.frame(new id wl_callback#34)
+   35.8  XWL -> wl_surface#39.commit()
+   35.8  XWL <- wl_buffer#40.release()
+   37.0      Mutter applied a commit
+   37.4  XWL <- wl_buffer#35.release()
+   37.9  XWL -> wl_surface#27.attach(wl_buffer#33, 0, 0)
+   37.9  XWL -> wl_surface#27.frame(new id wl_callback#37)
+   37.9  XWL -> wl_surface#27.damage_buffer(0, 0, 750, 570)
+   37.9  XWL -> wl_surface#27.commit()
+   38.7      PAINT hidden
+   39.4  XWL <- wl_callback#34.done(44280428)
+   39.4  XWL <- wl_buffer#30.release()
+   39.9      PAINT hidden
+   40.2  XWL <- wl_callback#37.done(44280429)
+   40.4  X   dmg {}
+   40.4  XWL -> wl_surface#39.attach(wl_buffer#40, 0, 0)
+   40.4  XWL -> wl_surface#39.damage_buffer(0, 0, 1, 1)
+   40.4  XWL -> wl_surface#39.frame(new id wl_callback#37)
+   40.4  X   post {'left': 0, 'patches': 0, 'cost': 2.75}
+   40.5  XWL -> wl_surface#39.commit()
+   40.6  XWL -> wl_surface#27.attach(wl_buffer#30, 0, 0)
+   40.6  XWL -> wl_surface#27.frame(new id wl_callback#34)
+   40.6  XWL -> wl_surface#27.damage_buffer(0, 0, 750, 570)
+   40.6  XWL -> wl_surface#27.commit()
+   43.8      Mutter applied a commit
+   44.9  X   dmg {}
+   44.9  X   post {'left': 0, 'patches': 0, 'cost': 0.76}
+   46.3  XWL <- wl_buffer#17.release()
+   46.3  XWL <- wl_buffer#33.release()
+   46.6      PAINT hidden
+   51.0  XWL <- wl_callback#34.done(44280436)
+   51.0  XWL <- wl_callback#37.done(44280436)
+   51.1  XWL -> wl_surface#39.attach(wl_buffer#17, 0, 0)
+   51.1  XWL -> wl_surface#39.damage_buffer(0, 0, 1150, 810)
+   51.1  XWL -> wl_surface#39.frame(new id wl_callback#37)
+   51.2  XWL -> wl_surface#39.commit()
+   51.2  XWL -> wl_surface#27.attach(wl_buffer#33, 0, 0)
+   51.2  XWL -> wl_surface#27.frame(new id wl_callback#34)
+   51.2  XWL -> wl_surface#27.damage_buffer(0, 0, 750, 570)
+   51.2  XWL -> wl_surface#27.commit()
+   51.5      PAINT VISIBLE

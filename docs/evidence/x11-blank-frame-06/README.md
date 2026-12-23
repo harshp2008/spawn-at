@@ -18,7 +18,9 @@ Machine: OLD-LAPTOP, GNOME Shell 50.1, private headless Shell only. Full specs a
 | `c1-xwayland-23.2.6-N-against-fix.csv` | XWayland 23.2.6: round 2's helper against the fix, 40 runs per setup each. 52 of the 320 runs were above load 4 | 320 |
 | `c1-xwayland-23.2.6-injected-J-F.csv` | XWayland 23.2.6, race injected: round 2's rule against the fix | 80 |
 | `c1-spare-buffer-23.2.6-round381.csv`, `c1-spare-buffer-24.1.10-round382.csv` | Nothing injected, commits go on after the reveal. One-pixel kick (`kickon-1px`, V) against repair kick (`kickon-repair`, L) | 40 + 40 |
-| `leaks-per-run.csv` | For every run above: did a shown frame hold our marker (`leaked` 1 or 0) | 1184 |
+| `c1-editor-23.2.6-rounds383-385.csv` | The leaking setup only (text editor, XWayland 23.2.6), V against L | 120 |
+| `c1-leak-V385-run8-timeline.txt` | One leaked run: every XWayland commit with the area it declared as changed, the helper's steps and Mutter's paints, in ms | 1 |
+| `leaks-per-run.csv` | For every run above: did a shown frame hold our marker (`leaked` 1 or 0) | 1304 |
 | `tool-hashes.sha256` | sha256 of the helpers, test extensions and both XWayland binaries | - |
 
 `arm_round` is the arm letter and the round. N: round 2's helper. U: the same with a trace. B: the fix.
