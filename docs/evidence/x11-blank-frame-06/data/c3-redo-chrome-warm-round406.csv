@@ -1,0 +1,11 @@
+arm,round,cell,run,wid,size_case,requested,final,right_size,gnome_proto,x_side,xwayland,probe_blank,blank_frames,old_size,blank_ms,show_ms,xready_ms,helper_blank,gate,hcap,hook,hook_ms,xid
+mark3wl,406,chrome-warm,0,149665585,large,1200x800,1200x800,1,X11,1,1,0,0,0,0.0,123.7,68.4,0,none,0,content+commits,92.5,0xa00008
+mark3wl,406,chrome-warm,1,149665586,small,700x480,700x544,0,X11,1,1,0,0,0,0.0,90.3,53.0,0,none,0,content+commits,65.8,0xa00016
+mark3wl,406,chrome-warm,2,149665587,small,700x480,700x544,0,X11,1,1,0,0,0,0.0,82.1,41.7,0,none,0,content+commits,52.0,0xa0001f
+mark3wl,406,chrome-warm,3,149665588,large,1200x800,1200x800,1,X11,1,1,0,0,0,0.0,98.0,39.3,0,none,0,content+commits,67.0,0xa00023
+mark3wl,406,chrome-warm,4,149665589,large,1200x800,1200x800,1,X11,1,1,0,0,0,0.0,106.3,67.3,0,none,0,content+commits,78.3,0xa00027
+mark3wl,406,chrome-warm,5,149665590,large,1200x800,1200x800,1,X11,1,1,0,0,0,0.0,98.5,46.8,0,none,0,content+commits,67.7,0xa0002b
+mark3wl,406,chrome-warm,6,149665591,small,700x480,700x544,0,X11,1,1,0,0,0,0.0,98.9,61.8,0,none,0,content+commits,69.6,0xa0002f
+mark3wl,406,chrome-warm,7,149665592,small,700x480,700x544,0,X11,1,1,0,0,0,0.0,81.6,36.8,0,none,0,content+commits,51.1,0xa00033
+mark3wl,406,chrome-warm,8,149665593,large,1200x800,1200x800,1,X11,1,1,0,0,0,0.0,98.4,41.8,0,none,0,content+commits,66.7,0xa00037
+mark3wl,406,chrome-warm,9,149665594,small,700x480,700x544,0,X11,1,1,0,0,0,0.0,66.0,26.4,0,none,0,content+commits,45.7,0xa0003b
