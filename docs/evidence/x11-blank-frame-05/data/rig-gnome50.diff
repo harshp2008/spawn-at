@@ -1,0 +1,304 @@
+--- orig/iso.sh
++++ old-laptop/iso.sh
+@@ -2,9 +2,10 @@
+ # iso.sh LABEL: read-only check before and after every batch. Throwaway.
+ here=$(cd "$(dirname "$0")" && pwd)
+ rig="$here/rig"; tools="$rig/docs/evidence/x11-flash-03/tools"
+-# Live Shell 6613 crashed 2026-12-21 19:35:59 (known BadWindow/SendEvent Mutter crash, owner);
+-# the new live Shell is 255389. Journal counted from run-start.txt (reset to after the restart).
+-live_pid=255389; live_start='Mon Dec 21 19:42:59 2026'
++# The live Shell's pid and start time come from live-host.sh (one file per laptop).
++# Journal counted from run-start.txt.
++. "$here/live-host.sh" || exit 9
++live_pid=$LIVE_SHELL_PID; live_start=$LIVE_SHELL_START
+ since=$(cat "$here/run-start.txt"); bad=0
+ echo "== $1 $(date '+%F %T %Z') load $(cut -d' ' -f1-3 /proc/loadavg)"
+ start=$(ps -o lstart= -p $live_pid | tr -s ' ' | sed 's/^ //;s/ $//')
+--- orig/rig.sh
++++ old-laptop/rig.sh
+@@ -5,7 +5,10 @@
+ cd "$here/rig" || exit 9
+ case "$1" in
+ start)
+-  EXT_SRC="$2" PROBE=1 PROBE_CFG='{"pixels":"png"}' nice -n 10 sh $tools/psh-start.sh || exit 9
++  # psh-start records DISPLAY and WAYLAND_DISPLAY as the LIVE ones, and the guards refuse them.
++  # A shell outside the desktop session has neither, so set them from live-host.sh.
++  . "$here/live-host.sh" || exit 9
++  DISPLAY="$LIVE_X" WAYLAND_DISPLAY="$LIVE_WL" EXT_SRC="$2" PROBE=1 PROBE_CFG='{"pixels":"png"}' nice -n 10 sh $tools/psh-start.sh || exit 9
+   # wait until the extension in the private Shell answers on the private bus
+   i=0
+   until sh $tools/psh gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell/Extensions/SpawnAt --method org.freedesktop.DBus.Properties.Get org.gnome.Shell.Extensions.SpawnAt ProtocolVersion 2>/dev/null; do
+--- orig/suite.sh
++++ old-laptop/suite.sh
+@@ -10,7 +10,8 @@
+   if [ -n "${TRACE:-}" ]; then
+     xp=$(sh rig/docs/evidence/x11-flash-03/tools/psh sh -c "'$here/xwatch' '$here/trace-$p-$1.jsonl' $TRACE \${ACK:+ack=\$PSH_SB/ack} >/dev/null 2>&1 & echo \$!")
+   fi
+-  out=$(sh cell.sh "$p-$1" "$2" --reps "$n" --seed "$3" --sizes "$4" 2>&1); rc=$?
++  # MAXRUNS (optional) cuts the shuffled plan of 2 x REPS runs to that many.
++  out=$(sh cell.sh "$p-$1" "$2" --reps "$n" --seed "$3" --sizes "$4" ${MAXRUNS:+--max-runs "$MAXRUNS"} 2>&1); rc=$?
+   [ -z "$xp" ] || kill -TERM "$xp"
+   echo "$out" | grep -E 'STOP|^cell|failed|still alive|did not appear'
+   [ $rc = 0 ] || { echo "$out" | tail -5; echo "SUITE STOPPED at $1 (exit $rc)"; exit 9; }
+--- orig/arms.sh
++++ old-laptop/arms.sh
+@@ -17,7 +17,8 @@
+   tool=xready; mode=""; cap=""
+   case $a in G) tool=xnoise mode=grid cap=250;; N) tool=xnoise mode=noise cap=250;; P) tool=xnoise mode=grid cap=1000;;
+     X) tool=xnoise mode=noisewin cap=250;; Y) tool=xnoise mode=noisepix cap=250;; Q) tool=xnoise mode=grid cap=1500;; R) tool=xnoise mode=grid cap=4000;; S) tool=xnoise mode=grid cap=10000;; esac
+-  sh rig.sh start "$(cd "$ext" && pwd)" "$a$r" 2>&1 | tail -1
++  sh rig.sh start "$(cd "$ext" && pwd)" "$a$r" > "start-$a$r.log" 2>&1 || { tail -5 "start-$a$r.log"; sh rig.sh stop "$a$r" | tail -1; echo "ARMS STOPPED at start $a$r"; exit 9; }
++  tail -1 "start-$a$r.log"
+   sb=$(cat rig/scratch/xflash02/priv/CURRENT)
+   mkdir -p "$sb/ack" "$sb/ready"
+   pin=""
+--- orig/xready.c
++++ old-laptop/xready.c
+@@ -27,7 +27,9 @@
+ #include <unistd.h>
+ 
+ #define MAXW 4096
+-#define LIVE_SHELL 6613
++#ifndef LIVE_SHELL
++#error "build with -DLIVE_SHELL=<pid of the live gnome-shell>"
++#endif
+ static Display *d;
+ static FILE *lg;
+ static const char *dir;
+--- orig/xnoise.c
++++ old-laptop/xnoise.c
+@@ -34,7 +34,9 @@
+ #include <unistd.h>
+ 
+ #define MAXW 4096
+-#define LIVE_SHELL 6613
++#ifndef LIVE_SHELL
++#error "build with -DLIVE_SHELL=<pid of the live gnome-shell>"
++#endif
+ #define NP 45
+ static Display *d;
+ static FILE *lg;
+--- orig/xwatch.c
++++ old-laptop/xwatch.c
+@@ -18,6 +18,7 @@
+ #include <stdlib.h>
+ #include <string.h>
+ #include <time.h>
++#include "guard.h"
+ 
+ #define MAXW 4096
+ static Display *d;
+@@ -101,6 +102,7 @@
+ int main(int argc, char **argv)
+ {
+     int maj = 0, min = 2, e1, e2; XEvent e; Window dirty[64]; int nd;
++    if (!guard_ok("xwatch")) return 4;
+     if (argc < 2 || !(out = fopen(argv[1], "w")) || !(d = XOpenDisplay(NULL))) return 2;
+     for (int i = 2; i < argc; i++) { do_sample |= !strcmp(argv[i], "sample"); do_sync |= !strcmp(argv[i], "sync"); if (!strncmp(argv[i], "ack=", 4)) ackdir = argv[i] + 4; }
+     setvbuf(out, NULL, _IOLBF, 0);
+--- orig/slowwin.c
++++ old-laptop/slowwin.c
+@@ -9,12 +9,14 @@
+ #include <stdlib.h>
+ #include <string.h>
+ #include <time.h>
++#include "guard.h"
+ 
+ static double now(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec * 1e3 + t.tv_nsec / 1e6; }
+ 
+ int main(int argc, char **argv)
+ {
+     double delay = argc > 1 && strcmp(argv[1], "never") ? atof(argv[1]) * 1000 : -1;
++    if (!guard_ok("slowwin")) return 4;
+     Display *d = XOpenDisplay(NULL); if (!d) return 2;
+     int s = DefaultScreen(d);
+     XSetWindowAttributes at = { .background_pixmap = None, .event_mask = ExposureMask | StructureNotifyMask };
+--- /dev/null
++++ old-laptop/guard.h
+@@ -0,0 +1,80 @@
++/* guard.h: the display guard of xready.c for tools that are not given a CURRENT file. The sandbox
++ * path comes from $PSH_SB, which psh sets for everything inside the private session. Refuses unless
++ * $DISPLAY is the private one, is not the live one, and its socket is held by the private Shell. */
++#include <dirent.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include <unistd.h>
++
++#ifndef LIVE_SHELL
++#error "build with -DLIVE_SHELL=<pid of the live gnome-shell>"
++#endif
++
++static int read_file(const char *path, char *buf, int n)
++{
++    FILE *f = fopen(path, "r"); if (!f) return -1;
++    int k = (int)fread(buf, 1, n - 1, f); fclose(f); buf[k < 0 ? 0 : k] = 0; return k;
++}
++
++static int private_display(const char *sandbox, const char *disp, char *why, int nwhy)
++{
++    char sb[512], buf[65536], path[700], want[64] = "", live[64] = "";
++    if (!disp || !*disp) { snprintf(why, nwhy, "DISPLAY empty"); return 0; }
++    if (!sandbox || !*sandbox) { snprintf(why, nwhy, "PSH_SB empty (not inside psh)"); return 0; }
++    snprintf(sb, sizeof sb, "%s", sandbox);
++    sb[strcspn(sb, "\n")] = 0;
++    snprintf(path, sizeof path, "%s/env", sb);
++    if (read_file(path, buf, sizeof buf) <= 0) { snprintf(why, nwhy, "no sandbox env"); return 0; }
++    char *p = strstr(buf, "export DISPLAY=");
++    if (p) sscanf(p + 15, "%63[^ \n'\"]", want);
++    snprintf(path, sizeof path, "%s/live.env", sb);
++    if (read_file(path, buf, sizeof buf) > 0 && (p = strstr(buf, "LIVE_DISPLAY='"))) sscanf(p + 14, "%63[^']", live);
++    if (!*want || strcmp(disp, want)) { snprintf(why, nwhy, "DISPLAY %s is not the private %s", disp, *want ? want : "(none)"); return 0; }
++    if (*live && !strcmp(disp, live)) { snprintf(why, nwhy, "DISPLAY %s is the live one", disp); return 0; }
++    /* Who holds the display's socket: the private Shell (Xwayland on demand) or a child of it. */
++    snprintf(path, sizeof path, "%s/shell.pid", sb);
++    int priv = read_file(path, buf, sizeof buf) > 0 ? atoi(buf) : 0;
++    if (priv <= 1 || priv == LIVE_SHELL) { snprintf(why, nwhy, "bad private Shell pid %d", priv); return 0; }
++    char sock[64]; snprintf(sock, sizeof sock, "/tmp/.X11-unix/X%s", disp + 1);
++    unsigned long ino[8]; int ni = 0;
++    FILE *nu = fopen("/proc/net/unix", "r"); char line[512];
++    while (nu && fgets(line, sizeof line, nu) && ni < 8) {
++        unsigned long i; char pth[300] = "";
++        if (sscanf(line, "%*s %*s %*s %*s %*s %*s %lu %299s", &i, pth) == 2 && (!strcmp(pth, sock) || (pth[0] == '@' && !strcmp(pth + 1, sock)))) ino[ni++] = i;
++    }
++    if (nu) fclose(nu);
++    if (!ni) { snprintf(why, nwhy, "no socket %s", sock); return 0; }
++    DIR *pd = opendir("/proc"); struct dirent *de; int holder_priv = 0, holder_live = 0;
++    while (pd && (de = readdir(pd))) {
++        int pid = atoi(de->d_name); if (pid <= 0) continue;
++        snprintf(path, sizeof path, "/proc/%d/stat", pid);
++        if (read_file(path, buf, sizeof buf) <= 0 || !strrchr(buf, ')')) continue;
++        int ppid = atoi(strrchr(buf, ')') + 4);
++        int is_priv = pid == priv || ppid == priv, is_live = pid == LIVE_SHELL || ppid == LIVE_SHELL;
++        if (!is_priv && !is_live) continue;
++        snprintf(path, sizeof path, "/proc/%d/fd", pid);
++        DIR *fd = opendir(path); struct dirent *fe;
++        while (fd && (fe = readdir(fd))) {
++            char l[700], t[64]; snprintf(l, sizeof l, "/proc/%d/fd/%s", pid, fe->d_name);
++            ssize_t k = readlink(l, t, sizeof t - 1); if (k <= 0) continue; t[k] = 0;
++            unsigned long i; if (sscanf(t, "socket:[%lu]", &i) != 1) continue;
++            for (int j = 0; j < ni; j++) if (ino[j] == i) { holder_priv |= is_priv; holder_live |= is_live; }
++        }
++        if (fd) closedir(fd);
++    }
++    if (pd) closedir(pd);
++    if (holder_live) { snprintf(why, nwhy, "%s is held by the live Shell or its child", sock); return 0; }
++    if (!holder_priv) { snprintf(why, nwhy, "%s is not held by the private Shell %d", sock, priv); return 0; }
++    snprintf(why, nwhy, "private %s held by private Shell %d (sandbox %s)", disp, priv, sb);
++    return priv;
++}
++
++/* Returns 0 (and says why) when the tool must not open the display. */
++static int guard_ok(const char *tool)
++{
++    char why[1024];
++    int shell = private_display(getenv("PSH_SB"), getenv("DISPLAY"), why, sizeof why);
++    fprintf(stderr, "%s: %s: %s\n", tool, shell ? "accepted" : "REFUSED", why);
++    return shell > 0;
++}
+--- /dev/null
++++ old-laptop/live-host.sh
+@@ -0,0 +1,5 @@
++# Live session of THIS host (OLD-LAPTOP), read 2026-12-23. iso.sh stops if the pid or start time changes.
++LIVE_SHELL_PID=4500
++LIVE_SHELL_START='Wed Dec 23 15:39:23 2026'
++LIVE_X=:0
++LIVE_WL=wayland-0
+--- branch/docs/evidence/x11-flash-03/tools/psh-start.sh
++++ old-laptop/docs/evidence/x11-flash-03/tools/psh-start.sh
+@@ -77,7 +77,7 @@
+ cat > "$SB/env" <<EV
+ unset SESSION_MANAGER DESKTOP_STARTUP_ID XDG_ACTIVATION_TOKEN XDG_SESSION_ID XDG_SEAT XDG_VTNR \
+       GNOME_DESKTOP_SESSION_ID NOTIFY_SOCKET JOURNAL_STREAM INVOCATION_ID MANAGERPID AT_SPI_BUS_ADDRESS \
+-      GNOME_SETUP_DISPLAY SYSTEMD_EXEC_PID DCONF_PROFILE XAUTHORITY MAINPID LISTEN_PID LISTEN_FDS
++      GNOME_SETUP_DISPLAY SYSTEMD_EXEC_PID DCONF_PROFILE XAUTHORITY MAINPID LISTEN_PID LISTEN_FDS DISPLAY
+ export PSH_SB='$SB'
+ export XDG_RUNTIME_DIR='$SB/run'
+ export XDG_CONFIG_HOME='$SB/config'
+@@ -110,7 +110,7 @@
+ # the live bus; the Shell inside the scope sources the private environment first thing.
+ nohup env DBUS_SESSION_BUS_ADDRESS="$live_bus" XDG_RUNTIME_DIR="$live_xdg" \
+   systemd-run --user --scope --quiet -p MemoryMax=3G -p MemorySwapMax=0 -- \
+-  sh -c '. "$1"; exec gnome-shell --headless --wayland --wayland-display=xflash-wl --virtual-monitor 1920x1080 --sm-disable' sh "$SB/env" \
++  sh -c '. "$1"; exec gnome-shell --headless --wayland --wayland-display=xflash-wl --virtual-monitor 1920x1080' sh "$SB/env" \
+   > "$SB/log/shell.log" 2>&1 &
+ echo $! > "$SB/shell.pid"
+ i=0; while [ ! -S "$SB/run/xflash-wl" ] && [ $i -lt 100 ]; do sleep 0.1; i=$((i+1)); done
+--- branch/docs/evidence/x11-flash-03/tools/psh-stop.sh
++++ old-laptop/docs/evidence/x11-flash-03/tools/psh-stop.sh
+@@ -35,6 +35,8 @@
+ case "$SB" in /tmp/xflash-priv.*) ;; *) echo "psh-stop: unexpected sandbox path $SB, not removing" >&2; exit 1;; esac
+ if findmnt -M "$SB" >/dev/null 2>&1; then echo "psh-stop: $SB is a mount point, not removing" >&2; exit 1; fi
+ if findmnt -rn -o TARGET | grep -q "^$SB/"; then echo "psh-stop: a mount (gvfs/portal fuse) is still under $SB, not removing" >&2; exit 1; fi
+-rm -rf "$SB"
++echo "psh-stop: sandbox size $(du -sh "$SB" 2>/dev/null | cut -f1) ($SB)" >&2
++du -sh "$SB" > "$out/sandbox-size.txt" 2>/dev/null
++rm -rf --one-file-system "$SB"
+ rm -f "$cur"
+ echo "stopped; logs in $out"
+--- branch/docs/evidence/x11-flash-03/tools/probe/xflash-probe@local/metadata.json
++++ old-laptop/docs/evidence/x11-flash-03/tools/probe/xflash-probe@local/metadata.json
+@@ -2,5 +2,5 @@
+   "name": "xflash probe",
+   "description": "Ground-truth paint probe for the X11-FLASH-03 experiments. Loaded only in a private headless Shell by tools/psh-start.sh (PROBE=1). Never shipped.",
+   "uuid": "xflash-probe@local",
+-  "shell-version": ["46"]
++  "shell-version": ["46", "50"]
+ }
+--- branch/docs/evidence/x11-flash-03/tools/src/run.rs
++++ old-laptop/docs/evidence/x11-flash-03/tools/src/run.rs
+@@ -410,6 +410,54 @@
+             small: (700, 460),
+             large: (1000, 700),
+         },
++        // CC-X11-XWATCH-HELPER-02b: the three black or clear cells of round 2, rebuilt from their
++        // descriptions (the round 2 tool change was not copied to this laptop). The terminals run a
++        // fixed command, not the user's shell, so the real home is not read or written.
++        App {
++            id: "kitty-clear",
++            toolkit: "GLFW/OpenGL",
++            class_x11: "xflash-kitty",
++            class_wl: "",
++            argv: &["kitty", "--class", "xflash-kitty", "-o", "linux_display_server={OZONE}", "-o", "confirm_os_window_close=0", "-o", "background_opacity=0", "sh", "-c", "printf 'test$ '; exec sleep 600"],
++            env_x11: &[],
++            env_wl: &[],
++            wayland: false,
++            profile: false,
++            kill_ok: true,
++            settle_ms: 3000,
++            small: (700, 460),
++            large: (1000, 700),
++        },
++        App {
++            id: "ffplay-black",
++            toolkit: "SDL",
++            class_x11: "ffplay",
++            class_wl: "",
++            argv: &["ffplay", "-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i", "color=c=black:s=640x480:r=30"],
++            env_x11: &[("SDL_VIDEODRIVER", "x11"), ("SDL_VIDEO_DRIVER", "x11")],
++            env_wl: &[],
++            wayland: false,
++            profile: false,
++            kill_ok: true,
++            settle_ms: 2500,
++            small: (700, 500),
++            large: (1100, 760),
++        },
++        App {
++            id: "xterm-black",
++            toolkit: "Xt (X11 only)",
++            class_x11: "XTerm",
++            class_wl: "",
++            argv: &["xterm", "-bg", "black", "-fg", "white", "-e", "sh", "-c", "printf 'test$ '; exec sleep 600"],
++            env_x11: &[],
++            env_wl: &[],
++            wayland: false,
++            profile: false,
++            kill_ok: true,
++            settle_ms: 2500,
++            small: (400, 260),
++            large: (900, 560),
++        },
+         App {
+             id: "xclock",
+             toolkit: "Xt/Athena (X11 only)",
