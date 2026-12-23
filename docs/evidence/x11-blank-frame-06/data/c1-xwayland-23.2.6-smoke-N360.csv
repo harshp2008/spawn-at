@@ -1,0 +1,5 @@
+arm,round,cell,run,wid,size_case,requested,final,right_size,gnome_proto,x_side,xwayland,probe_blank,blank_frames,old_size,blank_ms,show_ms,xready_ms,helper_blank,gate,hcap,hook,hook_ms,xid
+noise250,360,chrome-warm,0,3388718030,small,700x480,700x544,0,X11,1,1,1,1,0,76.26,589.5,,1,texture-matched,1,cap,498.7,0xa00008
+noise250,360,chrome-warm,1,3388718031,large,1200x800,1200x800,1,X11,1,1,0,0,0,0.0,175.0,124.3,0,texture-matched,0,content+earlier-commit,109.5,0xa0000c
+noise250,360,editor-warm,0,3388718027,large,1100x761,1100x761,1,X11,1,1,0,0,0,0.0,78.3,27.2,0,texture-matched,0,content+commit,17.4,0xa0001c
+noise250,360,editor-warm,1,3388718028,small,1100x760,1100x760,1,X11,1,1,0,0,0,0.0,110.2,68.0,0,texture-matched,0,content+commit,20.9,0xa00039

@@ -1,0 +1,23 @@
+# x11-blank-frame-06: data of the noise marker run (CC-X11-MARKER-03)
+
+Status: running. The story so far is in `docs/experiments/2026-12-23-x11-marker-03.md`. `findings.md`
+is written when the run ends.
+
+Machine: OLD-LAPTOP, GNOME Shell 50.1, private headless Shell only. Full specs are in the record.
+
+## Files in `data/`
+
+| File | What it holds | Runs |
+| :-- | :-- | :-- |
+| `c1-traced-U302-U305.csv` | Round 2's helper with a trace, XWayland 24.1.10 | 160 |
+| `c1-untraced-and-one-core.csv` | Round 2's helper unchanged (N311, N312), and traced on one core (U313, U314) | 160 |
+| `c2-fix-and-first-injection.csv` | The Cycle 2 fix (`mark2`), and the first injection test. That test was not valid | 280 |
+| `c2-checked-injection-E341.csv` | The rewritten injection, first-commit rule | 20 |
+| `c2-round2-rule-slow-shell.csv` | Round 2's rule against the fix, race injected, private Shell slowed on purpose | 80 |
+| `c1-xwayland-23.2.6-smoke-N360.csv` | Round 2's helper unchanged on XWayland 23.2.6 | 4 |
+| `leaks-per-run.csv` | For every run above: did a shown frame hold our marker (`leaked` 1 or 0) | 704 |
+| `tool-hashes.sha256` | sha256 of the helpers, test extensions and both XWayland binaries | - |
+
+`arm_round` is the arm letter and the round. N: round 2's helper. U: the same with a trace. B: the fix.
+E: first-commit rule with the race injected. F: the fix with the race injected. J: round 2's rule with
+the race injected.
