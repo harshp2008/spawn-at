@@ -18,6 +18,9 @@ lines), GUESS (not tested).
 - With a cap of 1000 ms or more, the pixel test failed in 0 of 239 runs on the ordinary setups.
 - The run ended with a crash of the private test Shell, the second of this kind. The live Shell was not
   touched. No pull request was opened.
+  (Note, 24 Dec: the branch was pushed and a draft pull request opened after the run, on the owner's
+  standing yes. The crash gets its own investigation in a later run, before anyone raises the wait
+  above 250 ms.)
 - Other jobs loaded the laptop for part of the run. Those runs are reported apart.
 
 ## Words used here
@@ -211,7 +214,9 @@ left.
 - VS Code (not installed: third-party repository), Qt 5 and Qt 6 Assistant (not installed).
 - 4000 and 10,000 ms on the black and clear setups.
 - A real screen. The noise marker. The released extension under any of these caps.
-- The push and the draft pull request.
+- The push and the draft pull request (both done on 24 Dec, after the run).
+- The investigation of the crash. It is a later run, and comes before anyone raises the wait above
+  250 ms.
 
 ## 10. Not sure
 
