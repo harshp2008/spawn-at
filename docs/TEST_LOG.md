@@ -1928,6 +1928,24 @@ The 170 are the runs whose `paint_source` is `wire` (the other 10 paint no windo
 - Not verified: the exit codes and the two "after" load figures quoted by the owner (see above); the cause of any single legacy flash; that the legacy rule is what 0.1.0 did.
 - Effect on 6.36: its open point (what a strict-flash run shows once the cursor surface is excluded) is answered for this pair of runs: legacy flashes remain, the default has none. The earlier run of 6.36 (6 of 28 specs failed 5 of 5) is a different run and is not compared here.
 
+### 6.52 The X11 content helper, round 2: stopped by two Shell crashes (2026-12-21 to 22)
+
+Machine: **main laptop** (HP Laptop 15-fd1xxx, Core Ultra 7 155H, Intel Arc, 22 GiB, Ubuntu 24.04.5, GNOME Shell 46.0, mutter 46.2, XWayland 23.2.6). Private headless Shell. Evidence: `docs/evidence/x11-blank-frame-04/`. Written up 2026-12-23. REPORTED means stated by the session that ran it; its per-run files are not on the old laptop, so it was not re-checked.
+
+**What was tried.** The round 1 helper (6.51), now also reading patches at the window edges, with a 250 ms cap, against main. 40 runs per setup and version, calculator 80, 12 setups, all XWayland.
+
+**Results (REPORTED).** Blank runs by the probe's test: main 163 of 520, helper 28 of 520. Old-size runs: 1 and 7. Wrong final size: 48 and 52. Helper cap hits: 0 and 128 (MEASURED recount from the copied logs: 127). Black or clear windows (ffplay, kitty, xterm) waited the full cap in 120 of 120 runs (MEASURED). The helper did worse than main on the text editor's first start (16 against 2 of 40 blank) and the calculator (9 against 0 of 80), and added 75 ms to Chrome's first start. The pass rule was not met. Nothing was built into spawn-at. The blank column was not rechecked with 6.51's stricter pixel test or by eye.
+
+**Noise marker (REPORTED): dropped.** Painting known noise into the hidden window, to tell black content from nothing drawn, put our noise on screen in 7 of 120 runs (window writes) and 1 of 32 (pixmap writes).
+
+**Edge fix (MEASURED).** The edge patches sat in the see-through shadow border of GTK windows: 90 of 120 runs hit the cap. Moving them inside the border: eog 0 of 20, text editor 2 of 40.
+
+**Two crashes.** (1) 21 Dec 19:35, the live Shell: `BadWindow` on SendEvent, signal 5, while no rig batch ran (MEASURED); the owner says it is a known Mutter crash. (2) 22 Dec 00:18, the private Shell, first ffplay run of the 10,000 ms cap tier: `meta_window_get_work_area_for_monitor: assertion 'which_monitor >= 0' failed`, then `meta_window_get_workspaces: code should not be reached` and the Shell aborted (MEASURED). HYPOTHESIS, not tested: the long wait let the window close while the extension still held it.
+
+**Cap tiers (MEASURED from the logs).** 1000, 1500 and 4000 ms finished (160 runs each, slow-start windows included); 10,000 ms stopped after 81 runs. Their blank counts were not analysed. Correction (2026-12-23): the write-up brief said the remaining tiers and the slow windows were not run.
+
+Not run: the rest of the 10,000 ms tier, slow windows at 250 ms, the one-core check, a real screen, Xorg, other GNOME versions.
+
 ### 6.51 A helper outside the Shell that waits for real X11 content (2026-12-21)
 
 Evidence: `docs/evidence/x11-blank-frame-03/`. Private headless GNOME Shell 46.0 with Xwayland 23.2.6, branch `docs/x11-xwatch-helper` (on top of `fix/x11-blank-frame-wait`). Live session never touched.

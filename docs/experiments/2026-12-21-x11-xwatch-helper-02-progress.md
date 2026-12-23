@@ -3,6 +3,10 @@
 Model Claude Opus 5.5. Branch `docs/x11-xwatch-helper-02`, first commit on top of `1082f9d`
 (PR #107's head). Kept short so the work survives an interruption. Newest stage last.
 
+Note (2026-12-23): the experiment record is `2026-12-21-x11-xwatch-helper-02.md`. It ran on the main
+laptop. It adds that the private Shell crash also logged `meta_window_get_workspaces: code should not
+be reached`, and that cap tiers 1000, 1500 and 4000 ms had finished.
+
 ## Task A (2026-12-21 17:13 to 17:20, done)
 
 - 10 runs per version on ffplay showing a black source, kitty with a fully clear background, and xterm
