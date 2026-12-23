@@ -1928,6 +1928,24 @@ The 170 are the runs whose `paint_source` is `wire` (the other 10 paint no windo
 - Not verified: the exit codes and the two "after" load figures quoted by the owner (see above); the cause of any single legacy flash; that the legacy rule is what 0.1.0 did.
 - Effect on 6.36: its open point (what a strict-flash run shows once the cursor surface is excluded) is answered for this pair of runs: legacy flashes remain, the default has none. The earlier run of 6.36 (6 of 28 specs failed 5 of 5) is a different run and is not compared here.
 
+### 6.53 The X11 content helper on GNOME 50: baseline, longer caps, one core, and a third crash (2026-12-23)
+
+Machine: **OLD-LAPTOP** (ASUS VivoBook X521FL, i7-10510U, Intel UHD, 7.1 GiB, Ubuntu 26.04.1, GNOME Shell 50.1, mutter 50.1, XWayland 24.1.10). Private headless Shell. Evidence: `docs/evidence/x11-blank-frame-05/`. Do not pool these numbers with 6.52, which ran on the main laptop on GNOME 46. All counts MEASURED.
+
+**The rig on GNOME 50.** It needed `--sm-disable` removed, the probe's metadata opened to 50 and a few safety fixes. On GNOME 50 the extension's log labels XWayland windows `proto=X11`, because `Meta.is_wayland_compositor` is gone; only the log is wrong (READ).
+
+**Load.** Other jobs loaded the laptop from 19:00 (load up to 25 on 8 threads). Runs with a load over 4 are reported apart; the cut was chosen after seeing the loads. The calculator-only rounds were repeated. On main the calculator showed an old-size frame in 29 of 46 loaded and 2 of 84 quiet runs.
+
+**Baseline, 250 ms cap, quiet runs.** 9 setups, 40 per setup and version, calculator at least 80. Six ordinary setups (two text editor, calculator, eog, two Chrome): stricter pixel test failed in 130 of 281 main and 12 of 274 helper runs; the probe's blank test in 68 and 3. Black ffplay, clear kitty, black xterm: helper cap hit in 120 of 120; the pixel test cannot judge them. Median time until shown, all 9 setups: 49 ms main, 151 ms helper.
+
+**Longer caps, helper, 10 per setup.** Ordinary setups seen bad in 0 of 239 runs at 1000, 1500, 4000 and 10,000 ms. Black and clear setups: all seen bad at 1000 and 1500, only later (4000 and 10,000 not run on them, owner's decision). Slow-start windows: a 4000 ms cap covered the 2 s and 4 s windows, not the 8 s one. `cloak.js` shows any hidden window after 6 s, so a 10,000 ms cap tests about 6 s (READ, and seen: 5.98 s).
+
+**One core.** Chrome first start was blank in 10 of 10 helper runs (cap hit every time). Chrome already running: 10 of 10 blank on main, 0 of 10 with the helper.
+
+**Crash.** 23:04:33, the private Shell, second run of the never-drawing window at 10,000 ms: "disposed" errors from the test copy, `meta_window_get_work_area_for_monitor: assertion 'which_monitor >= 0' failed`, then `meta_window_get_workspaces: code should not be reached` and abort. Same chain as 6.52, now on GNOME 50.1. Live Shell unaffected. Nothing was rerun or investigated. No pull request was opened.
+
+Not run: 9 of 10 never-window runs at 10,000 ms, VS Code, Qt 5, Qt 6, a real screen, Xorg, the released extension under these caps.
+
 ### 6.52 The X11 content helper, round 2: stopped by two Shell crashes (2026-12-21 to 22)
 
 Machine: **main laptop** (HP Laptop 15-fd1xxx, Core Ultra 7 155H, Intel Arc, 22 GiB, Ubuntu 24.04.5, GNOME Shell 46.0, mutter 46.2, XWayland 23.2.6). Private headless Shell. Evidence: `docs/evidence/x11-blank-frame-04/`. Written up 2026-12-23. REPORTED means stated by the session that ran it; its per-run files are not on the old laptop, so it was not re-checked.
@@ -1945,6 +1963,8 @@ Machine: **main laptop** (HP Laptop 15-fd1xxx, Core Ultra 7 155H, Intel Arc, 22 
 **Cap tiers (MEASURED from the logs).** 1000, 1500 and 4000 ms finished (160 runs each, slow-start windows included); 10,000 ms stopped after 81 runs. Their blank counts were not analysed. Correction (2026-12-23): the write-up brief said the remaining tiers and the slow windows were not run.
 
 Not run: the rest of the 10,000 ms tier, slow windows at 250 ms, the one-core check, a real screen, Xorg, other GNOME versions.
+
+Correction (2026-12-23, from 6.53): the 10,000 ms tier never held a window for 10 s. The product's `cloak.js` shows any hidden window after 6 s. The same crash chain was seen again on GNOME 50.1 (6.53), on another machine, where the helper was not blank more often than main on the text editor or the calculator.
 
 ### 6.51 A helper outside the Shell that waits for real X11 content (2026-12-21)
 

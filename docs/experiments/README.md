@@ -9,7 +9,7 @@ One file per experiment the owner asked to have recorded here. Measured runs als
 | `2026-12-21-x11-xwatch-helper-progress.md` | main | done, failed its rule |
 | `2026-12-21-x11-xwatch-helper-02-progress.md` | main | log of round 2 |
 | `2026-12-21-x11-xwatch-helper-02.md` | main | stopped by two Shell crashes |
-| `2026-12-23-x11-xwatch-helper-02b-old-laptop.md` | OLD-LAPTOP | running |
+| `2026-12-23-x11-xwatch-helper-02b-old-laptop.md` | OLD-LAPTOP | stopped by a private Shell crash in the last step |
 
 ## Machines
 

@@ -170,3 +170,8 @@ one-core check.
 
 - 2026-12-23: the round 2 progress log named only the work-area assertion for crash 2 (section 6).
 - 2026-12-23: the write-up brief listed the cap tiers and slow windows as not run (section 7).
+- 2026-12-23 (from `x11-blank-frame-05`): the 10,000 ms tier never held a window for 10 s. The
+  product's `cloak.js` shows any hidden window after 6 s, so that tier tested a wait of about 6 s at
+  most (sections 6 and 7).
+- 2026-12-23 (from `x11-blank-frame-05`): the same crash chain was seen again on GNOME 50.1, on another
+  machine. There the helper was not blank more often than main on the text editor or the calculator.

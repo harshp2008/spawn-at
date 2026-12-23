@@ -41,17 +41,38 @@
    echo "$out" | grep -E 'STOP|^cell|failed|still alive|did not appear'
    [ $rc = 0 ] || { echo "$out" | tail -5; echo "SUITE STOPPED at $1 (exit $rc)"; exit 9; }
 --- orig/arms.sh
-+++ old-laptop/arms.sh
-@@ -17,7 +17,8 @@
++++ old-laptop/arms-tiers.sh
+@@ -17,15 +17,28 @@
    tool=xready; mode=""; cap=""
    case $a in G) tool=xnoise mode=grid cap=250;; N) tool=xnoise mode=noise cap=250;; P) tool=xnoise mode=grid cap=1000;;
      X) tool=xnoise mode=noisewin cap=250;; Y) tool=xnoise mode=noisepix cap=250;; Q) tool=xnoise mode=grid cap=1500;; R) tool=xnoise mode=grid cap=4000;; S) tool=xnoise mode=grid cap=10000;; esac
 -  sh rig.sh start "$(cd "$ext" && pwd)" "$a$r" 2>&1 | tail -1
++  # Other jobs share this laptop: start only after the 1-minute load has been under QUIET_MAX for 60 s.
++  # Gives up after 4 hours. Only waits; never touches the other jobs.
++  quiet=0; waited=0
++  while [ -n "${QUIET_MAX:-}" ] && [ "$quiet" -lt 6 ]; do
++    if awk -v m="$QUIET_MAX" '{ exit !($1 < m) }' /proc/loadavg; then quiet=$((quiet+1)); else quiet=0; fi
++    sleep 10; waited=$((waited+10))
++    [ "$waited" -lt 14400 ] || { echo "ARMS STOPPED: the machine never went quiet before $a$r"; exit 9; }
++  done
++  echo "start $a$r after ${waited}s wait, load $(cut -d' ' -f1-3 /proc/loadavg) $(TZ=Asia/Kolkata date +%T)"
 +  sh rig.sh start "$(cd "$ext" && pwd)" "$a$r" > "start-$a$r.log" 2>&1 || { tail -5 "start-$a$r.log"; sh rig.sh stop "$a$r" | tail -1; echo "ARMS STOPPED at start $a$r"; exit 9; }
 +  tail -1 "start-$a$r.log"
    sb=$(cat rig/scratch/xflash02/priv/CURRENT)
    mkdir -p "$sb/ack" "$sb/ready"
    pin=""
+   if [ -n "${SLOW:-}" ]; then
+     # Slow-laptop check: the PRIVATE Shell (pid from the sandbox, never 6613) and all its threads on
+     # CPU 0 at nice 10; Xwayland, the helper and the apps inherit CPU 0 from what starts them.
+-    rp=$(cat "$sb/shell.pid"); [ "$rp" != 6613 ] && [ "$rp" != 255389 ] || { echo "STOP: shell.pid is the live Shell"; exit 9; }
++    . "$here/live-host.sh"
++    rp=$(cat "$sb/shell.pid"); [ -n "$rp" ] && [ -n "$LIVE_SHELL_PID" ] && [ "$rp" != "$LIVE_SHELL_PID" ] || { echo "STOP: shell.pid is empty or the live Shell"; exit 9; }
++    tr '\0' ' ' < "/proc/$rp/cmdline" | grep -q -- '--headless' || { echo "STOP: pid $rp is not a headless Shell"; exit 9; }
+     taskset -a -cp 0 "$rp" >/dev/null && renice -n 10 -p "$rp" >/dev/null || { echo "STOP: pin failed"; exit 9; }
++    echo "pinned private Shell $rp: $(taskset -cp "$rp"); Xwayland: $(for c in $(cat /proc/$rp/task/*/children); do case $(cat /proc/$c/comm) in Xwayland) taskset -cp "$c";; esac; done)"
+     pin="taskset -c 0"
+   fi
+   [ "$a" = K ] && echo 1000 > "$sb/xready-cap"
 --- orig/xready.c
 +++ old-laptop/xready.c
 @@ -27,7 +27,9 @@
@@ -204,6 +225,47 @@
 +LIVE_SHELL_START='Wed Dec 23 15:39:23 2026'
 +LIVE_X=:0
 +LIVE_WL=wayland-0
+--- /dev/null
++++ old-laptop/baseline.sh
+@@ -0,0 +1,12 @@
++#!/bin/bash
++# baseline.sh: GNOME 50 phase 1 (CC-X11-XWATCH-HELPER-02b addendum 1). Main against grid+edges, cap 250.
++# 40 runs per setup and version (rounds 211-214), 40 more for the calculator (215-218). arms.sh stops
++# at the first failed step or isolation check, and nothing here retries.
++cd "$(dirname "$0")" || exit 1
++unset MAXRUNS SLOW
++export CELLS="editor-reset editor-warm calc eog chrome-cold ffplay-black kitty-clear xterm-black chrome-warm"
++echo "main batch start $(TZ=Asia/Kolkata date +%T)"
++bash arms.sh 5 "211 212 213 214" M G || { echo "BASELINE STOPPED $(TZ=Asia/Kolkata date +%T)"; exit 9; }
++export CELLS=calc
++bash arms.sh 5 "215 216 217 218" M G || { echo "BASELINE STOPPED $(TZ=Asia/Kolkata date +%T)"; exit 9; }
++echo "BASELINE DONE $(TZ=Asia/Kolkata date +%T)"
+--- /dev/null
++++ old-laptop/remaining.sh
+@@ -0,0 +1,23 @@
++#!/bin/bash
++# remaining.sh STEP: the runs after the baseline (addendum 2). Grid helper unless said. 10 runs per setup.
++# tiers: caps 1000 and 1500 on all 13 setups. long: 4000 and 10000 on the 6 real setups that are not
++# black or clear. slow250: slow windows, main and grid, cap 250. onecore: main and grid, private Shell
++# on one CPU. slowlong: 4000 and 10000 on the slow windows (last: a window that never draws is held to
++# the cap). Every step stops at the first failed step or isolation check; nothing here retries.
++cd "$(dirname "$0")" || exit 1
++unset MAXRUNS SLOW
++export QUIET_MAX=2.5
++real="editor-reset editor-warm calc eog chrome-cold chrome-warm"
++black="ffplay-black kitty-clear xterm-black"
++slow="slow2 slow4 slow8 never"
++run() { echo "step $1: CELLS=$CELLS arms $3 rounds $2 $(TZ=Asia/Kolkata date +%T)"; bash arms-tiers.sh 5 "$2" $3 || { echo "REMAINING STOPPED in $1 $(TZ=Asia/Kolkata date +%T)"; exit 9; }; }
++for s in "$@"; do case $s in
++  calcredo) export CELLS=calc; run calcredo "231 232 233 234 235" "M G" ;;
++  tiers) export CELLS="$real $black $slow"; run tiers 221 "P Q" ;;
++  long) export CELLS="$real"; run long 222 "R S" ;;
++  slow250) export CELLS="$slow"; run slow250 223 "M G" ;;
++  onecore) export CELLS="$real $black"; SLOW=1; export SLOW; run onecore 224 "M G"; unset SLOW ;;
++  slowlong) export CELLS="$slow"; run slowlong 225 "R S" ;;
++  *) echo "unknown step $s"; exit 2 ;;
++esac; done
++echo "REMAINING DONE $* $(TZ=Asia/Kolkata date +%T)"
 --- branch/docs/evidence/x11-flash-03/tools/psh-start.sh
 +++ old-laptop/docs/evidence/x11-flash-03/tools/psh-start.sh
 @@ -77,7 +77,7 @@
@@ -247,7 +309,7 @@
  }
 --- branch/docs/evidence/x11-flash-03/tools/src/run.rs
 +++ old-laptop/docs/evidence/x11-flash-03/tools/src/run.rs
-@@ -410,6 +410,54 @@
+@@ -410,6 +410,60 @@
              small: (700, 460),
              large: (1000, 700),
          },
@@ -284,6 +346,12 @@
 +            small: (700, 500),
 +            large: (1100, 760),
 +        },
++        // slowwin: our own X11 test window (bin2/slowwin). It draws nothing for N seconds after the
++        // map ("never": not at all). settle_ms leaves it time to draw before it is closed.
++        App { id: "slowwin-2", toolkit: "Xlib", class_x11: "slowwin", class_wl: "", argv: &["slowwin", "2"], env_x11: &[], env_wl: &[], wayland: false, profile: false, kill_ok: true, settle_ms: 3000, small: (700, 500), large: (1000, 700) },
++        App { id: "slowwin-4", toolkit: "Xlib", class_x11: "slowwin", class_wl: "", argv: &["slowwin", "4"], env_x11: &[], env_wl: &[], wayland: false, profile: false, kill_ok: true, settle_ms: 5000, small: (700, 500), large: (1000, 700) },
++        App { id: "slowwin-8", toolkit: "Xlib", class_x11: "slowwin", class_wl: "", argv: &["slowwin", "8"], env_x11: &[], env_wl: &[], wayland: false, profile: false, kill_ok: true, settle_ms: 9000, small: (700, 500), large: (1000, 700) },
++        App { id: "slowwin-never", toolkit: "Xlib", class_x11: "slowwin", class_wl: "", argv: &["slowwin", "never"], env_x11: &[], env_wl: &[], wayland: false, profile: false, kill_ok: true, settle_ms: 3000, small: (700, 500), large: (1000, 700) },
 +        App {
 +            id: "xterm-black",
 +            toolkit: "Xt (X11 only)",

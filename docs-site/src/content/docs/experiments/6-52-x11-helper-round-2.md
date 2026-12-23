@@ -83,6 +83,13 @@ crash. The log also holds the `meta_window_get_workspaces` line, which is where 
 **Correction (2026-12-23).** The first summary of this run said the other time limits and the slow
 windows were not run. The logs show the 1000, 1500 and 4000 ms limits did run, slow windows included.
 
+**Correction (2026-12-23, from [6.53](/spawn-at/experiments/6-53-x11-helper-gnome-50/)).** The
+10,000 ms limit never held a window for 10 seconds. spawn-at shows any hidden window after 6 seconds.
+
+**Note (2026-12-23).** [6.53](/spawn-at/experiments/6-53-x11-helper-gnome-50/) repeated the comparison
+on another machine with GNOME 50.1. The same crash happened there. The helper was not blank more often
+than main on the text editor or the calculator.
+
 ## Sources
 
 - `docs/evidence/x11-blank-frame-04/README.md`: machine, files and columns

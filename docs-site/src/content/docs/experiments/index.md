@@ -115,6 +115,7 @@ Sections 6.50 and 6.51 of the log have no record here yet.
 | ID | Experiment | Machine | Verdict |
 | :--- | :--- | :--- | :--- |
 | [6.52](/spawn-at/experiments/6-52-x11-helper-round-2/) | Can a helper that also reads window edges stop the X11 blank window? | main | Fewer blank runs, pass rule not met; stopped by two Shell crashes |
+| [6.53](/spawn-at/experiments/6-53-x11-helper-gnome-50/) | Does the helper behave the same on GNOME 50, and do longer limits help? | OLD-LAPTOP | Far fewer bad frames on ordinary apps, none at 1000 ms or more; no help for black or clear apps; a third Shell crash |
 
 ## Proposed and not run
 
@@ -150,7 +151,7 @@ that writes each tag records:
 
 ## Sources
 
-- `docs/TEST_LOG.md` (sections 6.25 to 6.35, 6.42 and 6.52)
+- `docs/TEST_LOG.md` (sections 6.25 to 6.35, 6.42, 6.52 and 6.53)
 - `docs/experiments/README.md` (the two machines)
 - `assets/gnome/modern/commit.js`, `assets/gnome/modern/extension.js`, `assets/gnome/modern/x11_observe.js` (the log tags)
 - `crates/spawn-at-verify/src/bin/fixture/trace.rs` (`FIRST_PAINT`)

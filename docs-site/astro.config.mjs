@@ -140,6 +140,7 @@ export default defineConfig({
             'experiments/6-35-ld-preload-geometry-shim',
             'experiments/6-42-window-state-leak',
             'experiments/6-52-x11-helper-round-2',
+            'experiments/6-53-x11-helper-gnome-50',
             'experiments/p8-sway-flicker-not-run',
           ],
         },

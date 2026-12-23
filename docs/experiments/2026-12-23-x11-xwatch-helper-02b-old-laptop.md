@@ -1,6 +1,7 @@
 # X11 content helper on the old laptop: rig port and GNOME 50 baseline (CC-X11-XWATCH-HELPER-02b)
 
-**Status:** running. Record started 2026-12-23 17:10 IST.
+**Status:** stopped. A crash of the private test Shell at 23:04:33 ended the last step (the stop
+rule). Started 2026-12-23 17:10 IST, rig idle from 23:05 IST. No push and no pull request.
 
 **Machine: OLD-LAPTOP.** Results here are not comparable with the 21 Dec results, which ran on the
 main laptop (GNOME 46.0).
@@ -58,10 +59,39 @@ main laptop (GNOME 46.0).
 
 No decision from the prompt is still open.
 
+- 19:49 to 20:14 waited for the laptop to go quiet. 20:14 to 21:01 calculator rounds repeated.
+- 21:01 to 21:45 caps 1000 and 1500 ms; 21:45 to 22:06 caps 4000 and 10,000 ms on the 6 ordinary
+  setups; 22:06 to 22:21 slow windows at 250 ms; 22:21 to 22:48 one-core check.
+- 22:48 slow windows at 4000 and 10,000 ms. 23:04:33 the private Shell crashed in the last cell.
+  Stopped; nothing rerun or investigated. Live Shell unchanged, no rig process or sandbox left.
+- 23:05 onwards: analysis of the data already collected, write-up, docs checks, local commits.
+
 ### To do
 
-- GNOME 50 baseline (running), then the cap tiers, slow windows and one-core check.
-- TEST_LOG 6.53, evidence folder, site page, docs-site build, push, draft pull request.
+- Nothing in this run. Waiting on the owner: whether to push and open the draft pull request although
+  the run ended in a crash, and what to do about the crash.
+
+### Counts
+
+| Batch | Runs | Cells | State |
+| :-- | --: | --: | :-- |
+| Smoke | 90 | 18 | done |
+| Baseline, rounds 211 to 218 | 800 | 80 | done, partly loaded |
+| Calculator repeat, rounds 231 to 235 | 100 | 10 | done |
+| 1000 and 1500 ms | 260 | 26 | done |
+| 4000 and 10,000 ms, ordinary setups | 120 | 12 | done |
+| Slow windows, 250 ms | 80 | 8 | done |
+| One core | 180 | 18 | done |
+| Slow windows, 4000 and 10,000 ms | 71 of 80 attempted | 7 of 8 | crashed in the 8th cell |
+
+The last row is 70 runs in the data file and one run of the crashed cell that finished before the
+crash. Every finished run was XWayland.
+
+### Sandboxes
+
+Each private Shell had its own `/tmp/xflash-priv.XXXXXX`, 4.3 to 14 MB, removed when it stopped.
+None is left. `scratch/root/` in the worktree stays (gitignored, 4.6 GB, mostly build output and run
+folders); delete it with `rm -rf --one-file-system scratch/root` when the data is no longer wanted.
 
 ## Task A: the rig on GNOME 50
 
@@ -91,7 +121,9 @@ All are in the gitignored `scratch/root/`. The exact lines are in
 | `psh-stop.sh` uses `rm -rf --one-file-system` and records the sandbox size | the owner's sandbox rule |
 | `arms.sh` stops if the private Shell does not start | it went on regardless |
 | `suite.sh` takes `MAXRUNS` | to run exactly 5 per setup in the smoke |
-| `run.rs` gets `kitty-clear`, `ffplay-black`, `xterm-black` | the round 2 versions were not copied; rebuilt from their descriptions |
+| `run.rs` gets `kitty-clear`, `ffplay-black`, `xterm-black`, later `slowwin-2`, `-4`, `-8`, `-never` | the round 2 versions were not copied; rebuilt from their descriptions |
+| `arms-tiers.sh` (a copy of `arms.sh`): safe one-core pin, wait for a quiet laptop | later batches |
+| New `baseline.sh`, `remaining.sh` and a table script | the batch order of addenda 1 and 2, and the tables |
 
 The three rebuilt apps may differ from round 2's: `kitty` with `background_opacity=0`, `ffplay` showing
 a lavfi black source through SDL's X11 driver, and `xterm -bg black -fg white`. The two terminals run
@@ -106,9 +138,25 @@ a lavfi black source through SDL's X11 driver, and `xterm -bg black -fg white`. 
 | `xwatch`, `slowwin` had no display guard | `x11-blank-frame-02` and round 2 | fixed |
 | A shell without `DISPLAY` would record a blank live display | `psh-start.sh` of `x11-flash-02` | worked around in `rig.sh` |
 | A failed Shell start did not stop `arms.sh` | round 2 | fixed |
+| The one-core check refused only the main laptop's live Shell pids | round 2 | fixed in `arms-tiers.sh` |
+| No slow-window apps in the rebuilt driver | the copy from the main laptop | added |
+| Nothing waited for a quiet machine | rounds 1 and 2 | added (`QUIET_MAX`) |
+| The summary script threw away every GNOME 50 run, which the log labels `X11` | `arms2.py`, round 2 | accepts both labels |
+| The one-core check does not move an already running XWayland to the one CPU | round 2 | not fixed |
 
 No product code (`src/`, `crates/`, `assets/`) was changed.
 
 ## Skipped setups
 
 VS Code (not installed, third-party repository), Qt 5 Assistant and Qt 6 Assistant (not installed).
+
+## Results
+
+The numbers, the crash, what was not run and what is not sure are in
+`docs/evidence/x11-blank-frame-05/findings.md`. The site page is 6.53.
+
+## Undo
+
+Nothing in the product changed, so there is nothing to revert there. The commits on
+`docs/x11-xwatch-helper-02` after `1082f9d` are documentation and test data; drop the branch or
+`git revert` them. The rig: copy the files back from `scratch/root/orig-mainlaptop/`.
