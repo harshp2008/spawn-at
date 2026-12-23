@@ -38,11 +38,30 @@ main laptop (GNOME 46.0).
   package was installed by this session.
 - 17:18 Task B smoke started.
 - 17:23 round 2 record, TEST_LOG 6.52 and the machine rule committed (`66cf732`, `296f7e4`).
+- 17:33 smoke finished; rig port and smoke committed (`9a2d5c5`). 17:35 GNOME 50 baseline started.
+- 18:10 the owner answered decision 1 (addendum 2): no 4000 or 10,000 ms cap tier on the black or
+  clear apps (`ffplay-black`, `kitty-clear`, `xterm-black`). The other tiers, the slow-start windows
+  and the one-core check run here after the baseline. The crash stop rule stays.
+- 18:10 the owner answered decision 2 (addendum 2): after the write-up and the docs build, push
+  `docs/x11-xwatch-helper-02` (no force) and open one draft pull request based on
+  `docs/x11-xwatch-helper` (#107). Docs and test data only. Never merged or marked ready.
+
+- 18:20 addendum 3: when everything is finished or stopped, check the private Shell and all started
+  processes are gone and the live Shell is fine, then write `scratch/prompts/02b.done` in the
+  `spawn-at` repository (end time, last commit, pull request link, "rig idle"). A follow-up run
+  starts when that file appears.
+- 19:40 GNOME 50 baseline finished: 80 of 80 cells exited 0, 16 of 16 isolation checks OK.
+- 19:48 found that other jobs on this laptop (a `pytest` suite of another project, a CPU burner of
+  another session) had loaded it up to 25 from about 19:00. They were left alone. Runs with a
+  1-minute load over 4 are reported apart (95 of 800), and the extra calculator rounds are redone.
+  Every later batch waits for a load under 2.5 before it starts a private Shell.
+
+No decision from the prompt is still open.
 
 ### To do
 
-- Smoke result, then the GNOME 50 baseline.
-- TEST_LOG 6.53, evidence folder, site page, docs-site build.
+- GNOME 50 baseline (running), then the cap tiers, slow windows and one-core check.
+- TEST_LOG 6.53, evidence folder, site page, docs-site build, push, draft pull request.
 
 ## Task A: the rig on GNOME 50
 

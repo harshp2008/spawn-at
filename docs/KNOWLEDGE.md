@@ -151,6 +151,7 @@ How to use it: read the table of contents, then only the section you need. An en
 - The probe counts `bad_tex` only for frames before the first good one, so a window that never reaches a good texture reports 0. Compare `final_tex` with the `bufferRect` of `UNCLOAK_4D_REVEAL` in the extension log to find it. Passive cells have no pixel columns. Recorded 2026-10-30.
 - `node --test tests/*.js` counts `tests/gi_loader.js` as one test: 276 = 272 in 14 `*_test.js` files + 3 install-script tests + 1. Recorded 2026-10-30.
 - The private Shell tools are not on `main`: take `docs/evidence/x11-flash-03/tools` from `origin/exp/x11-flash-05-ds`. On GNOME 50 drop `--sm-disable`, add `"50"` to the probe's `shell-version`, and unset `DISPLAY` in the private environment. Exact changes: `docs/evidence/x11-blank-frame-05/data/rig-gnome50.diff`. Recorded 2026-12-23.
+- Check the load of every timed run (`loadavg` in the rig's `runs.jsonl`): other jobs on the same laptop changed a result here. Calculator on OLD-LAPTOP, main: old-size runs 1 of 34 with load under 4, 29 of 46 with load up to 25. Source: `docs/evidence/x11-blank-frame-05/data/baseline-runs.csv`. Recorded 2026-12-23.
 
 ## Gotchas
 
