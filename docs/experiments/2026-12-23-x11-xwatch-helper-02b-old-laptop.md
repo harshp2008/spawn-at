@@ -155,6 +155,20 @@ VS Code (not installed, third-party repository), Qt 5 Assistant and Qt 6 Assista
 The numbers, the crash, what was not run and what is not sure are in
 `docs/evidence/x11-blank-frame-05/findings.md`. The site page is 6.53.
 
+## Checks after the write-up
+
+Run on OLD-LAPTOP with `DISPLAY`, `WAYLAND_DISPLAY` and the session bus address unset. All exited 0.
+
+- `cargo xtask docs-site`: no broken internal link, no missing id, no third-party request.
+- `cargo fmt --check` and `cargo clippy` as in CI.
+- `cargo test -p spawn-at -p spawn-at-core -p xtask`: 743 passed. spawn-at 489, 10, 7, 1, 19, 3, 1;
+  core 61, 2, 2; xtask 146, 2.
+- `cargo test -p spawn-at-verify --features tui,fixture`: 639 passed, 5 ignored. Per binary: 355, 22,
+  12, 1, 5, 7, 4 (4 ignored), 20, 5, 1, 1, 13, 5, 4, 6, 21, 6, 6, 145 (1 ignored).
+- `node --test tests/*.js`: 297 passed.
+
+No product file differs from `1082f9d`.
+
 ## Undo
 
 Nothing in the product changed, so there is nothing to revert there. The commits on
