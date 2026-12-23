@@ -20,7 +20,9 @@ Machine: OLD-LAPTOP, GNOME Shell 50.1, private headless Shell only. Full specs a
 | `c1-spare-buffer-23.2.6-round381.csv`, `c1-spare-buffer-24.1.10-round382.csv` | Nothing injected, commits go on after the reveal. One-pixel kick (`kickon-1px`, V) against repair kick (`kickon-repair`, L) | 40 + 40 |
 | `c1-editor-23.2.6-rounds383-385.csv` | The leaking setup only (text editor, XWayland 23.2.6), V against L | 120 |
 | `c1-leak-V385-run8-timeline.txt` | One leaked run: every XWayland commit with the area it declared as changed, the helper's steps and Mutter's paints, in ms | 1 |
-| `leaks-per-run.csv` | For every run above: did a shown frame hold our marker (`leaked` 1 or 0) | 1304 |
+| `c3-repair-kick-rounds401-404.csv` | The Cycle 3 fix on the four leaky setups, 40 runs each: `mark3wl` on XWayland 23.2.6, `mark2` on 24.1.10 (same helper) | 320 |
+| `c3-stall-600ms-round405.csv` | The helper's first check made 600 ms late on purpose: round 2 (`stall-round2`) against Cycle 3 (`stall-mark3`) | 40 |
+| `leaks-per-run.csv` | For every run above: did a shown frame hold our marker (`leaked` 1 or 0) | 1664 |
 | `tool-hashes.sha256` | sha256 of the helpers, test extensions and both XWayland binaries | - |
 
 `arm_round` is the arm letter and the round. N: round 2's helper. U: the same with a trace. B: the fix.
