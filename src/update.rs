@@ -190,17 +190,27 @@ pub fn find_update_candidate<'a>(
     eligible.into_iter().max_by(|a, b| a.1.cmp(&b.1))
 }
 
-/// Queries GitHub `/releases/latest` for the newest official stable release.
-pub fn fetch_github_latest_release() -> Result<Option<GitHubRelease>, String> {
-    let output = Command::new("curl")
+/// Runs `curl` for one GitHub API address. It gives up after 10 s without a connection and after
+/// 60 s in all, so a lookup on a dead network fails instead of hanging.
+fn curl_api(url: &str) -> Result<std::process::Output, String> {
+    Command::new("curl")
         .args([
             "-fsSL",
+            "--connect-timeout",
+            "10",
+            "--max-time",
+            "60",
             "-H",
             "User-Agent: spawn-at",
-            "https://api.github.com/repos/harshp2008/spawn-at/releases/latest",
+            url,
         ])
         .output()
-        .map_err(|e| format!("Failed to execute curl: {}", e))?;
+        .map_err(|e| format!("Failed to execute curl: {}", e))
+}
+
+/// Queries GitHub `/releases/latest` for the newest official stable release.
+pub fn fetch_github_latest_release() -> Result<Option<GitHubRelease>, String> {
+    let output = curl_api("https://api.github.com/repos/harshp2008/spawn-at/releases/latest")?;
 
     if !output.status.success() {
         return Err(format!(
@@ -218,15 +228,7 @@ pub fn fetch_github_latest_release() -> Result<Option<GitHubRelease>, String> {
 
 /// Queries the GitHub API for releases list of `harshp2008/spawn-at`.
 pub fn fetch_github_releases() -> Result<Vec<GitHubRelease>, String> {
-    let output = Command::new("curl")
-        .args([
-            "-fsSL",
-            "-H",
-            "User-Agent: spawn-at",
-            "https://api.github.com/repos/harshp2008/spawn-at/releases",
-        ])
-        .output()
-        .map_err(|e| format!("Failed to execute curl: {}", e))?;
+    let output = curl_api("https://api.github.com/repos/harshp2008/spawn-at/releases")?;
 
     if !output.status.success() {
         return Err(format!(
@@ -802,6 +804,34 @@ fn headless_check(
     true
 }
 
+/// What `update` and `update --check` say on a build that is not on a release tag (no `--force`):
+/// such a build has no version to compare, so it can be neither "up to date" nor "out of date".
+pub const DEV_BUILD_CANNOT_CHECK: &str = "cannot check for updates: this is a dev build, which \
+     has no release version to compare. Use 'spawn-at update --force' to replace it with the \
+     newest release.";
+
+/// The release `update` would install on top of `running`, or why that question cannot be
+/// answered. `Ok(None)` means "nothing newer" (or, with `force` on a dev build, "nothing to
+/// compare; the caller picks the newest release"). `lookup` is given the running version as
+/// `v<semver>` and is not called for a dev build.
+///
+/// An `Err` ends the command with exit status 1, so a script can tell "no update" (0) from
+/// "could not check" (1).
+fn find_candidate(
+    running: Option<&semver::Version>,
+    force: bool,
+    lookup: impl FnOnce(&str) -> Result<Option<GitHubRelease>, String>,
+) -> Result<Option<GitHubRelease>, String> {
+    let Some(running) = running else {
+        return if force {
+            Ok(None)
+        } else {
+            Err(DEV_BUILD_CANNOT_CHECK.to_string())
+        };
+    };
+    lookup(&format!("v{running}")).map_err(|e| format!("could not check for updates: {e}"))
+}
+
 /// The items of the `spawn-at update` menu.
 fn update_menu_options(upgrade: bool, tag: &str, channel: &str) -> Vec<String> {
     vec![
@@ -842,15 +872,9 @@ pub fn run_update(args: UpdateArgs) -> Result<(), Box<dyn std::error::Error>> {
     println!("Current version: {}", current_tag);
     println!("Checking GitHub for releases (Channel: {})...", channel);
 
-    let running_semver_str = running_semver.as_ref().map(|v| format!("v{}", v));
-
-    let candidate_opt = match resolve_target_release(channel, running_semver_str.as_deref()) {
-        Ok(cand) => cand,
-        Err(e) => {
-            crate::diagnostics::render_error(&format!("Error checking updates: {}", e));
-            return Ok(());
-        }
-    };
+    let candidate_opt = find_candidate(running_semver.as_ref(), args.force, |running| {
+        resolve_target_release(channel, Some(running))
+    })?;
 
     if let Some(ref rel) = candidate_opt {
         if lookup_is_cached(&args) {
@@ -876,12 +900,11 @@ pub fn run_update(args: UpdateArgs) -> Result<(), Box<dyn std::error::Error>> {
     let release_to_install = if let Some(rel) = candidate_opt {
         Some(rel)
     } else if args.force {
-        match resolve_latest_release_for_channel(channel)? {
+        match resolve_latest_release_for_channel(channel)
+            .map_err(|e| format!("could not check for updates: {e}"))?
+        {
             Some(rel) => Some(rel),
-            None => {
-                println!("No release found for channel '{}'.", channel);
-                return Ok(());
-            }
+            None => return Err(format!("No release found for channel '{}'.", channel).into()),
         }
     } else {
         None
@@ -890,13 +913,8 @@ pub fn run_update(args: UpdateArgs) -> Result<(), Box<dyn std::error::Error>> {
     let release = match release_to_install {
         Some(r) => r,
         None => {
-            if running_semver.is_none() {
-                println!("Running build does not have a parseable release version (dev build).");
-                println!("spawn-at update refuses to upgrade without an eligible candidate. Use --force to override.");
-            } else {
-                println!("spawn-at is up to date ({}).", current_tag);
-                println!("You are already running the latest version for channel '{}'. Use --force to reinstall.", channel);
-            }
+            println!("spawn-at is up to date ({}).", current_tag);
+            println!("You are already running the latest version for channel '{}'. Use --force to reinstall.", channel);
             return Ok(());
         }
     };
@@ -1027,6 +1045,48 @@ pub mod tests {
                 "{text}"
             ),
         }
+    }
+
+    /// A failed lookup is an error that names the cause, not "nothing newer" (#52).
+    #[test]
+    fn test_failed_lookup_is_an_error() {
+        let running = parse_semver("0.2.4").unwrap();
+        for force in [false, true] {
+            let got = find_candidate(Some(&running), force, |v| {
+                assert_eq!(v, "v0.2.4");
+                Err("curl: (6) Could not resolve host".to_string())
+            });
+            assert_eq!(
+                got.unwrap_err(),
+                "could not check for updates: curl: (6) Could not resolve host"
+            );
+        }
+    }
+
+    /// A lookup that works passes its answer on, both "nothing newer" and a candidate.
+    #[test]
+    fn test_working_lookup_passes_through() {
+        let running = parse_semver("0.2.4").unwrap();
+        assert!(find_candidate(Some(&running), false, |_| Ok(None))
+            .unwrap()
+            .is_none());
+        let got = find_candidate(Some(&running), false, |_| {
+            Ok(Some(mock_release("v0.2.5", false, false)))
+        });
+        assert_eq!(got.unwrap().unwrap().tag_name, "v0.2.5");
+    }
+
+    /// A dev build is told it cannot be checked, without asking GitHub; `--force` goes on.
+    #[test]
+    fn test_dev_build_cannot_check_unless_forced() {
+        let never = |_: &str| -> Result<Option<GitHubRelease>, String> {
+            panic!("a dev build must not look anything up here")
+        };
+        assert_eq!(
+            find_candidate(None, false, never).unwrap_err(),
+            DEV_BUILD_CANNOT_CHECK
+        );
+        assert!(find_candidate(None, true, never).unwrap().is_none());
     }
 
     /// The update menu and its prompt fit on one 70-column line even with a long pre-release tag

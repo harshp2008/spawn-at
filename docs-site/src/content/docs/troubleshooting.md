@@ -147,13 +147,13 @@ or an earlier failure.
   [Known shortcomings](/spawn-at/shortcomings/); see also
   [X11 and XWayland](/spawn-at/environments/x11-xwayland/).
 
-### `spawn-at update` says "up to date (dev)"
+### `spawn-at update` says it is a dev build
 
-- **Symptom.** `spawn-at is up to date (dev).`
+- **Symptom.** `cannot check for updates: this is a dev build, ...`, and exit status 1. Releases up
+  to 0.2.4 printed `spawn-at is up to date (dev).` and exit status 0 instead.
 - **Cause.** A binary built from a commit that is not on a release tag has no parseable version, so
-  `update --check` finds no candidate. Without `--check` it refuses to upgrade unless you pass
-  `--force`.
-- **Fix.** `--force`, or install a release build. More:
+  there is nothing to compare a release with.
+- **Fix.** `spawn-at update --force`, or install a release build. More:
   [Update](/spawn-at/update/#a-build-that-is-not-a-release).
 
 ### An unrelated window was placed after `spawn` failed

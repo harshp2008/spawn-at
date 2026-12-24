@@ -1,0 +1,38 @@
+# CLI-UPDATER-BATCH-01: findings
+
+Labels: MEASURED = run on this machine; READ = read from code or an issue; GUESS = not tested.
+
+## Running list
+
+| Issue | State |
+| :-- | :-- |
+| #52 update exits 0 when the lookup fails | done |
+| #61 asks to log out after saying none is needed | to do |
+| #62 `latest_cached_version` stuck | to do |
+| #92 uninstall menu defaults to Remove | to do |
+| #54 spawn focus flags ignored | to do |
+| #91 concurrent updates race | to do |
+| #53 no checksum check | to do |
+
+## #52: exit status of update
+
+READ: `run_update` printed `Error checking updates: ...` and returned `Ok(())`, so the process
+exited 0. A dev build found no candidate and printed `spawn-at is up to date (dev).` with status 0.
+
+Changed: a failed lookup and a dev build (without `--force`) now exit 1 with a message that says
+which. A dev build no longer asks GitHub for that answer. `--force` with no release for the channel
+exits 1. The API calls got `--connect-timeout 10 --max-time 60`; before, they had no limit.
+
+MEASURED: 3 new unit tests (`find_candidate`) and 3 tests of the built binary against a stand-in
+`curl` (`tests/update_cli_test.rs`) pass. `spawn-at` 491 unit tests, all other binaries unchanged.
+
+**Choice: status 1, not a new code.** The issue asked to decide together with the v0.3.0 exit-code
+table. No such table was found in the repository, `scratch/`, the archive or the issues (searched
+2026-12-24), so the table on the docs site ("Environment and exit codes") is now that table: 0 the
+command knows its answer and did what you asked, 1 it could not, 2 bad arguments. `spawn` with no
+window and a state command whose state was not reached still exit 0 and are listed there as 0.3.0
+candidates. Undo: revert the `fix(update): exit 1 ...` commit.
+
+**Choice: the silent `--check --headless` keeps status 0.** It reports neither answer, and an
+existing test pins that it ends quietly offline. Undo: return an error from `headless_check` when
+the fetch fails.

@@ -26,8 +26,9 @@ spawn-at update --headless         # never ask; install if a newer release exist
 | `--headless` | Does not show the menu. Without `--check` it installs when a newer release exists (or with `--force`), and otherwise prints `Already up to date. Use --force to reinstall.` |
 
 `--headless --check` together is a different, silent mode: it prints nothing, stores the newest
-stable and the newest pre-release tag it finds in the config file, and returns. A failed lookup is
-ignored there. With `update.auto_check = false` it returns at once, before the lookup, and stores
+stable and the newest pre-release tag it finds in the config file, and returns with status 0. A
+failed lookup is ignored there, because this mode only refreshes the cache and reports neither
+answer. With `update.auto_check = false` it returns at once, before the lookup, and stores
 nothing. The login entry and the background check use this mode (see
 [The login entry](#the-login-entry)).
 
@@ -39,9 +40,23 @@ nothing. The login entry and the background check use this mode (see
 | `update --check`, nothing newer | `spawn-at is up to date (<current>).` |
 | `update --headless`, nothing newer, no `--force` | `Already up to date. Use --force to reinstall.` |
 | after an install | `Successfully upgraded spawn-at to <tag>!` |
-| the lookup of releases failed | `Error checking updates: ...`; the exit status is still 0 |
+| the lookup of releases failed | `could not check for updates: ...` |
+| a dev build, without `--force` | `cannot check for updates: this is a dev build, ...` |
 | the release has no file for this platform | `Release <tag> is missing pre-built binary asset '<name>'` |
 | you choose Cancel in the menu | `Update cancelled.` |
+
+### Exit status
+
+A script can use the status of `spawn-at update` and `update --check` to tell the answers apart:
+
+| Status | Meaning |
+| :--- | :--- |
+| 0 | The lookup worked. spawn-at is up to date, or an update was reported or installed, or you chose Cancel |
+| 1 | The answer is unknown or the install failed: the lookup failed, this is a dev build, `--force` found no release, or a step of the install failed |
+
+`update --check` exits 0 both when there is nothing newer and when an update is available; read the
+printed line to tell those two apart. The silent `--check --headless` mode always exits 0. Before
+the release that carries this change, a failed lookup and a dev build exited 0.
 
 ### The menu
 
@@ -61,13 +76,10 @@ When standard output is not a terminal, or with `--headless`, there is no menu.
 A binary built from a commit that is not on a release tag has no parseable version (`spawn-at -V`
 prints `DEV BUILD <crate version>`). For such a build:
 
-- `update --check` finds no candidate and prints `spawn-at is up to date (dev).`
-- `update` without `--check` prints `Running build does not have a parseable release version (dev
-  build).` and `spawn-at update refuses to upgrade without an eligible candidate. Use --force to
-  override.` and stops.
-- `--force` skips that refusal.
-
-Both are read from source, not run.
+- `update --check` and `update` print `cannot check for updates: this is a dev build, which has no
+  release version to compare. Use 'spawn-at update --force' to replace it with the newest release.`
+  and exit 1. They do not ask GitHub.
+- `--force` installs the newest release of the channel.
 
 ## After an update
 
@@ -94,7 +106,7 @@ Both are read from source, not run.
   [The child install and your settings](#the-child-install-and-your-settings).
 - **If it did not work.** `command not found`, a mismatch warning or a D-Bus error after an
   update: [the extension is not active entry](/spawn-at/troubleshooting/#the-extension-was-installed-but-is-not-active-or-extension-is-older-than-the-cli-expects).
-  `up to date (dev)`: [that entry](/spawn-at/troubleshooting/#spawn-at-update-says-up-to-date-dev).
+  `this is a dev build`: [that entry](/spawn-at/troubleshooting/#spawn-at-update-says-it-is-a-dev-build).
   A failed download or unpack leaves its work directory behind
   ([Files and paths](/spawn-at/files-and-paths/#temporary-files)).
 
@@ -139,16 +151,16 @@ that.
 ### What a check does
 
 1. It calls `curl -fsSL -H "User-Agent: spawn-at"` on `https://api.github.com/repos/harshp2008/spawn-at/releases/latest`
-   (channel `stable`) or `.../releases` (channel `beta`). For `stable`, a failure of the `latest`
-   call falls back to the full `.../releases` list.
+   (channel `stable`) or `.../releases` (channel `beta`), giving up after 10 s without a connection
+   and after 60 s in all. For `stable`, a failure of the `latest` call falls back to the full
+   `.../releases` list.
 2. It ignores drafts and tags that are not valid semantic versions. On `stable` it also ignores
    pre-releases.
 3. It picks the highest version that is greater than the running one. If none is greater, the
    answer is "up to date".
 
-If the lookup fails, `update` prints `Error checking updates: ...` through the error renderer and
-returns without an error status: the error is rendered, then `run_update` returns `Ok(())`. The
-process therefore exits 0 on a failed lookup. This is read from source, not run.
+If the lookup fails, `update` prints `could not check for updates: ...` and exits 1. A test runs
+the built binary against a stand-in `curl` that fails.
 
 ### What an install does
 

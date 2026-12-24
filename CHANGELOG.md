@@ -6,6 +6,10 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- **Exit status of `spawn-at update` (#52).** `update` and `update --check` now exit 1 when they cannot tell whether there is an update: the release lookup failed (`could not check for updates: ...`), or the build is a dev build (`cannot check for updates: this is a dev build ...`, without asking GitHub). Before, both exited 0, and a dev build said `spawn-at is up to date (dev).`. `update --force` that finds no release for the channel also exits 1. Status 0 still means the lookup worked. The silent `update --check --headless` of the login entry is unchanged: no output, status 0. Scripts that ignored the status are not affected. The release lookups now give up after 10 s without a connection and 60 s in all.
+
 ### Fixed
 
 - The GNOME extension (modern and legacy) no longer keeps every window it has seen. Its per-window record (`_windowStates`: placement instructions, whether the window was mapped and placed, its signal handlers) was added for every new window and never removed, so each closed window stayed in GNOME Shell's memory until the Shell exited. The record is now removed when the window closes (`unmanaged`), a closed window never gets a stored record again, and turning the extension off disconnects and clears them all. Finding, moving, focusing and closing windows by id, pid, class or app id, and arm names given with `spawn`, are unchanged: they use the live window list and a separate arm list. Tested with node stand-ins (14 new tests, 275 of 275 JS tests pass; 734 Rust tests pass); in use on one GNOME 46 machine since 2026-12-18. The memory saved is not measured, and it is not shown that this caused any slowdown (`docs/TEST_LOG.md` 6.42 and 6.43). The extension's protocol number is unchanged; after updating, log out and back in to load the new extension code.

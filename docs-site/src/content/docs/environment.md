@@ -45,9 +45,14 @@ Two more variables belong to `install.sh` only: `GITHUB_TOKEN` and `SPAWN_AT_RES
 
 | Status | When |
 | :--- | :--- |
-| 0 | The command succeeded. Also: `spawn` when the program started but no window appeared in time; the state commands when the state was not reached; `update` when the lookup of releases failed (it prints `Error checking updates: ...` and returns normally). See [Known limits](/spawn-at/known-limits/#exit-status-and-results) |
-| 1 | A command failed after the arguments were accepted: the backend could not start (including an unsupported desktop), a command returned an error, `install` or `uninstall` failed, or you answered no to "Install anyway?". Messages are printed as `[spawn-at] ERROR: ...` |
+| 0 | The command succeeded. Also: `spawn` when the program started but no window appeared in time; the state commands when the state was not reached. See [Known limits](/spawn-at/known-limits/#exit-status-and-results) |
+| 1 | A command failed after the arguments were accepted: the backend could not start (including an unsupported desktop), a command returned an error, `install` or `uninstall` failed, you answered no to "Install anyway?", or `update` could not tell whether there is an update (the lookup failed, or this is a dev build) or could not install it. Messages are printed as `[spawn-at] ERROR: ...` |
 | 2 | The arguments were refused: a validation error of spawn-at itself (`cli.validate()`), or a parse error of the command line |
+
+The rule behind the table: 0 means the command knows its answer and did what you asked, 1 means it
+could not. `update` follows it from the release after 0.2.4. Two cases still exit 0 although the
+request was not met (`spawn` with no window, and a state command whose state was not reached); they
+are candidates for a change in 0.3.0, and have not changed yet.
 
 To check a status yourself, run the command and then `echo "exit=$?"`, as in the example below.
 
