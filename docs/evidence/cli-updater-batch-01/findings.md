@@ -2,6 +2,18 @@
 
 Labels: MEASURED = run on this machine; READ = read from code or an issue; GUESS = not tested.
 
+## Not done (the run hit its usage limit at about 11:25 IST on 2026-12-24)
+
+- The new tests have not run on a release build. `release.yml` runs `cargo test` on a tag
+  checkout, so do this before the next release.
+- The docs site was not built (`cargo xtask docs-site`).
+- No entry in `docs/TEST_LOG.md`, no experiments page, no row in `docs/evidence/INDEX.md`.
+- The dry run of `release.yml` on GitHub was not started.
+- No section in the project tracker.
+
+Full CI on `2f72fc6` passed (`data/final-ci.txt`): Rust 1406 passed, 0 failed, 5 ignored (baseline
+1380); node 293 passed (baseline 290); fmt, clippy and the release build clean.
+
 ## Running list
 
 | Issue | State |
