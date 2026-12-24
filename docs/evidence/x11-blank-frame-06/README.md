@@ -23,9 +23,14 @@ Machine: OLD-LAPTOP, GNOME Shell 50.1, private headless Shell only. Full specs a
 | `c3-repair-kick-rounds401-404.csv` | The Cycle 3 fix on the four leaky setups, 40 runs each: `mark3wl` on XWayland 23.2.6, `mark2` on 24.1.10 (same helper) | 320 |
 | `c3-stall-600ms-round405.csv` | The helper's first check made 600 ms late on purpose: round 2 (`stall-round2`) against Cycle 3 (`stall-mark3`) | 40 |
 | `c3-redo-chrome-warm-round406.csv` | Redo of the Chrome round that had one run above load 4 (`mark3wl`, XWayland 23.2.6) | 10 |
+| `c3-blind-check-key.csv` | Check by eye: which run and frame each picture tile is, and which 30 tiles were known leaks | 320 |
 | `leaks-per-run.csv` | For every run above: did a shown frame hold our marker (`leaked` 1 or 0) | 1674 |
 | `tool-hashes.sha256` | sha256 of the helpers, test extensions and both XWayland binaries | - |
 
 `arm_round` is the arm letter and the round. N: round 2's helper. U: the same with a trace. B: the fix.
 E: first-commit rule with the race injected. F: the fix with the race injected. J: round 2's rule with
 the race injected.
+
+Pictures (`visual/`): `c3-blind-check-editor-reset-23.2.6.png` is one of the eight pages of the check by eye.
+Each tile shows the 25 inner patches of one shown frame, enlarged. `c3-odd-first-frames.png` shows the four odd
+first frames of Cycle 3 (magenta = see-through).
