@@ -6,7 +6,8 @@
 //! call `post_spawn`; then, unless `no_wait`, wait for the window (a backend claim signal first,
 //! polling `wait_for_spawn` second), re-read its geometry and report it. When the wait ends with
 //! no claim (a timeout, or an application that reused an old window), the entry's own arm is
-//! withdrawn with `disarm_entry` before the function returns.
+//! withdrawn with `disarm_entry` before the function returns. A program that exited after handing
+//! over to its running copy gets a short poll instead of a second full one (`HANDED_OFF_POLL`).
 //!
 //! Arming is fail-open: if `arm` fails the command is still started, unplaced, with a warning. The
 //! JSON printed for `--json` is `SpawnOutputJson`. This module does not decide how a backend
@@ -24,6 +25,11 @@ use spawn_at_core::geometry::{
 use spawn_at_core::wait_override::WaitOverride;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
+
+/// How long `spawn` still polls after an unanswered claim wait when the program has already exited
+/// with status 0 and a window of it was open before: the running copy took the request. A window
+/// that is coming after all has had the whole claim wait to appear.
+const HANDED_OFF_POLL: Duration = Duration::from_millis(200);
 
 /// Structured JSON output emitted to stdout when `--json` is supplied to `spawn-at spawn`.
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq)]
@@ -390,7 +396,7 @@ pub async fn run_spawn_with(
     }
     configure_child_process(&mut cmd, spawn_args.json);
 
-    let child = match cmd.spawn() {
+    let mut child = match cmd.spawn() {
         Ok(child) => child,
         Err(e) => {
             if let Some(ref armed) = armed_opt {
@@ -460,8 +466,11 @@ pub async fn run_spawn_with(
 
             // Claim first, up to `window_timeout`. An `Execution` error (the backend reported a
             // failed placement) is printed as a warning; any other error, including a timeout,
-            // is silent. Both fall back to polling, which waits up to `window_timeout` again.
+            // is silent. Both fall back to polling, which waits up to `window_timeout` again,
+            // or only `HANDED_OFF_POLL` when the program has handed over to a running copy.
+            let mut claim_waited_out = false;
             if let Some(mut waiter) = claim_waiter {
+                let waiting_since = std::time::Instant::now();
                 match waiter.wait_claim(window_timeout).await {
                     Ok(claim) => {
                         claim_resize = claim.resize.clone();
@@ -481,7 +490,9 @@ pub async fn run_spawn_with(
                     }
                     Err(_) => {
                         // Claim signal timed out or was not received for this specific target;
-                        // fall back to polling below.
+                        // fall back to polling below. A signal stream that ended early returns
+                        // at once, so the time tells the two apart.
+                        claim_waited_out = waiting_since.elapsed() >= window_timeout;
                     }
                 }
             }
@@ -495,13 +506,29 @@ pub async fn run_spawn_with(
             let (win_id, mut final_rect, size_raised) = match claim_result {
                 Some((id, rect, raised)) => (Some(id), rect, raised),
                 None => {
+                    // A program that only hands the request to its running copy (a popup that
+                    // is already open) exits with status 0 and no window will come. Waiting a
+                    // second time only delays the withdrawal of our registration (#92).
+                    let handed_off = claim_waited_out
+                        && matches!(child.try_wait(), Ok(Some(status)) if status.success())
+                        && crate::commands::find_reused_window(
+                            &driver.get_windows().await.unwrap_or_default(),
+                            &pre_existing_ids,
+                            &app_hint,
+                        )
+                        .is_some();
+                    let poll_timeout = if handed_off {
+                        HANDED_OFF_POLL.min(window_timeout)
+                    } else {
+                        window_timeout
+                    };
                     match wait_for_spawn(
                         driver,
                         child.id(),
                         &app_hint,
                         &entry_key,
                         &pre_existing_ids,
-                        window_timeout,
+                        poll_timeout,
                     )
                     .await
                     {
@@ -1517,8 +1544,12 @@ mod tests {
     enum Wait {
         /// No claim support and no window ever listed: the poll times out.
         NoWindow,
-        /// Claim support; the claim signal never comes (`wait_claim` errors), then the poll times out.
+        /// Claim support; the claim signal never comes (`wait_claim` errors after its timeout),
+        /// then the poll times out.
         ClaimTimesOut,
+        /// As `ClaimTimesOut`, with one window of the app listed from the start: a single-instance
+        /// app whose window is already open.
+        ClaimTimesOutOldWindow,
         /// Claim support and a claim arrives at once.
         Claimed,
         /// No claim support; the first `get_windows` is empty and later ones list a new window.
@@ -1539,6 +1570,7 @@ mod tests {
             if self.claims {
                 return TestClaimSub.wait_claim(timeout).await;
             }
+            tokio::time::sleep(timeout).await;
             Err(DriverError::TargetNotFound("no claim signal".into()))
         }
     }
@@ -1599,7 +1631,9 @@ mod tests {
         ) -> Result<Option<Box<dyn ClaimSubscription>>, DriverError> {
             Ok(match self.wait {
                 Wait::Claimed => Some(Box::new(WithdrawClaimSub { claims: true })),
-                Wait::ClaimTimesOut => Some(Box::new(WithdrawClaimSub { claims: false })),
+                Wait::ClaimTimesOut | Wait::ClaimTimesOutOldWindow => {
+                    Some(Box::new(WithdrawClaimSub { claims: false }))
+                }
                 _ => None,
             })
         }
@@ -1620,7 +1654,7 @@ mod tests {
                 Wait::NoWindow | Wait::ClaimTimesOut => false,
                 Wait::Claimed => true,
                 Wait::PollFindsNewWindow => *n > 1,
-                Wait::ReusesOldWindow => true,
+                Wait::ReusesOldWindow | Wait::ClaimTimesOutOldWindow => true,
             };
             if !listed {
                 return Ok(Vec::new());
@@ -1718,6 +1752,51 @@ mod tests {
         failing.arm_fails = true;
         let calls = disarmed_by_spawn(failing, false).await;
         assert!(calls.is_empty(), "nothing was armed: {calls:?}");
+    }
+
+    /// Runs `spawn -- <command>` with a 1500 ms window wait, checks that the entry was withdrawn,
+    /// and returns how long the run took.
+    async fn spawn_took(backend: WithdrawMock, command: &[&str]) -> Duration {
+        let args = SpawnArgs {
+            command: command.iter().map(|s| s.to_string()).collect(),
+            ..Default::default()
+        };
+        let loaded = spawn_at_core::settings::Loaded {
+            settings: spawn_at_core::settings::Settings {
+                window_timeout_ms: Some(1500),
+                ..Default::default()
+            },
+            warnings: Vec::new(),
+        };
+        let started = std::time::Instant::now();
+        let res = run_spawn_with(&backend, args, false, loaded).await;
+        let took = started.elapsed();
+        assert!(res.is_ok(), "{res:?}");
+        assert_withdrew_own_entry(&backend.disarmed.lock().unwrap());
+        took
+    }
+
+    /// The program exits at once with status 0 and a window of the app is already open (a popup
+    /// run again): the claim wait is followed by a 200 ms poll, not a second 1500 ms one. The
+    /// bound of 2500 ms leaves 800 ms of slack; two full waits take at least 3000 ms (#92).
+    #[tokio::test]
+    async fn test_a_handover_to_an_open_window_waits_only_once() {
+        let took = spawn_took(WithdrawMock::new(Wait::ClaimTimesOutOldWindow), &["true"]).await;
+        assert!(took < Duration::from_millis(2500), "{took:?}");
+    }
+
+    /// Both full waits stay when a window may still come: the program is still running, it failed,
+    /// or no window of the app was open.
+    #[tokio::test]
+    async fn test_both_waits_stay_when_a_window_may_still_come() {
+        for (wait, command) in [
+            (Wait::ClaimTimesOutOldWindow, &["sleep", "4"][..]),
+            (Wait::ClaimTimesOutOldWindow, &["false"][..]),
+            (Wait::ClaimTimesOut, &["true"][..]),
+        ] {
+            let took = spawn_took(WithdrawMock::new(wait), command).await;
+            assert!(took >= Duration::from_millis(3000), "{command:?}: {took:?}");
+        }
     }
 
     /// The part after `_TIME` in a launch key, as GDK reads it: `strtoul` on the text after the
