@@ -32,7 +32,8 @@ Machine: OLD-LAPTOP, GNOME Shell 50.1, private headless Shell only. Full specs a
 | `c5-left-over-patches-round460.txt` | Five patches left over on purpose: did the app paint them again? `k` asked with an Expose event, `y` not asked, `z` asked with `XClearArea` | 132 |
 | `c6-smoke-round470.csv` | Cycle 6 (reveal on the app's own picture, limit 1900 + 100 ms), first try on all setups (`mark6`) | 48 |
 | `c6-chrome-warm-rounds471-472.csv` | Chrome already running: main against cycle 6, 40 runs each | 80 |
-| `leaks-per-run.csv` | For every run above: did a shown frame hold our marker (`leaked` 1 or 0) | 2626 |
+| `c6-leak-test-rounds481-483-partial.csv` | Cycle 6 leak test on XWayland 23.2.6, stopped after 130 of 160 runs (`mark6wl`) | 130 |
+| `leaks-per-run.csv` | For every run above: did a shown frame hold our marker (`leaked` 1 or 0) | 2756 |
 | `tool-hashes.sha256` | sha256 of the helpers, test extensions and both XWayland binaries | - |
 
 `arm_round` is the arm letter and the round. N: round 2's helper. U: the same with a trace. B: the fix.
