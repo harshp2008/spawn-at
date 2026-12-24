@@ -206,8 +206,10 @@ version>`, the last release and a commit id.
 
 ### Does `update` check what it downloads?
 
-No checksum or signature is checked. Details and the search that was made are on
-[Update](/spawn-at/update/#no-checksum-or-signature-check).
+When the release publishes a `SHA256SUMS` file, `update` and `install.sh` compare the archive with
+it and install nothing on a mismatch. Releases up to 0.2.4 have no such file, and you get a warning
+instead. There is no signature. See
+[What is checked about a download](/spawn-at/update/#what-is-checked-about-a-download).
 
 ### Why do `--focus`, `--no-focus` and `--defocus` do nothing on `spawn`?
 

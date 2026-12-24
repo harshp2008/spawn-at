@@ -207,12 +207,26 @@ stand-in release.
 
 The message `Successfully upgraded spawn-at to <tag>!` is printed before step 7.
 
-### No checksum or signature check
+### What is checked about a download
 
-The code does not verify what it downloads. `grep -n -i "sha256\|checksum\|signature\|gpg\|minisign"
-src/update.rs install.sh` printed nothing. The only checks are that the download and the unpacking
-exit 0 and that the unpacked `spawn-at` is a regular file. The download is over HTTPS from the
-release asset URL that the GitHub API returns.
+After step 2 and before anything is unpacked, `update` looks for a `SHA256SUMS` file on the release.
+
+| The release | What happens |
+| :--- | :--- |
+| publishes `SHA256SUMS` and the archive's SHA-256 matches its line | `Checksum verified (SHA256SUMS).` and the upgrade goes on |
+| publishes it and the hash differs, the file does not name the archive, it cannot be downloaded, or `sha256sum` cannot be run | exit 1, nothing is installed |
+| publishes none (every release up to 0.2.4) | a warning, `Release <tag> publishes no SHA256SUMS; the download is not verified.`, and the upgrade goes on |
+
+`install.sh` does the same (see [Install](/spawn-at/install/)). The release workflow writes the file
+from the next release on.
+
+What this does and does not tell you: the list comes from the same release as the archive, so a
+match shows that the archive arrived as the workflow built it. It does not protect against someone
+who can change the release itself. There is no signature.
+
+Also checked: the download is over HTTPS from the asset URL that the GitHub API returns, an HTTP
+error fails the download, and the unpacked `spawn-at` must be a regular file. Tests run these cases
+against a stand-in release; no real release with a `SHA256SUMS` file exists yet.
 
 ### The child install and your settings
 
@@ -277,4 +291,4 @@ separate cache file.
 - `src/config.rs`: `UpdateConfig`, `apply_headless_install`, the autostart entry (lines 184-261);
   `src/platform/installer.rs`: `login_entry_exe`; `src/prompts.rs`: lines 54-77
 - the output of `spawn-at update --help`
-- `grep -n -i "sha256\|checksum\|signature\|gpg\|minisign" src/update.rs install.sh` (no output)
+- `.github/workflows/release.yml` (the `Write SHA256SUMS` step)

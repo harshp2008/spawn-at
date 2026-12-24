@@ -701,6 +701,85 @@ fn replace_binary(new_binary: &Path, target: &Path) -> Result<(), String> {
     })
 }
 
+/// The release asset that lists the SHA-256 of the others, as `sha256sum` writes it
+/// (`release.yml` publishes it; releases up to 0.2.4 have none).
+pub const CHECKSUM_ASSET: &str = "SHA256SUMS";
+
+/// The hash `sums` (the text of a `SHA256SUMS` file) gives for the file called exactly `name`,
+/// in lower case. `None` when no line names it with 64 hex digits.
+fn expected_sha256(sums: &str, name: &str) -> Option<String> {
+    sums.lines().find_map(|line| {
+        let (hash, file) = line.split_once(char::is_whitespace)?;
+        let file = file.trim_start();
+        let file = file.strip_prefix('*').unwrap_or(file);
+        let is_hash = hash.len() == 64 && hash.chars().all(|c| c.is_ascii_hexdigit());
+        (is_hash && file == name).then(|| hash.to_ascii_lowercase())
+    })
+}
+
+/// Checks the downloaded file at `path` against the release's `SHA256SUMS`, which is fetched
+/// into `dir`. A release without that asset is a warning. With it, anything short of a match is
+/// an error: the list cannot be downloaded, it does not name `asset_name`, `sha256sum` cannot
+/// run, or the hashes differ.
+///
+/// The list comes from the same release as the file, so this finds a damaged or swapped
+/// download, not a release that was published wrong.
+fn verify_download(
+    release: &GitHubRelease,
+    asset_name: &str,
+    path: &Path,
+    dir: &Path,
+) -> Result<(), String> {
+    let Some(sums) = release.assets.iter().find(|a| a.name == CHECKSUM_ASSET) else {
+        crate::diagnostics::render_warning(&format!(
+            "Release {} publishes no {CHECKSUM_ASSET}; the download is not verified.",
+            release.tag_name
+        ));
+        return Ok(());
+    };
+    let sums_path = dir.join(CHECKSUM_ASSET);
+    let fetched = Command::new("curl")
+        .args(["-fsSL", "--connect-timeout", "10", "--max-time", "60", "-o"])
+        .arg(&sums_path)
+        .arg(&sums.browser_download_url)
+        .status()
+        .map_err(|e| format!("Failed to execute curl: {}", e))?;
+    if !fetched.success() {
+        return Err(format!(
+            "Could not download {CHECKSUM_ASSET}, so the download cannot be verified; nothing \
+             was installed."
+        ));
+    }
+    let text = fs::read_to_string(&sums_path)
+        .map_err(|e| format!("Failed to read {CHECKSUM_ASSET}: {}", e))?;
+    let Some(expected) = expected_sha256(&text, asset_name) else {
+        return Err(format!(
+            "{CHECKSUM_ASSET} of release {} has no entry for '{asset_name}'; nothing was \
+             installed.",
+            release.tag_name
+        ));
+    };
+    let hashed = Command::new("sha256sum")
+        .arg(path)
+        .output()
+        .map_err(|e| format!("Failed to run sha256sum, so nothing was installed: {}", e))?;
+    let actual = String::from_utf8_lossy(&hashed.stdout)
+        .split_whitespace()
+        .next()
+        .unwrap_or_default()
+        // sha256sum starts the line with a backslash when it had to escape the file name.
+        .trim_start_matches('\\')
+        .to_ascii_lowercase();
+    if !hashed.status.success() || actual != expected {
+        return Err(format!(
+            "Checksum mismatch for '{asset_name}': {CHECKSUM_ASSET} says {expected}, the \
+             download is '{actual}'. Nothing was installed."
+        ));
+    }
+    println!("Checksum verified ({CHECKSUM_ASSET}).");
+    Ok(())
+}
+
 /// The directory a release is downloaded and unpacked into, removed when dropped.
 struct WorkDir(PathBuf);
 
@@ -805,9 +884,11 @@ pub fn perform_upgrade(
     let tar_path = tmp_dir.join(asset_name);
 
     println!("\x1b[1;36mDownloading {}\x1b[0m", release.tag_name);
+    // -f: an HTTP error is a failure, not a file to unpack. A transfer that stays under
+    // 1000 bytes a second for 30 s is given up, as in install.sh.
     let curl_status = Command::new("curl")
-        .arg("-#")
-        .arg("-L")
+        .args(["-#", "-f", "-L", "--connect-timeout", "10"])
+        .args(["--speed-time", "30", "--speed-limit", "1000"])
         .arg("-o")
         .arg(&tar_path)
         .arg(&asset.browser_download_url)
@@ -817,6 +898,8 @@ pub fn perform_upgrade(
     if !curl_status.success() {
         return Err("Download failed with non-zero exit code".to_string());
     }
+
+    verify_download(release, asset_name, &tar_path, tmp_dir)?;
 
     println!("\x1b[1;36mExtracting package...\x1b[0m");
     let tar_status = Command::new("tar")
@@ -1204,6 +1287,32 @@ pub mod tests {
                 text.starts_with(&format!("DEV BUILD {}\n", env!("CARGO_PKG_VERSION"))),
                 "{text}"
             ),
+        }
+    }
+
+    /// Only a 64-digit hash on the line that names exactly the asset counts; the `*` of binary
+    /// mode and upper case are accepted.
+    #[test]
+    fn test_expected_sha256() {
+        let hash = "0123456789abcdef".repeat(4);
+        let upper = hash.to_uppercase();
+        let name = "spawn-at-x.tar.gz";
+        for text in [
+            format!("{hash}  {name}\n"),
+            format!("{hash} *{name}\r\n"),
+            format!("abc  other\n{upper}  {name}"),
+        ] {
+            assert_eq!(expected_sha256(&text, name), Some(hash.clone()), "{text}");
+        }
+        for text in [
+            String::new(),
+            format!("{hash}  {name}.sig\n"),
+            format!("{hash}  sub/{name}\n"),
+            format!("{}  {name}\n", &hash[1..]),
+            format!("{}g  {name}\n", &hash[1..]),
+            "<html>Not Found</html>\n".to_string(),
+        ] {
+            assert_eq!(expected_sha256(&text, name), None, "{text}");
         }
     }
 

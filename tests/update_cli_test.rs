@@ -193,7 +193,7 @@ impl FakeRelease {
         );
         std::fs::write(sb.path("latest.json"), &release).unwrap();
         std::fs::write(sb.path("releases.json"), format!("[{release}]")).unwrap();
-        for tool in ["tar", "gzip", "sleep", "cp", "cat"] {
+        for tool in ["tar", "gzip", "sleep", "cp", "cat", "sha256sum"] {
             let real = ["/usr/bin", "/bin"]
                 .iter()
                 .map(|d| Path::new(d).join(tool))
@@ -204,10 +204,12 @@ impl FakeRelease {
         sb.fake_curl(&format!(
             "out=''\nwhile [ $# -gt 0 ]; do\n  [ \"$1\" = -o ] && out=$2\n  url=$1\n  shift\ndone\n\
              case \"$url\" in\n  */releases/latest) cat '{latest}' ;;\n  */releases) cat '{all}' ;;\n\
-             \x20 */pkg) cp '{package}' \"$out\" ;;\n  *) exit 22 ;;\nesac",
+             \x20 */pkg) cp '{package}' \"$out\" ;;\n  */sums) cp '{sums}' \"$out\" ;;\n\
+             \x20 *) exit 22 ;;\nesac",
             latest = sb.path("latest.json").display(),
             all = sb.path("releases.json").display(),
             package = sb.path(&asset).display(),
+            sums = sb.path("SHA256SUMS").display(),
         ));
 
         std::fs::create_dir_all(sb.path("install")).unwrap();
@@ -323,4 +325,124 @@ fn test_two_headless_updates_install_once() {
             .collect();
         assert!(left.is_empty(), "left in {dir}: {left:?}");
     }
+}
+
+impl FakeRelease {
+    /// Adds a `SHA256SUMS` asset to the release. `sums` is its text; `None` lists the asset but
+    /// makes its download fail.
+    fn publish_checksums(&self, sums: Option<&str>) {
+        for file in ["latest.json", "releases.json"] {
+            let path = self.sb.path(file);
+            let json = std::fs::read_to_string(&path).unwrap().replace(
+                "\"assets\":[",
+                "\"assets\":[{\"name\":\"SHA256SUMS\",\
+                 \"browser_download_url\":\"https://example.invalid/sums\"},",
+            );
+            std::fs::write(&path, json).unwrap();
+        }
+        if let Some(sums) = sums {
+            std::fs::write(self.sb.path("SHA256SUMS"), sums).unwrap();
+        }
+    }
+
+    /// The line `sha256sum` writes for the release archive.
+    fn checksum_line(&self) -> String {
+        let asset = format!("spawn-at-{}.tar.gz", env!("SPAWN_AT_TARGET"));
+        let out = Command::new("sha256sum")
+            .arg(&asset)
+            .current_dir(&self.sb.0)
+            .output()
+            .unwrap();
+        assert!(out.status.success());
+        String::from_utf8(out.stdout).unwrap()
+    }
+
+    /// Runs the update to its end; the install step, if reached, does not wait.
+    fn run_update(&self) -> Output {
+        std::fs::write(self.sb.path("go"), "").unwrap();
+        spawn_copied(&mut self.update()).wait_with_output().unwrap()
+    }
+}
+
+/// A release whose `SHA256SUMS` matches the archive installs and says it was verified (#53).
+#[test]
+fn test_update_installs_when_the_checksum_matches() {
+    let release = FakeRelease::new("sum-ok");
+    release.publish_checksums(Some(&release.checksum_line()));
+    let o = release.run_update();
+    let t = text(&o);
+    assert_eq!(o.status.code(), Some(0), "{t}");
+    assert!(t.contains("Checksum verified"), "{t}");
+    let installed = std::fs::read_to_string(&release.installed).unwrap();
+    assert_eq!(installed, release.new_binary);
+}
+
+/// A wrong hash, a list without the archive, a web page in place of the list and a list that
+/// cannot be downloaded all end the update with status 1 before anything from the archive runs.
+#[test]
+fn test_update_installs_nothing_when_the_checksum_does_not_hold() {
+    let asset = format!("spawn-at-{}.tar.gz", env!("SPAWN_AT_TARGET"));
+    let cases = [
+        (
+            "sum-wrong",
+            Some(format!("{}  {asset}\n", "0".repeat(64))),
+            "Checksum mismatch",
+        ),
+        (
+            "sum-no-entry",
+            Some(format!("{}  other.tar.gz\n", "0".repeat(64))),
+            "has no entry for",
+        ),
+        (
+            "sum-html",
+            Some("<html>not found</html>\n".to_string()),
+            "has no entry for",
+        ),
+        ("sum-gone", None, "Could not download SHA256SUMS"),
+    ];
+    for (name, sums, message) in cases {
+        let release = FakeRelease::new(name);
+        release.publish_checksums(sums.as_deref());
+        let before = std::fs::metadata(&release.installed).unwrap().len();
+        let o = release.run_update();
+        let t = text(&o);
+        assert_eq!(o.status.code(), Some(1), "{name}: {t}");
+        assert!(t.contains(message), "{name}: {t}");
+        assert!(
+            !release.sb.path("new-binary.log").exists(),
+            "{name}: ran it"
+        );
+        let after = std::fs::metadata(&release.installed).unwrap().len();
+        assert_eq!(before, after, "{name}: the binary changed");
+        let left = std::fs::read_dir(release.sb.path("tmp")).unwrap().count();
+        assert_eq!(left, 0, "{name}: the work directory stayed");
+    }
+}
+
+/// A release without `SHA256SUMS` (all releases up to 0.2.4) still installs, with a warning.
+#[test]
+fn test_update_warns_when_the_release_has_no_checksums() {
+    let release = FakeRelease::new("sum-none");
+    let o = release.run_update();
+    let t = text(&o);
+    assert_eq!(o.status.code(), Some(0), "{t}");
+    assert!(t.contains("publishes no SHA256SUMS"), "{t}");
+    let installed = std::fs::read_to_string(&release.installed).unwrap();
+    assert_eq!(installed, release.new_binary);
+}
+
+/// A download that ends in an error stops the update, and `curl` is asked to fail on an HTTP
+/// error, so that an error page is not unpacked as the archive.
+#[test]
+fn test_update_stops_when_the_download_fails() {
+    let release = FakeRelease::new("download-fails");
+    let asset = format!("spawn-at-{}.tar.gz", env!("SPAWN_AT_TARGET"));
+    std::fs::remove_file(release.sb.path(&asset)).unwrap();
+    let o = release.run_update();
+    let t = text(&o);
+    assert_eq!(o.status.code(), Some(1), "{t}");
+    assert!(t.contains("Download failed"), "{t}");
+    let curl = std::fs::read_to_string(release.sb.path("curl.log")).unwrap();
+    let download = curl.lines().find(|l| l.contains("/pkg")).unwrap();
+    assert!(download.split(' ').any(|a| a == "-f"), "{download}");
 }
