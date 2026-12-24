@@ -2,20 +2,10 @@ use std::path::PathBuf;
 use std::process::Command;
 use std::time::{Duration, Instant};
 
+/// The `fixture` binary Cargo built for this test run, whatever the profile or target directory
+/// (this test target requires the `fixture` feature, so Cargo always builds it).
 fn fixture_binary_path() -> PathBuf {
-    let mut path = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    path.pop(); // crates/
-    path.pop(); // repo root
-    path.push("target");
-    path.push("debug");
-    path.push("fixture");
-    if !path.exists() {
-        panic!(
-            "Fixture binary not found at {:?}. Build it with `cargo build -p spawn-at-verify --bin fixture --features fixture`",
-            path
-        );
-    }
-    path
+    PathBuf::from(env!("CARGO_BIN_EXE_fixture"))
 }
 
 #[test]
@@ -150,14 +140,10 @@ fn test_fixture_signal_termination() {
     );
 }
 
+/// The `spawn-at` built into the same directory as the fixture (`cargo build -p spawn-at` in the
+/// same profile); it belongs to another package, so Cargo does not name it for this test.
 fn spawn_at_binary_path() -> PathBuf {
-    let mut path = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    path.pop(); // crates/
-    path.pop(); // repo root
-    path.push("target");
-    path.push("debug");
-    path.push("spawn-at");
-    path
+    fixture_binary_path().with_file_name("spawn-at")
 }
 
 #[test]

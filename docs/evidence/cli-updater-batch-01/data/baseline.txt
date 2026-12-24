@@ -1,0 +1,17 @@
+Baseline on main 9aa9458, 2026-12-24 10:54 to 10:56 IST.
+Run through a wrapper: throwaway HOME, private D-Bus session bus, nice 10, 6 build jobs.
+
+cargo test --locked -p spawn-at -p spawn-at-core -p xtask
+  spawn-at        529 passed, 0 failed   (488 unit, 10 config_cli, 7 install_notice_cli,
+                                          1 no_tty_cli, 19 sway_backend_cli,
+                                          3 unsupported_desktop_cli, 1 version_cli)
+  spawn-at-core    64 passed, 0 failed   (60 unit, 2 golden_placement, 2 ready_wait_vectors)
+  xtask           148 passed, 0 failed   (146 unit, 2 burn_cpu)
+
+cargo test --locked -p spawn-at-verify --features tui,fixture
+  639 passed, 0 failed, 5 ignored
+
+node --test tests/*.js
+  290 passed, 0 failed
+
+Totals: Rust 1380 passed, 5 ignored. JavaScript 290 passed.

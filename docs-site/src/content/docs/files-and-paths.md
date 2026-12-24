@@ -15,8 +15,9 @@ this page, because they act on the live session and the real home directory.
 | GNOME Shell extension | `~/.local/share/gnome-shell/extensions/spawn-at@harsh.local/` | `install`, and the new binary's `install` during `update` | `uninstall` (unless `--gnome-delete-files=false`), `install --clean-install` |
 | Config file | `$XDG_CONFIG_HOME/spawn-at/config.toml`, else `~/.config/spawn-at/config.toml` | `install`, `update`, `config set/unset/reset` | never |
 | Login update entry | `$XDG_CONFIG_HOME/autostart/spawn-at-update-check.desktop`, else `~/.config/autostart/spawn-at-update-check.desktop` | `install` | `uninstall`, `install --clean-install` |
-| Update work directory | `<temp dir>/spawn-at-update-<tag>-<pid>` | `update` | `update`, after a successful install |
-| Update backup | the running binary's path with the extension `.old` | `update` | `update`, right after the copy |
+| Update work directory | `<temp dir>/spawn-at-update-<tag>-<pid>-<n>` | `update` | `update`, when it is done with it |
+| Update staging file | `.spawn-at.new.<pid>`, beside the running binary | `update` | `update`, when it renames it over the binary |
+| Update lock | `$XDG_STATE_HOME/spawn-at/update.lock`, else `~/.local/state/spawn-at/update.lock` | `update` | never (empty file) |
 | Installer work directory | `mktemp -d` | `install.sh` | `install.sh`, on exit |
 
 `install` never edits a shell startup file. When the binary's directory is not in `PATH` it prints
@@ -101,14 +102,14 @@ is the temp directory, is on
 
 ## Temporary files
 
-- `update` creates `<temp dir>/spawn-at-update-<tag>-<pid>` with mode 0700 (the temp dir is Rust's
-  `std::env::temp_dir()`, which is `$TMPDIR` or `/tmp`; the `$TMPDIR` rule is standard library
-  behaviour, not checked here), downloads and unpacks the release there, and deletes it after a
-  successful install. The functions return early with an error on a failed download, unpack or
-  copy, and nothing before the final deletion removes the directory, so after such a failure it is
-  left behind (read from source, not run).
-- Before replacing the binary it renames the old one to `<name>.old` and removes that file after a
-  successful copy; on a failed copy it renames it back.
+- `update` creates a new directory `<temp dir>/spawn-at-update-<tag>-<pid>-<n>` with mode 0700 (the
+  temp dir is Rust's `std::env::temp_dir()`, which is `$TMPDIR` or `/tmp`), downloads and unpacks
+  the release there, and deletes it when it is done, also after a failed download, unpack or copy.
+  It never uses a name that already exists. A run that is killed can leave the directory behind.
+  Up to 0.2.4 the name was predictable, an existing directory was reused, and a failed run left it.
+- To replace the binary it copies the new one to `.spawn-at.new.<pid>` in the same directory and
+  renames it over the old one. Up to 0.2.4 it renamed the old one to `<name>.old` first, which left
+  a moment with no binary.
 - `install.sh` makes a directory with `mktemp -d` and removes it with an `EXIT` trap.
 
 ## Not verified
@@ -128,10 +129,11 @@ is the temp directory, is on
 - `src/platform/linux/gnome/deploy.rs`: line 29 (`EXTENSION_UUID`), lines 303-316 (`$HOME` only),
   425-427 (unchanged files are not rewritten), 435 and 514 (`gnome-extensions`),
   525 (`uninstall` removes the directory)
-- `src/config.rs`: lines 184-261 (config path and autostart entry; the entry's content is at 251-258),
-  265 (the only non-test `remove_file` in that file; `src/main.rs` has none)
-- `src/update.rs`: lines 606-751 (the work directory at 621-632, the `.old` backup at 694-706, the
-  deletion at 715)
+- `src/config.rs`: `autostart_desktop_path`, `install_login_autostart_entry` (the entry and its
+  content) and the function that removes it, the only non-test `remove_file` in that file
+  (`src/main.rs` has none)
+- `src/update.rs`: `perform_upgrade`, `WorkDir` (the work directory and its removal),
+  `replace_binary` (the staging file), `upgrade_lock_path` and `lock_upgrade`
 - `install.sh`: lines 132-133 (`mktemp -d` and the `EXIT` trap)
 - `assets/gnome/modern`, `assets/gnome/legacy` (file lists and `metadata.json`)
 - `docs/TEST_LOG.md`, line 364 (`enabled-extensions` seen in a test)

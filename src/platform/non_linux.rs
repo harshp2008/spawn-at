@@ -83,8 +83,8 @@ impl crate::platform::update_hooks::UpdateHooks for NoUpdateHooks {
     fn after_unpack(
         &self,
         _new_binary: &std::path::Path,
-    ) -> Option<crate::platform::update_hooks::ChangedExtension> {
-        None
+    ) -> crate::platform::update_hooks::Unpacked {
+        Default::default()
     }
     fn announce_logout_needed(&self, _changed: &crate::platform::update_hooks::ChangedExtension) {}
     fn offers_session_action(&self) -> bool {

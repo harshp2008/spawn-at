@@ -147,13 +147,13 @@ or an earlier failure.
   [Known shortcomings](/spawn-at/shortcomings/); see also
   [X11 and XWayland](/spawn-at/environments/x11-xwayland/).
 
-### `spawn-at update` says "up to date (dev)"
+### `spawn-at update` says it is a dev build
 
-- **Symptom.** `spawn-at is up to date (dev).`
+- **Symptom.** `cannot check for updates: this is a dev build, ...`, and exit status 1. Releases up
+  to 0.2.4 printed `spawn-at is up to date (dev).` and exit status 0 instead.
 - **Cause.** A binary built from a commit that is not on a release tag has no parseable version, so
-  `update --check` finds no candidate. Without `--check` it refuses to upgrade unless you pass
-  `--force`.
-- **Fix.** `--force`, or install a release build. More:
+  there is nothing to compare a release with.
+- **Fix.** `spawn-at update --force`, or install a release build. More:
   [Update](/spawn-at/update/#a-build-that-is-not-a-release).
 
 ### An unrelated window was placed after `spawn` failed
@@ -206,12 +206,15 @@ version>`, the last release and a commit id.
 
 ### Does `update` check what it downloads?
 
-No checksum or signature is checked. Details and the search that was made are on
-[Update](/spawn-at/update/#no-checksum-or-signature-check).
+When the release publishes a `SHA256SUMS` file, `update` and `install.sh` compare the archive with
+it and install nothing on a mismatch. Releases up to 0.2.4 have no such file, and you get a warning
+instead. There is no signature. See
+[What is checked about a download](/spawn-at/update/#what-is-checked-about-a-download).
 
 ### Why do `--focus`, `--no-focus` and `--defocus` do nothing on `spawn`?
 
-They are accepted on `spawn` and have no effect; [spawn](/spawn-at/commands/spawn/) has the details.
+`spawn` never read them. They are deprecated there: still accepted so that scripts run, hidden from
+`--help`, and each prints a warning. [spawn](/spawn-at/commands/spawn/) has the details.
 
 ### Can I run it without GNOME?
 
@@ -235,11 +238,11 @@ unless you force a backend. See [Unsupported desktops](/spawn-at/environments/un
   259-315 (`arm`: the D-Bus failure message and the old-protocol warning);
   `src/platform/linux/gnome/diagnose.rs` (the reason and fix of each cause)
 - `src/commands/mod.rs`: line 888 (the `extension is older than the CLI expects` error)
-- `src/platform/linux/gnome/logout.rs`: `decide`, lines 100-110 and 160-175 (file times,
+- `src/platform/linux/gnome/logout.rs`: `decide`, `after_update` and `loaded` (file times,
   `gnome-extensions info`, the enable note); `src/session.rs`: lines 41-42
 - `src/platform/installer.rs`: lines 96-125 and 210-216 (the `PATH` advice)
 - `src/platform/linux/registry.rs`: lines 83-108 (the unsupported-desktop test)
-- `src/update.rs`: lines 59-88 (`get_version_display`, `version_display`)
+- `src/update.rs`: `get_version_display`, `version_display`
 - `docs-site/src/content/docs/known-limits.md`, `configuration.md`, `environments/*`
 - `docs/KNOWLEDGE.md` ("Dead ends"), `docs/TEST_LOG.md` (6.17, 6.18), `README.md` ("Support", "How
   well it works")

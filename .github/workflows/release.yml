@@ -57,6 +57,15 @@ jobs:
           # install.sh extracts into a temp dir and requires ./spawn-at there.
           tar -tzf spawn-at-x86_64-unknown-linux-gnu.tar.gz | tee /dev/stderr | grep -qx './spawn-at'
 
+      # `spawn-at update` and install.sh compare the archive they download with this file. It is
+      # written here, from the archive that is uploaded below, and read back once. A dry run does
+      # this too.
+      - name: Write SHA256SUMS
+        run: |
+          sha256sum spawn-at-x86_64-unknown-linux-gnu.tar.gz > SHA256SUMS
+          sha256sum -c SHA256SUMS
+          cat SHA256SUMS
+
       # Uses the CHANGELOG.md section of this version as the release body when it has one;
       # otherwise `found` is false and the release keeps GitHub's generated notes.
       - name: Take the release notes from CHANGELOG.md
@@ -74,7 +83,10 @@ jobs:
         if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
         with:
-          files: spawn-at-x86_64-unknown-linux-gnu.tar.gz
+          files: |
+            spawn-at-x86_64-unknown-linux-gnu.tar.gz
+            SHA256SUMS
+          fail_on_unmatched_files: true
           body_path: ${{ steps.notes.outputs.found == 'true' && steps.notes.outputs.path || '' }}
           generate_release_notes: ${{ steps.notes.outputs.found != 'true' }}
           prerelease: ${{ contains(github.ref_name, '-') }}

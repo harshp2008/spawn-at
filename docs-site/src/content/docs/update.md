@@ -26,8 +26,9 @@ spawn-at update --headless         # never ask; install if a newer release exist
 | `--headless` | Does not show the menu. Without `--check` it installs when a newer release exists (or with `--force`), and otherwise prints `Already up to date. Use --force to reinstall.` |
 
 `--headless --check` together is a different, silent mode: it prints nothing, stores the newest
-stable and the newest pre-release tag it finds in the config file, and returns. A failed lookup is
-ignored there. With `update.auto_check = false` it returns at once, before the lookup, and stores
+stable and the newest pre-release tag it finds in the config file, and returns with status 0. A
+failed lookup is ignored there, because this mode only refreshes the cache and reports neither
+answer. With `update.auto_check = false` it returns at once, before the lookup, and stores
 nothing. The login entry and the background check use this mode (see
 [The login entry](#the-login-entry)).
 
@@ -39,9 +40,23 @@ nothing. The login entry and the background check use this mode (see
 | `update --check`, nothing newer | `spawn-at is up to date (<current>).` |
 | `update --headless`, nothing newer, no `--force` | `Already up to date. Use --force to reinstall.` |
 | after an install | `Successfully upgraded spawn-at to <tag>!` |
-| the lookup of releases failed | `Error checking updates: ...`; the exit status is still 0 |
+| the lookup of releases failed | `could not check for updates: ...` |
+| a dev build, without `--force` | `cannot check for updates: this is a dev build, ...` |
 | the release has no file for this platform | `Release <tag> is missing pre-built binary asset '<name>'` |
 | you choose Cancel in the menu | `Update cancelled.` |
+
+### Exit status
+
+A script can use the status of `spawn-at update` and `update --check` to tell the answers apart:
+
+| Status | Meaning |
+| :--- | :--- |
+| 0 | The lookup worked. spawn-at is up to date, or an update was reported or installed, or you chose Cancel |
+| 1 | The answer is unknown or the install failed: the lookup failed, this is a dev build, `--force` found no release, or a step of the install failed |
+
+`update --check` exits 0 both when there is nothing newer and when an update is available; read the
+printed line to tell those two apart. The silent `--check --headless` mode always exits 0. Before
+the release that carries this change, a failed lookup and a dev build exited 0.
 
 ### The menu
 
@@ -61,22 +76,24 @@ When standard output is not a terminal, or with `--headless`, there is no menu.
 A binary built from a commit that is not on a release tag has no parseable version (`spawn-at -V`
 prints `DEV BUILD <crate version>`). For such a build:
 
-- `update --check` finds no candidate and prints `spawn-at is up to date (dev).`
-- `update` without `--check` prints `Running build does not have a parseable release version (dev
-  build).` and `spawn-at update refuses to upgrade without an eligible candidate. Use --force to
-  override.` and stops.
-- `--force` skips that refusal.
-
-Both are read from source, not run.
+- `update --check` and `update` print `cannot check for updates: this is a dev build, which has no
+  release version to compare. Use 'spawn-at update --force' to replace it with the newest release.`
+  and exit 1. They do not ask GitHub.
+- `--force` installs the newest release of the channel.
 
 ## After an update
 
-- **The end-of-run question.** On GNOME and in a terminal, `update` ends with a question: on
-  Wayland the log-out question, on X11 the Shell reload. The log-out happens only if you answer yes.
-  On Wayland the new extension files are loaded only after you log out and back in.
-- **No terminal (`update --headless`).** Run from a script or a service, it has nobody to ask (the
-  login entry never does this: it runs only `update --check --headless`). When it changes the
-  deployed extension files on Wayland, it sends one desktop notification,
+- **The end-of-run question.** On GNOME and in a terminal, `update` ends with a question when the
+  running Shell does not yet have the deployed extension: on Wayland the log-out question, on X11
+  the Shell reload. The log-out happens only if you answer yes. On Wayland the new extension files
+  are loaded only after you log out and back in.
+- **No question when nothing is waiting to load.** If the update changed no extension file, the
+  extension is ACTIVE and the files are older than the running Shell, `update` ends without the
+  question (the install step has already said `No log-out needed`). If any of those cannot be read,
+  it asks. Releases up to 0.2.4 asked every time.
+- **`update --headless`.** It never asks, also in a terminal (up to 0.2.4 it did there). The login
+  entry never runs it: that runs only `update --check --headless`. When it changes the deployed
+  extension files on Wayland, it sends one desktop notification,
   `spawn-at updated its GNOME extension; log out and back in to finish`, and writes
   `$XDG_STATE_HOME/spawn-at/needs-logout` (`~/.local/state/spawn-at/needs-logout` when that
   variable is not set) with the protocol and a fingerprint of the deployed files. While that file
@@ -94,9 +111,7 @@ Both are read from source, not run.
   [The child install and your settings](#the-child-install-and-your-settings).
 - **If it did not work.** `command not found`, a mismatch warning or a D-Bus error after an
   update: [the extension is not active entry](/spawn-at/troubleshooting/#the-extension-was-installed-but-is-not-active-or-extension-is-older-than-the-cli-expects).
-  `up to date (dev)`: [that entry](/spawn-at/troubleshooting/#spawn-at-update-says-up-to-date-dev).
-  A failed download or unpack leaves its work directory behind
-  ([Files and paths](/spawn-at/files-and-paths/#temporary-files)).
+  `this is a dev build`: [that entry](/spawn-at/troubleshooting/#spawn-at-update-says-it-is-a-dev-build).
 
 ## Notices and the background check
 
@@ -139,52 +154,79 @@ that.
 ### What a check does
 
 1. It calls `curl -fsSL -H "User-Agent: spawn-at"` on `https://api.github.com/repos/harshp2008/spawn-at/releases/latest`
-   (channel `stable`) or `.../releases` (channel `beta`). For `stable`, a failure of the `latest`
-   call falls back to the full `.../releases` list.
+   (channel `stable`) or `.../releases` (channel `beta`), giving up after 10 s without a connection
+   and after 60 s in all. For `stable`, a failure of the `latest` call falls back to the full
+   `.../releases` list.
 2. It ignores drafts and tags that are not valid semantic versions. On `stable` it also ignores
    pre-releases.
 3. It picks the highest version that is greater than the running one. If none is greater, the
    answer is "up to date".
 
-If the lookup fails, `update` prints `Error checking updates: ...` through the error renderer and
-returns without an error status: the error is rendered, then `run_update` returns `Ok(())`. The
-process therefore exits 0 on a failed lookup. This is read from source, not run.
+If the lookup fails, `update` prints `could not check for updates: ...` and exits 1. A test runs
+the built binary against a stand-in `curl` that fails.
 
 ### What an install does
 
-`perform_upgrade` does these steps:
+Only one upgrade runs at a time. `perform_upgrade` first takes a lock on
+`$XDG_STATE_HOME/spawn-at/update.lock` (`~/.local/state/spawn-at/update.lock` when that variable is
+not set). While another run holds it, a second `update --headless` prints
+`Nothing done: another spawn-at update is already running.` and exits 0; a second run without
+`--headless` says the same as an error and exits 1. Neither downloads anything. A run that gets the
+lock after another one finished asks the binary on disk for its version, and stops if the release is
+already installed, unless `--force` or `Reinstall` asked for it again. The lock is per user: two
+users updating the same `/usr/local/bin` copy are not held apart, but each still replaces the file
+in one step. Up to 0.2.4 there was no lock. A test runs two overlapping headless updates against a
+stand-in release.
+
+`perform_upgrade` then does these steps:
 
 1. Finds the release asset named `spawn-at-<target triple>.tar.gz`. For the one released target that
    is `spawn-at-x86_64-unknown-linux-gnu.tar.gz`. A release without that asset ends with
    `Release <tag> is missing pre-built binary asset '<name>'`.
-2. Creates `<temp dir>/spawn-at-update-<tag>-<pid>` with mode 0700 and downloads the asset into it
-   with `curl -# -L`.
+2. Creates a new directory `<temp dir>/spawn-at-update-<tag>-<pid>-<n>` with mode 0700, never one
+   that is already there, and downloads the asset into it with `curl -# -L`. The directory is
+   removed when the step that used it ends, also after a failure.
 3. Unpacks it with `tar -xzf ... --no-same-owner`, and refuses to go on unless `spawn-at` in it is
    a regular file.
 4. On GNOME (the desktop name in `XDG_CURRENT_DESKTOP` contains GNOME), runs the **new** binary as
    `install --skip-bin --headless`, to put the extension files from the new version in place. It
    waits for that child to exit and sets no working directory and no environment for it, so it
-   inherits both. Only a failure to start the child is reported; its exit status is not looked at.
-   It reads the deployed extension files before and after, and with `--headless` and no terminal
+   inherits both. A child that cannot be started or exits non-zero gets a warning, and the upgrade
+   goes on. It reads the deployed extension files before and after, and with `--headless`
    announces a change (see [After an update](#after-an-update)).
-5. Renames the running binary to the same name with the extension `.old`, copies the new one over
-   the old path, and deletes the `.old` file. If the copy fails it renames the backup back and
-   returns the error. The mode is then set to 0755. The path replaced is the one the running
+5. Copies the new binary to `.spawn-at.new.<pid>` beside the running one, sets mode 0755 and
+   renames it over the old path. The rename is one step, so the path holds a whole program at every
+   moment. If any part fails the old file stays as it was. The path replaced is the one the running
    binary was started from (`current_exe`), which is not necessarily one of the directories the
-   installer uses.
+   installer uses. `update` therefore needs permission to create files in that directory.
 6. Deletes the temp directory (after the child of step 4 has exited) and stores the installed tag
    in the config file as a cached version.
-7. On GNOME and in a terminal, records the end-of-run question; on Wayland that is the log-out
-   question, on X11 the Shell reload. The log-out happens only if you answer yes.
+7. On GNOME, in a terminal, without `--headless`, and when the Shell does not yet have the
+   deployed extension, records the end-of-run question; on Wayland that is the log-out question, on
+   X11 the Shell reload. The log-out happens only if you answer yes.
 
 The message `Successfully upgraded spawn-at to <tag>!` is printed before step 7.
 
-### No checksum or signature check
+### What is checked about a download
 
-The code does not verify what it downloads. `grep -n -i "sha256\|checksum\|signature\|gpg\|minisign"
-src/update.rs install.sh` printed nothing. The only checks are that the download and the unpacking
-exit 0 and that the unpacked `spawn-at` is a regular file. The download is over HTTPS from the
-release asset URL that the GitHub API returns.
+After step 2 and before anything is unpacked, `update` looks for a `SHA256SUMS` file on the release.
+
+| The release | What happens |
+| :--- | :--- |
+| publishes `SHA256SUMS` and the archive's SHA-256 matches its line | `Checksum verified (SHA256SUMS).` and the upgrade goes on |
+| publishes it and the hash differs, the file does not name the archive, it cannot be downloaded, or `sha256sum` cannot be run | exit 1, nothing is installed |
+| publishes none (every release up to 0.2.4) | a warning, `Release <tag> publishes no SHA256SUMS; the download is not verified.`, and the upgrade goes on |
+
+`install.sh` does the same (see [Install](/spawn-at/install/)). The release workflow writes the file
+from the next release on.
+
+What this does and does not tell you: the list comes from the same release as the archive, so a
+match shows that the archive arrived as the workflow built it. It does not protect against someone
+who can change the release itself. There is no signature.
+
+Also checked: the download is over HTTPS from the asset URL that the GitHub API returns, an HTTP
+error fails the download, and the unpacked `spawn-at` must be a regular file. Tests run these cases
+against a stand-in release; no real release with a `SHA256SUMS` file exists yet.
 
 ### The child install and your settings
 
@@ -226,27 +268,26 @@ separate cache file.
 - No `update` run: the download, the replacement, the extension step, the log-out question, the
   child install and the `--check` behaviour above were read from source and unit-tested only.
 - What GNOME does at login when the `Exec=` target of the autostart entry does not exist.
-- What happens when the replaced path is not writable (system scope). The code ignores the result
-  of the first rename (`let _ =`), but this was not run.
+- What happens when the replaced path's directory is not writable (system scope). By the code the
+  copy beside it fails and the old binary stays; this was not run with a real system directory.
 - Behaviour on a platform other than Linux x86_64 is on
   [Known shortcomings](/spawn-at/shortcomings/#not-verified-anywhere).
 - The `spawn-at --version` line after an update is read from the code, not seen.
 
 ## Sources
 
-- `src/update.rs`: `get_version_display` and `version_display` (lines 59-88); `run_update` (renders
-  the lookup error and returns `Ok(())`; refuses a build with no parseable version);
-  `update_menu_options` (the menu); `perform_upgrade` (lines 606-751: asset name, temp directory at
-  621-632, the child at 679, the `.old` rename at 694-706, the temp directory deletion at 715, the
-  success message at 728); `render_update_notice_if_available` (lines 550-594) and the 24-hour rule
-  (lines 302-319);
-  `lookup_is_cached` and `headless_check` (what `--check` saves); the 0.1 to 0.2 note (lines 150-152,
-  413, 867, 914); the failed-lookup exit (lines 849-852)
-- `src/main.rs`: line 492 (the notice at the end of `main`) and the `Commands::Install` arm
-- `src/platform/update_hooks.rs`; `src/platform/linux/gnome/deploy.rs`: lines 598-627 (`after_unpack`, the child
-  install: `.status()` at 617-619) and 579-584 (`on_gnome`)
+- `src/update.rs`: `get_version_display` and `version_display`; `run_update` and `find_candidate`
+  (the lookup and the exit status); `update_menu_options` (the menu); `perform_upgrade`,
+  `lock_upgrade`, `already_installed`, `verify_download`, `WorkDir`, `replace_binary`,
+  `asks_about_session`; `render_update_notice_if_available` and
+  `trigger_background_check_if_needed` (the 24-hour rule); `lookup_is_cached` and `headless_check`
+  (what `--check` saves); `is_v01_to_v02_upgrade` (the 0.1 to 0.2 note)
+- `src/main.rs`: the notice at the end of `main` and the `Commands::Install` arm
+- `src/platform/update_hooks.rs`; `src/platform/linux/gnome/deploy.rs`: `after_unpack` (the child
+  install) and `on_gnome`
 - `src/session.rs`: `update_outcome` (the end-of-run question)
-- `src/config.rs`: `UpdateConfig`, `apply_headless_install`, the autostart entry (lines 184-261);
-  `src/platform/installer.rs`: `login_entry_exe`; `src/prompts.rs`: lines 54-77
+- `src/config.rs`: `UpdateConfig`, `apply_headless_install`, `install_login_autostart_entry`;
+  `src/platform/installer.rs`: `login_entry_exe`; `src/prompts.rs`: the update menu and channel
+  prompts
 - the output of `spawn-at update --help`
-- `grep -n -i "sha256\|checksum\|signature\|gpg\|minisign" src/update.rs install.sh` (no output)
+- `.github/workflows/release.yml` (the `Write SHA256SUMS` step)

@@ -1,0 +1,103 @@
+#!/usr/bin/env bash
+# Runs inside rig.sh's private session: starts the headless Shell, then the #92 cases.
+set -uo pipefail
+case "${DBUS_SESSION_BUS_ADDRESS:-}" in
+    *"/run/user/"*) echo "the live session bus leaked" >&2; exit 98 ;;
+esac
+echo "bus: ${DBUS_SESSION_BUS_ADDRESS:-none}"
+[ -z "${DISPLAY:-}" ] && [ -z "${WAYLAND_DISPLAY:-}" ] || { echo "live display variables leaked" >&2; exit 98; }
+
+gnome-shell --headless --wayland --wayland-display=rig-wl --virtual-monitor 1920x1080 \
+    --no-x11 --sm-disable > "$RIG_SB/shell.log" 2>&1 &
+shell=$!
+export WAYLAND_DISPLAY=rig-wl
+ready=0
+for _ in $(seq 1 150); do
+    if "$AFTER" query windows --json > /dev/null 2>&1; then ready=1; break; fi
+    sleep 0.2
+done
+echo "shell pid $shell, extension ready: $ready"
+[ "$ready" = 1 ] || { tail -30 "$RIG_SB/shell.log"; exit 2; }
+sleep 3
+
+alive() {
+    kill -0 "$shell" 2>/dev/null || { echo "STOP: the private Shell is gone" >&2; tail -30 "$RIG_SB/shell.log"; exit 3; }
+}
+# run <label> <spawn-at> <args...>: one spawn with --json; records time, stdout and stderr.
+run() {
+    local label=$1 bin=$2 start end json
+    shift 2
+    alive
+    start=$(date +%s%N)
+    json=$("$bin" spawn --json "$@" 2> "$OUT/$label.err")
+    local rc=$?
+    end=$(date +%s%N)
+    printf '%s\trc=%s\tms=%s\t%s\n' "$label" "$rc" $(((end - start) / 1000000)) "$json" | tee -a "$OUT/runs.tsv"
+    sed 's/^/    stderr: /' "$OUT/$label.err"
+}
+windows() { "$AFTER" query windows --json 2>/dev/null; }
+# Closes every window whose class is $1, through the CLI.
+close_class() {
+    local id
+    for id in $(windows | jq -r --arg c "$1" '.[] | select(.class == $c) | .id'); do
+        "$AFTER" close --id "$id" > /dev/null 2>&1
+    done
+    sleep 1
+}
+: > "$OUT/runs.tsv"
+"$BEFORE" --version | head -1
+"$AFTER" --version | head -1
+
+echo "== A: a window whose title shows the command; the command opens nothing"
+run A0-open-term "$AFTER" -- rig-term 'harsh@rig: spawn-at spawn rig-none'
+sleep 1
+for i in 1 2 3; do
+    run "A-before-$i" "$BEFORE" -- rig-none
+    run "A-after-$i" "$AFTER" -- rig-none
+done
+close_class org.example.RigTerm
+
+echo "== B: a single-window popup run again while it is open"
+popup=(--size 400 300 --anchor top-right -- rig-popup)
+run B0-first "$AFTER" "${popup[@]}"
+sleep 1
+# How long the second process of the popup itself lives: the CLI can only see it has handed over
+# once it has exited.
+start=$(date +%s%N)
+timeout 10 rig-popup
+echo "second popup process: rc=$? ms=$((($(date +%s%N) - start) / 1000000))" | tee "$OUT/B-secondary.txt"
+for i in $(seq 1 "${POPUP_RUNS:-10}"); do
+    run "B-before-$i" "$BEFORE" "${popup[@]}"
+    run "B-after-$i" "$AFTER" "${popup[@]}"
+done
+windows | jq -c '.[] | select(.class == "org.example.RigPopup") | {class, x, y, w, h}' | tee "$OUT/B-window.json"
+entry="$HOME/.local/share/applications/org.example.RigPopup.desktop"
+sed '/^SingleMainWindow=/d' "$entry" > "$RIG_SB/entry" && cp "$RIG_SB/entry" "$entry"
+run B2-after-without-the-key "$AFTER" "${popup[@]}"
+echo 'SingleMainWindow=true' >> "$entry"
+close_class org.example.RigPopup
+run B1-fresh-after-close "$AFTER" "${popup[@]}"
+close_class org.example.RigPopup
+
+echo "== C: an app without a single-window key opens a later window while one is open"
+multi=(--size 500 350 --anchor bottom-right)
+run C0-first "$AFTER" "${multi[@]}" -- rig-multi
+sleep 1
+for delay in 500 2500 3500; do
+    for who in before after; do
+        bin=$BEFORE
+        [ "$who" = after ] && bin=$AFTER
+        run "C-$who-$delay" "$bin" "${multi[@]}" -- rig-multi "$delay"
+        sleep 2
+        windows | jq -c '[.[] | select(.class == "org.example.RigMulti") | {id, x, y, w, h}] | sort_by(.id) | last' |
+            sed "s/^/C-$who-$delay newest window: /" | tee -a "$OUT/C-windows.txt"
+    done
+done
+close_class org.example.RigMulti
+
+echo "== end"
+alive
+echo "shell alive at the end"
+crashes=$(grep -ciE 'crashed with signal|assertion .* failed|Bail out|uncatchable|meta_window_' "$RIG_SB/shell.log")
+echo "crash-like lines in shell.log: $crashes"
+[ "$crashes" = 0 ]

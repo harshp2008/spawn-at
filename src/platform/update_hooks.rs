@@ -22,20 +22,27 @@ pub struct ChangedExtension {
     pub fingerprint: String,
 }
 
+/// What [`UpdateHooks::after_unpack`] found out about the deployed helper.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Unpacked {
+    /// `Some` only when files that were already deployed now differ (so a first install, an
+    /// unchanged deployment and a read that failed all give `None`).
+    pub changed: Option<ChangedExtension>,
+    /// False only when the session is known to run exactly the deployed helper, or there is no
+    /// helper here. When false the run ends without the log-out or reload question.
+    pub session_action_needed: bool,
+}
+
 /// Desktop-specific steps of an upgrade.
 pub trait UpdateHooks {
     /// After the new binary is unpacked and checked, before it replaces the running one: deploys
     /// what the desktop needs from it (GNOME: the Shell extension, via `install --skip-bin
     /// --headless`). Prints its own progress and warnings.
     ///
-    /// Returns `Some` only when files that were already deployed now differ (so a first
-    /// install, an unchanged deployment and a read that failed all give `None`).
-    ///
     /// Side effect: runs `new_binary` as a child process.
-    // GNOME does this only when `XDG_CURRENT_DESKTOP` contains GNOME (uppercased), and warns only
-    // when the child cannot be started; a child that runs and exits non-zero is not reported
-    // here (the status is not inspected).
-    fn after_unpack(&self, new_binary: &Path) -> Option<ChangedExtension>;
+    // GNOME does this only when `XDG_CURRENT_DESKTOP` contains GNOME (uppercased), and warns when
+    // the child cannot be started or exits non-zero.
+    fn after_unpack(&self, new_binary: &Path) -> Unpacked;
 
     /// For an update that has nobody to ask (`--headless` without a terminal): tells the user
     /// that `changed` needs a log-out to be loaded, when this desktop and session need one

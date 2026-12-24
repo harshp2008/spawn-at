@@ -444,6 +444,47 @@ if ! download_tag "$RESOLVED_TAG"; then
     fi
 fi
 
+# --- Checksum ------------------------------------------------------------------------
+# Compares the downloaded archive with the release's SHA256SUMS. A release without that
+# file (HTTP 404; every release up to 0.2.4) gets a warning and goes on. Anything else
+# short of a match stops here: the list cannot be fetched, it does not name the archive,
+# sha256sum is missing, or the hashes differ.
+verify_checksum() {
+    local url="https://github.com/${REPO}/releases/download/${RESOLVED_TAG}/SHA256SUMS"
+    local expected actual
+    if ! fetch "$url" "$TMP_DIR/SHA256SUMS" --max-time 60; then
+        case "$FETCH_REASON" in
+            "HTTP 404"*)
+                yellow "Release ${RESOLVED_TAG} publishes no SHA256SUMS; the download is not verified."
+                return 0 ;;
+        esac
+        checksum_failed "Could not download SHA256SUMS: ${FETCH_REASON}"
+    fi
+    command -v sha256sum >/dev/null 2>&1 ||
+        checksum_failed "sha256sum is not installed, so the download cannot be verified."
+    expected="$(awk -v name="$TAR_NAME" \
+        '{ sub(/\r$/, "") } $2 == name || $2 == "*" name { print tolower($1); exit }' \
+        "$TMP_DIR/SHA256SUMS")"
+    [ -n "$expected" ] ||
+        checksum_failed "SHA256SUMS of release ${RESOLVED_TAG} has no entry for ${TAR_NAME}."
+    actual="$(sha256sum < "$TMP_DIR/$TAR_NAME")"
+    actual="${actual%% *}"
+    [ "$actual" = "$expected" ] ||
+        checksum_failed "Checksum mismatch: SHA256SUMS says ${expected}, the download is ${actual}."
+    echo "Checksum verified (SHA256SUMS)."
+}
+
+checksum_failed() {
+    error_headline "The download was not verified; nothing was installed."
+    echo "  - $1" >&2
+    error_help_heading
+    echo "  - Run this script again; if it keeps failing, report it at https://github.com/${REPO}/issues" >&2
+    error_end
+    exit 1
+}
+
+verify_checksum
+
 echo
 cyan "Extracting package..."
 if ! tar -xzf "$TMP_DIR/$TAR_NAME" -C "$TMP_DIR"; then

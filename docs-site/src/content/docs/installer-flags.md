@@ -107,8 +107,10 @@ keys are rewritten only as described here.
 | `--no-wait` | off | Global flag |
 
 `uninstall` has no `--dry-run` and no `--yes`. Run bare in a terminal, it first asks whether to
-remove the binary (user scope, system scope or keep it). It removes the login update entry whether
-or not the binary is removed.
+remove the binary: keep it, remove it from the user directory, or remove it from the system
+directory. The cursor starts on keep (up to 0.2.4 it started on removing from the user directory).
+With `--headless` there is no question and the binary of `--scope` (default `user`) is removed. It
+removes the login update entry whether or not the binary is removed.
 
 ## Not verified
 
@@ -131,9 +133,9 @@ or not the binary is removed.
 - `src/platform/linux/gnome/args.rs`: lines 21-34 and 41-49 (install flags), 61-91 (uninstall flags);
   `src/platform/linux/gnome/deploy.rs`: lines 333-349 (the doc comment of `install`) and 435-455 (the
   `enable` call and its note)
-- `src/main.rs`: lines 100-191 (install flags, `--dry-run` at 131-139, `--clean-install` at
-  141-191), 291-357 (headless `[update]` keys), 362-370 (`--skip-bin`), 384-429 (uninstall: the
-  prompt for the binary at 385-409, the login entry removal at 429); `UpdateConfig::apply_headless_install`
-  in `src/config.rs`
+- `src/main.rs`: the `Commands::Install` arm (install flags, `--dry-run`, `--clean-install`,
+  headless `[update]` keys, `--skip-bin`) and the `Commands::Uninstall` arm (the prompt for the
+  binary, the login entry removal); `src/prompts.rs`: `ITEMS_REMOVE_BINARY`,
+  `remove_binary_scope`; `UpdateConfig::apply_headless_install` in `src/config.rs`
 - `src/session.rs`: `decision` (when the log-out question is asked and when a flag answers it)
 - the output of `spawn-at install --help` and `spawn-at uninstall --help`

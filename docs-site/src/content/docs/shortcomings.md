@@ -10,8 +10,9 @@ is a plan. How each command behaves (exit codes, waits, how windows are matched)
 
 ### spawn ignores the focus flags
 
-`spawn --focus`, `--no-focus` and `--defocus` are **accepted and do nothing**. A test pins this. What the
-code does is on [spawn](/spawn-at/commands/spawn/).
+`spawn --focus`, `--no-focus` and `--defocus` are **accepted and do nothing**. They are deprecated:
+`--help` no longer lists them and using one prints a warning. You cannot choose who has focus at
+launch. Details are on [spawn](/spawn-at/commands/spawn/).
 
 ### Some GNOME commands see only the active workspace
 

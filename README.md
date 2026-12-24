@@ -20,7 +20,7 @@ Want to open an app at an exact spot and size? On X11 you can move anything, but
 curl -fsSL https://raw.githubusercontent.com/harshp2008/spawn-at/main/install.sh | bash
 ```
 
-This installs the latest stable release. `--version <tag>` installs a specific release and `--prerelease` takes the newest release including pre-releases (see [more install options](#more-install-options)).
+This installs the latest stable release. `--version <tag>` installs a specific release and `--prerelease` takes the newest release including pre-releases (see [more install options](#more-install-options)). When a release publishes a `SHA256SUMS` file, the installer and `spawn-at update` check the download against it and install nothing on a mismatch; releases up to 0.2.4 have no such file and get a warning. This is a checksum, not a signature.
 
 Only GNOME Shell 46 on Wayland counts as tested (50.1 on Wayland was run once, with failures); see [Support](#support). On Wayland, log out and back in once so GNOME loads the extension (the installer asks last, and skips the question when the extension is unchanged and already running). On X11 the installer reloads the Shell in place and your apps stay open. On any other GNOME version the installer prints a notice first and asks before it installs (`--yes` skips the question). If spawn-at is already installed, an interactive install says where and which version and asks whether to upgrade in place (the default) or do a clean install; `--clean-install` does the clean install without asking and keeps your configuration. See [more install options](#more-install-options).
 
@@ -294,7 +294,7 @@ Run `spawn-at --help` or `spawn-at <command> --help` for the full list.
 | **Bounds** | `--clamp <true\|false>` | Keeps the window inside the chosen area minus the margin (default true; rejected with `--area unbounded`). |
 | | `-m, --margin <PX>` | Universal margin in pixels (default 16; rejected with `--area unbounded`). |
 | | `--mt`, `--mb`, `--ml`, `--mr` | Per-side margins. |
-| **Behavior** | `--focus` / `--no-focus` / `--defocus` | Control focus after the action on `transform`, `maximize` and `restore`. On `spawn` they are accepted but currently have no effect: the spawn path never reads them. |
+| **Behavior** | `--focus` / `--no-focus` / `--defocus` | Control focus after the action on `transform`, `maximize` and `restore`. On `spawn` they are deprecated: they never had an effect, are no longer in `spawn --help`, and print a warning. |
 | | `--json` | Output single structured JSON object on stdout (`spawn`, `query layout`, `query windows`). Diagnostics stay on stderr. |
 | | `--no-wait` | Exit without waiting for the compositor. |
 | **Target & command** | `--id` / `-c, --class` / `-t, --title` / `--pid` / `--focused` | Pick which window to act on (`--id` matches exact numeric ID from `query windows`). |

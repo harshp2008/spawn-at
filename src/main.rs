@@ -61,6 +61,13 @@ async fn main() {
     // Off Linux: one clear message, then exit (no-op on Linux).
     crate::platform::ensure_supported_os();
 
+    // Said before the backend is built, so it is printed even when the spawn then fails.
+    if let Commands::Spawn(ref s) = cli.command {
+        if let Some(warning) = s.focus_modifiers.deprecation_warning() {
+            crate::diagnostics::render_warning(&warning);
+        }
+    }
+
     if let Commands::Update(update_args) = cli.command {
         if let Err(e) = crate::update::run_update(update_args) {
             crate::diagnostics::render_error(&format!("Update error: {}", e));
@@ -392,18 +399,18 @@ async fn main() {
                 let selection = dialoguer::Select::new()
                     .with_prompt(crate::prompts::PROMPT_REMOVE_BINARY)
                     .items(crate::prompts::ITEMS_REMOVE_BINARY)
-                    .default(0)
+                    .default(crate::prompts::REMOVE_BINARY_DEFAULT)
                     .interact();
 
                 match selection {
-                    Ok(0) => args.scope = InstallScope::User,
-                    Ok(1) => args.scope = InstallScope::System,
-                    Ok(2) => args.skip_bin = true,
+                    Ok(picked) => match crate::prompts::remove_binary_scope(picked) {
+                        Some(scope) => args.scope = scope,
+                        None => args.skip_bin = true,
+                    },
                     Err(e) => {
                         crate::diagnostics::render_error(&format!("Error during selection: {}", e));
                         std::process::exit(1);
                     }
-                    _ => {}
                 }
             }
 

@@ -7,8 +7,10 @@ use crate::config::{current_timestamp_secs, Config};
 use clap::Args;
 use dialoguer::Select;
 use serde::Deserialize;
+use std::ffi::OsString;
 use std::fs;
 use std::io::IsTerminal;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 
 #[macro_export]
@@ -190,17 +192,27 @@ pub fn find_update_candidate<'a>(
     eligible.into_iter().max_by(|a, b| a.1.cmp(&b.1))
 }
 
-/// Queries GitHub `/releases/latest` for the newest official stable release.
-pub fn fetch_github_latest_release() -> Result<Option<GitHubRelease>, String> {
-    let output = Command::new("curl")
+/// Runs `curl` for one GitHub API address. It gives up after 10 s without a connection and after
+/// 60 s in all, so a lookup on a dead network fails instead of hanging.
+fn curl_api(url: &str) -> Result<std::process::Output, String> {
+    Command::new("curl")
         .args([
             "-fsSL",
+            "--connect-timeout",
+            "10",
+            "--max-time",
+            "60",
             "-H",
             "User-Agent: spawn-at",
-            "https://api.github.com/repos/harshp2008/spawn-at/releases/latest",
+            url,
         ])
         .output()
-        .map_err(|e| format!("Failed to execute curl: {}", e))?;
+        .map_err(|e| format!("Failed to execute curl: {}", e))
+}
+
+/// Queries GitHub `/releases/latest` for the newest official stable release.
+pub fn fetch_github_latest_release() -> Result<Option<GitHubRelease>, String> {
+    let output = curl_api("https://api.github.com/repos/harshp2008/spawn-at/releases/latest")?;
 
     if !output.status.success() {
         return Err(format!(
@@ -218,15 +230,7 @@ pub fn fetch_github_latest_release() -> Result<Option<GitHubRelease>, String> {
 
 /// Queries the GitHub API for releases list of `harshp2008/spawn-at`.
 pub fn fetch_github_releases() -> Result<Vec<GitHubRelease>, String> {
-    let output = Command::new("curl")
-        .args([
-            "-fsSL",
-            "-H",
-            "User-Agent: spawn-at",
-            "https://api.github.com/repos/harshp2008/spawn-at/releases",
-        ])
-        .output()
-        .map_err(|e| format!("Failed to execute curl: {}", e))?;
+    let output = curl_api("https://api.github.com/repos/harshp2008/spawn-at/releases")?;
 
     if !output.status.success() {
         return Err(format!(
@@ -599,11 +603,231 @@ pub fn asset_name_for(target: &str) -> String {
     format!("spawn-at-{target}.tar.gz")
 }
 
+/// What the second of two overlapping `update --headless` runs prints before it exits 0.
+pub const UPGRADE_BUSY: &str = "another spawn-at update is already running";
+
+/// Where the upgrade lock lives: `$XDG_STATE_HOME/spawn-at/update.lock`, or under
+/// `$HOME/.local/state` when that variable is unset or relative. `None` without either.
+fn upgrade_lock_path(xdg_state_home: Option<OsString>, home: Option<OsString>) -> Option<PathBuf> {
+    let base = match xdg_state_home.map(PathBuf::from) {
+        Some(p) if p.is_absolute() => p,
+        _ => PathBuf::from(home.filter(|h| !h.is_empty())?).join(".local/state"),
+    };
+    Some(base.join("spawn-at").join("update.lock"))
+}
+
+/// The answer of [`lock_upgrade`].
+enum UpgradeLock {
+    /// Go on. The lock is held until the file is dropped; `None` when none could be taken.
+    Free(Option<fs::File>),
+    /// Another process holds it.
+    Busy,
+}
+
+/// Takes an exclusive lock on the file at `path` without waiting. A lock that cannot be taken for
+/// any other reason is a warning and the upgrade goes on: the binary is still replaced in one
+/// rename, so two runs cannot leave half a program behind.
+fn lock_upgrade(path: Option<&Path>) -> UpgradeLock {
+    let Some(path) = path else {
+        return UpgradeLock::Free(None);
+    };
+    let opened = path
+        .parent()
+        .map_or(Ok(()), fs::create_dir_all)
+        .and_then(|()| {
+            fs::OpenOptions::new()
+                .create(true)
+                .truncate(false)
+                .write(true)
+                .open(path)
+        });
+    let why = match opened {
+        Ok(file) => match file.try_lock() {
+            Ok(()) => return UpgradeLock::Free(Some(file)),
+            Err(fs::TryLockError::WouldBlock) => return UpgradeLock::Busy,
+            Err(fs::TryLockError::Error(e)) => e,
+        },
+        Err(e) => e,
+    };
+    crate::diagnostics::render_warning(&format!(
+        "Could not lock '{}' ({why}); going on without the lock.",
+        path.display()
+    ));
+    UpgradeLock::Free(None)
+}
+
+/// The path to install to, from `current_exe()`. When another process has replaced the running
+/// file, Linux reports it as "/path/spawn-at (deleted)"; the install still goes to
+/// "/path/spawn-at".
+fn install_target(exe: PathBuf) -> PathBuf {
+    match exe.to_str().and_then(|s| s.strip_suffix(" (deleted)")) {
+        Some(path) => PathBuf::from(path),
+        None => exe,
+    }
+}
+
+/// True when there is nothing left to do: the file at the install path already is `target` or
+/// newer and the run was not asked to install it again. An unknown version never counts.
+fn already_installed(
+    installed: Option<&semver::Version>,
+    target: Option<&semver::Version>,
+    reinstall: bool,
+) -> bool {
+    !reinstall && matches!((installed, target), (Some(have), Some(want)) if have >= want)
+}
+
+/// Puts a copy of `new_binary` (mode 0755) at `target` in one rename from a file beside it, so
+/// `target` is a whole executable at every moment. On failure `target` is left as it was.
+fn replace_binary(new_binary: &Path, target: &Path) -> Result<(), String> {
+    let name = target.file_name().unwrap_or_default().to_string_lossy();
+    let staged = target.with_file_name(format!(".{name}.new.{}", std::process::id()));
+    let result = (|| -> std::io::Result<()> {
+        fs::copy(new_binary, &staged)?;
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            fs::set_permissions(&staged, fs::Permissions::from_mode(0o755))?;
+        }
+        fs::File::open(&staged)?.sync_all()?;
+        fs::rename(&staged, target)
+    })();
+    result.map_err(|e| {
+        let _ = fs::remove_file(&staged);
+        format!(
+            "Failed to install the new binary as '{}': {}",
+            target.display(),
+            e
+        )
+    })
+}
+
+/// The release asset that lists the SHA-256 of the others, as `sha256sum` writes it
+/// (`release.yml` publishes it; releases up to 0.2.4 have none).
+pub const CHECKSUM_ASSET: &str = "SHA256SUMS";
+
+/// The hash `sums` (the text of a `SHA256SUMS` file) gives for the file called exactly `name`,
+/// in lower case. `None` when no line names it with 64 hex digits.
+fn expected_sha256(sums: &str, name: &str) -> Option<String> {
+    sums.lines().find_map(|line| {
+        let (hash, file) = line.split_once(char::is_whitespace)?;
+        let file = file.trim_start();
+        let file = file.strip_prefix('*').unwrap_or(file);
+        let is_hash = hash.len() == 64 && hash.chars().all(|c| c.is_ascii_hexdigit());
+        (is_hash && file == name).then(|| hash.to_ascii_lowercase())
+    })
+}
+
+/// Checks the downloaded file at `path` against the release's `SHA256SUMS`, which is fetched
+/// into `dir`. A release without that asset is a warning. With it, anything short of a match is
+/// an error: the list cannot be downloaded, it does not name `asset_name`, `sha256sum` cannot
+/// run, or the hashes differ.
+///
+/// The list comes from the same release as the file, so this finds a damaged or swapped
+/// download, not a release that was published wrong.
+fn verify_download(
+    release: &GitHubRelease,
+    asset_name: &str,
+    path: &Path,
+    dir: &Path,
+) -> Result<(), String> {
+    let Some(sums) = release.assets.iter().find(|a| a.name == CHECKSUM_ASSET) else {
+        crate::diagnostics::render_warning(&format!(
+            "Release {} publishes no {CHECKSUM_ASSET}; the download is not verified.",
+            release.tag_name
+        ));
+        return Ok(());
+    };
+    let sums_path = dir.join(CHECKSUM_ASSET);
+    let fetched = Command::new("curl")
+        .args(["-fsSL", "--connect-timeout", "10", "--max-time", "60", "-o"])
+        .arg(&sums_path)
+        .arg(&sums.browser_download_url)
+        .status()
+        .map_err(|e| format!("Failed to execute curl: {}", e))?;
+    if !fetched.success() {
+        return Err(format!(
+            "Could not download {CHECKSUM_ASSET}, so the download cannot be verified; nothing \
+             was installed."
+        ));
+    }
+    let text = fs::read_to_string(&sums_path)
+        .map_err(|e| format!("Failed to read {CHECKSUM_ASSET}: {}", e))?;
+    let Some(expected) = expected_sha256(&text, asset_name) else {
+        return Err(format!(
+            "{CHECKSUM_ASSET} of release {} has no entry for '{asset_name}'; nothing was \
+             installed.",
+            release.tag_name
+        ));
+    };
+    let hashed = Command::new("sha256sum")
+        .arg(path)
+        .output()
+        .map_err(|e| format!("Failed to run sha256sum, so nothing was installed: {}", e))?;
+    let actual = String::from_utf8_lossy(&hashed.stdout)
+        .split_whitespace()
+        .next()
+        .unwrap_or_default()
+        // sha256sum starts the line with a backslash when it had to escape the file name.
+        .trim_start_matches('\\')
+        .to_ascii_lowercase();
+    if !hashed.status.success() || actual != expected {
+        return Err(format!(
+            "Checksum mismatch for '{asset_name}': {CHECKSUM_ASSET} says {expected}, the \
+             download is '{actual}'. Nothing was installed."
+        ));
+    }
+    println!("Checksum verified ({CHECKSUM_ASSET}).");
+    Ok(())
+}
+
+/// The directory a release is downloaded and unpacked into, removed when dropped.
+struct WorkDir(PathBuf);
+
+impl WorkDir {
+    /// Creates `<base>/<stem>-<pid>-<n>` with mode 0700 for the first `n` whose name is free.
+    /// Something that is already there (another user's directory or link in a shared `/tmp`) is
+    /// never used, because whoever made it could swap the binary inside.
+    fn create(base: &Path, stem: &str) -> Result<Self, String> {
+        let mut builder = fs::DirBuilder::new();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::DirBuilderExt;
+            builder.mode(0o700);
+        }
+        for n in 0..100 {
+            let path = base.join(format!("{stem}-{}-{n}", std::process::id()));
+            match builder.create(&path) {
+                Ok(()) => return Ok(WorkDir(path)),
+                Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {}
+                Err(e) => return Err(format!("Failed to create tmp dir: {}", e)),
+            }
+        }
+        Err(format!(
+            "Failed to create tmp dir: no free name for '{stem}' in '{}'",
+            base.display()
+        ))
+    }
+}
+
+impl Drop for WorkDir {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
 /// Downloads and installs the specified release binary and updates extensions.
 ///
 /// `headless` is `update --headless`. When it runs without a terminal (the login entry) nobody
 /// is there to be asked about a log-out, so a changed helper is announced instead (#87).
-pub fn perform_upgrade(release: &GitHubRelease, headless: bool) -> Result<(), String> {
+/// `reinstall` is false when the run is only meant to bring the program up to `release`.
+///
+/// Only one upgrade runs at a time (#91): a second one ends at once, with success when
+/// `headless` (the other run is doing its work) and with an error otherwise.
+pub fn perform_upgrade(
+    release: &GitHubRelease,
+    headless: bool,
+    reinstall: bool,
+) -> Result<(), String> {
     let asset_name = asset_name_for(env!("SPAWN_AT_TARGET"));
     let asset_name = asset_name.as_str();
     let asset = release
@@ -617,27 +841,54 @@ pub fn perform_upgrade(release: &GitHubRelease, headless: bool) -> Result<(), St
             )
         })?;
 
-    // Secure temporary directory with 0700 permissions
-    let tmp_dir = std::env::temp_dir().join(format!(
-        "spawn-at-update-{}-{}",
-        release.tag_name,
-        std::process::id()
-    ));
-    let _ = fs::remove_dir_all(&tmp_dir);
-    fs::create_dir_all(&tmp_dir).map_err(|e| format!("Failed to create tmp dir: {}", e))?;
+    // Taken before anything is downloaded and held until the new binary is in place.
+    let lock_path = upgrade_lock_path(std::env::var_os("XDG_STATE_HOME"), std::env::var_os("HOME"));
+    let lock = match lock_upgrade(lock_path.as_deref()) {
+        UpgradeLock::Free(lock) => lock,
+        UpgradeLock::Busy if headless => {
+            println!("Nothing done: {UPGRADE_BUSY}.");
+            return Ok(());
+        }
+        UpgradeLock::Busy => {
+            return Err(format!("{UPGRADE_BUSY}; try again when it has finished."));
+        }
+    };
 
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        let _ = fs::set_permissions(&tmp_dir, fs::Permissions::from_mode(0o700));
+    let current_exe = install_target(
+        std::env::current_exe().map_err(|e| format!("Failed to locate current binary: {}", e))?,
+    );
+    // Another run may have finished between this run's lookup and its turn at the lock.
+    let installed = crate::platform::upgrade::query_version(
+        &current_exe,
+        crate::platform::upgrade::VERSION_TIMEOUT,
+    )
+    .and_then(|out| crate::platform::upgrade::parse_version_output(&out).1);
+    if already_installed(
+        installed.as_ref(),
+        parse_semver(&release.tag_name).as_ref(),
+        reinstall,
+    ) {
+        println!(
+            "spawn-at {} is already installed; nothing done.",
+            release.tag_name
+        );
+        return Ok(());
     }
+
+    let work = WorkDir::create(
+        &std::env::temp_dir(),
+        &format!("spawn-at-update-{}", release.tag_name),
+    )?;
+    let tmp_dir = work.0.as_path();
 
     let tar_path = tmp_dir.join(asset_name);
 
     println!("\x1b[1;36mDownloading {}\x1b[0m", release.tag_name);
+    // -f: an HTTP error is a failure, not a file to unpack. A transfer that stays under
+    // 1000 bytes a second for 30 s is given up, as in install.sh.
     let curl_status = Command::new("curl")
-        .arg("-#")
-        .arg("-L")
+        .args(["-#", "-f", "-L", "--connect-timeout", "10"])
+        .args(["--speed-time", "30", "--speed-limit", "1000"])
         .arg("-o")
         .arg(&tar_path)
         .arg(&asset.browser_download_url)
@@ -648,13 +899,15 @@ pub fn perform_upgrade(release: &GitHubRelease, headless: bool) -> Result<(), St
         return Err("Download failed with non-zero exit code".to_string());
     }
 
+    verify_download(release, asset_name, &tar_path, tmp_dir)?;
+
     println!("\x1b[1;36mExtracting package...\x1b[0m");
     let tar_status = Command::new("tar")
         .arg("-xzf")
         .arg(&tar_path)
         .arg("--no-same-owner")
         .arg("-C")
-        .arg(&tmp_dir)
+        .arg(tmp_dir)
         .status()
         .map_err(|e| format!("Failed to extract package: {}", e))?;
 
@@ -676,43 +929,25 @@ pub fn perform_upgrade(release: &GitHubRelease, headless: bool) -> Result<(), St
 
     // Deploy what the desktop needs from the new binary itself (GNOME: the Shell extension)
     let hooks = crate::platform::update_hooks();
-    let changed = hooks.after_unpack(&new_binary);
-    // Same test as the question at the end of this function: with a terminal the user is asked
-    // there; without one (the login entry) nobody would hear about a changed helper.
-    if headless && !(hooks.offers_session_action() && std::io::stdout().is_terminal()) {
-        if let Some(changed) = &changed {
+    let unpacked = hooks.after_unpack(&new_binary);
+    let ask = asks_about_session(
+        hooks.offers_session_action(),
+        unpacked.session_action_needed,
+        std::io::stdout().is_terminal(),
+        headless,
+    );
+    // A headless run never asks, so a changed helper is announced instead.
+    if headless && !ask {
+        if let Some(changed) = &unpacked.changed {
             hooks.announce_logout_needed(changed);
         }
     }
 
-    // Identify target installation path
-    let current_exe =
-        std::env::current_exe().map_err(|e| format!("Failed to locate current binary: {}", e))?;
     println!("Replacing binary at: {}", current_exe.display());
+    replace_binary(&new_binary, &current_exe)?;
 
-    // Replace the running binary atomically
-    let backup_path = current_exe.with_extension("old");
-    let _ = fs::rename(&current_exe, &backup_path);
-
-    if let Err(e) = fs::copy(&new_binary, &current_exe) {
-        // Rollback on failure
-        let _ = fs::rename(&backup_path, &current_exe);
-        return Err(format!(
-            "Failed to copy new binary to '{}': {}",
-            current_exe.display(),
-            e
-        ));
-    }
-    let _ = fs::remove_file(&backup_path);
-
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        let _ = fs::set_permissions(&current_exe, fs::Permissions::from_mode(0o755));
-    }
-
-    // Clean up temporary directory
-    let _ = fs::remove_dir_all(&tmp_dir);
+    // Removed here, not at the end of the function: the question below may log the user out.
+    drop(work);
 
     // Update cached versions in config
     let mut cfg = Config::load_or_default();
@@ -723,14 +958,16 @@ pub fn perform_upgrade(release: &GitHubRelease, headless: bool) -> Result<(), St
     }
     cfg.update.last_check_time = current_timestamp_secs();
     let _ = cfg.save();
+    // Released before the question below, which can wait for an answer for ever.
+    drop(lock);
 
     println!(
         "\x1b[1;32mSuccessfully upgraded spawn-at to {}!\x1b[0m",
         release.tag_name
     );
     // Last of all: record what is known and let session::finish() ask whether to log out or
-    // reload the Shell (where the desktop offers it, in a terminal), then do it (see session.rs).
-    if hooks.offers_session_action() && std::io::stdout().is_terminal() {
+    // reload the Shell (see `asks_about_session`), then do it (see session.rs).
+    if ask {
         crate::session::record(crate::session::Pending {
             flow: crate::session::Flow::Update,
             is_wayland: hooks.session_is_wayland(),
@@ -739,6 +976,13 @@ pub fn perform_upgrade(release: &GitHubRelease, headless: bool) -> Result<(), St
     }
     crate::session::finish();
     Ok(())
+}
+
+/// Whether an upgrade ends with the log-out / reload question: only where the desktop has one,
+/// the session does not already run the deployed helper (#61), somebody is there to answer and
+/// `--headless` was not given.
+fn asks_about_session(offers: bool, needed: bool, terminal: bool, headless: bool) -> bool {
+    offers && needed && terminal && !headless
 }
 
 /// Whether the candidate found by an interactive-path `update` run is saved to the config file.
@@ -802,6 +1046,34 @@ fn headless_check(
     true
 }
 
+/// What `update` and `update --check` say on a build that is not on a release tag (no `--force`):
+/// such a build has no version to compare, so it can be neither "up to date" nor "out of date".
+pub const DEV_BUILD_CANNOT_CHECK: &str = "cannot check for updates: this is a dev build, which \
+     has no release version to compare. Use 'spawn-at update --force' to replace it with the \
+     newest release.";
+
+/// The release `update` would install on top of `running`, or why that question cannot be
+/// answered. `Ok(None)` means "nothing newer" (or, with `force` on a dev build, "nothing to
+/// compare; the caller picks the newest release"). `lookup` is given the running version as
+/// `v<semver>` and is not called for a dev build.
+///
+/// An `Err` ends the command with exit status 1, so a script can tell "no update" (0) from
+/// "could not check" (1).
+fn find_candidate(
+    running: Option<&semver::Version>,
+    force: bool,
+    lookup: impl FnOnce(&str) -> Result<Option<GitHubRelease>, String>,
+) -> Result<Option<GitHubRelease>, String> {
+    let Some(running) = running else {
+        return if force {
+            Ok(None)
+        } else {
+            Err(DEV_BUILD_CANNOT_CHECK.to_string())
+        };
+    };
+    lookup(&format!("v{running}")).map_err(|e| format!("could not check for updates: {e}"))
+}
+
 /// The items of the `spawn-at update` menu.
 fn update_menu_options(upgrade: bool, tag: &str, channel: &str) -> Vec<String> {
     vec![
@@ -842,15 +1114,9 @@ pub fn run_update(args: UpdateArgs) -> Result<(), Box<dyn std::error::Error>> {
     println!("Current version: {}", current_tag);
     println!("Checking GitHub for releases (Channel: {})...", channel);
 
-    let running_semver_str = running_semver.as_ref().map(|v| format!("v{}", v));
-
-    let candidate_opt = match resolve_target_release(channel, running_semver_str.as_deref()) {
-        Ok(cand) => cand,
-        Err(e) => {
-            crate::diagnostics::render_error(&format!("Error checking updates: {}", e));
-            return Ok(());
-        }
-    };
+    let candidate_opt = find_candidate(running_semver.as_ref(), args.force, |running| {
+        resolve_target_release(channel, Some(running))
+    })?;
 
     if let Some(ref rel) = candidate_opt {
         if lookup_is_cached(&args) {
@@ -876,12 +1142,11 @@ pub fn run_update(args: UpdateArgs) -> Result<(), Box<dyn std::error::Error>> {
     let release_to_install = if let Some(rel) = candidate_opt {
         Some(rel)
     } else if args.force {
-        match resolve_latest_release_for_channel(channel)? {
+        match resolve_latest_release_for_channel(channel)
+            .map_err(|e| format!("could not check for updates: {e}"))?
+        {
             Some(rel) => Some(rel),
-            None => {
-                println!("No release found for channel '{}'.", channel);
-                return Ok(());
-            }
+            None => return Err(format!("No release found for channel '{}'.", channel).into()),
         }
     } else {
         None
@@ -890,13 +1155,8 @@ pub fn run_update(args: UpdateArgs) -> Result<(), Box<dyn std::error::Error>> {
     let release = match release_to_install {
         Some(r) => r,
         None => {
-            if running_semver.is_none() {
-                println!("Running build does not have a parseable release version (dev build).");
-                println!("spawn-at update refuses to upgrade without an eligible candidate. Use --force to override.");
-            } else {
-                println!("spawn-at is up to date ({}).", current_tag);
-                println!("You are already running the latest version for channel '{}'. Use --force to reinstall.", channel);
-            }
+            println!("spawn-at is up to date ({}).", current_tag);
+            println!("You are already running the latest version for channel '{}'. Use --force to reinstall.", channel);
             return Ok(());
         }
     };
@@ -935,7 +1195,7 @@ pub fn run_update(args: UpdateArgs) -> Result<(), Box<dyn std::error::Error>> {
 
         match selection {
             0 => {
-                perform_upgrade(&release, args.headless)
+                perform_upgrade(&release, args.headless, args.force || !has_update)
                     .map_err(Box::<dyn std::error::Error>::from)?;
             }
             1 => {
@@ -964,7 +1224,8 @@ pub fn run_update(args: UpdateArgs) -> Result<(), Box<dyn std::error::Error>> {
     } else {
         // Headless execution
         if has_update || args.force {
-            perform_upgrade(&release, args.headless).map_err(Box::<dyn std::error::Error>::from)?;
+            perform_upgrade(&release, args.headless, args.force)
+                .map_err(Box::<dyn std::error::Error>::from)?;
         } else {
             println!("Already up to date. Use --force to reinstall.");
         }
@@ -1027,6 +1288,199 @@ pub mod tests {
                 "{text}"
             ),
         }
+    }
+
+    /// Only a 64-digit hash on the line that names exactly the asset counts; the `*` of binary
+    /// mode and upper case are accepted.
+    #[test]
+    fn test_expected_sha256() {
+        let hash = "0123456789abcdef".repeat(4);
+        let upper = hash.to_uppercase();
+        let name = "spawn-at-x.tar.gz";
+        for text in [
+            format!("{hash}  {name}\n"),
+            format!("{hash} *{name}\r\n"),
+            format!("abc  other\n{upper}  {name}"),
+        ] {
+            assert_eq!(expected_sha256(&text, name), Some(hash.clone()), "{text}");
+        }
+        for text in [
+            String::new(),
+            format!("{hash}  {name}.sig\n"),
+            format!("{hash}  sub/{name}\n"),
+            format!("{}  {name}\n", &hash[1..]),
+            format!("{}g  {name}\n", &hash[1..]),
+            "<html>Not Found</html>\n".to_string(),
+        ] {
+            assert_eq!(expected_sha256(&text, name), None, "{text}");
+        }
+    }
+
+    /// The lock file is in the state directory; a relative or unset `XDG_STATE_HOME` falls back
+    /// to `~/.local/state`.
+    #[test]
+    fn test_upgrade_lock_path() {
+        let path = |xdg: Option<&str>, home: Option<&str>| {
+            upgrade_lock_path(xdg.map(OsString::from), home.map(OsString::from))
+        };
+        let lock = |base: &str| Some(PathBuf::from(base).join("spawn-at/update.lock"));
+        assert_eq!(path(Some("/s"), Some("/h")), lock("/s"));
+        assert_eq!(path(None, Some("/h")), lock("/h/.local/state"));
+        assert_eq!(path(Some("rel"), Some("/h")), lock("/h/.local/state"));
+        assert_eq!(path(None, Some("")), None);
+        assert_eq!(path(None, None), None);
+    }
+
+    /// A second lock on the same file is refused until the first is dropped; a path that cannot
+    /// be opened does not stop an upgrade.
+    #[test]
+    fn test_lock_upgrade_is_exclusive() {
+        let dir = std::env::temp_dir().join(format!("spawn-at-lock-{}", std::process::id()));
+        let path = dir.join("spawn-at/update.lock");
+        let held = lock_upgrade(Some(&path));
+        assert!(matches!(held, UpgradeLock::Free(Some(_))));
+        assert!(matches!(lock_upgrade(Some(&path)), UpgradeLock::Busy));
+        drop(held);
+        assert!(matches!(
+            lock_upgrade(Some(&path)),
+            UpgradeLock::Free(Some(_))
+        ));
+        let below_a_file = path.join("x");
+        assert!(matches!(
+            lock_upgrade(Some(&below_a_file)),
+            UpgradeLock::Free(None)
+        ));
+        assert!(matches!(lock_upgrade(None), UpgradeLock::Free(None)));
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    /// A directory or link that is already there is left alone (its file survives and nothing is
+    /// written through the link); the new directory is empty, mode 0700 and gone after the drop.
+    #[test]
+    fn test_work_dir_never_reuses_what_is_there() {
+        use std::os::unix::fs::PermissionsExt;
+        let base = std::env::temp_dir().join(format!("spawn-at-work-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&base);
+        fs::create_dir_all(base.join("victim")).unwrap();
+        let name = |n| base.join(format!("w-{}-{n}", std::process::id()));
+        fs::create_dir(name(0)).unwrap();
+        fs::write(name(0).join("spawn-at"), "planted").unwrap();
+        std::os::unix::fs::symlink(base.join("victim"), name(1)).unwrap();
+
+        let work = WorkDir::create(&base, "w").unwrap();
+        assert_eq!(work.0, name(2));
+        assert_eq!(fs::read_dir(&work.0).unwrap().count(), 0);
+        let mode = fs::metadata(&work.0).unwrap().permissions().mode();
+        assert_eq!(mode & 0o777, 0o700);
+        drop(work);
+        assert!(!name(2).exists());
+        assert!(name(0).join("spawn-at").exists());
+        assert_eq!(fs::read_dir(base.join("victim")).unwrap().count(), 0);
+        let _ = fs::remove_dir_all(&base);
+    }
+
+    /// Only Linux's " (deleted)" ending is taken off the running program's path.
+    #[test]
+    fn test_install_target_strips_the_deleted_mark() {
+        for (given, expected) in [
+            ("/a/spawn-at", "/a/spawn-at"),
+            ("/a/spawn-at (deleted)", "/a/spawn-at"),
+            ("/a/(deleted)/spawn-at", "/a/(deleted)/spawn-at"),
+        ] {
+            assert_eq!(install_target(given.into()), PathBuf::from(expected));
+        }
+    }
+
+    /// A run that lost the race skips when the installed version is the wanted one or newer;
+    /// `--force`, "Reinstall" and an unknown version still install.
+    #[test]
+    fn test_already_installed() {
+        let v = |s| semver::Version::parse(s).unwrap();
+        let (old, new) = (v("0.2.4"), v("0.3.0"));
+        assert!(already_installed(Some(&new), Some(&new), false));
+        assert!(already_installed(Some(&new), Some(&old), false));
+        assert!(!already_installed(Some(&old), Some(&new), false));
+        assert!(!already_installed(Some(&new), Some(&new), true));
+        assert!(!already_installed(None, Some(&new), false));
+        assert!(!already_installed(Some(&new), None, false));
+    }
+
+    /// The new binary arrives in one rename with mode 0755 and nothing is left beside it; when
+    /// the source cannot be read the old file stays as it was.
+    #[test]
+    fn test_replace_binary_is_one_rename_and_keeps_the_old_file_on_failure() {
+        use std::os::unix::fs::{MetadataExt, PermissionsExt};
+        let dir = std::env::temp_dir().join(format!("spawn-at-replace-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(dir.join("bin")).unwrap();
+        let (new, target) = (dir.join("new"), dir.join("bin/spawn-at"));
+        fs::write(&new, "new program").unwrap();
+        fs::write(&target, "old program").unwrap();
+        let old_inode = fs::metadata(&target).unwrap().ino();
+
+        assert!(replace_binary(&dir.join("missing"), &target).is_err());
+        assert_eq!(fs::read_to_string(&target).unwrap(), "old program");
+
+        replace_binary(&new, &target).unwrap();
+        assert_eq!(fs::read_to_string(&target).unwrap(), "new program");
+        let meta = fs::metadata(&target).unwrap();
+        assert_eq!(meta.permissions().mode() & 0o777, 0o755);
+        assert_ne!(meta.ino(), old_inode, "the old file was written into");
+        assert_eq!(fs::read_dir(dir.join("bin")).unwrap().count(), 1);
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    /// The log-out question needs all four: nothing to do (#61), no terminal, `--headless` or a
+    /// desktop without the action each end the run without it.
+    #[test]
+    fn test_asks_about_session_only_when_needed_and_answerable() {
+        assert!(asks_about_session(true, true, true, false));
+        assert!(!asks_about_session(true, false, true, false));
+        assert!(!asks_about_session(true, true, false, false));
+        assert!(!asks_about_session(true, true, true, true));
+        assert!(!asks_about_session(false, true, true, false));
+    }
+
+    /// A failed lookup is an error that names the cause, not "nothing newer" (#52).
+    #[test]
+    fn test_failed_lookup_is_an_error() {
+        let running = parse_semver("0.2.4").unwrap();
+        for force in [false, true] {
+            let got = find_candidate(Some(&running), force, |v| {
+                assert_eq!(v, "v0.2.4");
+                Err("curl: (6) Could not resolve host".to_string())
+            });
+            assert_eq!(
+                got.unwrap_err(),
+                "could not check for updates: curl: (6) Could not resolve host"
+            );
+        }
+    }
+
+    /// A lookup that works passes its answer on, both "nothing newer" and a candidate.
+    #[test]
+    fn test_working_lookup_passes_through() {
+        let running = parse_semver("0.2.4").unwrap();
+        assert!(find_candidate(Some(&running), false, |_| Ok(None))
+            .unwrap()
+            .is_none());
+        let got = find_candidate(Some(&running), false, |_| {
+            Ok(Some(mock_release("v0.2.5", false, false)))
+        });
+        assert_eq!(got.unwrap().unwrap().tag_name, "v0.2.5");
+    }
+
+    /// A dev build is told it cannot be checked, without asking GitHub; `--force` goes on.
+    #[test]
+    fn test_dev_build_cannot_check_unless_forced() {
+        let never = |_: &str| -> Result<Option<GitHubRelease>, String> {
+            panic!("a dev build must not look anything up here")
+        };
+        assert_eq!(
+            find_candidate(None, false, never).unwrap_err(),
+            DEV_BUILD_CANNOT_CHECK
+        );
+        assert!(find_candidate(None, true, never).unwrap().is_none());
     }
 
     /// The update menu and its prompt fit on one 70-column line even with a long pre-release tag

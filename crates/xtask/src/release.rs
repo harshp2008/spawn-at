@@ -527,6 +527,31 @@ mod tests {
         fs::read_to_string(path).unwrap()
     }
 
+    /// The release uploads `SHA256SUMS` beside the archive (#53), written from that archive after
+    /// it is packaged and before the dry run ends, and a missing file fails the publish step.
+    /// Without the upload, `update` and `install.sh` would only warn and check nothing.
+    #[test]
+    fn test_release_yml_publishes_a_checksum_of_the_archive() {
+        let yml = workflow();
+        let steps: Vec<&str> = yml.split("\n      - ").collect();
+        let at = |needle: &str| {
+            steps
+                .iter()
+                .position(|s| s.contains(needle))
+                .unwrap_or_else(|| panic!("no step with {needle}"))
+        };
+        let archive = "spawn-at-x86_64-unknown-linux-gnu.tar.gz";
+        let write = at(&format!("sha256sum {archive} > SHA256SUMS"));
+        assert!(steps[write].contains("sha256sum -c SHA256SUMS"));
+        assert!(at(&format!("tar -czf {archive}")) < write);
+        assert!(write < at("name: Dry run ends here"));
+        let publish = steps[at("softprops/action-gh-release")];
+        let files = publish.split("files: |\n").nth(1).expect("a list of files");
+        let files: Vec<&str> = files.lines().take(2).map(str::trim).collect();
+        assert_eq!(files, [archive, "SHA256SUMS"]);
+        assert!(publish.contains("fail_on_unmatched_files: true"));
+    }
+
     /// The one step that publishes (the one that uses the release action) runs only for a push of
     /// a `v*` tag, so the `workflow_dispatch` dry run cannot publish, whatever ref it is started
     /// from, and nothing else in the workflow uses that action.

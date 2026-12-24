@@ -25,7 +25,8 @@ function sandbox() {
     const tgz = join(dir, 'pkg.tgz');
     const tar = spawnSync('tar', ['-czf', tgz, '-C', pkg, './spawn-at']);
     assert.equal(tar.status, 0);
-    // Every URL "downloads" the package and logs the call.
+    // Every URL "downloads" the package and logs the call, except SHA256SUMS, which the
+    // stand-in release does not have (install_checksum_test.js covers it).
     writeFileSync(join(bin, 'curl'), `#!/bin/sh
 out=""; hdr=""; url=""
 while [ $# -gt 0 ]; do case "$1" in
@@ -33,6 +34,7 @@ while [ $# -gt 0 ]; do case "$1" in
   -w|-H|--connect-timeout|--max-time|--retry|--retry-delay|--speed-time|--speed-limit|-r) shift 2;;
   -*) shift;; *) url="$1"; shift;; esac; done
 echo "$url" >> "${dir}/calls.log"
+case "$url" in */SHA256SUMS) : > "$out"; printf '404 %s' "$url"; exit 0;; esac
 cp "${tgz}" "$out"; printf 'HTTP/2 200\\r\\n' > "$hdr"; printf '200 %s' "$url"
 `);
     chmodSync(join(bin, 'curl'), 0o755);

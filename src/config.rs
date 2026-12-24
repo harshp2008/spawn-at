@@ -118,6 +118,15 @@ impl UpdateConfig {
         }
     }
 
+    /// Drops the 0.1 key `latest_cached_version` once a current cache key holds a tag. Nothing
+    /// writes it any more, so left in the file it stayed at its old value for ever (#62). It is
+    /// still read, and [`Config::load`] carries it over, when it is the only cached tag.
+    fn retire_legacy_cache(&mut self) {
+        if self.cached_stable_version.is_some() || self.cached_beta_version.is_some() {
+            self.latest_cached_version = None;
+        }
+    }
+
     /// Returns the cached version tag for the specified channel ("stable" or "beta").
     pub fn cached_version_for_channel(&self, channel: &str) -> Option<&str> {
         if channel == "beta" {
@@ -223,7 +232,9 @@ impl Config {
             .read()?
             .and_then(|t| t.parse::<toml::Table>().ok())
             .unwrap_or_default();
-        let mine = toml::Value::try_from(self)
+        let mut current = self.clone();
+        current.update.retire_legacy_cache();
+        let mine = toml::Value::try_from(&current)
             .map_err(|e| format!("Failed to serialize config to TOML: {}", e))?;
         if let Some(update) = mine.get("update") {
             table.insert("update".to_string(), update.clone());
@@ -533,6 +544,36 @@ mod tests {
             cfg.update.cached_version_for_channel("stable"),
             Some("v0.1.0")
         );
+    }
+
+    /// Saving a file that has current cache keys removes a stale `latest_cached_version` (#62);
+    /// a file whose only cached value cannot be carried over keeps the key.
+    #[test]
+    fn test_save_drops_the_legacy_cache_key_once_superseded() {
+        use crate::platform::linux::config_store::LinuxConfigStore;
+        use spawn_at_core::settings::SettingsStore;
+        let dir = std::env::temp_dir().join(format!("spawn-at-legacy-{}", std::process::id()));
+        let store = LinuxConfigStore::at(dir.join("config.toml"));
+        let saved = |toml_in: &str| {
+            store.write(toml_in).unwrap();
+            let cfg: Config = toml::from_str(toml_in).unwrap();
+            cfg.save_to(&store).unwrap();
+            store.read().unwrap().unwrap()
+        };
+
+        for current in [
+            "cached_stable_version = \"v0.2.1\"",
+            "cached_beta_version = \"v0.2.0-beta.6\"",
+        ] {
+            let text = saved(&format!(
+                "[update]\n{current}\nlatest_cached_version = \"v0.1.0\"\n"
+            ));
+            assert!(!text.contains("latest_cached_version"), "{text}");
+            assert!(text.contains(current), "{text}");
+        }
+        let text = saved("[update]\nlatest_cached_version = \"old\"\n");
+        assert!(text.contains("latest_cached_version = \"old\""), "{text}");
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

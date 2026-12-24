@@ -85,6 +85,32 @@ pub fn resolve_linux_app_id(command_bin: &str, explicit_class: Option<&str>) -> 
     bin_name.to_string()
 }
 
+/// True when the desktop entry `<app_id>.desktop` says the application keeps one window:
+/// `SingleMainWindow=true`, or GNOME's older `X-GNOME-SingleWindow=true`. The first directory of
+/// [`collect_xdg_application_dirs`] that has the file decides. False without the file.
+pub fn declares_single_window(app_id: &str) -> bool {
+    collect_xdg_application_dirs()
+        .iter()
+        .find_map(|dir| fs::read_to_string(dir.join(format!("{app_id}.desktop"))).ok())
+        .is_some_and(|content| has_single_window_key(&content))
+}
+
+/// Whether the `[Desktop Entry]` group of `content` (not a later group) sets one of the two
+/// single-window keys to `true`.
+fn has_single_window_key(content: &str) -> bool {
+    content
+        .lines()
+        .map(str::trim)
+        .skip_while(|line| *line != "[Desktop Entry]")
+        .skip(1)
+        .take_while(|line| !line.starts_with('['))
+        .filter_map(|line| line.split_once('='))
+        .any(|(key, value)| {
+            matches!(key.trim(), "SingleMainWindow" | "X-GNOME-SingleWindow")
+                && value.trim() == "true"
+        })
+}
+
 /// The directories `resolve_linux_app_id` scans, in scan order, without duplicates of the
 /// `$XDG_DATA_DIRS` entries. The two user directories and the `$XDG_DATA_DIRS` entries are
 /// included whether or not they exist; the system Flatpak and Snap directories only if they do.
@@ -201,6 +227,19 @@ Type=Application
         let path = Path::new("/usr/share/applications/com.example.CustomTool.desktop");
         let result = match_desktop_file(sample, path, "custom-tool");
         assert_eq!(result, Some("com.example.CustomTool".to_string()));
+    }
+
+    /// Both spellings count, only as `true` and only in the `[Desktop Entry]` group.
+    #[test]
+    fn test_single_window_key() {
+        let entry = |body: &str| format!("# c\n[Desktop Entry]\nName=X\n{body}\n");
+        assert!(has_single_window_key(&entry("SingleMainWindow=true")));
+        assert!(has_single_window_key(&entry("X-GNOME-SingleWindow = true")));
+        assert!(!has_single_window_key(&entry("SingleMainWindow=false")));
+        assert!(!has_single_window_key(&entry("Exec=x")));
+        assert!(!has_single_window_key(&entry(
+            "\n[Desktop Action new]\nSingleMainWindow=true"
+        )));
     }
 
     #[test]

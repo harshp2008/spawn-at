@@ -1,0 +1,19 @@
+== step: Package Binary
+mkdir -p staging
+cp target/release/spawn-at staging/
+cp README.md LICENSE staging/
+tar -czf spawn-at-x86_64-unknown-linux-gnu.tar.gz -C staging .
+# install.sh extracts into a temp dir and requires ./spawn-at there.
+tar -tzf spawn-at-x86_64-unknown-linux-gnu.tar.gz | tee /dev/stderr | grep -qx './spawn-at'
+== output
+./
+./LICENSE
+./README.md
+./spawn-at
+== step: Write SHA256SUMS
+sha256sum spawn-at-x86_64-unknown-linux-gnu.tar.gz > SHA256SUMS
+sha256sum -c SHA256SUMS
+cat SHA256SUMS
+== output
+spawn-at-x86_64-unknown-linux-gnu.tar.gz: OK
+0be044323de78a5b56b20f78acffa777c0ffeefe7475d4c790ccc1d0a675d0f2  spawn-at-x86_64-unknown-linux-gnu.tar.gz

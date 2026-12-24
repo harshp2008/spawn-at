@@ -1206,26 +1206,22 @@ fn test_help_headings_order_and_grouping_snapshot() {
     assert!(bounds_section.contains("--margin-left") || bounds_section.contains("ml"));
     assert!(bounds_section.contains("--margin-right") || bounds_section.contains("mr"));
 
-    // Verify Behavior flags order: --focus, --no-focus, --defocus, --json, --no-wait
+    // Verify Behavior flags order: --json, --no-wait. The three focus flags are hidden (#54).
     let behavior_section = &help_text[pos_behavior..pos_cmd];
-    let pos_focus = behavior_section.find("--focus").expect("Missing --focus");
-    let pos_no_focus = behavior_section
-        .find("--no-focus")
-        .expect("Missing --no-focus");
-    let pos_defocus = behavior_section
-        .find("--defocus")
-        .expect("Missing --defocus");
+    for hidden in ["--focus", "--no-focus", "--defocus"] {
+        assert!(
+            !behavior_section.contains(hidden),
+            "{hidden} must not be listed:\n{behavior_section}"
+        );
+    }
     let pos_json = behavior_section.find("--json").expect("Missing --json");
     let pos_no_wait = behavior_section
         .find("--no-wait")
         .expect("Missing --no-wait");
 
     assert!(
-        pos_focus < pos_no_focus
-            && pos_no_focus < pos_defocus
-            && pos_defocus < pos_json
-            && pos_json < pos_no_wait,
-        "Behavior flags must be ordered: --focus, --no-focus, --defocus, --json, --no-wait.\nActual section:\n{behavior_section}"
+        pos_json < pos_no_wait,
+        "Behavior flags must be ordered: --json, --no-wait.\nActual section:\n{behavior_section}"
     );
 
     // Verify transform help output headings
@@ -1335,4 +1331,33 @@ fn test_wait_flags_are_hidden_from_every_help_text() {
         !top.contains("wait-strategy") && !top.contains("wait-cap-ms"),
         "{top}"
     );
+}
+
+/// The three `spawn` focus flags (#54) still parse, are left out of `spawn --help` and each gets a
+/// warning that names it; `transform` keeps showing them.
+#[test]
+fn test_spawn_focus_flags_are_hidden_and_deprecated() {
+    use clap::CommandFactory;
+    for flag in ["--focus", "--no-focus", "--defocus"] {
+        let cli = Cli::try_parse_from(["spawn-at", "spawn", flag, "--", "true"]).unwrap();
+        let Commands::Spawn(args) = cli.command else {
+            panic!("expected spawn");
+        };
+        let warning = args.focus_modifiers.deprecation_warning().unwrap();
+        assert!(warning.starts_with(&format!("{flag} has no effect on spawn")));
+    }
+    let plain = SpawnFocusArgs::default();
+    assert_eq!(plain.deprecation_warning(), None);
+
+    let mut command = Cli::command();
+    command.build();
+    let mut help = |name: &str| {
+        let sub = command.find_subcommand_mut(name).unwrap();
+        sub.render_long_help().to_string()
+    };
+    for flag in ["--focus", "--no-focus", "--defocus"] {
+        let spawn = help("spawn");
+        assert!(!spawn.contains(&format!("{flag}\n")), "{flag} in:\n{spawn}");
+        assert!(help("transform").contains(flag), "{flag} left transform");
+    }
 }

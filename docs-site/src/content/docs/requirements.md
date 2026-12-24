@@ -28,7 +28,7 @@ below; the output of these commands was not captured for this page. If the deskt
 | :--- | :--- |
 | Linux on x86_64 for the prebuilt package | `install.sh` stops with an error on any other OS or architecture and suggests building from source |
 | Linux for the binary at all | Any other OS prints `spawn-at does not support this operating system yet` and exits 1 |
-| To build from source: a Rust toolchain | `Cargo.toml` declares edition 2021 and no minimum Rust version (`grep -n "rust-version" Cargo.toml` prints nothing) |
+| To build from source: a Rust toolchain, 1.89 or newer | `rust-version` in `Cargo.toml`. 1.89 is where the standard library got the file lock that `update` uses |
 
 ## Programs the scripts and the binary run
 
@@ -39,6 +39,7 @@ These are looked up in `PATH` when they are needed. None is checked ahead of tim
 | `bash` | `install.sh` (`#!/usr/bin/env bash`) | the script does not run |
 | `curl` | `install.sh` (every download) and `spawn-at update` (release lookup and download) | the step fails; `update` prints `Failed to execute curl` or `Download failed` |
 | `tar` | `install.sh` and `spawn-at update` (unpacking) | the step fails |
+| `sha256sum` | `install.sh` and `spawn-at update`, only for a release that publishes `SHA256SUMS` | nothing is installed |
 | `jq` | `install.sh`, optional | the script falls back to `grep` and `sed` |
 | `gnome-extensions` | `install` (enable) and `uninstall` (disable) on GNOME; also read by the log-out check | `install` stops with `Failed to execute 'gnome-extensions enable'`; `uninstall` ignores a missing program |
 | `gnome-shell` | `install`, to read the Shell's major version (`gnome-shell --version`) | the version is unknown: the notice says so and the modern extension files are used |
@@ -108,7 +109,8 @@ log-in (see [Install](/spawn-at/install/)).
 - `src/platform/linux/gnome/deploy.rs`: lines 355-357 (file set by major version), 435 and 514
   (`gnome-extensions`), 135-156 (`gnome-session-quit`), 165-197 (`xdotool`)
 - `src/platform/linux/gnome/detect.rs`: line 19 (`gnome-shell --version`), lines 52-136
-  (`loginctl`, `id`, `WAYLAND_DISPLAY`); `logout.rs`: line 168
-- `src/platform/escalate.rs` (`sudo`); `src/update.rs`: lines 195, 221, 638 (`curl`), 652 (`tar`)
+  (`loginctl`, `id`, `WAYLAND_DISPLAY`); `logout.rs`: `RealFacts::is_active`
+- `src/platform/escalate.rs` (`sudo`); `src/update.rs`: `curl_api` and `verify_download` (`curl`,
+  `sha256sum`), `perform_upgrade` (`curl`, `tar`)
 - `assets/gnome/legacy/metadata.json`, `assets/gnome/modern/metadata.json`
 - `README.md` ("Support")

@@ -1972,3 +1972,26 @@ Labels as in 6.42. Output in `docs/evidence/window-state-leak-02/`. Started 10:3
 **Scope (what this does not show).** No before-and-after memory figure: the memory log stopped at the restart on 2026-12-17 at 11:12 IST and has only old-code samples (120, from 437 MB to 434 MB over 10 hours). The leak is not shown to be the cause of the 2.1 GB or the freezes. The Top Bar Organizer error was logged 10,978 times in that session and 0 times in the 3 sessions since, so both suspects went away together.
 
 **Journal.** 26 `meta_window_set_stack_position_no_sync` assertions in the current session, the last on 2026-12-18 at 21:14. They are not new: 112 in the session before the fix. 321 "Window is oversized" notices from spawn-at within 15 seconds on 2026-12-18 at 17:08; the cause was not traced. No line of either kind appeared during this run.
+
+### 6.54 The updater fixes in a release build, and a popup run twice (2026-12-24)
+
+Branch `fix/cli-updater-batch` (draft pull request #109), worktree only; nothing was installed. Started 16:36 IST. Laptop: Intel Core Ultra 7 155H, 22 threads, 22 GiB, Ubuntu 24.04, GNOME Shell 46.0, rustc 1.98.1, node 24.24.0. Model Claude Sonnet 5.6. Output in `docs/evidence/cli-updater-batch-02/`.
+
+**Tests on a release build (MEASURED).** A tag checkout changes how `update` behaves, so HEAD was copied to a throwaway repository, tagged `v0.2.4` there, and tested. At `5d8a8f5` with `--release`: 1411 passed, 0 failed, 5 ignored; the built binary prints `spawn-at 0.2.4`. The same at `5e54b5d` in the debug profile: 1410 passed, 0 failed, 5 ignored. Untagged at `5d8a8f5`: 1411 Rust and 293 node tests passed; `fmt` and `clippy` clean. The first run failed 4 tests in `fixture_test.rs`, which looked for the test program in `target/debug`; fixed.
+
+**Popup and title matching, issue #92 (MEASURED, private headless GNOME Shell, our own GTK4 clients).** Before = `71fef35`, after = the fixes. Load 1.0 to 3.2.
+
+| Case | Before | After |
+| :-- | :-- | :-- |
+| A window title shows the command, and the command opens nothing | 3 of 3 name that window as reused | 0 of 3 |
+| Popup that declares one window, run again while open | 4051 ms mean, 10 of 10 reused | 2224 ms mean, 10 of 10 reused |
+| The same popup without the declaration | not run | 4058 ms, 1 run |
+| App without it opens a later window (0.5, 2.5, 3.5 s) while one is open | 3 of 3 placed | 3 of 3 placed |
+
+The private Shell stayed up with no crash line in its log. "Declares one window" means the app's desktop file has `SingleMainWindow=true` or `X-GNOME-SingleWindow=true`. Win11Clip's desktop file on this laptop has neither (READ), so its popup rerun still takes 4 s.
+
+**Docs site (MEASURED).** `cargo xtask docs-site --require-full-history`: exit 0, no broken internal link.
+
+**Release workflow dry run (MEASURED).** Run 51576889925, `workflow_dispatch` at `ee271ab` with tag input `v0.2.4`: success, the publish step was skipped, the release list and the tags on GitHub were the same before and after.
+
+**Not run.** The real Win11Clip; the legacy extension; X11 and XWayland clients; other GNOME versions; a real login session; a real upgrade from a release that has `SHA256SUMS` (none exists yet).

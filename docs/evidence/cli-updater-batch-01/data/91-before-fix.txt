@@ -1,0 +1,29 @@
+the second run waited
+first:
+=== spawn-at Update Manager ===
+
+Current version: dev
+Checking GitHub for releases (Channel: stable)...
+Selected version: v9.9.9 (Official Release)
+
+[1;36mDownloading v9.9.9[0m
+[1;36mExtracting package...[0m
+Deploying GNOME Shell extension via newly unpacked binary...
+Replacing binary at: /tmp/spawn-at-update-test-1020361-two-runs/install/spawn-at.old (deleted)
+[1;32mSuccessfully upgraded spawn-at to v9.9.9![0m
+[spawn-at] WARNING: Could not send the desktop notification (no session bus: I/O error: No such file or directory (os error 2)). spawn-at updated its GNOME extension; log out and back in to finish
+
+second:
+=== spawn-at Update Manager ===
+
+Current version: dev
+Checking GitHub for releases (Channel: stable)...
+Selected version: v9.9.9 (Official Release)
+
+[1;36mDownloading v9.9.9[0m
+[1;36mExtracting package...[0m
+Deploying GNOME Shell extension via newly unpacked binary...
+Replacing binary at: /tmp/spawn-at-update-test-1020361-two-runs/install/spawn-at
+[1;32mSuccessfully upgraded spawn-at to v9.9.9![0m
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace

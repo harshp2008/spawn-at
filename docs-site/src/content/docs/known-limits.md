@@ -131,8 +131,10 @@ What `spawn` does depends on how it ends:
 | Registered under no name (`--class '*'` or an empty name) | **Stays and expires.** `DisarmEntry` only looks in the queues of named registrations. |
 
 While `spawn` is still waiting, which is up to twice `spawn.window_timeout_ms` (4 seconds by default),
-the registration is live, so a window of the same name that opens then can still take it. A
-registration that is not withdrawn ends on its own:
+the registration is live, so a window of the same name that opens then can still take it. For an app
+whose desktop file says it keeps one window, run again while that window is open, the wait is about
+once `spawn.window_timeout_ms`; see [spawn](/spawn-at/commands/spawn/). A registration that is not
+withdrawn ends on its own:
 
 | Registered under | Expires after |
 | :-- | :-- |

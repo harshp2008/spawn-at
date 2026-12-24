@@ -228,6 +228,10 @@ impl CompositorBackend for LinuxBackend {
         self.driver.resolve_id(command, explicit_class)
     }
 
+    fn opens_one_window(&self, app_id: &str) -> bool {
+        self.driver.opens_one_window(app_id)
+    }
+
     async fn get_cursor_position(&self) -> Result<(i32, i32), DriverError> {
         self.driver.get_cursor_position().await
     }

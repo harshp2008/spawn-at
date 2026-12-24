@@ -45,9 +45,14 @@ Two more variables belong to `install.sh` only: `GITHUB_TOKEN` and `SPAWN_AT_RES
 
 | Status | When |
 | :--- | :--- |
-| 0 | The command succeeded. Also: `spawn` when the program started but no window appeared in time; the state commands when the state was not reached; `update` when the lookup of releases failed (it prints `Error checking updates: ...` and returns normally). See [Known limits](/spawn-at/known-limits/#exit-status-and-results) |
-| 1 | A command failed after the arguments were accepted: the backend could not start (including an unsupported desktop), a command returned an error, `install` or `uninstall` failed, or you answered no to "Install anyway?". Messages are printed as `[spawn-at] ERROR: ...` |
+| 0 | The command succeeded. Also: `spawn` when the program started but no window appeared in time; the state commands when the state was not reached. See [Known limits](/spawn-at/known-limits/#exit-status-and-results) |
+| 1 | A command failed after the arguments were accepted: the backend could not start (including an unsupported desktop), a command returned an error, `install` or `uninstall` failed, you answered no to "Install anyway?", or `update` could not tell whether there is an update (the lookup failed, or this is a dev build) or could not install it. Messages are printed as `[spawn-at] ERROR: ...` |
 | 2 | The arguments were refused: a validation error of spawn-at itself (`cli.validate()`), or a parse error of the command line |
+
+The rule behind the table: 0 means the command knows its answer and did what you asked, 1 means it
+could not. `update` follows it from the release after 0.2.4. Two cases still exit 0 although the
+request was not met (`spawn` with no window, and a state command whose state was not reached); they
+are candidates for a change in 0.3.0, and have not changed yet.
 
 To check a status yourself, run the command and then `echo "exit=$?"`, as in the example below.
 
@@ -83,7 +88,7 @@ not set through `spawn-at config`.
 | `last_check_time` | whole number | `0` | Unix time in seconds of the last check, set by the checks and by a successful upgrade |
 | `cached_stable_version` | string, optional | absent | Newest stable release tag the last check found |
 | `cached_beta_version` | string, optional | absent | Newest pre-release tag the last check found |
-| `latest_cached_version` | string, optional | absent | Kept so a file written by 0.1 still reads. It is used only when the other two are absent |
+| `latest_cached_version` | string, optional | absent | Written by 0.1 only. It is still read, and used when the other two are absent. It is removed from the file the next time spawn-at saves the table with one of the other two set (up to 0.2.4 it stayed for ever) |
 
 When `spawn-at install` writes these keys, and what it writes without a terminal, is decided key by
 key and is explained once, on [Installer flags](/spawn-at/installer-flags/#headless-defaults); the
@@ -101,19 +106,21 @@ table alone, so nothing in spawn-at clears the cache keys.
 
 ## Sources
 
-- `src/main.rs`: lines 56-59 (exit 2: `cli.validate()` and the parse error), 67, 76, 98, 128, 215, 239,
-  277, 288 and 383-469 (each a `std::process::exit(1)`), 150-157 (`PATH`), 56-157 and 292-345
+- `src/main.rs`: `main` (exit 2: `cli.validate()` and the parse error; each
+  `std::process::exit(1)`; the `PATH` handling of `install`)
 - `src/platform/linux/registry.rs`: lines 52-58 and 56 (`SPAWN_AT_BACKEND`, `XDG_CURRENT_DESKTOP`,
   `XDG_SESSION_TYPE`)
 - `src/platform/linux/config_store.rs`: lines 24-34 (`SPAWN_AT_CONFIG`, `XDG_CONFIG_HOME`);
-  `src/config.rs`: lines 184-203 (`XDG_CONFIG_HOME`), 12-44 (the `[update]` table), 78-100
-  (`latest_cached_version`)
-- `src/update.rs`: lines 13-19 (`SPAWN_AT_DEBUG`), 357-391 and 540 (`LC_*`, `COLUMNS`), 849-852 (exit 0
-  on a failed lookup)
+  `src/config.rs`: `autostart_desktop_path` (`XDG_CONFIG_HOME`), `UpdateConfig` (the `[update]`
+  table, `latest_cached_version`, `retire_legacy_cache`)
+- `src/update.rs`: `update_debug!` (`SPAWN_AT_DEBUG`), `supports_utf8` and `terminal_width` (`LC_*`,
+  `COLUMNS`), `run_update` and `find_candidate` (exit status), `upgrade_lock_path`
+  (`XDG_STATE_HOME`)
 - `src/platform/linux/x11/atoms.rs`: lines 5-16 (`SPAWN_AT_DEBUG`); `src/platform/linux/sway/mod.rs`:
   lines 60-66 and `sway/client.rs`: lines 29-41 (`SWAYSOCK`)
-- `src/platform/linux/gnome/deploy.rs`: lines 303-316 (`HOME`) and 579-584 (`XDG_CURRENT_DESKTOP`
-  in `update`); `gnome/detect.rs`: lines 52-60 (`XDG_SESSION_ID`) and 104-136 (`WAYLAND_DISPLAY`)
+- `src/platform/linux/gnome/deploy.rs`: `extension_dir` (`HOME`) and `GnomeUpdateHooks::on_gnome`
+  (`XDG_CURRENT_DESKTOP` in `update`); `gnome/detect.rs`: `get_session_id` (`XDG_SESSION_ID`) and
+  `is_wayland_session` (`WAYLAND_DISPLAY`)
 - `src/platform/linux/xdg.rs`: lines 92-118 (`XDG_DATA_DIRS`); `host.rs`: lines 19-33 (`HOME`);
   `src/platform/installer.rs`: lines 52-70 (`PATH`)
 - `src/diagnostics.rs`: lines 25-40 (`NO_COLOR`, `TERM`, `COLORTERM`, streams that are not terminals)

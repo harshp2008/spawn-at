@@ -459,6 +459,10 @@ impl CompositorBackend for GnomeWaylandDriver {
         crate::platform::linux::xdg::resolve_linux_app_id(bin, explicit_class)
     }
 
+    fn opens_one_window(&self, app_id: &str) -> bool {
+        crate::platform::linux::xdg::declares_single_window(app_id)
+    }
+
     fn provisioner(&self) -> Option<&dyn crate::platform::provisioner::Provisioner> {
         Some(self)
     }
