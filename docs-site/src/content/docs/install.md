@@ -131,8 +131,9 @@ directory named on [Files and paths](/spawn-at/files-and-paths/#extension-direct
 gone.
 
 :::caution
-Run in a terminal, bare `spawn-at uninstall` first asks what to do with the binary (user scope,
-system scope, or keep it) and then really removes things. `uninstall` has no `--dry-run`; only
+Run in a terminal, bare `spawn-at uninstall` first asks what to do with the binary (keep it, which
+is where the cursor starts, or remove it from the user or system directory) and then really removes
+things: pick a remove row to delete the program too. `uninstall` has no `--dry-run`; only
 `install` has one. On GNOME Wayland, `--gnome-wayland-logout` logs you out and closes your
 applications; its default is `false`. `--headless --skip-bin` removes only the extension and the
 login entry and asks nothing. `--scope system` and `--skip-bin` exist; see

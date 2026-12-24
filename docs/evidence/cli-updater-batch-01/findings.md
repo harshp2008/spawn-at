@@ -9,7 +9,7 @@ Labels: MEASURED = run on this machine; READ = read from code or an issue; GUESS
 | #52 update exits 0 when the lookup fails | done |
 | #61 asks to log out after saying none is needed | done |
 | #62 `latest_cached_version` stuck | done |
-| #92 uninstall menu defaults to Remove | to do |
+| #92 uninstall menu defaults to Remove | menu done; matching and 4 s wait not done |
 | #54 spawn focus flags ignored | to do |
 | #91 concurrent updates race | to do |
 | #53 no checksum check | to do |
@@ -78,3 +78,28 @@ A 0.1 binary reading the file afterwards would have no cached tag until its next
 revert the `fix(config): drop the stale ...` commit.
 
 MEASURED: 1 new test; `spawn-at` 496 unit tests pass.
+
+## #92: the uninstall menu
+
+READ: the rows quoted in the issue, `Keep spawn-at (Recommended if used by other tools)`,
+`Remove spawn-at` and `Really remove spawn-at?`, are not in this repository. They are in Win11Clip's
+`scripts/uninstall.sh`, which on 2026-12-24 (commit `510798c` of its `feat/clipsync-ignore-next`
+checkout) starts on Keep and discards keys typed earlier before drawing the menu (added in
+`8b1ad62`, 2026-10-21). Which version was seen on the two laptops is not known. Nothing was changed
+in Win11Clip.
+
+READ: spawn-at's own `uninstall` asks `Do you want to remove the global 'spawn-at' executable?`
+and its cursor started on `Remove from your user directory`.
+
+**Choice: change spawn-at's menu too.** Keep is now the first row and the default. Undo: revert the
+`fix(uninstall): start the binary menu on Keep` commit.
+
+**Choice: `Delete the extension files?` still defaults to Yes.** The issue is about the menu, and
+deleting those files is what uninstalling the extension means; `install` writes them again. To
+change it, set `.default(false)` in `gnome/deploy.rs` (`uninstall`).
+
+Not done, left for a rig run: the title-matching and the 4 s wait items of #92 (they need a live
+or private GNOME Shell to reproduce).
+
+MEASURED: 1 new test; `spawn-at` 497 unit tests pass. The menu was not drawn in a real terminal,
+because `uninstall` acts on the live session.

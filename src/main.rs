@@ -392,18 +392,18 @@ async fn main() {
                 let selection = dialoguer::Select::new()
                     .with_prompt(crate::prompts::PROMPT_REMOVE_BINARY)
                     .items(crate::prompts::ITEMS_REMOVE_BINARY)
-                    .default(0)
+                    .default(crate::prompts::REMOVE_BINARY_DEFAULT)
                     .interact();
 
                 match selection {
-                    Ok(0) => args.scope = InstallScope::User,
-                    Ok(1) => args.scope = InstallScope::System,
-                    Ok(2) => args.skip_bin = true,
+                    Ok(picked) => match crate::prompts::remove_binary_scope(picked) {
+                        Some(scope) => args.scope = scope,
+                        None => args.skip_bin = true,
+                    },
                     Err(e) => {
                         crate::diagnostics::render_error(&format!("Error during selection: {}", e));
                         std::process::exit(1);
                     }
-                    _ => {}
                 }
             }
 

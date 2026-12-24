@@ -7,6 +7,8 @@
 //! explanation is printed as plain text in the lines above the question. dialoguer adds its
 //! own punctuation after a prompt, so a prompt never ends with ':'.
 
+use crate::platform::InstallScope;
+
 /// Longest rendered line, in characters.
 #[cfg(test)]
 pub const MAX_LINE: usize = 70;
@@ -63,10 +65,23 @@ pub const NOTE_UPDATE_NOTIFY: &str =
 // --- uninstall ---
 pub const PROMPT_REMOVE_BINARY: &str = "Do you want to remove the global 'spawn-at' executable?";
 pub const ITEMS_REMOVE_BINARY: &[&str] = &[
-    "Remove from your user directory (~/.local/bin) [Recommended]",
+    "Keep the binary (clean up the desktop only) [Default]",
+    "Remove from your user directory (~/.local/bin)",
     "Remove from /usr/local/bin (system-wide, requires sudo)",
-    "Skip binary removal (compositor cleanup only)",
 ];
+/// The row of [`ITEMS_REMOVE_BINARY`] the cursor starts on: the one that removes nothing, so
+/// pressing Enter through `uninstall` never deletes a program (#92).
+pub const REMOVE_BINARY_DEFAULT: usize = 0;
+
+/// What picking row `picked` of [`ITEMS_REMOVE_BINARY`] does: the scope to remove the binary
+/// from, or `None` to keep it (also for a row that does not exist).
+pub fn remove_binary_scope(picked: usize) -> Option<InstallScope> {
+    match picked {
+        1 => Some(InstallScope::User),
+        2 => Some(InstallScope::System),
+        _ => None,
+    }
+}
 pub const PROMPT_DELETE_EXTENSION_FILES: &str = "Delete the extension files?";
 /// Printed above the delete question.
 pub const NOTE_DELETE_EXTENSION_FILES: &str =
@@ -125,6 +140,25 @@ mod tests {
         for (prompt, items) in ALL {
             check(prompt, items).unwrap();
         }
+    }
+
+    /// The uninstall menu starts on the row that removes nothing, and each row says what
+    /// picking it does (#92: it started on "Remove").
+    #[test]
+    fn test_remove_binary_menu_defaults_to_keep() {
+        assert_eq!(remove_binary_scope(REMOVE_BINARY_DEFAULT), None);
+        assert_eq!(remove_binary_scope(99), None);
+        let default = ITEMS_REMOVE_BINARY[REMOVE_BINARY_DEFAULT];
+        assert!(default.starts_with("Keep") && default.ends_with("[Default]"));
+        for (picked, scope, names) in [
+            (1, InstallScope::User, "~/.local/bin"),
+            (2, InstallScope::System, "/usr/local/bin"),
+        ] {
+            assert_eq!(remove_binary_scope(picked), Some(scope));
+            let item = ITEMS_REMOVE_BINARY[picked];
+            assert!(item.starts_with("Remove") && item.contains(names), "{item}");
+        }
+        assert_eq!(ITEMS_REMOVE_BINARY.len(), 3);
     }
 
     /// The check itself: a wrapped prompt (the 88-character notifications question), a long item
