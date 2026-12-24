@@ -1972,3 +1972,13 @@ Labels as in 6.42. Output in `docs/evidence/window-state-leak-02/`. Started 10:3
 **Scope (what this does not show).** No before-and-after memory figure: the memory log stopped at the restart on 2026-12-17 at 11:12 IST and has only old-code samples (120, from 437 MB to 434 MB over 10 hours). The leak is not shown to be the cause of the 2.1 GB or the freezes. The Top Bar Organizer error was logged 10,978 times in that session and 0 times in the 3 sessions since, so both suspects went away together.
 
 **Journal.** 26 `meta_window_set_stack_position_no_sync` assertions in the current session, the last on 2026-12-18 at 21:14. They are not new: 112 in the session before the fix. 321 "Window is oversized" notices from spawn-at within 15 seconds on 2026-12-18 at 17:08; the cause was not traced. No line of either kind appeared during this run.
+
+### 6.46 What a user of the command line and the docs site sees (2026-12-24)
+
+An audit, not a fix. Labels: MEASURED (run here), READ (from source). Output and commands in `docs/evidence/ux-audit-01/`; findings with proposed fixes in `docs/ux-audit-2026-12-24.md`. Branch `docs/ux-audit-2026-12-24` from `main` `9aa9458`, local release build, temporary HOME, no display.
+
+**Result (MEASURED).** 4 broken, 6 confusing, 3 ugly, 7 polish. New here: `query pointer` answers `0, 0` and `query layout` an empty table with status 0 when nothing can be reached; `update --channel nightly` is silently read as stable; `spawn --help` and `install --help` show internal markup; all 8 pictures on the docs site are placeholders. Already open: #52, #54.
+
+**Tests.** None run: no code changed.
+
+**Not run.** A real GNOME or X11 session, `install`, `uninstall`, `install.sh`, a release build.
