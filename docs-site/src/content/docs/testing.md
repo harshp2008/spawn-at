@@ -15,7 +15,7 @@ development machine, and the current test counts. The test harness has two more 
 | Lint every crate, harness included | `cargo clippy --workspace --all-targets --locked --features spawn-at-verify/tui,spawn-at-verify/fixture -- -D warnings` | nothing |
 | Test the CLI, the core logic and xtask | `cargo test --locked -p spawn-at -p spawn-at-core -p xtask` | nothing |
 | Test the verify harness | `cargo test --locked -p spawn-at-verify --features tui,fixture` | nothing |
-| Test the GNOME extension code | `node --test $(ls tests/*_test.js \| grep -v install_unsupported_test.js)` | Node |
+| Test the GNOME extension code | `node --test $(ls tests/*_test.js \| grep -v -e install_unsupported_test.js -e install_checksum_test.js)` | Node |
 | Run one Rust test | `cargo test --locked -p spawn-at-core <part of the test name>` | nothing |
 | Check that the specs load | `target/debug/spawn-at-verify check` | the built harness |
 | Run the headless Sway suite | `scripts/verify-sway.sh` | `sway` installed; it starts its own private Sway |
@@ -29,13 +29,14 @@ The harness rows need the binaries first: `cargo build -p spawn-at -p spawn-at-v
 spawn-at-verify/fixture`. The binary embeds its commit, so rebuild after every commit or the
 preflight check blocks the run as a stale binary.
 
-The first four `cargo` rows are what CI runs. The `node --test` row lists the 14 `*_test.js` files by
-name. CI runs `node --test tests/*.js` instead, which also runs the 3 tests of
-`tests/install_unsupported_test.js`.
+The first four `cargo` rows are what CI runs. The `node --test` row runs 15 of the 17 `*_test.js`
+files. CI runs `node --test tests/*.js` instead, which also runs the 6 tests of
+`tests/install_unsupported_test.js` and `tests/install_checksum_test.js`.
 
-Those 3 tests **run only in CI**. They execute `install.sh` against a stand-in `curl`, a stand-in
+Those 6 tests **run only in CI**. They execute `install.sh` against a stand-in `curl`, a stand-in
 `spawn-at` and a temporary `HOME`, and the project does not run the installer script on a
-development machine. The glob also counts the helper `tests/gi_loader.js` as one more test.
+development machine. (The unattended runs of 2026-12-24 did run them, inside a throwaway `HOME`.)
+The glob also counts the helper `tests/gi_loader.js` as one more test.
 
 ## What is tested, in layers
 
@@ -58,45 +59,30 @@ This is the one table of counts. Other pages point here.
 
 | Target | Run | Ignored | Command that prints the count |
 | :-- | --: | --: | :-- |
-| `spawn-at` | 520 | 0 | `cargo test --locked -p spawn-at -- --list` |
+| `spawn-at` | 559 | 0 | `cargo test --locked -p spawn-at -- --list` |
 | `spawn-at-core` | 64 | 0 | `cargo test --locked -p spawn-at-core -- --list` |
-| `xtask` | 148 | 0 | `cargo test --locked -p xtask -- --list` |
-| `spawn-at-verify`, no features | 435 | 0 | `cargo test --locked -p spawn-at-verify -- --list` |
-| `spawn-at-verify`, `tui` | 600 | 1 | `cargo test --locked -p spawn-at-verify --features tui -- --list` |
-| `spawn-at-verify`, `tui,fixture` (what CI runs) | 626 | 5 | `cargo test --locked -p spawn-at-verify --features tui,fixture -- --list` |
-| Node, 14 `*_test.js` files | 272 | 0 | `node --test tests/<file>`, once per file |
-| Node, the install-script test | 3 | 0 | CI only |
+| `xtask` | 149 | 0 | `cargo test --locked -p xtask -- --list` |
+| `spawn-at-verify`, no features | 448 | 0 | `cargo test --locked -p spawn-at-verify -- --list` |
+| `spawn-at-verify`, `tui` | 613 | 1 | `cargo test --locked -p spawn-at-verify --features tui -- --list` |
+| `spawn-at-verify`, `tui,fixture` (what CI runs) | 639 | 5 | `cargo test --locked -p spawn-at-verify --features tui,fixture -- --list` |
+| Node, 15 `*_test.js` files | 286 | 0 | `node --test tests/<file>`, once per file |
+| Node, the two install-script tests | 6 | 0 | CI only |
 
-Rust total with `tui,fixture`: 1342 run and 5 ignored (520 + 64 + 132 + 626). With the 272 Node tests
-that run locally: 1614. With the 3 install-script tests, which only CI runs: 1617.
+Rust total with `tui,fixture`: 1411 run and 5 ignored (559 + 64 + 149 + 639). With the 286 Node tests
+that run locally: 1697. With the 6 install-script tests, which only CI runs: 1703.
 
-The Rust rows were last checked on 2026-10-23 at commit `cca1bc3`, which contains v0.2.4 (`07228c4`) and
-the documentation changes of that branch, and were not counted again since. Each was produced by the
-command in its last column (`--list`, then `grep -c ': test$'`, and `--list --ignored` for the ignored
-column). The Node row was counted on 2026-10-30, after the X11 texture gate (15 new tests in
-`ready_wait_wiring_test.js`, now 67): each of the 14 local files was run once with
-`node --test tests/<file>`, and `node --test tests/*.js` printed `tests 276`, `pass 276`, `fail 0` in
-total, which is the 272 local tests, the 3 install-script tests and the one `gi_loader.js` loads as a
-test. The 14th local file is `launch_key_test.js` (3 tests, from the startup-id fix), which the earlier
-count of 254 in 13 files did not include.
-
-The `xtask` row includes the 13 tests of `release.rs` from v0.2.4 and the tests of this branch (the
-Status check of the mirror, the image checks and the readability warnings). No Rust or JavaScript code
-changed between the merge of v0.2.4 and that commit. The install-script count is carried over from
-earlier documentation and was not run here.
+All rows were counted on 2026-12-24 on the branch `fix/cli-updater-batch`, which starts from `main` at
+`9aa9458`. Each Rust row was produced by the command in its last column (`--list`, then
+`grep -c ': test$'`, and `--list --ignored` for the ignored column). Each Node file was run once with
+`node --test tests/<file>`, and `node --test tests/*.js` printed `tests 293`, `pass 293`, `fail 0`,
+which is the 286 local tests, the 6 install-script tests and the one `gi_loader.js` loads as a test.
 
 To get a Rust count, pipe the command through `grep -c ': test$'`. That is the number of tests
 listed, ignored ones included. Add `--ignored` after `--list` to count only the ignored tests. Run is
 listed minus ignored. `--list` runs nothing. **Do not quote a bare `cargo test --workspace` number**
 for `spawn-at-verify`: it builds the crate without its features and gives a different set of tests.
 
-Added after the Node row was counted: `tests/window_state_leak_test.js`, 14 tests (2026-12-17). They
-are not in the Node row or the totals above.
-
 The counts per binary and per module are in [Test plan](/spawn-at/project/test-plan/#12-counts-per-binary).
-
-The `xtask` row was counted again on 2026-12-20: 148 tests, 7 of them for `docs-dates`. No other row
-was counted again, and the totals above still use the October count of 132.
 
 ## What `spawn-at-verify` checks
 
@@ -172,8 +158,7 @@ still shows NOT QUALIFIED.
 - None of the 22 specs for existing windows has run on a GNOME session.
 - The `Both` specs need a person, so no automated run covers them.
 - The reports' PENDING badge is checked with fake reports in unit tests, not on a live session.
-- The count of 3 tests in the install-script file is carried over from earlier documentation; it is
-  not regenerated by the commands above.
+- The 6 install-script tests are not run by the commands above; CI runs them.
 
 ## Sources
 
