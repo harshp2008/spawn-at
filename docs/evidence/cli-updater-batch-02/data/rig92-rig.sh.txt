@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# The #92 rig: a PRIVATE headless GNOME Shell (own D-Bus, Wayland socket, HOME, settings) in a
+# fresh /tmp/w11c-sandbox, loading a copy of this branch's extension. Nothing of the live session
+# is used and nothing is installed outside the sandbox.
+# Usage: rig.sh <before spawn-at> <after spawn-at> <output dir>
+set -uo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+repo=$(cd "$here/../.." && pwd)
+before=$(realpath "$1") after=$(realpath "$2")
+mkdir -p "$3" && out=$(realpath "$3")
+
+SB=$(mktemp -d /tmp/w11c-sandbox.XXXXXX) || exit 1
+# Every process of the rig inherits RIG_SB=$SB; signal only those, found by pid in /proc.
+rig_pids() {
+    local d
+    for d in /proc/[0-9]*; do
+        if [ -r "$d/environ" ] && tr '\0' '\n' < "$d/environ" 2>/dev/null | grep -qx "RIG_SB=$SB"; then
+            echo "${d#/proc/}"
+        fi
+    done
+}
+cleanup() {
+    local p sig
+    for sig in TERM KILL; do
+        for p in $(rig_pids); do kill -"$sig" "$p" 2>/dev/null; done
+        sleep 1
+    done
+    cp "$SB/shell.log" "$out/shell.log" 2>/dev/null
+    case "$SB" in /tmp/w11c-sandbox.*) ;; *) echo "unexpected sandbox $SB" >&2; return ;; esac
+    if findmnt -M "$SB" >/dev/null 2>&1 || findmnt -rn -o TARGET | grep -q "^$SB/"; then
+        echo "something is mounted at or below $SB, not removed" >&2
+        return
+    fi
+    rm -rf --one-file-system "$SB"
+}
+trap cleanup EXIT
+
+home="$SB/home"
+ext="$home/.local/share/gnome-shell/extensions/spawn-at@harsh.local"
+mkdir -m 0700 "$SB/run"
+mkdir -p "$ext" "$home/.config/glib-2.0/settings" "$home/.local/share/applications" \
+    "$home/.cache" "$home/.local/state" "$SB/bin"
+cp -r "$repo/assets/gnome/modern/." "$ext/"
+cat > "$home/.config/glib-2.0/settings/keyfile" <<'KF'
+[org/gnome/shell]
+enabled-extensions=['spawn-at@harsh.local']
+disable-user-extensions=false
+welcome-dialog-last-shown-version='99'
+KF
+# No background release lookup: the rig uses no network.
+printf '[update]\nauto_check = false\n' > "$home/config.toml"
+cp "$here/client.js" "$SB/client.js"
+for kind in popup multi term; do
+    printf '#!/bin/sh\nexec gjs -m "%s" %s "$@"\n' "$SB/client.js" "$kind" > "$SB/bin/rig-$kind"
+done
+printf '#!/bin/sh\nexit 0\n' > "$SB/bin/rig-none"
+chmod 0755 "$SB/bin"/rig-*
+desktop() { # <app id> <command> [extra line]
+    printf '[Desktop Entry]\nType=Application\nName=%s\nExec=%s\n%s\n' "$1" "$2" "${3:-}" \
+        > "$home/.local/share/applications/$1.desktop"
+}
+desktop org.example.RigPopup rig-popup 'SingleMainWindow=true'
+desktop org.example.RigMulti rig-multi
+desktop org.example.RigTerm rig-term
+
+env -i PATH="$SB/bin:/usr/bin:/bin" HOME="$home" LANG=C.UTF-8 RIG_SB="$SB" \
+    XDG_RUNTIME_DIR="$SB/run" XDG_CONFIG_HOME="$home/.config" XDG_DATA_HOME="$home/.local/share" \
+    XDG_CACHE_HOME="$home/.cache" XDG_STATE_HOME="$home/.local/state" \
+    XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=GNOME GNOME_SHELL_SESSION_MODE=user \
+    GSETTINGS_BACKEND=keyfile GIO_USE_VFS=local NO_AT_BRIDGE=1 GTK_A11Y=none \
+    GDK_DEBUG=no-portals SPAWN_AT_CONFIG="$home/config.toml" \
+    BEFORE="$before" AFTER="$after" OUT="$out" POPUP_RUNS="${POPUP_RUNS:-10}" \
+    timeout 900 dbus-run-session -- bash "$here/inner.sh"
+rc=$?
+echo "rig exit $rc"
+exit "$rc"

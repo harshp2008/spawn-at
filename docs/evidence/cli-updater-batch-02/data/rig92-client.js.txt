@@ -1,0 +1,56 @@
+// Test client of the #92 rig. A GTK4 application that keeps a primary instance, as
+// GApplication does: a second run hands its command line over and exits 0.
+//   gjs -m client.js popup            one window, a second run presents it (a popup)
+//   gjs -m client.js multi DELAY_MS   every run opens a new window after DELAY_MS (like `code`)
+//   gjs -m client.js term TITLE       one window with TITLE (a terminal showing a command)
+import Gtk from 'gi://Gtk?version=4.0';
+import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
+import System from 'system';
+
+const [kind, extra] = ARGV;
+const ids = {popup: 'org.example.RigPopup', multi: 'org.example.RigMulti', term: 'org.example.RigTerm'};
+const app = new Gtk.Application({
+    application_id: ids[kind],
+    flags: Gio.ApplicationFlags.HANDLES_COMMAND_LINE,
+});
+
+let popup = null;
+let opened = 0;
+
+function open(title) {
+    const window = new Gtk.ApplicationWindow({application: app, title});
+    window.set_default_size(320, 240);
+    window.present();
+    return window;
+}
+
+app.connect('command-line', (_app, line) => {
+    const args = line.get_arguments().slice(1);
+    if (args[0] === 'popup') {
+        if (popup)
+            popup.present();
+        else
+            popup = open('Rig popup');
+    } else if (args[0] === 'multi') {
+        // The first window at once; later ones after the delay the later run names.
+        const delay = opened === 0 ? 0 : Number(args[1] ?? 0);
+        opened += 1;
+        const number = opened;
+        app.hold();
+        GLib.timeout_add(GLib.PRIORITY_DEFAULT, delay, () => {
+            open(`Rig document ${number}`);
+            app.release();
+            return GLib.SOURCE_REMOVE;
+        });
+    } else {
+        open(args[1] ?? 'Rig terminal');
+    }
+    // Let the second process exit now, as a real single-instance app does; without this it
+    // lives until this process garbage-collects `line` (GLib 2.80 adds done()).
+    line.set_exit_status(0);
+    line.done();
+    return 0;
+});
+
+System.exit(app.run([System.programInvocationName, kind, ...(extra === undefined ? [] : [extra])]));

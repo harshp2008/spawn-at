@@ -85,6 +85,12 @@ check and has no record here.
 | :--- | :--- | :--- |
 | [6.42](/spawn-at/experiments/6-42-window-state-leak/) | Does the extension keep closed windows in memory? | Yes, it did; fixed on a branch, live effect not measured yet |
 
+## Command line and updater
+
+| ID | Experiment | Verdict |
+| :--- | :--- | :--- |
+| [6.54](/spawn-at/experiments/6-54-release-build-and-popup-rerun/) | The updater fixes in a release build, and a popup run twice | Tests pass in a release build; a single-window popup rerun takes 2.2 s, was 4.1 s |
+
 ## Proposed and not run
 
 | ID | Experiment | State |

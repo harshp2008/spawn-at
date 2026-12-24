@@ -139,6 +139,7 @@ export default defineConfig({
             'experiments/6-34-self-sent-sync-request',
             'experiments/6-35-ld-preload-geometry-shim',
             'experiments/6-42-window-state-leak',
+            'experiments/6-54-release-build-and-popup-rerun',
             'experiments/p8-sway-flicker-not-run',
           ],
         },

@@ -8,9 +8,11 @@ Labels: MEASURED = run on this machine; READ = read from code or an issue; GUESS
 | :-- | :-- |
 | Tests on a release build (tagged checkout, also with `--release`) | done |
 | #92: title matching and the 4 s wait, code and rig | done |
-| Docs site build and pages | pages written; build to do |
-| `release.yml` dry run, no tag | to do |
-| TEST_LOG entry, experiments page, evidence index row, tracker, PR text | to do |
+| Docs site build and pages | done |
+| `release.yml` dry run, no tag | done |
+| Test counts on the Testing page and in the test plan | done |
+| TEST_LOG entry, experiments page 6.54, evidence index rows | done |
+| Tracker section, PR text, queue report | done after the last commit |
 
 ## Bugs found in this run
 
@@ -33,6 +35,25 @@ there, and runs the tests in the copy.
 MEASURED (`data/release-build-tests.txt`), HEAD `5e54b5d`: debug profile (as `release.yml`) 1410
 passed, 0 failed, 5 ignored; `--release` profile the same. The built binary prints `spawn-at 0.2.4`.
 The first run, on `71fef35`, had the 4 fixture failures of bug 1 and no other failure.
+
+Repeated at `5d8a8f5`, after the last code change: tagged `--release` 1411 passed, 0 failed, 5
+ignored; untagged, the CI commands: 1411 Rust and 293 node tests passed, `fmt` and `clippy` clean.
+The one test added since `5e54b5d` is `test_single_window_key`.
+
+## Docs site and release workflow
+
+MEASURED: `cargo xtask docs-site --require-full-history` (what the docs CI job runs) finished with
+no broken internal link. The readability warnings it prints do not fail it and are on many pages.
+
+The counts on the Testing page and in `docs/TEST_PLAN.md` 1.2 were from October. All rows were
+counted again (1411 Rust, 286 node and 6 CI-only install-script tests).
+
+MEASURED: `gh workflow run release.yml --ref fix/cli-updater-batch -f tag=v0.2.4`, run 51576889925 at
+`ee271ab`: every step succeeded, including the tag-to-crate-version check, `cargo test`, the release
+build, packaging and `SHA256SUMS` (`spawn-at-x86_64-unknown-linux-gnu.tar.gz: OK`). "Publish the
+release" was skipped. `gh release list` and the hash of `git ls-remote --tags` were the same before
+and after. The run builds an untagged checkout, so it does not repeat the tagged tests above. The
+tag input only names the release it rehearses; it creates nothing.
 
 ## #92: the rig
 
@@ -88,8 +109,23 @@ The two docs items of #92 need no change: no page cites a line number of `src/up
 `src/main.rs` any more, and neither `docs/release-notes/0.2.4.md` nor the GitHub release text of
 `v0.2.4` says the workflow has not run.
 
+## Undoing this run
+
+Code commits, newest first: `eb06b3a` (single-window gate), `5e54b5d` (one wait on hand-over),
+`c3246d4` (title rule), `ade5df4` (fixture path in tests). `git revert` each one on the branch.
+The other commits of this run change only documents. Nothing outside the repository was installed
+or changed.
+
 ## Not run
 
 - The popup case with the real Win11Clip, and whether its second process exits.
 - The legacy extension, XWayland and X11 clients, other GNOME versions.
 - A real login session.
+- A real upgrade from a release that publishes `SHA256SUMS`; none exists yet.
+
+## Not sure
+
+- That `code folder` or an office suite really shows its window more than 200 ms after the
+  hand-over (the reason for the single-window gate) was not measured.
+- Found by the earlier run, read from code only and still open: on X11 `update` may reload the
+  Shell twice.

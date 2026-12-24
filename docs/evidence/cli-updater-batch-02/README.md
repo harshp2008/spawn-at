@@ -4,7 +4,7 @@ Read `findings.md` first.
 
 | Item | Value |
 | :-- | :-- |
-| When | 2026-12-24, started 16:36 IST (end time in `findings.md`) |
+| When | 2026-12-24, 16:36 to about 17:20 IST |
 | Model | Claude Sonnet 5.6, unattended queue run `spawn-at-cli-followup` |
 | Branch | `fix/cli-updater-batch` (draft PR #109); this run started at `9f9a6d8`, base `main` `9aa9458` |
 | Machine | `harsh`: Intel Core Ultra 7 155H, 16 cores, 22 threads, 22 GiB RAM |
@@ -18,4 +18,7 @@ was not used.
 | File | What it holds |
 | :-- | :-- |
 | `findings.md` | what was checked, what failed and was fixed, choices and their undo, what was not run |
-| `data/` | command output and rig scripts |
+| `data/release-build-tests.txt` | test output in the tagged copy and with the CI commands |
+| `data/rig92-runs.tsv`, `rig92-messages.txt`, `rig92-later-windows.txt` | every rig run: case, exit status, time, JSON; the warnings; where late windows landed |
+| `data/rig92-first-attempt.txt` | the first rig try, where the test client was wrong |
+| `data/rig92-rig.sh.txt`, `rig92-inner.sh.txt`, `rig92-client.js.txt` | the rig. To rerun: put them in `scratch/rig92/` without `.txt` and call `rig.sh <before> <after> <outdir>` |

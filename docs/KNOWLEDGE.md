@@ -147,7 +147,9 @@ How to use it: read the table of contents, then only the section you need. An en
 - `pgrep -x gnome-shell | head -1` is the live Shell only while the private Shell has a higher pid; check the recorded pid in `/proc/<pid>/stat` (field 22) and `comm` instead. Recorded 2026-10-30.
 - The Java Swing app needs `scratch/xflash02/swing/SwingApp.class` under the worktree that runs the cell; a fresh worktree gives 20 `no_window` runs with no error. The Shell prints the extension's own log lines at CRITICAL level, so a stop rule that greps `CRITICAL` must skip lines containing `[spawn-at-time]`. Recorded 2026-10-30.
 - The probe counts `bad_tex` only for frames before the first good one, so a window that never reaches a good texture reports 0. Compare `final_tex` with the `bufferRect` of `UNCLOAK_4D_REVEAL` in the extension log to find it. Passive cells have no pixel columns. Recorded 2026-10-30.
-- `node --test tests/*.js` counts `tests/gi_loader.js` as one test: 276 = 272 in 14 `*_test.js` files + 3 install-script tests + 1. Recorded 2026-10-30.
+- `node --test tests/*.js` counts `tests/gi_loader.js` as one test: 293 = 286 in 15 `*_test.js` files + 6 install-script tests (two files) + 1. Recorded 2026-12-24.
+- `release.yml` tests a tag checkout, where `SPAWN_AT_VERSION` is set and `update` behaves differently. To test that without a tag in the repo: `git archive HEAD` into a new temp repo, tag it `v<crate version>`, run `cargo test` there (1411 pass, debug and `--release`, 2026-12-24).
+- A private `gnome-shell --headless --no-x11` under `env -i` + `dbus-run-session`, with `assets/gnome/modern` copied into a sandbox `HOME`, is enough to run the real CLI against the real extension with `gjs` GTK4 clients. A scripted GApplication primary must call `line.done()` or the second process never exits (GLib 2.80). 2026-12-24, `docs/evidence/cli-updater-batch-02/`.
 
 ## Gotchas
 
@@ -202,6 +204,8 @@ Measured with Chrome 153 and Linux fallback fonts, 2026-10-19 to 2026-10-21.
 - On Linux `current_exe()` follows the running file: after another process renames it you get the new name, after a replace `<path> (deleted)`. In 0.2.4 an overlapping second update wrote to `spawn-at.old (deleted)`; `install_target` strips the mark. `docs/evidence/cli-updater-batch-01/`, 2026-12-24.
 - The GNOME driver ignores `Batch.focus` (`FocusIntent`); only Sway and X11 read it, so a `spawn` focus option would need extension work (why `spawn --focus` is deprecated, #54). Read, 2026-12-24.
 - A test that runs `update` must set `DBUS_SESSION_BUS_ADDRESS` to a dead path: the log-out notice goes over the session bus (`tests/update_cli_test.rs`). 2026-12-24.
+- A new `CompositorBackend` method with a default must also be forwarded by `LinuxBackend` (`src/platform/linux/mod.rs`), or the default runs in the real CLI (as `opens_one_window` would). 2026-12-24.
+- The extension never matches windows by title; only the CLI's "reused window" check does, and it needs class, app id or an exact title (`find_reused_window`). The claim wait is followed by a second wait of the same length, cut to 200 ms only when the app's desktop entry has `SingleMainWindow` or `X-GNOME-SingleWindow` (#92). 2026-12-24.
 
 ## Dead ends
 

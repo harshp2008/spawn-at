@@ -4,6 +4,9 @@ Labels: MEASURED = run on this machine; READ = read from code or an issue; GUESS
 
 ## Not done (the run hit its usage limit at about 11:25 IST on 2026-12-24)
 
+Added later on 2026-12-24: the follow-up run did the five items below and the rest of #92. See
+`../cli-updater-batch-02/findings.md`.
+
 - The new tests have not run on a release build. `release.yml` runs `cargo test` on a tag
   checkout, so do this before the next release.
 - The docs site was not built (`cargo xtask docs-site`).
