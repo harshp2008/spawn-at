@@ -161,3 +161,17 @@ MEASURED after: the overlap test passed 11 of 11 runs (one full run of the suite
 6 new tests (5 unit, 1 end to end); `spawn-at` 503 unit tests pass.
 Not run: a real GitHub release, a real login, a system-scope (`/usr/local/bin`) replacement.
 Not covered: `install.sh` or `spawn-at install` running at the same time as an update.
+
+## Found on the way: the download directory in `/tmp`
+
+READ: `update` used `/tmp/spawn-at-update-<tag>-<pid>`, removed it (which fails for another user's
+directory), then used `create_dir_all` (which accepts one that exists) and ignored a failing
+`chmod`. Another local user could create the directory first and replace the unpacked binary
+before it was run and installed. Not tried with a second user account. No issue was filed for it.
+
+**Choice: fix it in this batch.** It is small and sits in the same function. The directory is now
+created with mode 0700 under a free name, and removed on every exit. Undo: revert the
+`fix(update): download into a new directory` commit.
+
+MEASURED: 1 new unit test (a planted directory and a planted link are both skipped); the overlap
+test checks that nothing is left in `TMPDIR`; `spawn-at` 504 unit tests pass.

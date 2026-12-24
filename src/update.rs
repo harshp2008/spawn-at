@@ -701,6 +701,41 @@ fn replace_binary(new_binary: &Path, target: &Path) -> Result<(), String> {
     })
 }
 
+/// The directory a release is downloaded and unpacked into, removed when dropped.
+struct WorkDir(PathBuf);
+
+impl WorkDir {
+    /// Creates `<base>/<stem>-<pid>-<n>` with mode 0700 for the first `n` whose name is free.
+    /// Something that is already there (another user's directory or link in a shared `/tmp`) is
+    /// never used, because whoever made it could swap the binary inside.
+    fn create(base: &Path, stem: &str) -> Result<Self, String> {
+        let mut builder = fs::DirBuilder::new();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::DirBuilderExt;
+            builder.mode(0o700);
+        }
+        for n in 0..100 {
+            let path = base.join(format!("{stem}-{}-{n}", std::process::id()));
+            match builder.create(&path) {
+                Ok(()) => return Ok(WorkDir(path)),
+                Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {}
+                Err(e) => return Err(format!("Failed to create tmp dir: {}", e)),
+            }
+        }
+        Err(format!(
+            "Failed to create tmp dir: no free name for '{stem}' in '{}'",
+            base.display()
+        ))
+    }
+}
+
+impl Drop for WorkDir {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
 /// Downloads and installs the specified release binary and updates extensions.
 ///
 /// `headless` is `update --headless`. When it runs without a terminal (the login entry) nobody
@@ -761,20 +796,11 @@ pub fn perform_upgrade(
         return Ok(());
     }
 
-    // Secure temporary directory with 0700 permissions
-    let tmp_dir = std::env::temp_dir().join(format!(
-        "spawn-at-update-{}-{}",
-        release.tag_name,
-        std::process::id()
-    ));
-    let _ = fs::remove_dir_all(&tmp_dir);
-    fs::create_dir_all(&tmp_dir).map_err(|e| format!("Failed to create tmp dir: {}", e))?;
-
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        let _ = fs::set_permissions(&tmp_dir, fs::Permissions::from_mode(0o700));
-    }
+    let work = WorkDir::create(
+        &std::env::temp_dir(),
+        &format!("spawn-at-update-{}", release.tag_name),
+    )?;
+    let tmp_dir = work.0.as_path();
 
     let tar_path = tmp_dir.join(asset_name);
 
@@ -798,7 +824,7 @@ pub fn perform_upgrade(
         .arg(&tar_path)
         .arg("--no-same-owner")
         .arg("-C")
-        .arg(&tmp_dir)
+        .arg(tmp_dir)
         .status()
         .map_err(|e| format!("Failed to extract package: {}", e))?;
 
@@ -837,8 +863,8 @@ pub fn perform_upgrade(
     println!("Replacing binary at: {}", current_exe.display());
     replace_binary(&new_binary, &current_exe)?;
 
-    // Clean up temporary directory
-    let _ = fs::remove_dir_all(&tmp_dir);
+    // Removed here, not at the end of the function: the question below may log the user out.
+    drop(work);
 
     // Update cached versions in config
     let mut cfg = Config::load_or_default();
@@ -1217,6 +1243,31 @@ pub mod tests {
         ));
         assert!(matches!(lock_upgrade(None), UpgradeLock::Free(None)));
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    /// A directory or link that is already there is left alone (its file survives and nothing is
+    /// written through the link); the new directory is empty, mode 0700 and gone after the drop.
+    #[test]
+    fn test_work_dir_never_reuses_what_is_there() {
+        use std::os::unix::fs::PermissionsExt;
+        let base = std::env::temp_dir().join(format!("spawn-at-work-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&base);
+        fs::create_dir_all(base.join("victim")).unwrap();
+        let name = |n| base.join(format!("w-{}-{n}", std::process::id()));
+        fs::create_dir(name(0)).unwrap();
+        fs::write(name(0).join("spawn-at"), "planted").unwrap();
+        std::os::unix::fs::symlink(base.join("victim"), name(1)).unwrap();
+
+        let work = WorkDir::create(&base, "w").unwrap();
+        assert_eq!(work.0, name(2));
+        assert_eq!(fs::read_dir(&work.0).unwrap().count(), 0);
+        let mode = fs::metadata(&work.0).unwrap().permissions().mode();
+        assert_eq!(mode & 0o777, 0o700);
+        drop(work);
+        assert!(!name(2).exists());
+        assert!(name(0).join("spawn-at").exists());
+        assert_eq!(fs::read_dir(base.join("victim")).unwrap().count(), 0);
+        let _ = fs::remove_dir_all(&base);
     }
 
     /// Only Linux's " (deleted)" ending is taken off the running program's path.

@@ -15,7 +15,7 @@ this page, because they act on the live session and the real home directory.
 | GNOME Shell extension | `~/.local/share/gnome-shell/extensions/spawn-at@harsh.local/` | `install`, and the new binary's `install` during `update` | `uninstall` (unless `--gnome-delete-files=false`), `install --clean-install` |
 | Config file | `$XDG_CONFIG_HOME/spawn-at/config.toml`, else `~/.config/spawn-at/config.toml` | `install`, `update`, `config set/unset/reset` | never |
 | Login update entry | `$XDG_CONFIG_HOME/autostart/spawn-at-update-check.desktop`, else `~/.config/autostart/spawn-at-update-check.desktop` | `install` | `uninstall`, `install --clean-install` |
-| Update work directory | `<temp dir>/spawn-at-update-<tag>-<pid>` | `update` | `update`, after a successful install |
+| Update work directory | `<temp dir>/spawn-at-update-<tag>-<pid>-<n>` | `update` | `update`, when it is done with it |
 | Update staging file | `.spawn-at.new.<pid>`, beside the running binary | `update` | `update`, when it renames it over the binary |
 | Update lock | `$XDG_STATE_HOME/spawn-at/update.lock`, else `~/.local/state/spawn-at/update.lock` | `update` | never (empty file) |
 | Installer work directory | `mktemp -d` | `install.sh` | `install.sh`, on exit |
@@ -102,12 +102,11 @@ is the temp directory, is on
 
 ## Temporary files
 
-- `update` creates `<temp dir>/spawn-at-update-<tag>-<pid>` with mode 0700 (the temp dir is Rust's
-  `std::env::temp_dir()`, which is `$TMPDIR` or `/tmp`; the `$TMPDIR` rule is standard library
-  behaviour, not checked here), downloads and unpacks the release there, and deletes it after a
-  successful install. The functions return early with an error on a failed download, unpack or
-  copy, and nothing before the final deletion removes the directory, so after such a failure it is
-  left behind (read from source, not run).
+- `update` creates a new directory `<temp dir>/spawn-at-update-<tag>-<pid>-<n>` with mode 0700 (the
+  temp dir is Rust's `std::env::temp_dir()`, which is `$TMPDIR` or `/tmp`), downloads and unpacks
+  the release there, and deletes it when it is done, also after a failed download, unpack or copy.
+  It never uses a name that already exists. A run that is killed can leave the directory behind.
+  Up to 0.2.4 the name was predictable, an existing directory was reused, and a failed run left it.
 - To replace the binary it copies the new one to `.spawn-at.new.<pid>` in the same directory and
   renames it over the old one. Up to 0.2.4 it renamed the old one to `<name>.old` first, which left
   a moment with no binary.

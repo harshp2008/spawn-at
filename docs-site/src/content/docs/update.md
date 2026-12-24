@@ -112,8 +112,6 @@ prints `DEV BUILD <crate version>`). For such a build:
 - **If it did not work.** `command not found`, a mismatch warning or a D-Bus error after an
   update: [the extension is not active entry](/spawn-at/troubleshooting/#the-extension-was-installed-but-is-not-active-or-extension-is-older-than-the-cli-expects).
   `this is a dev build`: [that entry](/spawn-at/troubleshooting/#spawn-at-update-says-it-is-a-dev-build).
-  A failed download or unpack leaves its work directory behind
-  ([Files and paths](/spawn-at/files-and-paths/#temporary-files)).
 
 ## Notices and the background check
 
@@ -185,8 +183,9 @@ stand-in release.
 1. Finds the release asset named `spawn-at-<target triple>.tar.gz`. For the one released target that
    is `spawn-at-x86_64-unknown-linux-gnu.tar.gz`. A release without that asset ends with
    `Release <tag> is missing pre-built binary asset '<name>'`.
-2. Creates `<temp dir>/spawn-at-update-<tag>-<pid>` with mode 0700 and downloads the asset into it
-   with `curl -# -L`.
+2. Creates a new directory `<temp dir>/spawn-at-update-<tag>-<pid>-<n>` with mode 0700, never one
+   that is already there, and downloads the asset into it with `curl -# -L`. The directory is
+   removed when the step that used it ends, also after a failure.
 3. Unpacks it with `tar -xzf ... --no-same-owner`, and refuses to go on unless `spawn-at` in it is
    a regular file.
 4. On GNOME (the desktop name in `XDG_CURRENT_DESKTOP` contains GNOME), runs the **new** binary as
