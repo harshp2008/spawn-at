@@ -50,6 +50,18 @@ SPAWN_AT_BACKEND=sway spawn-at spawn --anchor top-right -m 24 --size 600 400 -- 
 - **`--no-wait`** skips the wait for the new window to appear and settle. The backend's own
   placement step still runs first: on Sway it waits up to 5 seconds for the window, and on X11 up to
   5 seconds to find it plus up to 3 seconds for it to map. On GNOME that step does nothing.
+- **An app that is already open.** When no new window comes and a window of the app was open
+  before the launch, `spawn` says the app reused an existing window, does not move it, and (with
+  `--json`) sets `reused_existing_window`. "Of the app" means the window's class or app id matches,
+  or its title is exactly the name. Up to 0.2.4 a title that only contained the name counted too,
+  so the terminal you ran `spawn-at` from could be reported as the reused window.
+- **A popup you run again.** A program that keeps one window hands a second launch to the running
+  copy and exits. On GNOME, `spawn` then waits once (2 seconds by default) instead of twice, if
+  all of these hold: the app's desktop file says `SingleMainWindow=true` (or
+  `X-GNOME-SingleWindow=true`), the program exited with status 0, and the app's window was already
+  open. An app without that line keeps both waits, because a program like `code` exits the same way
+  and opens its new window later. Add the line to your own app's desktop file to get the shorter
+  wait.
 - **Slow start.** If the window does not appear in time, spawn warns
   `WARNING: ... did not appear within 2s`. The limit is the setting `spawn.window_timeout_ms`; raise
   it for heavy programs that start cold. See [Configuration](/spawn-at/configuration/).
