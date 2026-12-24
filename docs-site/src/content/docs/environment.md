@@ -88,7 +88,7 @@ not set through `spawn-at config`.
 | `last_check_time` | whole number | `0` | Unix time in seconds of the last check, set by the checks and by a successful upgrade |
 | `cached_stable_version` | string, optional | absent | Newest stable release tag the last check found |
 | `cached_beta_version` | string, optional | absent | Newest pre-release tag the last check found |
-| `latest_cached_version` | string, optional | absent | Kept so a file written by 0.1 still reads. It is used only when the other two are absent |
+| `latest_cached_version` | string, optional | absent | Written by 0.1 only. It is still read, and used when the other two are absent. It is removed from the file the next time spawn-at saves the table with one of the other two set (up to 0.2.4 it stayed for ever) |
 
 When `spawn-at install` writes these keys, and what it writes without a terminal, is decided key by
 key and is explained once, on [Installer flags](/spawn-at/installer-flags/#headless-defaults); the

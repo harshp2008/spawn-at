@@ -8,7 +8,7 @@ Labels: MEASURED = run on this machine; READ = read from code or an issue; GUESS
 | :-- | :-- |
 | #52 update exits 0 when the lookup fails | done |
 | #61 asks to log out after saying none is needed | done |
-| #62 `latest_cached_version` stuck | to do |
+| #62 `latest_cached_version` stuck | done |
 | #92 uninstall menu defaults to Remove | to do |
 | #54 spawn focus flags ignored | to do |
 | #91 concurrent updates race | to do |
@@ -61,3 +61,20 @@ MEASURED: 4 new unit tests (3 in `logout.rs`, 1 in `update.rs`); `spawn-at` 495 
 Not run: a real GNOME session. The facts are injected in the tests.
 
 Undo: revert the `fix(update): ask about a log-out only ...` commit.
+
+## #62: `latest_cached_version` stuck at v0.1.0
+
+READ: the key is written by no current code. It is read only when neither `cached_stable_version`
+nor `cached_beta_version` is set (and, for the stable channel, when there is no stable one).
+`Config::save` wrote back whatever it had loaded, so the value stayed. It could not cause a wrong
+update answer: `update` asks GitHub and does not read the cache, and the banner only shows a cached
+tag that is newer than the running version.
+
+Changed: saving removes the key once a current cache key holds a tag.
+
+**Choice: remove, not keep in step.** Config keys are on the "must not change" list. The key is
+still accepted and read, so no old file stops working; only a stale copy is no longer written back.
+A 0.1 binary reading the file afterwards would have no cached tag until its next check. Undo:
+revert the `fix(config): drop the stale ...` commit.
+
+MEASURED: 1 new test; `spawn-at` 496 unit tests pass.
