@@ -6,8 +6,9 @@
 //! call `post_spawn`; then, unless `no_wait`, wait for the window (a backend claim signal first,
 //! polling `wait_for_spawn` second), re-read its geometry and report it. When the wait ends with
 //! no claim (a timeout, or an application that reused an old window), the entry's own arm is
-//! withdrawn with `disarm_entry` before the function returns. A program that exited after handing
-//! over to its running copy gets a short poll instead of a second full one (`HANDED_OFF_POLL`).
+//! withdrawn with `disarm_entry` before the function returns. A single-window app that exited
+//! after handing over to its running copy gets a short poll instead of a second full one
+//! (`HANDED_OFF_POLL`).
 //!
 //! Arming is fail-open: if `arm` fails the command is still started, unplaced, with a warning. The
 //! JSON printed for `--json` is `SpawnOutputJson`. This module does not decide how a backend
@@ -26,9 +27,8 @@ use spawn_at_core::wait_override::WaitOverride;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
-/// How long `spawn` still polls after an unanswered claim wait when the program has already exited
-/// with status 0 and a window of it was open before: the running copy took the request. A window
-/// that is coming after all has had the whole claim wait to appear.
+/// How long `spawn` still polls after an unanswered claim wait when a single-window app has
+/// already exited with status 0 and its window was open before: the running copy took the request.
 const HANDED_OFF_POLL: Duration = Duration::from_millis(200);
 
 /// Structured JSON output emitted to stdout when `--json` is supplied to `spawn-at spawn`.
@@ -506,10 +506,13 @@ pub async fn run_spawn_with(
             let (win_id, mut final_rect, size_raised) = match claim_result {
                 Some((id, rect, raised)) => (Some(id), rect, raised),
                 None => {
-                    // A program that only hands the request to its running copy (a popup that
-                    // is already open) exits with status 0 and no window will come. Waiting a
-                    // second time only delays the withdrawal of our registration (#92).
+                    // A single-window app that is already open (a popup run again) gets the
+                    // request handed to its running copy: the new process exits with status 0
+                    // and no window comes. Waiting a second time only delays the withdrawal of
+                    // our registration (#92). An app that does not declare one window can exit
+                    // the same way and open a new one later, so it keeps both waits.
                     let handed_off = claim_waited_out
+                        && driver.opens_one_window(&app_hint)
                         && matches!(child.try_wait(), Ok(Some(status)) if status.success())
                         && crate::commands::find_reused_window(
                             &driver.get_windows().await.unwrap_or_default(),
@@ -1581,6 +1584,8 @@ mod tests {
         arm_fails: bool,
         get_windows_calls: Arc<Mutex<u32>>,
         disarmed: Arc<Mutex<Vec<String>>>,
+        /// What `opens_one_window` answers.
+        one_window: bool,
     }
 
     impl WithdrawMock {
@@ -1588,6 +1593,7 @@ mod tests {
             Self {
                 wait,
                 arm_fails: false,
+                one_window: true,
                 get_windows_calls: Arc::new(Mutex::new(0)),
                 disarmed: Arc::new(Mutex::new(Vec::new())),
             }
@@ -1623,6 +1629,10 @@ mod tests {
 
         fn resolve_id(&self, _command: &[String], _explicit_class: Option<&str>) -> String {
             WITHDRAW_TOKEN.into()
+        }
+
+        fn opens_one_window(&self, _app_id: &str) -> bool {
+            self.one_window
         }
 
         async fn prepare_claim_wait(
@@ -1776,9 +1786,9 @@ mod tests {
         took
     }
 
-    /// The program exits at once with status 0 and a window of the app is already open (a popup
-    /// run again): the claim wait is followed by a 200 ms poll, not a second 1500 ms one. The
-    /// bound of 2500 ms leaves 800 ms of slack; two full waits take at least 3000 ms (#92).
+    /// A single-window app that exits at once with status 0 while its window is open (a popup run
+    /// again): the claim wait is followed by a 200 ms poll, not a second 1500 ms one. The bound of
+    /// 2500 ms leaves 800 ms of slack; two full waits take at least 3000 ms (#92).
     #[tokio::test]
     async fn test_a_handover_to_an_open_window_waits_only_once() {
         let took = spawn_took(WithdrawMock::new(Wait::ClaimTimesOutOldWindow), &["true"]).await;
@@ -1786,16 +1796,23 @@ mod tests {
     }
 
     /// Both full waits stay when a window may still come: the program is still running, it failed,
-    /// or no window of the app was open.
+    /// no window of the app was open, or the app does not declare a single window (`code folder`
+    /// exits at once and opens its window later).
     #[tokio::test]
     async fn test_both_waits_stay_when_a_window_may_still_come() {
-        for (wait, command) in [
-            (Wait::ClaimTimesOutOldWindow, &["sleep", "4"][..]),
-            (Wait::ClaimTimesOutOldWindow, &["false"][..]),
-            (Wait::ClaimTimesOut, &["true"][..]),
+        for (wait, command, one_window) in [
+            (Wait::ClaimTimesOutOldWindow, &["sleep", "4"][..], true),
+            (Wait::ClaimTimesOutOldWindow, &["false"][..], true),
+            (Wait::ClaimTimesOut, &["true"][..], true),
+            (Wait::ClaimTimesOutOldWindow, &["true"][..], false),
         ] {
-            let took = spawn_took(WithdrawMock::new(wait), command).await;
-            assert!(took >= Duration::from_millis(3000), "{command:?}: {took:?}");
+            let mut backend = WithdrawMock::new(wait);
+            backend.one_window = one_window;
+            let took = spawn_took(backend, command).await;
+            assert!(
+                took >= Duration::from_millis(3000),
+                "{command:?} {one_window}: {took:?}"
+            );
         }
     }
 

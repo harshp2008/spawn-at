@@ -289,6 +289,13 @@ pub trait CompositorBackend: Driver + Send + Sync {
     /// for the given command and optional explicit class override. Required, no default.
     fn resolve_id(&self, command: &[String], explicit_class: Option<&str>) -> String;
 
+    /// True if the application with this id declares that it keeps a single window, so running it
+    /// while that window is open opens no other. `spawn` then waits for its window only once.
+    /// Default: false.
+    fn opens_one_window(&self, _app_id: &str) -> bool {
+        false
+    }
+
     /// Query current pointer position (X, Y) in compositor/screen coordinates.
     /// The default returns `UnsupportedCapability("get_cursor_position")`.
     async fn get_cursor_position(&self) -> Result<(i32, i32), DriverError> {
