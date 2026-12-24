@@ -35,7 +35,8 @@ Machine: OLD-LAPTOP, GNOME Shell 50.1, private headless Shell only. Full specs a
 | `c6-leak-test-rounds481-483-partial.csv` | Cycle 6 leak test on XWayland 23.2.6, stopped after 130 of 160 runs (`mark6wl`) | 130 |
 | `c6-leak-test-rounds481-485.csv` | The rest of that leak test: XWayland 23.2.6 (`mark6wl`, 30 runs) and 24.1.10 (`mark6`, 160 runs) | 190 |
 | `c6-whole-window-round450.csv` | The whole-window marker (`whole`), first try on all twelve setups, 2 runs each | 24 |
-| `leaks-per-run.csv` | For every run above: did a shown frame hold our marker (`leaked` 1 or 0). It looks at the 45 patches only, also for `whole` | 2970 |
+| `c6-ink-smoke-round490.csv` | The marker as ink after its mask fix (`mark6ink`), all twelve setups, 2 runs each | 24 |
+| `leaks-per-run.csv` | For every run above except the ink runs (their marker is not visible, so there is nothing to look for): did a shown frame hold our marker (`leaked` 1 or 0). It looks at the 45 patches only, also for `whole` | 2970 |
 | `tool-hashes.sha256` | sha256 of the helpers, test extensions and both XWayland binaries | - |
 
 `arm_round` is the arm letter and the round. N: round 2's helper. U: the same with a trace. B: the fix.
