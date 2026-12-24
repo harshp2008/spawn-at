@@ -24,7 +24,8 @@ Machine: OLD-LAPTOP, GNOME Shell 50.1, private headless Shell only. Full specs a
 | `c3-stall-600ms-round405.csv` | The helper's first check made 600 ms late on purpose: round 2 (`stall-round2`) against Cycle 3 (`stall-mark3`) | 40 |
 | `c3-redo-chrome-warm-round406.csv` | Redo of the Chrome round that had one run above load 4 (`mark3wl`, XWayland 23.2.6) | 10 |
 | `c3-blind-check-key.csv` | Check by eye: which run and frame each picture tile is, and which 30 tiles were known leaks | 320 |
-| `leaks-per-run.csv` | For every run above: did a shown frame hold our marker (`leaked` 1 or 0) | 1674 |
+| `c4-smoke-round440.csv` | Cycle 4 fix, first try on all twelve setups, 2 runs each, load not controlled | 24 |
+| `leaks-per-run.csv` | For every run above: did a shown frame hold our marker (`leaked` 1 or 0) | 1698 |
 | `tool-hashes.sha256` | sha256 of the helpers, test extensions and both XWayland binaries | - |
 
 `arm_round` is the arm letter and the round. N: round 2's helper. U: the same with a trace. B: the fix.
