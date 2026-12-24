@@ -540,24 +540,12 @@ pub async fn run_spawn_with(
 
                             if spawn_args.json {
                                 let (x, y, w, h) = if is_reused {
-                                    let existing_win =
-                                        driver.get_windows().await.ok().and_then(|windows| {
-                                            windows.into_iter().find(|win| {
-                                                win.id.is_some_and(|id| {
-                                                    pre_existing_ids.contains(&id)
-                                                }) && (!app_hint.is_empty()
-                                                    && (crate::commands::match_window_app_hint(
-                                                        &app_hint, &win.class, &win.title,
-                                                    ) || win.app_id.as_ref().is_some_and(
-                                                        |aid| {
-                                                            crate::commands::match_window_app_hint(
-                                                                &app_hint, aid, &win.title,
-                                                            )
-                                                        },
-                                                    )))
-                                            })
-                                        });
-                                    if let Some(ew) = existing_win {
+                                    let windows = driver.get_windows().await.unwrap_or_default();
+                                    if let Some(ew) = crate::commands::find_reused_window(
+                                        &windows,
+                                        &pre_existing_ids,
+                                        &app_hint,
+                                    ) {
                                         (ew.x, ew.y, ew.w as u32, ew.h as u32)
                                     } else {
                                         (0, 0, 0, 0)

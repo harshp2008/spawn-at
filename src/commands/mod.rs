@@ -200,6 +200,32 @@ fn strip_daemon_suffix(s: &str) -> &str {
         .unwrap_or(s)
 }
 
+/// The first window that was already open before the launch (its id is in `pre_existing_ids`) and
+/// is this application's: its class or app id matches `app_hint` by the rules of
+/// [`match_window_app_hint`], or its title is the hint itself, ignoring case. A title that only
+/// contains the hint does not count, unlike for a new window: the terminal that ran
+/// `spawn-at spawn gnome-calculator` shows the command in its title (#92). `None` for an empty
+/// hint; `*` matches any old window.
+pub fn find_reused_window<'a>(
+    windows: &'a [WindowMetadata],
+    pre_existing_ids: &std::collections::HashSet<u64>,
+    app_hint: &str,
+) -> Option<&'a WindowMetadata> {
+    let hint = app_hint.trim();
+    if hint.is_empty() {
+        return None;
+    }
+    // With an empty title, `match_window_app_hint` applies its class rules alone.
+    windows.iter().find(|w| {
+        w.id.is_some_and(|id| pre_existing_ids.contains(&id))
+            && (match_window_app_hint(hint, &w.class, "")
+                || w.app_id
+                    .as_ref()
+                    .is_some_and(|aid| match_window_app_hint(hint, aid, ""))
+                || w.title.trim().eq_ignore_ascii_case(hint))
+    })
+}
+
 /// Polls `driver.get_windows()` every 50 ms until a mapped window (`w > 0 && h > 0`) belonging to
 /// the spawned process appears, or `timeout` expires. Awaiting it does not block the thread.
 ///
@@ -210,8 +236,8 @@ fn strip_daemon_suffix(s: &str) -> &str {
 /// window. If no new window qualifies, any window with `child_pid` or a descendant of it as PID is
 /// accepted even if its id is in `pre_existing_ids`.
 ///
-/// On timeout it returns `DriverError::Execution` when an old window in `pre_existing_ids` matches
-/// a non-empty `app_hint` (the application reused a window; a diagnostic is also rendered), else
+/// On timeout it returns `DriverError::Execution` when an old window is the application's by
+/// [`find_reused_window`] (the application reused a window; a diagnostic is also rendered), else
 /// `DriverError::TargetNotFound`. A failing `get_windows` is treated as an empty list.
 pub async fn wait_for_spawn<Q: crate::platform::capability::WindowQuery + ?Sized>(
     driver: &Q,
@@ -298,14 +324,7 @@ pub async fn wait_for_spawn<Q: crate::platform::capability::WindowQuery + ?Sized
 
     // Check if an existing window was activated instead of creating a new window
     let windows = driver.get_windows().await.unwrap_or_default();
-    if let Some(existing) = windows.iter().find(|w| {
-        w.id.is_some_and(|id| pre_existing_ids.contains(&id))
-            && (!app_hint_clean.is_empty()
-                && (match_window_app_hint(app_hint_clean, &w.class, &w.title)
-                    || w.app_id
-                        .as_ref()
-                        .is_some_and(|aid| match_window_app_hint(app_hint_clean, aid, &w.title))))
-    }) {
+    if let Some(existing) = find_reused_window(&windows, pre_existing_ids, app_hint_clean) {
         let diag = crate::diagnostics::Diagnostic::ReusedExistingWindow {
             class: existing.class.clone(),
             title: existing.title.clone(),
@@ -791,6 +810,66 @@ mod tests {
         )
         .await;
         assert!(missed.is_err(), "another launch's key must not match");
+    }
+
+    /// An old window of another program whose title only contains the command (the terminal that
+    /// ran `spawn-at spawn gnome-calculator`) is not reported as a reused window: the result is
+    /// "not found", not the "reused an existing window" error (#92).
+    #[tokio::test]
+    async fn test_a_terminal_showing_the_command_is_not_a_reused_window() {
+        let backend = KeyedWindowBackend {
+            title: "spawn-at spawn gnome-calculator".into(),
+        };
+        let res = wait_for_spawn(
+            &backend,
+            4242,
+            "gnome-calculator",
+            "spawn-at-token_TIME0",
+            &std::collections::HashSet::from([77]),
+            Duration::from_millis(100),
+        )
+        .await;
+        assert!(
+            matches!(res, Err(DriverError::TargetNotFound(_))),
+            "{res:?}"
+        );
+    }
+
+    /// `find_reused_window` takes an old window by class, by app id or by a title that is exactly
+    /// the hint, and never a new window, a title that only contains the hint, or an empty hint.
+    #[test]
+    fn test_find_reused_window_rules() {
+        let window = |id: u64, class: &str, app_id: Option<&str>, title: &str| WindowMetadata {
+            id: Some(id),
+            class: class.into(),
+            app_id: app_id.map(str::to_string),
+            title: title.into(),
+            ..Default::default()
+        };
+        let old = std::collections::HashSet::from([1]);
+        let found = |w: WindowMetadata, hint: &str| {
+            find_reused_window(std::slice::from_ref(&w), &old, hint).is_some()
+        };
+
+        assert!(found(
+            window(1, "org.gnome.Calculator", None, "x"),
+            "gnome-calculator"
+        ));
+        assert!(found(
+            window(1, "x", Some("org.gnome.Calculator"), "y"),
+            "gnome-calculator"
+        ));
+        assert!(found(window(1, "x", None, "Win11Clip"), "win11clip"));
+
+        assert!(!found(
+            window(1, "org.gnome.Ptyxis", None, "harsh: win11clip --toggle"),
+            "win11clip"
+        ));
+        assert!(!found(
+            window(2, "win11clip", None, "Win11Clip"),
+            "win11clip"
+        ));
+        assert!(!found(window(1, "x", None, ""), ""));
     }
 
     #[tokio::test]
