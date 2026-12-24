@@ -164,6 +164,8 @@ How to use it: read the table of contents, then only the section you need. An en
 - Sway `--no-wait` **still waits for the placement**, because the pipeline awaits `post_spawn` in every mode, and `post_spawn` waits a fixed 5 s. Only the first entry of a batch is placed (the X11 driver does the same). Source: `docs/DESIGN_SWAY.md`, "12. Implementation status".
 - `escalate.rs` has macOS and Windows branches that **have never been run**. They are compiled: CI `check-other-os` runs `cargo check --locked --workspace` for `x86_64-pc-windows-gnu`, `x86_64-apple-darwin` and `aarch64-apple-darwin`.
 - xtask tests that write a script and then run it must not run in parallel: a child forked while the script is still open for writing gives "Text file busy" (os error 26) on exec. `docs_cli.rs` serializes them with `SCRIPT_LOCK` (2026-10-16).
+- `query pointer` answers `0, 0` and `query layout` an empty table, both with status 0, when no source can be reached: `get_cursor_position` and `get_layout` in `gnome/driver.rs` never return an error. Measured on a private bus with no Shell (2026-12-24, `docs/evidence/ux-audit-01/`).
+- Any GNOME connection error makes `LinuxBackend::bootstrap` fall back to X11, so a Wayland shell without the session bus reports an X11 `$DISPLAY` error and `install --dry-run` says "X11 extension" (2026-12-24, same folder).
 
 ### rustdoc
 

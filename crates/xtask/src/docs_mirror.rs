@@ -134,8 +134,9 @@ pub const MIRRORED: [Entry; 14] = [
 ];
 
 /// Files of `docs/` that are not mirrored: the experiment log (a 1900-line page that names the
-/// author's machine in run directories and journal lines) stays on GitHub.
-pub const EXCLUDED_FILES: [&str; 1] = ["TEST_LOG.md"];
+/// author's machine in run directories and journal lines) stays on GitHub, and so does the UX audit
+/// of 2026-12-24 (a list of findings for the owner to act on, not a page for users).
+pub const EXCLUDED_FILES: [&str; 2] = ["TEST_LOG.md", "ux-audit-2026-12-24.md"];
 
 /// Where the pages are served.
 const SITE_BASE: &str = "/spawn-at/project/";
