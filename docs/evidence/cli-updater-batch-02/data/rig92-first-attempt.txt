@@ -1,0 +1,4 @@
+# First attempt: the test client did not end its second process (GApplicationCommandLine without done()),
+# so the CLI could not see it exit and the fixed build also took 4 s. Fixed in the client, not in spawn-at.
+B-before-1	rc=0	ms=4061
+B-after-1	rc=0	ms=4048

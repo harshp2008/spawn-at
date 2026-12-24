@@ -1,0 +1,6 @@
+C-before-500 newest window: {"id":184652913,"x":1404,"y":714,"w":500,"h":350}
+C-after-500 newest window: {"id":184652914,"x":1404,"y":714,"w":500,"h":350}
+C-before-2500 newest window: {"id":184652915,"x":1404,"y":714,"w":500,"h":350}
+C-after-2500 newest window: {"id":184652916,"x":1404,"y":714,"w":500,"h":350}
+C-before-3500 newest window: {"id":184652917,"x":1404,"y":714,"w":500,"h":350}
+C-after-3500 newest window: {"id":184652918,"x":1404,"y":714,"w":500,"h":350}

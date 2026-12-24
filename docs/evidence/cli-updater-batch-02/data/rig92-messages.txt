@@ -1,0 +1,10 @@
+== A-before-1
+[spawn-at] WARNING: Application reused an existing window (PID: 1215318): class 'org.example.RigTerm', title 'harsh@rig: spawn-at spawn rig-none'. Spawn-at does not reposition pre-existing windows on spawn.
+== A-after-1
+[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'rig-none' (PID: 1216636) did not appear within 2s
+== B-before-1
+[spawn-at] WARNING: Application reused an existing window (PID: 1221066): class 'org.example.RigPopup', title 'Rig popup'. Spawn-at does not reposition pre-existing windows on spawn.
+== B-after-1
+[spawn-at] WARNING: Application reused an existing window (PID: 1221066): class 'org.example.RigPopup', title 'Rig popup'. Spawn-at does not reposition pre-existing windows on spawn.
+== second popup process
+second popup process: rc=0 ms=40
