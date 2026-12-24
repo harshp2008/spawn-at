@@ -20,7 +20,7 @@ Want to open an app at an exact spot and size? On X11 you can move anything, but
 curl -fsSL https://raw.githubusercontent.com/harshp2008/spawn-at/main/install.sh | bash
 ```
 
-This installs the latest stable release. `--version <tag>` installs a specific release and `--prerelease` takes the newest release including pre-releases (see [more install options](#more-install-options)).
+This installs the latest stable release. `--version <tag>` installs a specific release and `--prerelease` takes the newest release including pre-releases (see [more install options](#more-install-options)). When a release publishes a `SHA256SUMS` file, the installer and `spawn-at update` check the download against it and install nothing on a mismatch; releases up to 0.2.4 have no such file and get a warning. This is a checksum, not a signature.
 
 Only GNOME Shell 46 on Wayland counts as tested (50.1 on Wayland was run once, with failures); see [Support](#support). On Wayland, log out and back in once so GNOME loads the extension (the installer asks last, and skips the question when the extension is unchanged and already running). On X11 the installer reloads the Shell in place and your apps stay open. On any other GNOME version the installer prints a notice first and asks before it installs (`--yes` skips the question). If spawn-at is already installed, an interactive install says where and which version and asks whether to upgrade in place (the default) or do a clean install; `--clean-install` does the clean install without asking and keeps your configuration. See [more install options](#more-install-options).
 

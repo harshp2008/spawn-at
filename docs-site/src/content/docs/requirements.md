@@ -39,6 +39,7 @@ These are looked up in `PATH` when they are needed. None is checked ahead of tim
 | `bash` | `install.sh` (`#!/usr/bin/env bash`) | the script does not run |
 | `curl` | `install.sh` (every download) and `spawn-at update` (release lookup and download) | the step fails; `update` prints `Failed to execute curl` or `Download failed` |
 | `tar` | `install.sh` and `spawn-at update` (unpacking) | the step fails |
+| `sha256sum` | `install.sh` and `spawn-at update`, only for a release that publishes `SHA256SUMS` | nothing is installed |
 | `jq` | `install.sh`, optional | the script falls back to `grep` and `sed` |
 | `gnome-extensions` | `install` (enable) and `uninstall` (disable) on GNOME; also read by the log-out check | `install` stops with `Failed to execute 'gnome-extensions enable'`; `uninstall` ignores a missing program |
 | `gnome-shell` | `install`, to read the Shell's major version (`gnome-shell --version`) | the version is unknown: the notice says so and the modern extension files are used |

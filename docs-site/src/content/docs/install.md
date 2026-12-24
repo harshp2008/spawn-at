@@ -18,7 +18,11 @@ release and `--prerelease` takes the newest release including pre-releases.
 2. Checks the desktop before it downloads anything (see [Unsupported desktops](/spawn-at/environments/unsupported-desktops/)).
 3. Looks up the release on the GitHub API, and falls back to GitHub's web endpoints if the API
    fails, then downloads `spawn-at-x86_64-unknown-linux-gnu.tar.gz` from the release.
-4. Runs `spawn-at install`. Every flag that `install.sh` does not recognise is passed on to it.
+4. Compares the archive with the release's `SHA256SUMS` file. On a mismatch, or when the file is
+   there but cannot be fetched or does not name the archive, it stops and installs nothing. Releases
+   up to 0.2.4 have no `SHA256SUMS`: it prints a warning and goes on. It needs `sha256sum` when the
+   file is there. This finds a damaged or swapped download; it is not a signature.
+5. Runs `spawn-at install`. Every flag that `install.sh` does not recognise is passed on to it.
 
 Only GNOME Shell 46 on Wayland counts as tested; GNOME 50.1 on Wayland was run once, with failures.
 See [GNOME on Wayland](/spawn-at/environments/gnome-wayland/).
