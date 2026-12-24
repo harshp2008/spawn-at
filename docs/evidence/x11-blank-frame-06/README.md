@@ -29,6 +29,7 @@ Machine: OLD-LAPTOP, GNOME Shell 50.1, private headless Shell only. Full specs a
 | `c4-blind-check-key.csv` | Check by eye of Cycle 4: which run and frame each tile is, and which 25 tiles were known leaks | 320 |
 | `c4-full-matrix-rounds411-424.csv` | Full matrix: 12 setups, main, grid helper, marker at 250 ms (`mark4`), marker as ink at 1000 ms (`mark4ink1000`). 15 runs were above load 4 | 2080 |
 | `c4-full-matrix-picture-test.csv` | The same runs with the pass rule's picture test (`seen_bad`) | 2080 |
+| `c5-left-over-patches-round460.txt` | Five patches left over on purpose: did the app paint them again? `k` asked with an Expose event, `y` not asked, `z` asked with `XClearArea` | 132 |
 | `leaks-per-run.csv` | For every run above: did a shown frame hold our marker (`leaked` 1 or 0) | 2538 |
 | `tool-hashes.sha256` | sha256 of the helpers, test extensions and both XWayland binaries | - |
 
