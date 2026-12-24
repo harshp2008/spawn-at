@@ -678,11 +678,16 @@ pub fn perform_upgrade(release: &GitHubRelease, headless: bool) -> Result<(), St
 
     // Deploy what the desktop needs from the new binary itself (GNOME: the Shell extension)
     let hooks = crate::platform::update_hooks();
-    let changed = hooks.after_unpack(&new_binary);
-    // Same test as the question at the end of this function: with a terminal the user is asked
-    // there; without one (the login entry) nobody would hear about a changed helper.
-    if headless && !(hooks.offers_session_action() && std::io::stdout().is_terminal()) {
-        if let Some(changed) = &changed {
+    let unpacked = hooks.after_unpack(&new_binary);
+    let ask = asks_about_session(
+        hooks.offers_session_action(),
+        unpacked.session_action_needed,
+        std::io::stdout().is_terminal(),
+        headless,
+    );
+    // A headless run never asks, so a changed helper is announced instead.
+    if headless && !ask {
+        if let Some(changed) = &unpacked.changed {
             hooks.announce_logout_needed(changed);
         }
     }
@@ -731,8 +736,8 @@ pub fn perform_upgrade(release: &GitHubRelease, headless: bool) -> Result<(), St
         release.tag_name
     );
     // Last of all: record what is known and let session::finish() ask whether to log out or
-    // reload the Shell (where the desktop offers it, in a terminal), then do it (see session.rs).
-    if hooks.offers_session_action() && std::io::stdout().is_terminal() {
+    // reload the Shell (see `asks_about_session`), then do it (see session.rs).
+    if ask {
         crate::session::record(crate::session::Pending {
             flow: crate::session::Flow::Update,
             is_wayland: hooks.session_is_wayland(),
@@ -741,6 +746,13 @@ pub fn perform_upgrade(release: &GitHubRelease, headless: bool) -> Result<(), St
     }
     crate::session::finish();
     Ok(())
+}
+
+/// Whether an upgrade ends with the log-out / reload question: only where the desktop has one,
+/// the session does not already run the deployed helper (#61), somebody is there to answer and
+/// `--headless` was not given.
+fn asks_about_session(offers: bool, needed: bool, terminal: bool, headless: bool) -> bool {
+    offers && needed && terminal && !headless
 }
 
 /// Whether the candidate found by an interactive-path `update` run is saved to the config file.
@@ -1045,6 +1057,17 @@ pub mod tests {
                 "{text}"
             ),
         }
+    }
+
+    /// The log-out question needs all four: nothing to do (#61), no terminal, `--headless` or a
+    /// desktop without the action each end the run without it.
+    #[test]
+    fn test_asks_about_session_only_when_needed_and_answerable() {
+        assert!(asks_about_session(true, true, true, false));
+        assert!(!asks_about_session(true, false, true, false));
+        assert!(!asks_about_session(true, true, false, false));
+        assert!(!asks_about_session(true, true, true, true));
+        assert!(!asks_about_session(false, true, true, false));
     }
 
     /// A failed lookup is an error that names the cause, not "nothing newer" (#52).

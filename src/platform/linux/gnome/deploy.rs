@@ -586,21 +586,19 @@ impl GnomeUpdateHooks {
 
 impl crate::platform::update_hooks::UpdateHooks for GnomeUpdateHooks {
     /// On GNOME, runs the NEW binary as `install --skip-bin --headless` and waits for it, so
-    /// the extension files come from the new version.
+    /// the extension files come from the new version. A child that cannot be started or exits
+    /// non-zero is reported as a warning; the upgrade goes on.
     ///
-    /// Only a failure to start that child is reported (as a warning). Its exit status is not
-    /// looked at, so an install that fails is silent here.
-    ///
-    /// The deployed extension directory is read before and after the child runs
-    /// (`needs_logout::classify`): `Some` only when files that were already there now differ.
-    /// `None` off GNOME, for a first install, for identical files, and when `$HOME` is unset or a
-    /// read failed.
+    /// The deployed extension directory is read before and after the child runs:
+    /// `changed` (`needs_logout::classify`) is `Some` only when files that were already there
+    /// now differ, and `session_action_needed` (`logout::after_update`) is false only when the
+    /// Shell already runs exactly the files on disk. Off GNOME both are empty.
     fn after_unpack(
         &self,
         new_binary: &std::path::Path,
-    ) -> Option<crate::platform::update_hooks::ChangedExtension> {
+    ) -> crate::platform::update_hooks::Unpacked {
         if !Self::on_gnome() {
-            return None;
+            return Default::default();
         }
         let facts = GnomeWaylandDriver::extension_dir()
             .ok()
@@ -617,13 +615,23 @@ impl crate::platform::update_hooks::UpdateHooks for GnomeUpdateHooks {
         let ext_status = Command::new(new_binary)
             .args(["install", "--skip-bin", "--headless"])
             .status();
-        if let Err(e) = ext_status {
+        let failure = match ext_status {
+            Ok(status) => exit_failure(&status),
+            Err(e) => Some(format!("could not be run: {e}")),
+        };
+        if let Some(why) = failure {
             crate::diagnostics::render_warning(&format!(
-                "Failed to install GNOME extension from new binary: {}",
-                e
+                "Failed to install GNOME extension from new binary: {why}"
             ));
         }
-        needs_logout::classify(before, read(&facts))
+        let changed = needs_logout::classify(before, read(&facts));
+        let session_action_needed = facts.as_ref().is_none_or(|f| {
+            logout::after_update(f, changed.is_some()) != logout::LogoutNeed::NotNeeded
+        });
+        crate::platform::update_hooks::Unpacked {
+            changed,
+            session_action_needed,
+        }
     }
 
     /// Prints [`needs_logout::NOTICE_TEXT`] and, on Wayland, sends the notification and writes the

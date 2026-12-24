@@ -83,12 +83,17 @@ prints `DEV BUILD <crate version>`). For such a build:
 
 ## After an update
 
-- **The end-of-run question.** On GNOME and in a terminal, `update` ends with a question: on
-  Wayland the log-out question, on X11 the Shell reload. The log-out happens only if you answer yes.
-  On Wayland the new extension files are loaded only after you log out and back in.
-- **No terminal (`update --headless`).** Run from a script or a service, it has nobody to ask (the
-  login entry never does this: it runs only `update --check --headless`). When it changes the
-  deployed extension files on Wayland, it sends one desktop notification,
+- **The end-of-run question.** On GNOME and in a terminal, `update` ends with a question when the
+  running Shell does not yet have the deployed extension: on Wayland the log-out question, on X11
+  the Shell reload. The log-out happens only if you answer yes. On Wayland the new extension files
+  are loaded only after you log out and back in.
+- **No question when nothing is waiting to load.** If the update changed no extension file, the
+  extension is ACTIVE and the files are older than the running Shell, `update` ends without the
+  question (the install step has already said `No log-out needed`). If any of those cannot be read,
+  it asks. Releases up to 0.2.4 asked every time.
+- **`update --headless`.** It never asks, also in a terminal (up to 0.2.4 it did there). The login
+  entry never runs it: that runs only `update --check --headless`. When it changes the deployed
+  extension files on Wayland, it sends one desktop notification,
   `spawn-at updated its GNOME extension; log out and back in to finish`, and writes
   `$XDG_STATE_HOME/spawn-at/needs-logout` (`~/.local/state/spawn-at/needs-logout` when that
   variable is not set) with the protocol and a fingerprint of the deployed files. While that file
@@ -176,8 +181,8 @@ the built binary against a stand-in `curl` that fails.
 4. On GNOME (the desktop name in `XDG_CURRENT_DESKTOP` contains GNOME), runs the **new** binary as
    `install --skip-bin --headless`, to put the extension files from the new version in place. It
    waits for that child to exit and sets no working directory and no environment for it, so it
-   inherits both. Only a failure to start the child is reported; its exit status is not looked at.
-   It reads the deployed extension files before and after, and with `--headless` and no terminal
+   inherits both. A child that cannot be started or exits non-zero gets a warning, and the upgrade
+   goes on. It reads the deployed extension files before and after, and with `--headless`
    announces a change (see [After an update](#after-an-update)).
 5. Renames the running binary to the same name with the extension `.old`, copies the new one over
    the old path, and deletes the `.old` file. If the copy fails it renames the backup back and
@@ -186,8 +191,9 @@ the built binary against a stand-in `curl` that fails.
    installer uses.
 6. Deletes the temp directory (after the child of step 4 has exited) and stores the installed tag
    in the config file as a cached version.
-7. On GNOME and in a terminal, records the end-of-run question; on Wayland that is the log-out
-   question, on X11 the Shell reload. The log-out happens only if you answer yes.
+7. On GNOME, in a terminal, without `--headless`, and when the Shell does not yet have the
+   deployed extension, records the end-of-run question; on Wayland that is the log-out question, on
+   X11 the Shell reload. The log-out happens only if you answer yes.
 
 The message `Successfully upgraded spawn-at to <tag>!` is printed before step 7.
 

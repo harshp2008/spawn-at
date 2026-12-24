@@ -7,7 +7,7 @@ Labels: MEASURED = run on this machine; READ = read from code or an issue; GUESS
 | Issue | State |
 | :-- | :-- |
 | #52 update exits 0 when the lookup fails | done |
-| #61 asks to log out after saying none is needed | to do |
+| #61 asks to log out after saying none is needed | done |
 | #62 `latest_cached_version` stuck | to do |
 | #92 uninstall menu defaults to Remove | to do |
 | #54 spawn focus flags ignored | to do |
@@ -36,3 +36,28 @@ candidates. Undo: revert the `fix(update): exit 1 ...` commit.
 **Choice: the silent `--check --headless` keeps status 0.** It reports neither answer, and an
 existing test pins that it ends quietly offline. Undo: return an error from `headless_check` when
 the fetch fails.
+
+## #61: the log-out question after "No log-out needed"
+
+READ: the update runs the new binary as `install --skip-bin --headless`. That child compares the
+files, the extension state and the Shell's start time and printed `No log-out needed`. The parent
+then recorded the question whenever the desktop was GNOME and stdout was a terminal. The question
+was unconditional (the issue had not checked this).
+
+Changed: `logout::after_update` applies the same facts in the parent. It asks when the install step
+changed a file, or when the files on disk are not the ones the Shell loaded, or when that cannot be
+read. A run that changed nothing still asks if an earlier update is waiting for a log-out.
+
+Also found and fixed here:
+
+- `update --headless` in a terminal asked the question, although `--headless` says it never prompts.
+- The exit status of the `install` child was ignored, so a failed extension step was silent.
+
+Found and not changed: on X11 the child `install` reloads the Shell itself (the reload flag
+defaults to true), and the parent may then ask to reload again. Changing it means passing a flag to
+the new binary and was not tested on X11, so it is left for a decision.
+
+MEASURED: 4 new unit tests (3 in `logout.rs`, 1 in `update.rs`); `spawn-at` 495 unit tests pass.
+Not run: a real GNOME session. The facts are injected in the tests.
+
+Undo: revert the `fix(update): ask about a log-out only ...` commit.

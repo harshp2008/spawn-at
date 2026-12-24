@@ -78,6 +78,28 @@ pub fn decide(facts: &dyn ExtensionFacts, expected: &[(&str, &str)]) -> LogoutNe
             Some(_) => {}
         }
     }
+    loaded(facts, &deployed)
+}
+
+/// Whether `update` still has to ask about a log-out after the new binary's `install` ran.
+/// `changed` is true when that install changed the deployed files: then the running Shell cannot
+/// have them. Otherwise the files on disk are the ones that were there before, and the answer is
+/// whether the Shell already loaded them (ACTIVE, and none newer than the Shell's start). So a
+/// run that changed nothing still asks when an earlier update's files are not loaded yet.
+pub fn after_update(facts: &dyn ExtensionFacts, changed: bool) -> LogoutNeed {
+    if changed {
+        return LogoutNeed::Needed("the update changed the extension files".into());
+    }
+    match facts.deployed_files() {
+        Ok(Some(deployed)) => loaded(facts, &deployed),
+        Ok(None) => LogoutNeed::Needed("no deployed extension".into()),
+        Err(e) => LogoutNeed::Needed(format!("cannot read the deployed files: {e}")),
+    }
+}
+
+/// The last checks of [`decide`], for files known to be the wanted ones: the extension is
+/// ACTIVE and the Shell started at least [`START_MARGIN`] after the newest of them was written.
+fn loaded(facts: &dyn ExtensionFacts, deployed: &[DeployedFile]) -> LogoutNeed {
     match facts.is_active() {
         Ok(true) => {}
         Ok(false) => return LogoutNeed::Needed("the extension is not active".into()),
@@ -309,6 +331,39 @@ mod tests {
             file("b.js", "two", 90),
         ]));
         assert!(needed(&f).contains("newer than the running Shell"));
+    }
+
+    /// An update that changed nothing and whose files the Shell already loaded asks nothing
+    /// (#61: the child said "No log-out needed" and the parent then asked anyway).
+    #[test]
+    fn test_after_update_loaded_and_unchanged_asks_nothing() {
+        assert_eq!(after_update(&good(), false), LogoutNeed::NotNeeded);
+    }
+
+    /// Changed files always need it, even before any other fact is read.
+    #[test]
+    fn test_after_update_changed_files_need_logout() {
+        let need = after_update(&good(), true);
+        assert!(matches!(&need, LogoutNeed::Needed(why) if why.contains("changed")));
+    }
+
+    /// Unchanged by this run but written after the Shell started (an earlier update), an
+    /// inactive extension, a missing directory and unreadable facts still ask.
+    #[test]
+    fn test_after_update_unloaded_or_unknown_still_asks() {
+        let mut newer = good();
+        newer.deployed = Ok(Some(vec![file("a.js", "one", 1500)]));
+        let mut inactive = good();
+        inactive.active = Ok(false);
+        let mut gone = good();
+        gone.deployed = Ok(None);
+        let mut unreadable = good();
+        unreadable.active = Err("gnome-extensions not found".into());
+        let mut no_shell = good();
+        no_shell.started = Err("no gnome-shell process".into());
+        for f in [newer, inactive, gone, unreadable, no_shell] {
+            assert!(matches!(after_update(&f, false), LogoutNeed::Needed(_)));
+        }
     }
 
     /// A file written within the 2 s margin before the Shell start does not count as older.
