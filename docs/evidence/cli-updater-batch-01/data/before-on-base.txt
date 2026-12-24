@@ -1,0 +1,22 @@
+== base 9aa9458: tests/update_cli_test.rs
+test test_silent_check_stays_quiet_when_the_lookup_fails ... ok
+test test_check_exits_1_when_it_cannot_check ... FAILED
+test test_force_exits_1_when_the_lookup_fails ... FAILED
+test test_update_stops_when_the_download_fails ... FAILED
+test test_update_warns_when_the_release_has_no_checksums ... FAILED
+test test_update_installs_nothing_when_the_checksum_does_not_hold ... FAILED
+test test_update_installs_when_the_checksum_matches ... FAILED
+test test_two_headless_updates_install_once ... FAILED
+test result: FAILED. 1 passed; 7 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.10s
+error: test failed, to rerun pass `-p spawn-at --test update_cli_test`
+== base 9aa9458: tests/install_checksum_test.js
+✖ a matching SHA256SUMS is verified and the installer runs (21.656684ms)
+✖ a release without SHA256SUMS warns and installs (19.609434ms)
+✖ a wrong hash, a list without the archive and a failed download install nothing (19.833499ms)
+ℹ tests 3
+ℹ pass 0
+ℹ fail 3
+✖ failing tests:
+✖ a matching SHA256SUMS is verified and the installer runs (21.656684ms)
+✖ a release without SHA256SUMS warns and installs (19.609434ms)
+✖ a wrong hash, a list without the archive and a failed download install nothing (19.833499ms)

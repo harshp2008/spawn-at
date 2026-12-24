@@ -12,7 +12,7 @@ Labels: MEASURED = run on this machine; READ = read from code or an issue; GUESS
 | #92 uninstall menu defaults to Remove | menu done; matching and 4 s wait not done |
 | #54 spawn focus flags ignored | done (deprecated) |
 | #91 concurrent updates race | done |
-| #53 no checksum check | to do |
+| #53 no checksum check | done (no release has the file yet) |
 
 ## #52: exit status of update
 
@@ -175,3 +175,41 @@ created with mode 0700 under a free name, and removed on every exit. Undo: rever
 
 MEASURED: 1 new unit test (a planted directory and a planted link are both skipped); the overlap
 test checks that nothing is left in `TMPDIR`; `spawn-at` 504 unit tests pass.
+
+## #53: no checksum check
+
+READ: `update` and `install.sh` installed whatever the download gave. The release workflow uploaded
+only the archive.
+
+Changed: the workflow writes `SHA256SUMS` from the packaged archive and uploads both. `update` and
+`install.sh` check the archive against it before unpacking. `update` now also fails on an HTTP
+error (`curl -f`); before, the error page was saved as the archive.
+
+**Choice: a release without `SHA256SUMS` is a warning.** Every release up to 0.2.4 has none, so a
+hard failure would block `install.sh` for the current release the moment this is merged. Once a
+release with the file is out, a later version could refuse releases without it. Undo of the whole
+feature: revert the three commits (`feat(update): verify ...`, `ci(release): publish ...`,
+`fix(install): verify ...`).
+
+**Choice: anything else short of a match stops.** If the release has the file and it cannot be
+fetched, does not name the archive, or `sha256sum` cannot run, nothing is installed.
+
+**Choice: the `sha256sum` program, not a new crate.** The updater already runs `curl` and `tar`.
+Undo: replace the call in `verify_download` with the `sha2` crate.
+
+What it does not do: the list comes from the same release as the archive. It finds a damaged or
+swapped download. It does not protect against someone who can change the release. There is no
+signature. GitHub's API also reports a `digest` per asset, which was not used.
+
+MEASURED: 1 unit test, 4 end-to-end updater tests, 1 xtask pin test, 3 node tests of `install.sh`.
+The two shell steps of the workflow were run as written in a throwaway directory
+(`data/53-workflow-steps.txt`). Not run: a real release.
+
+One existing test changed: the stand-in `curl` in `tests/install_unsupported_test.js` answered
+every address with the archive; it now answers 404 for `SHA256SUMS`, as a release up to 0.2.4 does.
+
+## Before and after
+
+MEASURED (`data/before-on-base.txt`): the new test files run against the sources of the base commit
+`9aa9458` fail 10 of 11: 7 of 8 in `tests/update_cli_test.rs` (the one that passes checks behavior
+that was meant to stay) and 3 of 3 in `tests/install_checksum_test.js`. On the branch all 11 pass.
