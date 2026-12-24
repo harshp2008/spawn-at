@@ -109,7 +109,8 @@ log-in (see [Install](/spawn-at/install/)).
 - `src/platform/linux/gnome/deploy.rs`: lines 355-357 (file set by major version), 435 and 514
   (`gnome-extensions`), 135-156 (`gnome-session-quit`), 165-197 (`xdotool`)
 - `src/platform/linux/gnome/detect.rs`: line 19 (`gnome-shell --version`), lines 52-136
-  (`loginctl`, `id`, `WAYLAND_DISPLAY`); `logout.rs`: line 168
-- `src/platform/escalate.rs` (`sudo`); `src/update.rs`: lines 195, 221, 638 (`curl`), 652 (`tar`)
+  (`loginctl`, `id`, `WAYLAND_DISPLAY`); `logout.rs`: `RealFacts::is_active`
+- `src/platform/escalate.rs` (`sudo`); `src/update.rs`: `curl_api` and `verify_download` (`curl`,
+  `sha256sum`), `perform_upgrade` (`curl`, `tar`)
 - `assets/gnome/legacy/metadata.json`, `assets/gnome/modern/metadata.json`
 - `README.md` ("Support")

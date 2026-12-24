@@ -129,10 +129,11 @@ is the temp directory, is on
 - `src/platform/linux/gnome/deploy.rs`: line 29 (`EXTENSION_UUID`), lines 303-316 (`$HOME` only),
   425-427 (unchanged files are not rewritten), 435 and 514 (`gnome-extensions`),
   525 (`uninstall` removes the directory)
-- `src/config.rs`: lines 184-261 (config path and autostart entry; the entry's content is at 251-258),
-  265 (the only non-test `remove_file` in that file; `src/main.rs` has none)
-- `src/update.rs`: lines 606-751 (the work directory at 621-632, the `.old` backup at 694-706, the
-  deletion at 715)
+- `src/config.rs`: `autostart_desktop_path`, `install_login_autostart_entry` (the entry and its
+  content) and the function that removes it, the only non-test `remove_file` in that file
+  (`src/main.rs` has none)
+- `src/update.rs`: `perform_upgrade`, `WorkDir` (the work directory and its removal),
+  `replace_binary` (the staging file), `upgrade_lock_path` and `lock_upgrade`
 - `install.sh`: lines 132-133 (`mktemp -d` and the `EXIT` trap)
 - `assets/gnome/modern`, `assets/gnome/legacy` (file lists and `metadata.json`)
 - `docs/TEST_LOG.md`, line 364 (`enabled-extensions` seen in a test)
