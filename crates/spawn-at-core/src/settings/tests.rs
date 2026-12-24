@@ -149,6 +149,34 @@ fn test_nothing_set_means_no_override() {
     );
 }
 
+/// The X11 marker is off unless the file says `true`; `false` is the same as nothing, so the arming
+/// instruction stays as it was.
+#[test]
+fn test_x11_marker_is_off_unless_the_file_turns_it_on() {
+    assert_eq!(Key::WaitX11Marker.default_value(), Value::Switch(false));
+    for (text, on) in [
+        ("", false),
+        ("[wait]\nx11_marker = false\n", false),
+        ("[wait]\nx11_marker = true\n", true),
+    ] {
+        let l = load_text(text, "f");
+        assert!(l.warnings.is_empty(), "{:?}", l.warnings);
+        let o = wait_override(&none(), &l.settings);
+        assert_eq!((o.x11_marker, o.is_default()), (on, !on), "{text}");
+    }
+    // The text "true" and a number are not a switch.
+    for bad in ["\"true\"", "1"] {
+        let l = load_text(&format!("[wait]\nx11_marker = {bad}\n"), "f");
+        assert_eq!(l.settings, none());
+        assert!(l.warnings[0].contains("true or false"), "{:?}", l.warnings);
+    }
+    for bad in ["on", "yes", "True", "1", ""] {
+        assert!(parse_value(Key::WaitX11Marker, bad).is_err(), "{bad}");
+    }
+    let set = edit_text("", "f", Key::WaitX11Marker, Some(Value::Switch(true))).unwrap();
+    assert_eq!(set, "[wait]\nx11_marker = true\n");
+}
+
 /// A bad flag is dropped with a sentence and the file value applies.
 #[test]
 fn test_bad_flag_falls_back_to_the_file() {
@@ -166,7 +194,7 @@ fn test_bad_flag_falls_back_to_the_file() {
 #[test]
 fn test_load_valid_file_with_foreign_table() {
     let l = load_text(
-        "[wait]\ncap_ms = 120\nstrategy = \"ready-wait\"\n[spawn]\nwindow_timeout_ms = 5000\n[update]\nchannel = \"beta\"\n",
+        "[wait]\ncap_ms = 120\nstrategy = \"ready-wait\"\nx11_marker = true\n[spawn]\nwindow_timeout_ms = 5000\n[update]\nchannel = \"beta\"\n",
         "f",
     );
     assert!(l.warnings.is_empty(), "{:?}", l.warnings);
@@ -175,6 +203,7 @@ fn test_load_valid_file_with_foreign_table() {
         Settings {
             wait_cap_ms: Some(120),
             wait_strategy: Some(WaitStrategy::ReadyWait),
+            wait_x11_marker: Some(true),
             window_timeout_ms: Some(5000)
         }
     );

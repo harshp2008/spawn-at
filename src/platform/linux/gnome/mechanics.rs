@@ -80,6 +80,10 @@ pub enum Instruction {
         /// Developer override of the ready-wait cap in milliseconds; left out when not set.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         cap_ms: Option<u32>,
+        /// Bus name of the process that paints the X11 marker (`gnome/marker.rs`); left out when
+        /// `wait.x11_marker` is off or the extension is older than protocol 8.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        x11_marker: Option<String>,
     },
     SetPositionAnchored(PlacementPayload),
     Uncloak,
@@ -98,6 +102,14 @@ impl Instruction {
                 other => Some(other),
             },
             cap_ms: wait.cap_ms,
+            x11_marker: None,
+        }
+    }
+
+    /// Names `helper` as the process that paints the X11 marker. Only a `WaitForCommit` has it.
+    pub fn set_x11_marker(&mut self, helper: &str) {
+        if let Instruction::WaitForCommit { x11_marker, .. } = self {
+            *x11_marker = Some(helper.to_string());
         }
     }
 }
@@ -664,6 +676,19 @@ mod tests {
         );
     }
 
+    /// The helper's name goes into `WaitForCommit` alone, in the spelling the validator reads.
+    #[test]
+    fn test_x11_marker_names_the_helper_in_the_wait_only() {
+        let mut list = build_instructions_for_entry(&resize_entry(WaitOverride::default()));
+        for i in &mut list {
+            i.set_x11_marker(":1.42");
+        }
+        assert_eq!(
+            serde_json::to_string(&list).unwrap(),
+            r#"["Cloak",{"SetSize":{"w":500,"h":400}},{"WaitForCommit":{"timeout_ms":300,"x11_marker":":1.42"}},"Uncloak"]"#
+        );
+    }
+
     #[test]
     fn test_wait_instruction_without_override_fields_still_deserialises() {
         let parsed: Instruction =
@@ -673,7 +698,9 @@ mod tests {
                 timeout_ms,
                 strategy,
                 cap_ms,
+                x11_marker,
             } => {
+                assert_eq!(x11_marker, None);
                 assert_eq!(timeout_ms, 300);
                 assert_eq!(strategy, None);
                 assert_eq!(cap_ms, None);

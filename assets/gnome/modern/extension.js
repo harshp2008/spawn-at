@@ -24,6 +24,7 @@ import GObject from 'gi://GObject';
 import { DBusManager } from './dbus.js';
 import { CloakManager } from './cloak.js';
 import { CommitLatch, readyReason, X11_GATE_CAP_MS } from './commit.js';
+import { MarkerGate } from './marker.js';
 import { FocusPulse } from './pulse.js';
 import { computeAnchoredPosition } from './anchor.js';
 import { SessionLogger } from './logger.js';
@@ -83,6 +84,16 @@ export default class SpawnAtExtension extends Extension {
         this._commitLatch = new CommitLatch(this);
         this._x11Observer = new X11Observer(this._x11ObserveHost());
         this._focusPulse = new FocusPulse(this, this._commitLatch);
+        this._marker = new MarkerGate({
+            nowMs: () => this.nowMs(),
+            addTimer: (ms, cb) => this._addTimer(ms, cb),
+            removeTimer: id => this._removeTimer(id),
+            tryConnect: (t, s, cb) => this._tryConnect(t, s, cb),
+            safeDisconnect: (t, id) => this._safeDisconnect(t, id),
+            logTime: (tag, extra, window) => this.logTime(tag, extra, window),
+            emit: (name, helper, numbers) => this._dbusManager?.emitSignal(name,
+                new GLib.Variant(`(s${'u'.repeat(numbers.length)})`, [helper, ...numbers])),
+        });
 
         // Dummy focus actor
         try {
@@ -155,6 +166,8 @@ export default class SpawnAtExtension extends Extension {
             this._safeDisconnect(window, state.unmanagedId);
         }
         this._windowStates.clear();
+
+        this._marker?.destroy();
 
         // Cloak manager teardown (uncloaks all actors unconditionally)
         this._cloakManager?.disable();
@@ -739,6 +752,10 @@ export default class SpawnAtExtension extends Extension {
             revealed: false,
             wasMinimized,
             wasCovered,
+            // Bus name of the process that paints the X11 marker; undefined when it is off.
+            markerHelper: ops.find(op => op.name === 'WaitForCommit')?.args.x11_marker,
+            mark: null,
+            drawn: false,
         };
 
         const sizeOp = ops.find(op => op.name === 'SetSize');
@@ -749,7 +766,7 @@ export default class SpawnAtExtension extends Extension {
 
         try {
             for (const op of ops) {
-                if (this._disabled)
+                if (this._disabled || ctx.mark?.gone)
                     return;
                 this.logTime('BATCH_STEP', `inst=${op.name}`, window);
 
@@ -778,6 +795,10 @@ export default class SpawnAtExtension extends Extension {
                 }
             }
         } finally {
+            if (ctx.mark)
+                this._marker.release(ctx.mark);
+            if (ctx.mark?.gone)
+                return; // the window was closed while it was hidden: its actor is gone, too
             if (!ctx.revealed) {
                 this._uncloak(actor);
                 this._logActorTrace('UNCLOAK', actor, window);
@@ -835,6 +856,9 @@ export default class SpawnAtExtension extends Extension {
             window.resize(true, safeW, safeH);
         ctx.setSizeAtMs = this.nowMs();
         this._x11Observer?.mark(window, 'set_size');
+        const kind = this._windowKind(window);
+        if (ctx.markerHelper && (kind === 'X11' || kind === 'XWayland'))
+            ctx.mark = this._marker.arm(window, ctx.actor, ctx.markerHelper);
 
         this._logActorTrace('AFTER_SET_SIZE', ctx.actor, window);
     }
@@ -847,6 +871,9 @@ export default class SpawnAtExtension extends Extension {
     // An X11 or XWayland window with a size request then also passes the texture gate
     // (CommitLatch.waitForTexture): the frame rect is already final here, so the reveal waits for
     // the surface texture to reach the buffer rect size. The strategy line above is not changed by it.
+    //
+    // With `wait.x11_marker` on, the marker (marker.js) decides instead of the texture gate: it also
+    // sees that the application has drawn. When its helper does not answer, the gate is used.
     //
     // A developer override rides in `args` of this one instruction (`strategy`, `cap_ms`, validator.js)
     // and so applies to this spawn only; nothing is stored on the extension. `legacy` sends even a
@@ -898,6 +925,13 @@ export default class SpawnAtExtension extends Extension {
         this.logTime('READY_WAIT_RESOLVED',
             `strategy=legacy outcome=none elapsed_ms=${(this.nowMs() - startedAt).toFixed(1)} reason=${reason}`,
             window);
+
+        if (ctx.mark && !this._disabled) {
+            const reason = await this._marker.wait(ctx.mark);
+            ctx.drawn = reason === 'drawn' || reason === 'gave-up';
+            if (reason !== 'no-answer' && reason !== 'unsupported')
+                return;
+        }
 
         if (useGate && !this._disabled)
             ctx.gate = await this._commitLatch.waitForTexture(window, ctx.actor, { capMs: args.cap_ms ?? X11_GATE_CAP_MS });
@@ -1058,7 +1092,12 @@ export default class SpawnAtExtension extends Extension {
                 ctx.item.focusApplied = true;
         }
 
-        await this._commitLatch.waitForFrames(global.stage, 1, FRAME_WAIT_CEILING_MS);
+        // The frame wait lets the move above be painted before the reveal. After the marker the
+        // picture is known to be there and an X11 window moves at once, so both go in one frame,
+        // unless the window was just raised or unminimized.
+        const sameFrame = ctx.drawn && !(ctx.wasMinimized || isCurrentlyMinimized || ctx.wasCovered || hasDeferredFocus);
+        if (!sameFrame)
+            await this._commitLatch.waitForFrames(global.stage, 1, FRAME_WAIT_CEILING_MS);
         if (this._disabled)
             return;
 
@@ -1581,7 +1620,11 @@ export default class SpawnAtExtension extends Extension {
     // 6 adds the ResizeOutcome signal (emitted before SpawnClaimed for native Wayland windows).
     // 7 adds ArmSpawnEntry and DisarmEntry, so a CLI that gave up can withdraw its own arm.
     get ProtocolVersion() {
-        return 7;
+        return 8;
+    }
+
+    X11MarkerReport(xid, state, w, h, draw_ms, quiet_ms) {
+        this._marker?.report(xid, state, w, h, draw_ms, quiet_ms);
     }
 
     DisarmSpawn(target_id) {

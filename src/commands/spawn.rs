@@ -339,7 +339,9 @@ pub async fn run_spawn_with(
     for problem in &wait_problems {
         crate::diagnostics::render_warning(problem);
     }
-    let wait: WaitOverride = spawn_at_core::settings::wait_override(&wait_flags, &file);
+    let mut wait: WaitOverride = spawn_at_core::settings::wait_override(&wait_flags, &file);
+    // The marker is painted by this process, which ends before the window appears with `no_wait`.
+    wait.x11_marker &= !no_wait;
 
     // One batch with one entry. Fixed values: id 1, reveal together, exclusive focus, normal
     // urgency, 15000 ms deadline (not the `window_timeout_ms` setting, which only bounds the

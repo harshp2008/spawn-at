@@ -22,11 +22,16 @@ semver = "1.0.28"
 # not supported yet and must not pull these crates in.
 [target.'cfg(target_os = "linux")'.dependencies]
 zbus = { version = "4.4", features = ["blocking", "tokio"] }
-x11rb = { version = "0.14", features = ["randr"] }
+x11rb = { version = "0.14", features = ["composite", "damage", "randr", "xfixes"] }
 
 # Unix-only: terminal size (update.rs), the child's own session (platform/linux/host.rs), tests.
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
+
+[features]
+# Test builds only: the X11 marker is painted as strong noise, so a frame that still holds it can be
+# found in captured frames. Never enabled in a release.
+visible-marker = []
 
 [workspace]
 members = [

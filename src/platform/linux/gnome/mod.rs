@@ -71,6 +71,7 @@ mod deploy;
 mod detect;
 mod diagnose;
 mod driver;
+mod marker;
 mod needs_logout;
 #[cfg(test)]
 mod tests;

@@ -20,7 +20,7 @@
 
 use super::deploy::EXTENSION_UUID;
 use super::diagnose::{self, Diagnosis};
-use super::{dbus, mechanics};
+use super::{dbus, marker, mechanics};
 use crate::platform::{
     Armed, Batch, CompositorBackend, Driver, DriverError, MonitorInfo, MonitorLayout,
     PlacementParams, Rect, WindowMetadata, WindowState,
@@ -40,6 +40,8 @@ pub struct GnomeWaylandDriver {
     /// Where `arm` looks for the needs-logout marker (`needs_logout.rs`). `None` in tests, so a
     /// test never reads or removes a marker in the real state directory.
     logout_marker: Option<std::path::PathBuf>,
+    /// Paints the X11 marker, from the first `arm` that asks for it until the driver is dropped.
+    x11_marker: tokio::sync::OnceCell<Option<marker::Session>>,
 }
 
 impl GnomeWaylandDriver {
@@ -59,7 +61,27 @@ impl GnomeWaylandDriver {
         Ok(Self {
             proxy,
             logout_marker: super::needs_logout::marker_path(),
+            x11_marker: Default::default(),
         })
+    }
+
+    /// The marker session, started on first use. `None`, with one warning, when it cannot run (no
+    /// XWayland, for example): the spawn then goes on without a marker.
+    async fn x11_marker(&self) -> Option<&marker::Session> {
+        self.x11_marker
+            .get_or_init(|| async {
+                match marker::Session::start(&self.proxy).await {
+                    Ok(session) => Some(session),
+                    Err(e) => {
+                        crate::diagnostics::render_warning(&format!(
+                            "wait.x11_marker is on but cannot be used: {e}"
+                        ));
+                        None
+                    }
+                }
+            })
+            .await
+            .as_ref()
     }
 
     /// Wraps a proxy built by a test, for example one pointed at a stub service on a private bus.
@@ -68,6 +90,7 @@ impl GnomeWaylandDriver {
         Self {
             proxy,
             logout_marker: None,
+            x11_marker: Default::default(),
         }
     }
 }
@@ -88,6 +111,10 @@ pub const RESIZE_OUTCOME_PROTOCOL: u32 = 6;
 /// method, and `disarm_entry` calls the extension, only at this version or higher; below it the
 /// plain `ArmSpawn` is used and an entry is never withdrawn early.
 pub const ENTRY_KEY_PROTOCOL: u32 = 7;
+
+/// The first extension protocol that has the X11 marker (`marker.rs`). Below it `wait.x11_marker`
+/// has no effect: the instruction carries no extra field.
+pub const X11_MARKER_PROTOCOL: u32 = 8;
 
 /// The warning for a loaded extension that reports `found`, below [`EXPECTED_PROTOCOL_VERSION`].
 fn old_protocol_text(found: u32) -> String {
@@ -289,7 +316,14 @@ impl Driver for GnomeWaylandDriver {
                 entry.key.as_str()
             };
 
-            let instructions = mechanics::build_instructions_for_entry(entry);
+            let mut instructions = mechanics::build_instructions_for_entry(entry);
+            if entry.wait.x11_marker && ext_version.is_some_and(|v| v >= X11_MARKER_PROTOCOL) {
+                if let Some(session) = self.x11_marker().await {
+                    for i in &mut instructions {
+                        i.set_x11_marker(session.name());
+                    }
+                }
+            }
             let instructions_json = serde_json::to_string(&instructions).map_err(|e| {
                 DriverError::Execution(format!("Failed to serialize instructions: {}", e).into())
             })?;

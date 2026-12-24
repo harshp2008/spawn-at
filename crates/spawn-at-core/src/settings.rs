@@ -52,6 +52,8 @@ pub enum Key {
     WaitCapMs,
     /// `wait.strategy`: which rule waits for the resized window.
     WaitStrategy,
+    /// `wait.x11_marker`: find out when an X11 application has drawn its window.
+    WaitX11Marker,
     /// `spawn.window_timeout_ms`: how long `spawn` waits for the window to appear, in
     /// milliseconds.
     SpawnWindowTimeoutMs,
@@ -59,13 +61,19 @@ pub enum Key {
 
 impl Key {
     /// Every key, in the order `config show` lists them.
-    pub const ALL: [Key; 3] = [Key::WaitCapMs, Key::WaitStrategy, Key::SpawnWindowTimeoutMs];
+    pub const ALL: [Key; 4] = [
+        Key::WaitCapMs,
+        Key::WaitStrategy,
+        Key::WaitX11Marker,
+        Key::SpawnWindowTimeoutMs,
+    ];
 
     /// The dotted name used on the command line and as `[table] field` in the file.
     pub fn name(self) -> &'static str {
         match self {
             Key::WaitCapMs => "wait.cap_ms",
             Key::WaitStrategy => "wait.strategy",
+            Key::WaitX11Marker => "wait.x11_marker",
             Key::SpawnWindowTimeoutMs => "spawn.window_timeout_ms",
         }
     }
@@ -99,6 +107,7 @@ impl Key {
         match self {
             Key::WaitCapMs => "longest the extension waits for the app to answer a size request",
             Key::WaitStrategy => "which rule waits for the resized window",
+            Key::WaitX11Marker => "keep an X11 window hidden until its app has drawn it",
             Key::SpawnWindowTimeoutMs => "how long spawn waits for the new window to appear",
         }
     }
@@ -109,6 +118,7 @@ impl Key {
         match self {
             Key::WaitCapMs => format!("whole milliseconds from 1 to {}", Policy::default().hard_ms),
             Key::WaitStrategy => "auto, legacy or ready-wait".to_string(),
+            Key::WaitX11Marker => "true or false".to_string(),
             Key::SpawnWindowTimeoutMs => format!(
                 "whole milliseconds from {WINDOW_TIMEOUT_MIN_MS} to {WINDOW_TIMEOUT_MAX_MS}"
             ),
@@ -116,11 +126,12 @@ impl Key {
     }
 
     /// The built-in default: `wait.cap_ms` the cap of [`Policy::default`], `wait.strategy` `auto`,
-    /// `spawn.window_timeout_ms` [`WINDOW_TIMEOUT_DEFAULT_MS`].
+    /// `wait.x11_marker` off, `spawn.window_timeout_ms` [`WINDOW_TIMEOUT_DEFAULT_MS`].
     pub fn default_value(self) -> Value {
         match self {
             Key::WaitCapMs => Value::Ms(Policy::default().cap_ms as u32),
             Key::WaitStrategy => Value::Strategy(WaitStrategy::Auto),
+            Key::WaitX11Marker => Value::Switch(false),
             Key::SpawnWindowTimeoutMs => Value::Ms(WINDOW_TIMEOUT_DEFAULT_MS),
         }
     }
@@ -140,6 +151,8 @@ pub enum Value {
     Ms(u32),
     /// A wait rule.
     Strategy(WaitStrategy),
+    /// On or off.
+    Switch(bool),
 }
 
 impl std::fmt::Display for Value {
@@ -147,11 +160,13 @@ impl std::fmt::Display for Value {
         match self {
             Value::Ms(n) => write!(f, "{n}"),
             Value::Strategy(s) => f.write_str(s.as_str()),
+            Value::Switch(on) => write!(f, "{on}"),
         }
     }
 }
 
-/// Reads the text of a value for `key`: a strategy by [`WaitStrategy::parse`], or a number of
+/// Reads the text of a value for `key`: a strategy by [`WaitStrategy::parse`], `true` or `false`
+/// for a switch, or a number of
 /// milliseconds written as decimal digits only (no sign, fraction or space) that fits `u32` and
 /// the range of the key. Errors: the message is `<key> must be <allowed> (got '<text>')`.
 pub fn parse_value(key: Key, text: &str) -> Result<Value, String> {
@@ -160,6 +175,7 @@ pub fn parse_value(key: Key, text: &str) -> Result<Value, String> {
         Key::WaitStrategy => WaitStrategy::parse(text)
             .map(Value::Strategy)
             .ok_or_else(bad),
+        Key::WaitX11Marker => text.parse().map(Value::Switch).map_err(|_| bad()),
         Key::WaitCapMs | Key::SpawnWindowTimeoutMs => {
             // Digits only: no sign, no fraction, no spaces.
             if text.is_empty() || !text.bytes().all(|b| b.is_ascii_digit()) {
@@ -171,13 +187,13 @@ pub fn parse_value(key: Key, text: &str) -> Result<Value, String> {
     }
 }
 
-// Range check for the number settings, inclusive on both ends. Always false for WaitStrategy,
-// which has no number.
+// Range check for the number settings, inclusive on both ends. Always false for the settings that
+// have no number.
 fn in_range(key: Key, n: u32) -> bool {
     match key {
         Key::WaitCapMs => n >= 1 && u64::from(n) <= Policy::default().hard_ms,
         Key::SpawnWindowTimeoutMs => (WINDOW_TIMEOUT_MIN_MS..=WINDOW_TIMEOUT_MAX_MS).contains(&n),
-        Key::WaitStrategy => false,
+        Key::WaitStrategy | Key::WaitX11Marker => false,
     }
 }
 
@@ -211,6 +227,8 @@ pub struct Settings {
     pub wait_cap_ms: Option<u32>,
     /// `wait.strategy`.
     pub wait_strategy: Option<WaitStrategy>,
+    /// `wait.x11_marker`.
+    pub wait_x11_marker: Option<bool>,
     /// `spawn.window_timeout_ms`.
     pub window_timeout_ms: Option<u32>,
 }
@@ -221,6 +239,7 @@ impl Settings {
         match key {
             Key::WaitCapMs => self.wait_cap_ms.map(Value::Ms),
             Key::WaitStrategy => self.wait_strategy.map(Value::Strategy),
+            Key::WaitX11Marker => self.wait_x11_marker.map(Value::Switch),
             Key::SpawnWindowTimeoutMs => self.window_timeout_ms.map(Value::Ms),
         }
     }
@@ -231,6 +250,7 @@ impl Settings {
         match (key, value) {
             (Key::WaitCapMs, Value::Ms(n)) => self.wait_cap_ms = Some(n),
             (Key::WaitStrategy, Value::Strategy(s)) => self.wait_strategy = Some(s),
+            (Key::WaitX11Marker, Value::Switch(on)) => self.wait_x11_marker = Some(on),
             (Key::SpawnWindowTimeoutMs, Value::Ms(n)) => self.window_timeout_ms = Some(n),
             _ => {}
         }
@@ -251,12 +271,13 @@ pub fn effective(key: Key, flags: &Settings, file: &Settings) -> (Value, Source)
 /// The flag layer for the wait settings, from the raw text of `--wait-strategy` and
 /// `--wait-cap-ms`. A value that is not valid is dropped (the file value then applies) and one
 /// sentence per dropped value is returned. The checks are those of [`WaitOverride::from_raw`].
-/// `window_timeout_ms` is never set by flags here.
+/// `x11_marker` and `window_timeout_ms` are never set by flags here.
 pub fn wait_flags(strategy: Option<&str>, cap_ms: Option<&str>) -> (Settings, Vec<String>) {
     let (parsed, problems) = WaitOverride::from_raw(strategy, cap_ms);
     let flags = Settings {
         wait_cap_ms: parsed.cap_ms,
         wait_strategy: strategy.and_then(WaitStrategy::parse),
+        wait_x11_marker: None,
         window_timeout_ms: None,
     };
     (flags, problems)
@@ -273,6 +294,10 @@ pub fn wait_override(flags: &Settings, file: &Settings) -> WaitOverride {
             .or(file.wait_strategy)
             .unwrap_or(WaitStrategy::Auto),
         cap_ms: flags.wait_cap_ms.or(file.wait_cap_ms),
+        x11_marker: flags
+            .wait_x11_marker
+            .or(file.wait_x11_marker)
+            .unwrap_or(false),
     }
 }
 
@@ -352,6 +377,7 @@ pub fn load_text(text: &str, label: &str) -> Loaded {
             // A TOML string "250" is not a number setting; only the right type is accepted.
             let right_type = match key {
                 Key::WaitStrategy => value.is_str(),
+                Key::WaitX11Marker => value.is_bool(),
                 _ => value.is_integer(),
             };
             match parse_value(key, &text) {
@@ -452,6 +478,9 @@ pub fn edit_text(
                 key.field().to_string(),
                 toml::Value::String(s.as_str().to_string()),
             );
+        }
+        Some(Value::Switch(on)) => {
+            fields.insert(key.field().to_string(), toml::Value::Boolean(on));
         }
         None => {
             fields.remove(key.field());
