@@ -25,7 +25,9 @@ Machine: OLD-LAPTOP, GNOME Shell 50.1, private headless Shell only. Full specs a
 | `c3-redo-chrome-warm-round406.csv` | Redo of the Chrome round that had one run above load 4 (`mark3wl`, XWayland 23.2.6) | 10 |
 | `c3-blind-check-key.csv` | Check by eye: which run and frame each picture tile is, and which 30 tiles were known leaks | 320 |
 | `c4-smoke-round440.csv` | Cycle 4 fix, first try on all twelve setups, 2 runs each, load not controlled | 24 |
-| `leaks-per-run.csv` | For every run above: did a shown frame hold our marker (`leaked` 1 or 0) | 1698 |
+| `c4-whole-window-kick-rounds441-444.csv` | The Cycle 4 fix on the four leaky setups, 40 runs each: `mark4wl` on XWayland 23.2.6, `mark4` on 24.1.10 (same helper) | 320 |
+| `c4-blind-check-key.csv` | Check by eye of Cycle 4: which run and frame each tile is, and which 25 tiles were known leaks | 320 |
+| `leaks-per-run.csv` | For every run above: did a shown frame hold our marker (`leaked` 1 or 0) | 2018 |
 | `tool-hashes.sha256` | sha256 of the helpers, test extensions and both XWayland binaries | - |
 
 `arm_round` is the arm letter and the round. N: round 2's helper. U: the same with a trace. B: the fix.
@@ -34,4 +36,5 @@ the race injected.
 
 Pictures (`visual/`): `c3-blind-check-editor-reset-23.2.6.png` is one of the eight pages of the check by eye.
 Each tile shows the 25 inner patches of one shown frame, enlarged. `c3-odd-first-frames.png` shows the four odd
-first frames of Cycle 3 (magenta = see-through).
+first frames of Cycle 3 (magenta = see-through). `c4-blind-check-chrome-cold-23.2.6.png` is one page of the
+Cycle 4 check: T041, T069 and T097 are planted leaks, the four magenta tiles are the first Chrome starts.
