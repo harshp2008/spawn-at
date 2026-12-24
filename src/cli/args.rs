@@ -246,7 +246,7 @@ pub struct SpawnArgs {
     pub geometry: GeometryArgs,
 
     #[command(flatten)]
-    pub focus_modifiers: FocusModifierArgs,
+    pub focus_modifiers: SpawnFocusArgs,
 
     /// Output single structured JSON object on stdout upon mapping
     #[arg(long, help_heading = "Behavior", display_order = 4)]
@@ -337,9 +337,6 @@ pub fn find_option_suggestion(token: &str) -> Option<&'static str> {
                 "--area",
                 "--clamp",
                 "--monitor",
-                "--focus",
-                "--no-focus",
-                "--defocus",
                 "--no-wait",
             ];
             let mut best_match = None;
@@ -442,6 +439,45 @@ impl TransformArgs {
         }
 
         Ok(())
+    }
+}
+
+/// `spawn --focus`, `--no-focus` and `--defocus`. Deprecated (#54): `spawn` never read them, so
+/// they are hidden from `--help`, still parse so that scripts keep running, and get a warning.
+/// The desktop decides who has focus after a `spawn`.
+#[derive(Debug, Args, Clone, Default, PartialEq, Eq)]
+pub struct SpawnFocusArgs {
+    #[arg(long, hide = true, conflicts_with_all = ["no_focus", "defocus"])]
+    pub focus: bool,
+
+    #[arg(long, hide = true, conflicts_with_all = ["focus", "defocus"])]
+    pub no_focus: bool,
+
+    #[arg(long, hide = true, conflicts_with_all = ["focus", "no_focus"])]
+    pub defocus: bool,
+}
+
+impl SpawnFocusArgs {
+    /// The warning for a `spawn` that was given one of the three flags; `None` without them.
+    pub fn deprecation_warning(&self) -> Option<String> {
+        let (flag, instead) = if self.focus {
+            ("--focus", "spawn-at focus")
+        } else if self.no_focus {
+            ("--no-focus", "")
+        } else if self.defocus {
+            ("--defocus", "spawn-at defocus")
+        } else {
+            return None;
+        };
+        let mut text = format!(
+            "{flag} has no effect on spawn and is deprecated; it will be removed in a later release."
+        );
+        if !instead.is_empty() {
+            text.push_str(&format!(
+                " To change focus, run '{instead}' once the window is up."
+            ));
+        }
+        Some(text)
     }
 }
 

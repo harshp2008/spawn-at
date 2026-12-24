@@ -10,7 +10,7 @@ Labels: MEASURED = run on this machine; READ = read from code or an issue; GUESS
 | #61 asks to log out after saying none is needed | done |
 | #62 `latest_cached_version` stuck | done |
 | #92 uninstall menu defaults to Remove | menu done; matching and 4 s wait not done |
-| #54 spawn focus flags ignored | to do |
+| #54 spawn focus flags ignored | done (deprecated) |
 | #91 concurrent updates race | to do |
 | #53 no checksum check | to do |
 
@@ -103,3 +103,23 @@ or private GNOME Shell to reproduce).
 
 MEASURED: 1 new test; `spawn-at` 497 unit tests pass. The menu was not drawn in a real terminal,
 because `uninstall` acts on the live session.
+
+## #54: the focus flags on `spawn`
+
+READ: `spawn` parsed `--focus`, `--no-focus` and `--defocus` and never read them. It builds its
+placement batch with `FocusIntent::Exclusive`. Only the Sway and X11 drivers read that value; the
+GNOME driver ignores it, and the extension decides focus by itself.
+
+**Choice: deprecate, not implement.** Mapping the flags to `FocusIntent` would be unit-testable,
+but on GNOME, the main desktop, it would still do nothing, and making it work means changing the
+extension and checking it on a live Shell, which this run must not do. The flags are now hidden
+from `spawn --help`, still parse, and print a warning. Undo: revert the
+`fix(spawn): deprecate ...` commit. To implement later: map the flags to `FocusIntent` in
+`src/commands/spawn.rs`, make the GNOME extension read it, and test on a private Shell.
+
+Also changed: the "Did you mean" suggestion list for a mistyped `spawn` option no longer offers
+the three flags.
+
+MEASURED: 1 new test, 1 characterization test renamed, 1 help snapshot test updated; `spawn-at`
+498 unit tests pass. `spawn --help` mentions focus 0 times; `transform --help` still lists the
+three flags.

@@ -211,7 +211,8 @@ No checksum or signature is checked. Details and the search that was made are on
 
 ### Why do `--focus`, `--no-focus` and `--defocus` do nothing on `spawn`?
 
-They are accepted on `spawn` and have no effect; [spawn](/spawn-at/commands/spawn/) has the details.
+`spawn` never read them. They are deprecated there: still accepted so that scripts run, hidden from
+`--help`, and each prints a warning. [spawn](/spawn-at/commands/spawn/) has the details.
 
 ### Can I run it without GNOME?
 

@@ -294,7 +294,7 @@ Run `spawn-at --help` or `spawn-at <command> --help` for the full list.
 | **Bounds** | `--clamp <true\|false>` | Keeps the window inside the chosen area minus the margin (default true; rejected with `--area unbounded`). |
 | | `-m, --margin <PX>` | Universal margin in pixels (default 16; rejected with `--area unbounded`). |
 | | `--mt`, `--mb`, `--ml`, `--mr` | Per-side margins. |
-| **Behavior** | `--focus` / `--no-focus` / `--defocus` | Control focus after the action on `transform`, `maximize` and `restore`. On `spawn` they are accepted but currently have no effect: the spawn path never reads them. |
+| **Behavior** | `--focus` / `--no-focus` / `--defocus` | Control focus after the action on `transform`, `maximize` and `restore`. On `spawn` they are deprecated: they never had an effect, are no longer in `spawn --help`, and print a warning. |
 | | `--json` | Output single structured JSON object on stdout (`spawn`, `query layout`, `query windows`). Diagnostics stay on stderr. |
 | | `--no-wait` | Exit without waiting for the compositor. |
 | **Target & command** | `--id` / `-c, --class` / `-t, --title` / `--pid` / `--focused` | Pick which window to act on (`--id` matches exact numeric ID from `query windows`). |

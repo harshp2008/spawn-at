@@ -940,7 +940,7 @@ mod tests {
     /// Runs `run_spawn_with` for a 400x300 window with the given focus modifiers and returns the
     /// batch that reached `arm`, plus every backend call in order.
     async fn arm_with_focus_modifiers(
-        modifiers: crate::cli::FocusModifierArgs,
+        modifiers: crate::cli::SpawnFocusArgs,
     ) -> (Batch, Vec<String>) {
         let batches = Arc::new(Mutex::new(Vec::new()));
         let calls = Arc::new(Mutex::new(Vec::new()));
@@ -973,28 +973,24 @@ mod tests {
         (batch, recorded)
     }
 
-    /// CHARACTERIZATION of audit gap 5 (`docs/TEST_COVERAGE_AUDIT.md`): `spawn --focus`,
-    /// `--no-focus` and `--defocus` are parsed, but `run_spawn_with` never reads
-    /// `SpawnArgs::focus_modifiers`: it builds the batch with `FocusIntent::Exclusive`
-    /// (`src/commands/spawn.rs`, the `Batch { .. }` literal) whatever the flags say, and calls
-    /// no focus method on the backend. This test pins that: all four runs arm the same batch
-    /// and make the same backend calls. It documents CURRENT behavior, not a contract. When the
-    /// flags are given an effect (for example `--no-focus` -> `FocusIntent::Leave`), this test
-    /// must change in the same commit, and the GNOME extension's focus handling needs a decision
-    /// first (see the audit report).
+    /// The deprecated `spawn --focus`, `--no-focus` and `--defocus` (#54) stay without an effect:
+    /// `run_spawn_with` builds the batch with `FocusIntent::Exclusive` whatever they say and
+    /// calls no focus method on the backend. All four runs arm the same batch and make the same
+    /// backend calls, so a script that still passes a flag behaves as it did. Giving a flag an
+    /// effect again needs the GNOME extension to read the focus intent first.
     #[tokio::test]
-    async fn test_spawn_focus_modifiers_have_no_effect_today() {
-        use crate::cli::FocusModifierArgs;
-        let none = FocusModifierArgs::default();
-        let focus = FocusModifierArgs {
+    async fn test_deprecated_spawn_focus_flags_change_nothing() {
+        use crate::cli::SpawnFocusArgs;
+        let none = SpawnFocusArgs::default();
+        let focus = SpawnFocusArgs {
             focus: true,
             ..Default::default()
         };
-        let no_focus = FocusModifierArgs {
+        let no_focus = SpawnFocusArgs {
             no_focus: true,
             ..Default::default()
         };
-        let defocus = FocusModifierArgs {
+        let defocus = SpawnFocusArgs {
             defocus: true,
             ..Default::default()
         };

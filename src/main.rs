@@ -61,6 +61,13 @@ async fn main() {
     // Off Linux: one clear message, then exit (no-op on Linux).
     crate::platform::ensure_supported_os();
 
+    // Said before the backend is built, so it is printed even when the spawn then fails.
+    if let Commands::Spawn(ref s) = cli.command {
+        if let Some(warning) = s.focus_modifiers.deprecation_warning() {
+            crate::diagnostics::render_warning(&warning);
+        }
+    }
+
     if let Commands::Update(update_args) = cli.command {
         if let Err(e) = crate::update::run_update(update_args) {
             crate::diagnostics::render_error(&format!("Update error: {}", e));
