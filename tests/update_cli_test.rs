@@ -8,7 +8,10 @@
 
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Output};
+use std::process::{Command, Output, Stdio};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
+use std::time::{Duration, Instant};
 
 /// A temporary directory of this test, removed when dropped.
 struct Sandbox(PathBuf);
@@ -130,4 +133,194 @@ fn test_silent_check_stays_quiet_when_the_lookup_fails() {
     assert_eq!(text(&o), "");
     assert_eq!(sb.curl_calls(), 1);
     assert!(!sb.path("config.toml").exists(), "a failed check saved");
+}
+
+/// Starts `cmd`, waiting out "text file busy" (os error 26): another test thread may still hold
+/// the write handle of the program just copied, between its fork and its exec.
+fn spawn_copied(cmd: &mut Command) -> std::process::Child {
+    for _ in 0..200 {
+        match cmd.spawn() {
+            Err(e) if e.raw_os_error() == Some(26) => std::thread::sleep(Duration::from_millis(10)),
+            other => return other.unwrap(),
+        }
+    }
+    panic!("the copied program stayed busy");
+}
+
+/// A sandbox holding everything one `update --force --headless` needs to install a fake release
+/// v9.9.9 over a copy of the built binary, on a GNOME Wayland session with a deployed extension
+/// and no notification service. The "new binary" is a shell script: its `install` step changes
+/// the extension, creates `installing` and then waits for the file `go`.
+struct FakeRelease {
+    sb: Sandbox,
+    installed: PathBuf,
+    new_binary: String,
+}
+
+impl FakeRelease {
+    fn new(name: &str) -> Self {
+        let sb = Sandbox::new(name);
+        let ext = sb.path(".local/share/gnome-shell/extensions/spawn-at@harsh.local");
+        std::fs::create_dir_all(&ext).unwrap();
+        std::fs::write(ext.join("extension.js"), "old").unwrap();
+
+        let new_binary = format!(
+            "#!/bin/sh\necho \"$*\" >> '{log}'\n[ \"$1\" = install ] || exit 0\n\
+             echo 'get ProtocolVersion() {{ return 2; }}' > '{js}'\n: > '{installing}'\n\
+             n=0\nwhile [ ! -e '{go}' ] && [ $n -lt 600 ]; do sleep 0.05; n=$((n+1)); done\n",
+            log = sb.path("new-binary.log").display(),
+            js = ext.join("extension.js").display(),
+            installing = sb.path("installing").display(),
+            go = sb.path("go").display(),
+        );
+        std::fs::create_dir_all(sb.path("package")).unwrap();
+        script(&sb.path("package/spawn-at"), "");
+        std::fs::write(sb.path("package/spawn-at"), &new_binary).unwrap();
+        let asset = format!("spawn-at-{}.tar.gz", env!("SPAWN_AT_TARGET"));
+        let packed = Command::new("tar")
+            .arg("-czf")
+            .arg(sb.path(&asset))
+            .arg("-C")
+            .arg(sb.path("package"))
+            .arg("spawn-at")
+            .status()
+            .unwrap();
+        assert!(packed.success());
+
+        let release = format!(
+            "{{\"tag_name\":\"v9.9.9\",\"prerelease\":false,\"draft\":false,\"assets\":\
+             [{{\"name\":\"{asset}\",\"browser_download_url\":\"https://example.invalid/pkg\"}}]}}"
+        );
+        std::fs::write(sb.path("latest.json"), &release).unwrap();
+        std::fs::write(sb.path("releases.json"), format!("[{release}]")).unwrap();
+        for tool in ["tar", "gzip", "sleep", "cp", "cat"] {
+            let real = ["/usr/bin", "/bin"]
+                .iter()
+                .map(|d| Path::new(d).join(tool))
+                .find(|p| p.exists())
+                .unwrap_or_else(|| panic!("no {tool} on this machine"));
+            std::os::unix::fs::symlink(real, sb.path("bin").join(tool)).unwrap();
+        }
+        sb.fake_curl(&format!(
+            "out=''\nwhile [ $# -gt 0 ]; do\n  [ \"$1\" = -o ] && out=$2\n  url=$1\n  shift\ndone\n\
+             case \"$url\" in\n  */releases/latest) cat '{latest}' ;;\n  */releases) cat '{all}' ;;\n\
+             \x20 */pkg) cp '{package}' \"$out\" ;;\n  *) exit 22 ;;\nesac",
+            latest = sb.path("latest.json").display(),
+            all = sb.path("releases.json").display(),
+            package = sb.path(&asset).display(),
+        ));
+
+        std::fs::create_dir_all(sb.path("install")).unwrap();
+        std::fs::create_dir_all(sb.path("tmp")).unwrap();
+        let installed = sb.path("install/spawn-at");
+        std::fs::copy(env!("CARGO_BIN_EXE_spawn-at"), &installed).unwrap();
+        FakeRelease {
+            sb,
+            installed,
+            new_binary,
+        }
+    }
+
+    /// `update --force --headless` run from the installed copy.
+    fn update(&self) -> Command {
+        let mut cmd = Command::new(&self.installed);
+        cmd.args(["update", "--force", "--headless"])
+            .env_clear()
+            .env("PATH", self.sb.path("bin"))
+            .env("HOME", &self.sb.0)
+            .env("TMPDIR", self.sb.path("tmp"))
+            .env("XDG_STATE_HOME", self.sb.path("state"))
+            .env("SPAWN_AT_CONFIG", self.sb.path("config.toml"))
+            .env("XDG_CURRENT_DESKTOP", "GNOME")
+            .env("WAYLAND_DISPLAY", "wayland-test")
+            .env(
+                "DBUS_SESSION_BUS_ADDRESS",
+                format!("unix:path={}", self.sb.path("no-bus").display()),
+            )
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped());
+        cmd
+    }
+}
+
+/// Two `update --headless` runs that overlap (#91): the second ends at once without downloading,
+/// there is one install and one log-out notice, and the installed path holds a whole binary (the
+/// old one or the new one) at every moment.
+#[test]
+fn test_two_headless_updates_install_once() {
+    let release = FakeRelease::new("two-runs");
+    let sb = &release.sb;
+    let old_len = std::fs::metadata(&release.installed).unwrap().len();
+    let new_len = release.new_binary.len() as u64;
+
+    let done = Arc::new(AtomicBool::new(false));
+    let watcher = {
+        let (done, installed) = (done.clone(), release.installed.clone());
+        std::thread::spawn(move || {
+            let mut bad = Vec::new();
+            while !done.load(Ordering::SeqCst) {
+                match std::fs::metadata(&installed) {
+                    Ok(m) if m.len() == old_len || m.len() == new_len => {}
+                    Ok(m) => bad.push(format!("{} bytes", m.len())),
+                    Err(e) => bad.push(e.to_string()),
+                }
+            }
+            bad
+        })
+    };
+
+    let mut first = spawn_copied(&mut release.update());
+    let started = Instant::now();
+    while !sb.path("installing").exists() {
+        assert!(
+            first.try_wait().unwrap().is_none() && started.elapsed() < Duration::from_secs(30),
+            "the first run never reached its install step"
+        );
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    // The first run is inside its install step and stays there until `go` exists. The second
+    // one must not wait for it, so it gets its own install step only if it wrongly goes on.
+    let mut second = spawn_copied(&mut release.update());
+    let started = Instant::now();
+    while second.try_wait().unwrap().is_none() && started.elapsed() < Duration::from_secs(10) {
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    let second_ended_first = second.try_wait().unwrap().is_some();
+    std::fs::write(sb.path("go"), "").unwrap();
+    let second = second.wait_with_output().unwrap();
+    let first = first.wait_with_output().unwrap();
+    done.store(true, Ordering::SeqCst);
+    let bad = watcher.join().unwrap();
+
+    let both = format!("first:\n{}\nsecond:\n{}", text(&first), text(&second));
+    assert!(second_ended_first, "the second run waited\n{both}");
+    assert_eq!(first.status.code(), Some(0), "{both}");
+    assert_eq!(second.status.code(), Some(0), "{both}");
+    assert!(text(&second).contains("already running"), "{both}");
+    let steps = std::fs::read_to_string(sb.path("new-binary.log")).unwrap();
+    assert_eq!(steps.matches("install").count(), 1, "{steps}\n{both}");
+    let curl = std::fs::read_to_string(sb.path("curl.log")).unwrap();
+    assert_eq!(curl.matches("example.invalid/pkg").count(), 1, "{curl}");
+    let notice = "spawn-at updated its GNOME extension";
+    assert_eq!(both.matches(notice).count(), 1, "{both}");
+    let marker = std::fs::read_to_string(sb.path("state/spawn-at/needs-logout")).unwrap();
+    assert!(marker.starts_with("protocol=2\n"), "{marker}");
+
+    assert!(bad.is_empty(), "the binary was missing or partial: {bad:?}");
+    let installed = std::fs::read_to_string(&release.installed).unwrap();
+    assert_eq!(installed, release.new_binary);
+    let mode = std::fs::metadata(&release.installed)
+        .unwrap()
+        .permissions()
+        .mode();
+    assert_eq!(mode & 0o777, 0o755);
+    for dir in ["install", "tmp"] {
+        let left: Vec<_> = std::fs::read_dir(sb.path(dir))
+            .unwrap()
+            .map(|e| e.unwrap().file_name())
+            .filter(|n| n != "spawn-at")
+            .collect();
+        assert!(left.is_empty(), "left in {dir}: {left:?}");
+    }
 }

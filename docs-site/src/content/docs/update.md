@@ -169,7 +169,18 @@ the built binary against a stand-in `curl` that fails.
 
 ### What an install does
 
-`perform_upgrade` does these steps:
+Only one upgrade runs at a time. `perform_upgrade` first takes a lock on
+`$XDG_STATE_HOME/spawn-at/update.lock` (`~/.local/state/spawn-at/update.lock` when that variable is
+not set). While another run holds it, a second `update --headless` prints
+`Nothing done: another spawn-at update is already running.` and exits 0; a second run without
+`--headless` says the same as an error and exits 1. Neither downloads anything. A run that gets the
+lock after another one finished asks the binary on disk for its version, and stops if the release is
+already installed, unless `--force` or `Reinstall` asked for it again. The lock is per user: two
+users updating the same `/usr/local/bin` copy are not held apart, but each still replaces the file
+in one step. Up to 0.2.4 there was no lock. A test runs two overlapping headless updates against a
+stand-in release.
+
+`perform_upgrade` then does these steps:
 
 1. Finds the release asset named `spawn-at-<target triple>.tar.gz`. For the one released target that
    is `spawn-at-x86_64-unknown-linux-gnu.tar.gz`. A release without that asset ends with
@@ -184,11 +195,11 @@ the built binary against a stand-in `curl` that fails.
    inherits both. A child that cannot be started or exits non-zero gets a warning, and the upgrade
    goes on. It reads the deployed extension files before and after, and with `--headless`
    announces a change (see [After an update](#after-an-update)).
-5. Renames the running binary to the same name with the extension `.old`, copies the new one over
-   the old path, and deletes the `.old` file. If the copy fails it renames the backup back and
-   returns the error. The mode is then set to 0755. The path replaced is the one the running
+5. Copies the new binary to `.spawn-at.new.<pid>` beside the running one, sets mode 0755 and
+   renames it over the old path. The rename is one step, so the path holds a whole program at every
+   moment. If any part fails the old file stays as it was. The path replaced is the one the running
    binary was started from (`current_exe`), which is not necessarily one of the directories the
-   installer uses.
+   installer uses. `update` therefore needs permission to create files in that directory.
 6. Deletes the temp directory (after the child of step 4 has exited) and stores the installed tag
    in the config file as a cached version.
 7. On GNOME, in a terminal, without `--headless`, and when the Shell does not yet have the
@@ -244,8 +255,8 @@ separate cache file.
 - No `update` run: the download, the replacement, the extension step, the log-out question, the
   child install and the `--check` behaviour above were read from source and unit-tested only.
 - What GNOME does at login when the `Exec=` target of the autostart entry does not exist.
-- What happens when the replaced path is not writable (system scope). The code ignores the result
-  of the first rename (`let _ =`), but this was not run.
+- What happens when the replaced path's directory is not writable (system scope). By the code the
+  copy beside it fails and the old binary stays; this was not run with a real system directory.
 - Behaviour on a platform other than Linux x86_64 is on
   [Known shortcomings](/spawn-at/shortcomings/#not-verified-anywhere).
 - The `spawn-at --version` line after an update is read from the code, not seen.

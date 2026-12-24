@@ -11,7 +11,7 @@ Labels: MEASURED = run on this machine; READ = read from code or an issue; GUESS
 | #62 `latest_cached_version` stuck | done |
 | #92 uninstall menu defaults to Remove | menu done; matching and 4 s wait not done |
 | #54 spawn focus flags ignored | done (deprecated) |
-| #91 concurrent updates race | to do |
+| #91 concurrent updates race | done |
 | #53 no checksum check | to do |
 
 ## #52: exit status of update
@@ -123,3 +123,41 @@ the three flags.
 MEASURED: 1 new test, 1 characterization test renamed, 1 help snapshot test updated; `spawn-at`
 498 unit tests pass. `spawn --help` mentions focus 0 times; `transform --help` still lists the
 three flags.
+
+## #91: two updates at the same time
+
+MEASURED before the fix (`data/91-before-fix.txt`): a new test starts `update --force --headless`
+against a stand-in release, and starts a second one while the first is in its install step. Both
+downloaded and installed. The second one printed
+`Replacing binary at: .../spawn-at.old (deleted)` and wrote the new program there. The issue had
+not predicted that: the first run had renamed the running file, so `current_exe()` gave the second
+run a path that did not exist.
+
+Changed:
+
+- A lock file (`<state dir>/spawn-at/update.lock`) is held from before the download until the new
+  binary is in place. It is released before the log-out question.
+- A run that gets the lock late asks the installed binary for its version and stops if there is
+  nothing to do.
+- The binary is copied beside the old one and renamed over it.
+- Linux's ` (deleted)` ending is taken off the running program's path.
+- The marker's temporary file has the process id in its name.
+
+**Choice: the second headless run exits 0, a second run by hand exits 1.** The issue asked for a
+quiet exit; a login job should not show as failed. By hand, nothing was done, so it is a failure
+by the #52 table. Undo: change the two arms of the lock match in `perform_upgrade`.
+
+**Choice: a lock instead of create-new for the marker.** The marker can exist with an older
+fingerprint, so create-new would block the next real notice. The upgrade lock already covers the
+one caller. Undo: none needed; to add create-new later, change `needs_logout::announce`.
+
+**Choice: a lock that cannot be taken is a warning, not an error.** An unwritable state directory
+should not stop updates. Undo: return an error from that arm of `lock_upgrade`.
+
+**Choice: `rust-version = "1.89"` in `Cargo.toml`.** `File::try_lock` needs it. Undo: use
+`libc::flock` instead and drop the line.
+
+MEASURED after: the overlap test passed 11 of 11 runs (one full run of the suite and 10 repeats);
+6 new tests (5 unit, 1 end to end); `spawn-at` 503 unit tests pass.
+Not run: a real GitHub release, a real login, a system-scope (`/usr/local/bin`) replacement.
+Not covered: `install.sh` or `spawn-at install` running at the same time as an update.

@@ -28,7 +28,7 @@ below; the output of these commands was not captured for this page. If the deskt
 | :--- | :--- |
 | Linux on x86_64 for the prebuilt package | `install.sh` stops with an error on any other OS or architecture and suggests building from source |
 | Linux for the binary at all | Any other OS prints `spawn-at does not support this operating system yet` and exits 1 |
-| To build from source: a Rust toolchain | `Cargo.toml` declares edition 2021 and no minimum Rust version (`grep -n "rust-version" Cargo.toml` prints nothing) |
+| To build from source: a Rust toolchain, 1.89 or newer | `rust-version` in `Cargo.toml`. 1.89 is where the standard library got the file lock that `update` uses |
 
 ## Programs the scripts and the binary run
 

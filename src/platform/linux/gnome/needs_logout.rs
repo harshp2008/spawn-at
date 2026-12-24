@@ -85,13 +85,14 @@ pub fn read_marker(path: &Path) -> Option<Marker> {
     parse_marker(&std::fs::read_to_string(path).ok()?)
 }
 
-/// Writes the marker through `<path>.tmp` and a rename, creating the directory. The rename keeps
-/// a concurrent `spawn` from reading half a file.
+/// Writes the marker through `<path>.tmp.<pid>` and a rename, creating the directory. The rename
+/// keeps a concurrent `spawn` from reading half a file, and the process id keeps two writers from
+/// sharing one temporary file.
 pub fn write_marker(path: &Path, marker: &Marker) -> std::io::Result<()> {
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir)?;
     }
-    let tmp = path.with_extension("tmp");
+    let tmp = path.with_extension(format!("tmp.{}", std::process::id()));
     std::fs::write(&tmp, render_marker(marker))?;
     std::fs::rename(&tmp, path)
 }
@@ -181,6 +182,9 @@ pub struct Announcement {
 /// Flags a changed extension: on Wayland, unless the marker at `marker` already records this
 /// fingerprint, writes the marker (only when the protocol is known) and calls `notify` once with
 /// [`NOTICE_TEXT`]. A marker that cannot be written does not stop the notification.
+///
+/// Reading the marker and writing it are two steps. The only caller, `update::perform_upgrade`,
+/// holds the upgrade lock, so two updates cannot both pass the check (#91).
 pub fn announce(
     changed: &ChangedExtension,
     is_wayland: bool,
@@ -434,7 +438,8 @@ mod tests {
         assert_eq!(read_marker(&t.0), Some(first));
         write_marker(&t.0, &second).unwrap();
         assert_eq!(read_marker(&t.0), Some(second));
-        assert!(!t.0.with_extension("tmp").exists());
+        let entries = std::fs::read_dir(t.0.parent().unwrap()).unwrap().count();
+        assert_eq!(entries, 1, "a temporary file was left beside the marker");
     }
 
     /// The fingerprint ignores listing order and modification time, and changes with one byte,

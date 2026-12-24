@@ -16,7 +16,8 @@ this page, because they act on the live session and the real home directory.
 | Config file | `$XDG_CONFIG_HOME/spawn-at/config.toml`, else `~/.config/spawn-at/config.toml` | `install`, `update`, `config set/unset/reset` | never |
 | Login update entry | `$XDG_CONFIG_HOME/autostart/spawn-at-update-check.desktop`, else `~/.config/autostart/spawn-at-update-check.desktop` | `install` | `uninstall`, `install --clean-install` |
 | Update work directory | `<temp dir>/spawn-at-update-<tag>-<pid>` | `update` | `update`, after a successful install |
-| Update backup | the running binary's path with the extension `.old` | `update` | `update`, right after the copy |
+| Update staging file | `.spawn-at.new.<pid>`, beside the running binary | `update` | `update`, when it renames it over the binary |
+| Update lock | `$XDG_STATE_HOME/spawn-at/update.lock`, else `~/.local/state/spawn-at/update.lock` | `update` | never (empty file) |
 | Installer work directory | `mktemp -d` | `install.sh` | `install.sh`, on exit |
 
 `install` never edits a shell startup file. When the binary's directory is not in `PATH` it prints
@@ -107,8 +108,9 @@ is the temp directory, is on
   successful install. The functions return early with an error on a failed download, unpack or
   copy, and nothing before the final deletion removes the directory, so after such a failure it is
   left behind (read from source, not run).
-- Before replacing the binary it renames the old one to `<name>.old` and removes that file after a
-  successful copy; on a failed copy it renames it back.
+- To replace the binary it copies the new one to `.spawn-at.new.<pid>` in the same directory and
+  renames it over the old one. Up to 0.2.4 it renamed the old one to `<name>.old` first, which left
+  a moment with no binary.
 - `install.sh` makes a directory with `mktemp -d` and removes it with an `EXIT` trap.
 
 ## Not verified
