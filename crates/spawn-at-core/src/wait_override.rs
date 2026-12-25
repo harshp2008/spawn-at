@@ -61,6 +61,9 @@ pub struct WaitOverride {
     pub strategy: WaitStrategy,
     /// Cap of the ready-wait in milliseconds, `None` for the policy default (250).
     pub cap_ms: Option<u32>,
+    /// `wait.x11_marker`: find out with a marker when an X11 application has drawn its window. Set
+    /// by the config file only; it has no flag.
+    pub x11_marker: bool,
 }
 
 impl WaitOverride {

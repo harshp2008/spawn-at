@@ -74,6 +74,14 @@ export const DBUS_IFACE = `
     <method name="SetLogging">
       <arg type="b" name="enabled" direction="in"/>
     </method>
+    <method name="X11MarkerReport">
+      <arg type="u" name="xid" direction="in"/>
+      <arg type="s" name="state" direction="in"/>
+      <arg type="u" name="w" direction="in"/>
+      <arg type="u" name="h" direction="in"/>
+      <arg type="d" name="draw_ms" direction="in"/>
+      <arg type="d" name="quiet_ms" direction="in"/>
+    </method>
     <signal name="WorkareaChanged"/>
     <signal name="SpawnClaimed">
       <arg type="s" name="target_id"/>
@@ -93,6 +101,16 @@ export const DBUS_IFACE = `
       <arg type="u" name="final_h"/>
       <arg type="u" name="waited_ms"/>
       <arg type="s" name="reason"/>
+    </signal>
+    <signal name="X11MarkerArm">
+      <arg type="s" name="helper"/>
+      <arg type="u" name="xid"/>
+      <arg type="u" name="w"/>
+      <arg type="u" name="h"/>
+    </signal>
+    <signal name="X11MarkerShown">
+      <arg type="s" name="helper"/>
+      <arg type="u" name="xid"/>
     </signal>
   </interface>
 </node>`;

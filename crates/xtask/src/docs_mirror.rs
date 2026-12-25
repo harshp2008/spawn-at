@@ -46,7 +46,7 @@ pub struct Entry {
 
 /// Every mirrored file. The order is the sidebar order: how the code is laid out, how placement
 /// behaves, the settings, the legacy extension, the design notes, then tests and house rules.
-pub const MIRRORED: [Entry; 14] = [
+pub const MIRRORED: [Entry; 15] = [
     Entry {
         file: "CODE_LAYOUT.md",
         slug: "code-layout",
@@ -90,45 +90,51 @@ pub const MIRRORED: [Entry; 14] = [
         label: "Design: ready-wait",
     },
     Entry {
+        file: "DESIGN_X11_MARKER.md",
+        slug: "design-x11-marker",
+        order: 8,
+        label: "Design: X11 marker",
+    },
+    Entry {
         file: "DESIGN_RUNNER_SETUP.md",
         slug: "design-runner-setup",
-        order: 8,
+        order: 9,
         label: "Design: runner setup",
     },
     Entry {
         file: "TEST_PLAN.md",
         slug: "test-plan",
-        order: 9,
+        order: 10,
         label: "Test plan",
     },
     Entry {
         file: "TEST_COVERAGE_AUDIT.md",
         slug: "test-coverage-audit",
-        order: 10,
+        order: 11,
         label: "Test coverage audit",
     },
     Entry {
         file: "REFACTOR_PROOFS.md",
         slug: "refactor-proofs",
-        order: 11,
+        order: 12,
         label: "Refactor proofs",
     },
     Entry {
         file: "COMMENT_STYLE.md",
         slug: "comment-style",
-        order: 12,
+        order: 13,
         label: "Comment style",
     },
     Entry {
         file: "KNOWLEDGE.md",
         slug: "knowledge",
-        order: 13,
+        order: 14,
         label: "Knowledge base",
     },
     Entry {
         file: "HISTORY.md",
         slug: "history",
-        order: 14,
+        order: 15,
         label: "Project history",
     },
 ];
@@ -1213,7 +1219,7 @@ mod tests {
         fs::write(out.join("notes.txt"), "other").unwrap();
 
         let written = generate(&docs, &out, CONFIG).unwrap();
-        assert_eq!(written.len(), 14);
+        assert_eq!(written.len(), 15);
         assert!(out.join("test-plan.md").is_file());
         assert!(!out.join("old-page.md").exists(), "stale page removed");
         assert_eq!(
@@ -1594,7 +1600,7 @@ mod tests {
         fs::write(exp.join("6-12-why.md"), "x").unwrap();
         fs::write(exp.join("6-33-sync.md"), "x").unwrap();
         let (written, stats) = generate_linked(&docs, &out, CONFIG, Some(&exp)).unwrap();
-        assert_eq!(written.len(), 14);
+        assert_eq!(written.len(), 15);
         let plan = fs::read_to_string(out.join("test-plan.md")).unwrap();
         assert!(plan.contains("See [6.12](/spawn-at/experiments/6-12-why/) and [6.33](/spawn-at/experiments/6-33-sync/)."), "{plan}");
         let plan_stats = stats.iter().find(|(f, _)| *f == "TEST_PLAN.md").unwrap().1;

@@ -208,7 +208,8 @@ fn test_legacy_and_modern_dbus_xml_parity() {
     }
 
     // The legacy tree (GNOME 42-44) stays at protocol 5; protocol 6 added the ResizeOutcome
-    // signal and protocol 7 the ArmSpawnEntry and DisarmEntry methods to the modern tree only.
+    // signal, protocol 7 the ArmSpawnEntry and DisarmEntry methods and protocol 8 the three
+    // X11Marker members to the modern tree only.
     // Everything else must still be identical.
     fn without_block(xml: &str, open: &str, close: &str, what: &str) -> String {
         let start = xml
@@ -230,23 +231,41 @@ fn test_legacy_and_modern_dbus_xml_parity() {
             "</method>\n",
             "ArmSpawnEntry (protocol 7)",
         );
-        without_block(
+        let xml = without_block(
             &xml,
             "    <method name=\"DisarmEntry\">",
             "</method>\n",
             "DisarmEntry (protocol 7)",
+        );
+        let xml = without_block(
+            &xml,
+            "    <method name=\"X11MarkerReport\">",
+            "</method>\n",
+            "X11MarkerReport (protocol 8)",
+        );
+        let xml = without_block(
+            &xml,
+            "    <signal name=\"X11MarkerArm\">",
+            "</signal>\n",
+            "X11MarkerArm (protocol 8)",
+        );
+        without_block(
+            &xml,
+            "    <signal name=\"X11MarkerShown\">",
+            "</signal>\n",
+            "X11MarkerShown (protocol 8)",
         )
     }
 
     let modern_xml = extract_xml(modern_dbus);
     let legacy_xml = extract_xml(legacy_dbus);
 
-    assert!(!legacy_xml.contains("ResizeOutcome"));
+    assert!(!legacy_xml.contains("ResizeOutcome") && !legacy_xml.contains("X11Marker"));
     assert!(!legacy_xml.contains("ArmSpawnEntry") && !legacy_xml.contains("DisarmEntry"));
     assert_eq!(
             without_modern_only(&modern_xml),
             legacy_xml,
-            "D-Bus interface XML must match between modern and legacy extensions, apart from the protocol-6 ResizeOutcome signal and the protocol-7 ArmSpawnEntry and DisarmEntry methods"
+            "D-Bus interface XML must match between modern and legacy extensions, apart from the protocol-6 ResizeOutcome signal, the protocol-7 ArmSpawnEntry and DisarmEntry methods and the protocol-8 X11Marker members"
         );
     assert!(modern_xml.contains("name=\"SpawnClaimed\""));
     assert!(modern_xml.contains("name=\"ProtocolVersion\""));

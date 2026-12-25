@@ -13,6 +13,7 @@ pub mod process_tree;
 pub mod registry;
 pub mod sway;
 pub mod x11;
+mod x11_marker;
 pub mod xdg;
 
 // The process-ancestry check is shared by the neutral commands and the X11 driver.

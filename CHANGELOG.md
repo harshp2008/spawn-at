@@ -6,6 +6,10 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Setting `wait.x11_marker` (`true` or `false`, default `false`, experimental, modern GNOME extension only): keeps an X11 (XWayland) window hidden until its program has really drawn it, also when it draws plain black or clear, for at most 2 seconds. While the window is hidden, `spawn-at` paints a faint pattern into 45 small spots of it and waits until the program has painted over them. With the setting off nothing changes. The extension protocol is now 8 (method `X11MarkerReport`, signals `X11MarkerArm` and `X11MarkerShown`), so the setting works only after an update of the extension and a new log-in; an extension at protocol 7 keeps working without it. Measured for commit `7eaf862` with in-compositor capture (GNOME's own picture of each frame, not the real screen) in a private headless GNOME Shell 50.1 (25 Dec 2026, 40 runs per setup, calculator 80, Qt 160): runs with an empty frame went from 205 of 400 to 0 of 400 over nine setups, and no marker was seen in 400 runs of a test build with a visible one. The window appears later: 4 to 11 ms for the text editor and calculator, 16 ms for Chrome when it is running already, 186 ms for its first start; on a busy laptop up to 437 ms. Not fixed: a Qt program that draws at another size just before the resize can show that drawing for one or two frames (Qt 5 50 of 160 runs, Qt 6 34 of 160; on a busy laptop 28 of 40). Not run: a live session, the real screen, other GNOME versions. A later version may change these numbers. Numbers and limits: `docs/DESIGN_X11_MARKER.md`.
+
 ### Changed
 
 - **`spawn --focus`, `--no-focus` and `--defocus` are deprecated (#54).** They were parsed and never read, so they never changed anything. They are no longer listed by `spawn --help`, and using one now prints a warning on stderr; the command runs as before. A later release will remove them. On `transform`, `maximize`, `minimize` and `restore` they are unchanged.

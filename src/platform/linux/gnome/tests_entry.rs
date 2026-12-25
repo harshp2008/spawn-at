@@ -202,6 +202,46 @@ async fn test_arm_on_protocol_6_sends_the_plain_arm_spawn() {
     assert_eq!(armed.token.as_deref(), Some("clip-app"));
 }
 
+/// An extension at protocol 7 that keeps the instructions it is sent.
+struct StubKeepsInstructions {
+    json: Calls,
+}
+
+#[zbus::interface(name = "org.gnome.Shell.Extensions.SpawnAt")]
+impl StubKeepsInstructions {
+    #[zbus(property)]
+    fn protocol_version(&self) -> u32 {
+        7
+    }
+
+    fn arm_spawn_entry(&self, _target_id: &str, _entry_key: &str, instructions_json: &str) {
+        self.json
+            .lock()
+            .unwrap()
+            .push(instructions_json.to_string());
+    }
+}
+
+/// `wait.x11_marker` on, but the extension has no marker yet (protocol 7, the user has not logged
+/// out since the update): the instructions are byte for byte the ones sent with the switch off.
+#[tokio::test]
+async fn test_arm_on_protocol_7_sends_nothing_about_the_x11_marker() {
+    let json = Calls::default();
+    let stub = StubKeepsInstructions { json: json.clone() };
+    let (driver, _conn) = driver_for("/test/entry/marker7", stub, 7).await;
+
+    let mut with_marker = entry("k-1", "clip-app");
+    with_marker.wait.x11_marker = true;
+    for e in [with_marker, entry("k-1", "clip-app")] {
+        driver.arm(batch(vec![e])).await.unwrap();
+    }
+
+    let sent = recorded(&json);
+    assert_eq!(sent.len(), 2);
+    assert_eq!(sent[0], sent[1]);
+    assert!(!sent[0].contains("x11_marker"), "{}", sent[0]);
+}
+
 #[tokio::test]
 async fn test_arm_of_several_entries_names_each_under_its_own_key() {
     let calls = Calls::default();

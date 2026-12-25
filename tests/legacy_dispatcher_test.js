@@ -114,14 +114,17 @@ function createMockWindowAndActor() {
 // ArmSpawnEntry and DisarmEntry methods to the modern tree only.
 const RESIZE_OUTCOME_SIGNAL = /    <signal name="ResizeOutcome">[\s\S]*?<\/signal>\n/;
 const ENTRY_METHODS = /    <method name="(ArmSpawnEntry|DisarmEntry)">[\s\S]*?<\/method>\n/g;
+const MARKER_MEMBERS = /    <(method|signal) name="X11Marker(Report|Arm|Shown)">[\s\S]*?<\/\1>\n/g;
 
-test('contract: interface XML parity between modern and legacy D-Bus definitions, apart from the protocol-6 ResizeOutcome signal and the protocol-7 entry methods', () => {
+test('contract: interface XML parity between modern and legacy D-Bus definitions, apart from the protocol-6 ResizeOutcome signal, the protocol-7 entry methods and the protocol-8 marker members', () => {
     assert.ok(RESIZE_OUTCOME_SIGNAL.test(modernIface), 'modern XML must declare ResizeOutcome');
     assert.equal([...modernIface.matchAll(ENTRY_METHODS)].length, 2, 'modern XML must declare ArmSpawnEntry and DisarmEntry');
+    assert.equal([...modernIface.matchAll(MARKER_MEMBERS)].length, 3, 'modern XML must declare the three X11Marker members');
     assert.ok(!legacyIface.includes('ResizeOutcome'), 'legacy XML stays at protocol 5');
+    assert.ok(!legacyIface.includes('X11Marker'), 'legacy XML stays at protocol 5');
     assert.ok(!legacyIface.includes('ArmSpawnEntry') && !legacyIface.includes('DisarmEntry'), 'legacy XML stays at protocol 5');
-    assert.equal(legacyIface.trim(), modernIface.replace(RESIZE_OUTCOME_SIGNAL, '').replace(ENTRY_METHODS, '').trim(),
-        'Legacy and modern D-Bus interface XML must match character-for-character, minus ResizeOutcome and the entry methods');
+    assert.equal(legacyIface.trim(), modernIface.replace(RESIZE_OUTCOME_SIGNAL, '').replace(ENTRY_METHODS, '').replace(MARKER_MEMBERS, '').trim(),
+        'Legacy and modern D-Bus interface XML must match character-for-character, minus ResizeOutcome, the entry methods and the marker members');
 });
 
 test('dispatcher (legacy): ProtocolVersion property is 5', () => {

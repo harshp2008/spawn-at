@@ -49,6 +49,10 @@ pub const EMBEDDED_EXTENSION_FILES_MODERN: &[(&str, &str)] = &[
         include_str!("../../../../assets/gnome/modern/commit.js"),
     ),
     (
+        "marker.js",
+        include_str!("../../../../assets/gnome/modern/marker.js"),
+    ),
+    (
         "pulse.js",
         include_str!("../../../../assets/gnome/modern/pulse.js"),
     ),

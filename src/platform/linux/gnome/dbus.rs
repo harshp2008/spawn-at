@@ -25,7 +25,7 @@ use zbus::proxy;
     interface = "org.gnome.Shell.Extensions.SpawnAt"
 )]
 pub trait SpawnAt {
-    /// The extension's protocol number: 7 in `modern/extension.js`, 5 in `legacy/extension.js`.
+    /// The extension's protocol number: 8 in `modern/extension.js`, 5 in `legacy/extension.js`.
     /// The driver treats a failed read as 0 (see `driver.rs`).
     #[zbus(property)]
     fn protocol_version(&self) -> zbus::Result<u32>;
@@ -80,6 +80,18 @@ pub trait SpawnAt {
     /// Asks the window matching `target` to close (a polite delete request, not a kill).
     /// `false` when none matches.
     fn close_window(&self, target: &str) -> zbus::Result<bool>;
+    /// Tells the extension how far the X11 marker in window `xid` is: `state` is a word of
+    /// `x11_marker::State`, `w` and `h` the window's X11 size, `draw_ms` (CLOCK_MONOTONIC) when
+    /// its picture was finished and `quiet_ms` how long nothing was drawn before. Protocol 8.
+    fn x11_marker_report(
+        &self,
+        xid: u32,
+        state: &str,
+        w: u32,
+        h: u32,
+        draw_ms: f64,
+        quiet_ms: f64,
+    ) -> zbus::Result<()>;
     /// Emitted by the extension on the Shell's `monitors-changed` and `workareas-changed`
     /// events. No code under `src/` subscribes to it (`grep -rn receive_workarea_changed src`).
     #[zbus(signal)]
@@ -113,4 +125,11 @@ pub trait SpawnAt {
         waited_ms: u32,
         reason: &str,
     ) -> zbus::Result<()>;
+    /// Protocol 8: asks the process with the bus name `helper` to paint the marker into the hidden
+    /// X11 window `xid`, which has or will get the X11 size `w` x `h`.
+    #[zbus(signal)]
+    fn x11_marker_arm(&self, helper: &str, xid: u32, w: u32, h: u32) -> zbus::Result<()>;
+    /// Protocol 8: window `xid` is about to be shown (or is gone), so `helper` leaves it alone.
+    #[zbus(signal)]
+    fn x11_marker_shown(&self, helper: &str, xid: u32) -> zbus::Result<()>;
 }

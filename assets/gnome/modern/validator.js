@@ -38,7 +38,7 @@ const MAX_IGNORED_VALUE_LEN = 32;
  * the spawn must still happen. `auto` is the same as no override and adds nothing.
  *
  * @param {object} args - the instruction's argument object
- * @returns {{strategy?: string, cap_ms?: number, ignored: string[]}} only the valid fields
+ * @returns {{strategy?: string, cap_ms?: number, x11_marker?: string, ignored: string[]}} only the valid fields
  */
 function readWaitOverride(args) {
     const out = { ignored: [] };
@@ -59,6 +59,14 @@ function readWaitOverride(args) {
             out.cap_ms = value;
         else
             out.ignored.push(`cap_ms=${describe(value)}`);
+    }
+    // `wait.x11_marker`: the unique bus name of the `spawn-at` process that paints the marker.
+    if ('x11_marker' in args) {
+        const value = args.x11_marker;
+        if (typeof value === 'string' && /^:[0-9]+\.[0-9]+$/.test(value))
+            out.x11_marker = value;
+        else
+            out.ignored.push(`x11_marker=${describe(value)}`);
     }
     return out;
 }
@@ -112,6 +120,8 @@ export function validateInstruction(op) {
                 out.strategy = override.strategy;
             if (override.cap_ms !== undefined)
                 out.cap_ms = override.cap_ms;
+            if (override.x11_marker !== undefined)
+                out.x11_marker = override.x11_marker;
             if (override.ignored.length > 0)
                 out.ignored = override.ignored;
             return { name, args: out };

@@ -478,13 +478,13 @@ mod tests {
     }
 
     /// The getter is read from the embedded extensions, so a reformatted `extension.js` that
-    /// breaks the parser fails here: modern reports 7, legacy 5 (the numbers in
+    /// breaks the parser fails here: modern reports 8, legacy 5 (the numbers in
     /// `assets/gnome/*/extension.js`, `get ProtocolVersion()`).
     #[test]
     fn test_deployed_protocol_reads_the_embedded_extensions() {
         assert_eq!(
             deployed_protocol(&files_of(EMBEDDED_EXTENSION_FILES_MODERN)),
-            Some(7)
+            Some(8)
         );
         assert_eq!(
             deployed_protocol(&files_of(EMBEDDED_EXTENSION_FILES_LEGACY)),
