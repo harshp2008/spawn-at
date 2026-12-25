@@ -1,0 +1,5 @@
+# Phase E: the fixed product extension on an idle laptop: placement of a window that stays, and the close cases.
+E000s fixext ../tgt-main/debug none stay 0 never 10 3000 3 1
+E000sb fixext ../tgt-main/debug none stay 0 black 10 3000 3 1
+E100 fixext ../tgt-main/debug none destroy 100 never 10 3000 3 1
+E100u fixext ../tgt-main/debug none unmap 100 never 10 3000 3 1

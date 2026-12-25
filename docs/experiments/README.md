@@ -11,6 +11,7 @@ One file per experiment the owner asked to have recorded here. Measured runs als
 | `2026-12-21-x11-xwatch-helper-02.md` | main | stopped by two Shell crashes |
 | `2026-12-23-x11-xwatch-helper-02b-old-laptop.md` | OLD-LAPTOP | stopped by a private Shell crash in the last step |
 | `2026-12-23-x11-marker-03.md` | OLD-LAPTOP | done, passed its rule; built behind an off-by-default setting |
+| `2026-12-25-x11-longhold-crash-04.md` | OLD-LAPTOP | done; cause found, released extension fixed on `fix/x11-longhold-crash` (draft PR) |
 
 ## Machines
 

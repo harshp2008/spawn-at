@@ -1,0 +1,9 @@
+# Phase L: 8 busy loops of our own (hog.sh), so the released hold is long enough; main and the fix take turns.
+L1m ../wt-main/assets/gnome/modern ../tgt-main/debug none destroy 100 never 10 3000 3 1
+L1f fixext ../tgt-main/debug none destroy 100 never 10 3000 3 1
+L2m ../wt-main/assets/gnome/modern ../tgt-main/debug none destroy 50 never 10 3000 3 1
+L2f fixext ../tgt-main/debug none destroy 50 never 10 3000 3 1
+L3m ../wt-main/assets/gnome/modern ../tgt-main/debug none destroy 100 never 10 3000 3 1
+L3f fixext ../tgt-main/debug none destroy 100 never 10 3000 3 1
+L4m ../wt-main/assets/gnome/modern ../tgt-main/debug none destroy 50 never 10 3000 3 1
+L4f fixext ../tgt-main/debug none destroy 50 never 10 3000 3 1

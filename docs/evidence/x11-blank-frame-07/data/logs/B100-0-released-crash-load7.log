@@ -1,0 +1,53 @@
+(gnome-shell:2902781): GNOME Shell-CRITICAL **: 23:19:59.745: [spawn-at-time] +180774.22ms | ARM_SPAWN target="xlife"
+(gnome-shell:2902781): Gjs-CRITICAL **: 23:20:00.062: Object MetaWindowActorX11 (0x5588a1db8490), has been already disposed — impossible to access it. This might be caused by the object having been destroyed from C code using something such as destroy(), dispose(), or remove() vfuncs.
+#0   7ffc8c0b5890 b   resource:///org/gnome/gjs/modules/core/overrides/GObject.js:710 (1a35e01caec0 @ 25)
+#1   5588a052ef20 i   ext/extension.js:236 (71c60d6afb0 @ 17)
+#2   7ffc8c0b6190 b   ext/extension.js:213 (71c60d6ae20 @ 52)
+#3   5588a052ee90 i   ext/extension.js:236 (71c60d6af60 @ 85)
+#4   5588a052ee00 i   ext/extension.js:948 (71c60ddd650 @ 18)
+#5   5588a052ed28 i   ext/x11_observe.js:251 (71c60dedec0 @ 225)
+#6   5588a052ec98 i   ext/x11_observe.js:195 (71c60dedce0 @ 22)
+#7   5588a052ec08 i   resource:///org/gnome/shell/ui/init.js:20 (1a35e018d8d0 @ 48)
+(gnome-shell:2902781): GLib-GObject-CRITICAL **: 23:20:00.062: ../../../gobject/gsignal.c:2723: instance '0x5588a1db8490' has no handler with id '36579'
+(gnome-shell:2902781): Gjs-CRITICAL **: 23:20:00.062: Object MetaWindowActorX11 (0x5588a1db8490), has been already disposed — impossible to access it. This might be caused by the object having been destroyed from C code using something such as destroy(), dispose(), or remove() vfuncs.
+#0   7ffc8c0b5890 b   resource:///org/gnome/gjs/modules/core/overrides/GObject.js:710 (1a35e01caec0 @ 25)
+#1   5588a052ef20 i   ext/extension.js:236 (71c60d6afb0 @ 17)
+#2   7ffc8c0b6190 b   ext/extension.js:213 (71c60d6ae20 @ 52)
+#3   5588a052ee90 i   ext/extension.js:236 (71c60d6af60 @ 85)
+#4   5588a052ee00 i   ext/extension.js:948 (71c60ddd650 @ 18)
+#5   5588a052ed28 i   ext/x11_observe.js:251 (71c60dedec0 @ 225)
+#6   5588a052ec98 i   ext/x11_observe.js:195 (71c60dedce0 @ 22)
+#7   5588a052ec08 i   resource:///org/gnome/shell/ui/init.js:20 (1a35e018d8d0 @ 48)
+(gnome-shell:2902781): GLib-GObject-CRITICAL **: 23:20:00.062: ../../../gobject/gsignal.c:2723: instance '0x5588a1db8490' has no handler with id '36580'
+(gnome-shell:2902781): Gjs-CRITICAL **: 23:20:00.062: Object MetaWindowActorX11 (0x5588a1db8490), has been already disposed — impossible to access it. This might be caused by the object having been destroyed from C code using something such as destroy(), dispose(), or remove() vfuncs.
+#0   7ffc8c0b5890 b   resource:///org/gnome/gjs/modules/core/overrides/GObject.js:710 (1a35e01caec0 @ 25)
+#1   5588a052ef20 i   ext/extension.js:236 (71c60d6afb0 @ 17)
+#2   7ffc8c0b6190 b   ext/extension.js:213 (71c60d6ae20 @ 52)
+#3   5588a052ee90 i   ext/extension.js:236 (71c60d6af60 @ 85)
+#4   5588a052ee00 i   ext/extension.js:948 (71c60ddd650 @ 18)
+#5   5588a052ed28 i   ext/x11_observe.js:251 (71c60dedec0 @ 225)
+#6   5588a052ec98 i   ext/x11_observe.js:195 (71c60dedce0 @ 22)
+#7   5588a052ec08 i   resource:///org/gnome/shell/ui/init.js:20 (1a35e018d8d0 @ 48)
+(gnome-shell:2902781): GLib-GObject-CRITICAL **: 23:20:00.062: ../../../gobject/gsignal.c:2723: instance '0x5588a1db8490' has no handler with id '36581'
+(gnome-shell:2902781): Gjs-CRITICAL **: 23:20:00.062: Object MetaWindowActorX11 (0x5588a1db8490), has been already disposed — impossible to access it. This might be caused by the object having been destroyed from C code using something such as destroy(), dispose(), or remove() vfuncs.
+#0   5588a052f060 i   ext/x11_observe.js:58 (71c60ded920 @ 16)
+#1   5588a052ef78 i   ext/x11_observe.js:76 (71c60ded9c0 @ 419)
+#2   5588a052eef0 i   ext/extension.js:908 (71c60ddd3d0 @ 9)
+#3   5588a052ee48 i   ext/commit.js:192 (71c60de3c40 @ 60)
+#4   5588a052edb0 i   ext/commit.js:220 (71c60de3ce0 @ 46)
+#5   5588a052ed20 i   ext/commit.js:242 (71c60de3d30 @ 29)
+#6   5588a052ec98 i   ext/extension.js:251 (71c60ddc150 @ 37)
+#7   5588a052ec08 i   resource:///org/gnome/shell/ui/init.js:20 (1a35e018d8d0 @ 48)
+(gnome-shell:2902781): Gjs-CRITICAL **: 23:20:00.063: Object MetaWindowActorX11 (0x5588a1db8490), has been already disposed — impossible to access it. This might be caused by the object having been destroyed from C code using something such as destroy(), dispose(), or remove() vfuncs.
+#0   5588a052f060 i   ext/x11_observe.js:62 (71c60ded970 @ 16)
+#1   5588a052ef78 i   ext/x11_observe.js:76 (71c60ded9c0 @ 419)
+#2   5588a052eef0 i   ext/extension.js:908 (71c60ddd3d0 @ 9)
+#3   5588a052ee48 i   ext/commit.js:192 (71c60de3c40 @ 60)
+#4   5588a052edb0 i   ext/commit.js:220 (71c60de3ce0 @ 46)
+#5   5588a052ed20 i   ext/commit.js:242 (71c60de3d30 @ 29)
+#6   5588a052ec98 i   ext/extension.js:251 (71c60ddc150 @ 37)
+#7   5588a052ec08 i   resource:///org/gnome/shell/ui/init.js:20 (1a35e018d8d0 @ 48)
+(gnome-shell:2902781): libmutter-CRITICAL **: 23:20:00.063: meta_window_get_work_area_for_monitor: assertion 'which_monitor >= 0' failed
+(gnome-shell:2902781): GNOME Shell-WARNING **: 23:20:00.064: [spawn-at] Window is oversized (1000x700); bottom/right margins ignored to keep top-left reachable.
+libmutter:ERROR:../src/core/window.c:6043:meta_window_get_workspaces: code should not be reached
+Bail out! libmutter:ERROR:../src/core/window.c:6043:meta_window_get_workspaces: code should not be reached

@@ -1,0 +1,4 @@
+# Phase L, part 2 (after the L3m stop): wait 8000 ms per run, so a late abort under load falls in its own run.
+L3f fixext ../tgt-main/debug none destroy 100 never 10 8000 3 1
+L4m ../wt-main/assets/gnome/modern ../tgt-main/debug none destroy 50 never 10 8000 3 1
+L4f fixext ../tgt-main/debug none destroy 50 never 10 8000 3 1

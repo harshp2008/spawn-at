@@ -1,0 +1,1 @@
+L3m,9,late-crash: the abort came at 00:42:55.587, 4.05 s after ARM_SPAWN (00:42:51.537), after the run's 3.3 s wait; the row says ok. Found by iso.sh at the end of the cell. Logged 2026-12-26 00:50 IST.

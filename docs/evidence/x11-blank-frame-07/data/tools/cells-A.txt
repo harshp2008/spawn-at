@@ -1,0 +1,11 @@
+# Phase A: the test copy (helper wait, no helper running, so every X11 window waits the full cap)
+A10 helperext bin2 10000 destroy 1000 never 10 12500 12 1
+A06 helperext bin2 6000 destroy 1000 never 10 8500 12 1
+A04 helperext bin2 4000 destroy 1000 never 10 6500 12 1
+A04late helperext bin2 4000 destroy 5000 never 5 8000 12 1
+A10s helperext bin2 10000 stay 0 never 5 12500 12 1
+A10u helperext bin2 10000 unmap 1000 never 5 12500 12 1
+A10x helperext bin2 10000 exit 1000 never 5 12500 12 1
+A10i helperext bin2 10000 iconify 1000 never 5 12500 12 1
+A10d helperext bin2 10000 desktop 1000 never 5 12500 12 1
+A10b helperext bin2 10000 destroy 1000 black 5 12500 12 1

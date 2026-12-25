@@ -1,0 +1,11 @@
+# Phase D: the test copy with the fix (helperext-fix). Smallest case 40 runs, then the long-hold set.
+D04 helperext-fix bin2 4000 destroy 1000 never 40 6500 12 1
+D10 helperext-fix bin2 10000 destroy 1000 never 10 12500 12 1
+D06 helperext-fix bin2 6000 destroy 1000 never 10 8500 12 1
+D04late helperext-fix bin2 4000 destroy 5000 never 5 8000 12 1
+D10s helperext-fix bin2 10000 stay 0 never 5 12500 12 1
+D10u helperext-fix bin2 10000 unmap 1000 never 5 12500 12 1
+D10x helperext-fix bin2 10000 exit 1000 never 5 12500 12 1
+D10i helperext-fix bin2 10000 iconify 1000 never 5 12500 12 1
+D10d helperext-fix bin2 10000 desktop 1000 never 5 12500 12 1
+D10b helperext-fix bin2 10000 destroy 1000 black 5 12500 12 1

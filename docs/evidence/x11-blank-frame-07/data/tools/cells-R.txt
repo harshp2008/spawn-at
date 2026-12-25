@@ -1,0 +1,9 @@
+# Phase R (26 Dec): redo of the phase A cells that had runs above load 4; the load gate (under 4) is on.
+R06 helperext bin2 6000 destroy 1000 never 10 8500 12 1
+R04 helperext bin2 4000 destroy 1000 never 10 6500 12 1
+R04late helperext bin2 4000 destroy 5000 never 5 8000 12 1
+R10s helperext bin2 10000 stay 0 never 5 12500 12 1
+R10x helperext bin2 10000 exit 1000 never 5 12500 12 1
+R10i helperext bin2 10000 iconify 1000 never 5 12500 12 1
+R10d helperext bin2 10000 desktop 1000 never 5 12500 12 1
+R10b helperext bin2 10000 destroy 1000 black 5 12500 12 1

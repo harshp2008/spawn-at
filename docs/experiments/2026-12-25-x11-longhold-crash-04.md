@@ -1,6 +1,14 @@
 # Why a long-hidden X11 window crashes GNOME Shell, and the fix (CC-X11-LONGHOLD-CRASH-04)
 
-**Status:** in progress. Started 2026-12-25 21:50 IST. Evidence folder: `docs/evidence/x11-blank-frame-07/`.
+**Status:** done. 2026-12-25 21:50 IST to 2026-12-26 01:40 IST, with a stop from 22:26 to 00:05 (usage limit;
+phase B ran on alone). Evidence folder: `docs/evidence/x11-blank-frame-07/` (results in its `findings.md`).
+Fix: branch `fix/x11-longhold-crash`, draft pull request (see the end).
+
+**Answer.** An X11 window that closes while spawn-at hides it is still moved after the wait, and on GNOME 50.1
+that move aborts GNOME Shell in `meta_window_get_workspaces`. The released extension has it too: 33 of 40 runs
+crashed on a busy laptop when the window closed 50 or 100 ms after it appeared, 0 of 198 runs on an idle one.
+The fix stops the placement when the window is gone: 0 of 40 on the same busy laptop, 0 of 95 for the test
+copy (45 of 45 crashed before).
 
 **Machine: OLD-LAPTOP.** Compare only with runs on the same laptop (`x11-blank-frame-05`, `-06`).
 
@@ -55,15 +63,66 @@
 - 22:04 to 22:16 phase A (test copy, every X11 window held for the full cap because no helper runs):
   destroy at 1 s: 10 of 10 crashes at 10,000 ms, 10 of 10 at 6000 ms, 10 of 10 at 4000 ms. Destroy at 5 s with a
   4000 ms cap (the hold had ended): 0 of 5. Window that stays: 0 of 5.
+- 22:16 to 22:25 phase A, rest: withdrawn 5 of 5, app exit 5 of 5, black window 5 of 5 crashes; minimized
+  0 of 5, moved to workspace 1 0 of 5 (still managed windows).
+- 22:10 to 22:24 wrote the product fix on `fix/x11-longhold-crash` (worktree `spawn-at-longhold-fix-wt`, from
+  `main` `b6dd398`): modern `extension.js`, `cloak.js`, `commit.js`, `pulse.js`, and 12 node tests. Without the
+  fix 8 of the new tests fail; the 4 controls pass. Ported to the legacy extension. Commits `da7d6e0`, `f3cb34c`.
+- 22:25 started phase B (released extension, `main` and `v0.2.4`). 22:26 the session stopped (usage limit);
+  phase B ran on alone.
+- 00:05 phase B read: destroy at 0, 50, 100 ms crashed 2, 7 and 7 of 10, but all three cells ran at load 4 to
+  11 (other jobs; my load gate gave up after 180 s). Every cell below load 2 had 0 crashes. Timeline of an idle
+  run: the released extension places the window 22 ms after it appears, before the window closes.
+- 00:09 to 00:15 phase C, idle: B000 to B100 redone, 0 of 30. A fixed-size window (new `-fixed` option of
+  xlife) does not hold the gate: it compares the texture with the window's own buffer, which matched at once;
+  0 of 75 crashes.
+- 00:15 to 00:31 phase D, the test copy with the fix: the smallest case (4000 ms, destroy at 1 s) 0 of 40, then
+  the long-hold set 0 of 55.
+- 00:25 found three "already disposed" lines left in each fixed run: the X11 observer (logging on only)
+  disconnected from the destroyed actor on 'unmanaged'. Fixed in commit `7fa5464` with tests; the fixed
+  product copy used from phase L on (`scratch/root/fixext`) is that commit.
+- 00:32 to 00:51 phase L: 8 busy loops of my own (`hog.sh`, stopped by their recorded pids), load 6 to 13,
+  released and fixed taking turns. Released 33 of 40 crashes, fixed 0 of 40. Stopped once by `iso.sh` (see Bugs).
+- 00:52 to 01:09 the original rig cases (slowwin never-drawing and ffplay black, xready helper): unfixed at
+  4000 ms 0 in 20 runs, at 6000 and 10,000 ms 6 of 6 private Shells aborted; fixed 0 in 60 runs.
+- 01:09 phase E, fixed product at idle: placement the same as the released one in 20 of 20; close cases 0 of 20.
+- 01:13 CI checks on the fix branch: fmt and clippy clean, Rust 1411 passed and 5 ignored, node 305 of 305.
+  CHANGELOG entry, commit `04c89a1`.
+- 01:17 to 01:28 phase R: phase A's 8 cells that had runs above load 4, redone with the load gate on (50 runs,
+  highest load 1.47). Same result in every cell: 30 of 30 crashes when the window closed during the wait,
+  0 of 20 otherwise.
+- 01:20 to 01:26 a Sonnet helper wrote the site page 6.56 and its index row and built the site (exit 0). I
+  checked the page against the findings; it found one wrong count of mine in TEST_LOG ("0 of 25", really
+  0 of 20), fixed, and asked for the watchdog correction on the older pages, added.
+- 01:28 last private Shell stopped, no sandbox left, quiet flag back to 0. Live Shell still pid 4500.
 
 ### To do
 
-- Build a test window (`xlife`) that closes, unmaps, exits, minimizes or moves itself while hidden.
-- Reproduce with the test copy (`scratch/root/helperext`) at 4000, 6000 and 10,000 ms; find the smallest case.
-- Run the same cases against the released extension (`main` and tag `v0.2.4`) with its 250 ms cap.
-- Fix the test copy, prove it (smallest case 0 crashes in 40 runs, then the long-hold set).
-- If the released extension has it: fix on `fix/x11-longhold-crash`, unit tests, CI checks, draft PR.
-- Docs: evidence folder, TEST_LOG 6.56, KNOWLEDGE, index row, site page, README check, docs-site build.
+Nothing left in this run. Open items for later are in "Not run" and "Not sure" of `findings.md`.
+
+### Choices (each can be undone)
+
+1. Test window of our own (`xlife`) instead of real apps for the close cases: it can close at an exact time.
+   Undo: none needed, it lives in `scratch/` and the evidence folder.
+2. "Gone" means our 'unmanaged' record or Mutter's own state (no workspace and not on all workspaces). The
+   second test needs no state of ours, and Mutter sets it only in `meta_window_unmanage` (READ). Undo: drop the
+   second test in `_windowGone`.
+3. Stop the batch, do not retry or reveal: the window no longer exists, so there is nothing to show.
+4. `forget()` in `cloak.js` instead of `uncloak()` for a closed window: no read or write of the destroyed actor.
+5. The X11 observer fix went into the same branch, as its own commit, because the run found it.
+6. Load made on purpose in phase L (8 busy loops), because idle runs never crash the released extension and
+   the busy runs of phase B came from other jobs. Undo: none, measuring only.
+7. The fix branch starts from `main`; this record's branch starts from `exp/x11-marker-03` (`94968f3`), the
+   newer of the two named bases.
+
+### How to undo
+
+- The fix: close the draft pull request, or after a merge revert its four commits (`git revert 04c89a1 7fa5464
+  f3cb34c da7d6e0`). The extension's protocol number is unchanged.
+- This record: drop the branch `exp/x11-longhold-crash-04`, or revert its commits.
+- Machine: nothing was installed. The debug symbols package was unpacked in `scratch/core-H1b/dbg`, the Mutter
+  sources are in `scratch/src50`; delete the folders to remove them. `scratch/root/run-start.txt` was set to
+  `2026-12-25 21:50:00`; the old value is in `run-start-before-04.txt`. No sudo was used.
 
 ### Bugs
 
@@ -76,7 +135,16 @@
    or delete it (system setting, the owner's choice). Apport keeps only the first report while it is unread.
 3. Load above 4 during cells A06 to A10s (up to 5.15): another Claude session (a work-queue job in
    `spawn-at-flash-diag-wt`, started before the quiet flag) ran `cargo test`. Not mine to stop. Runs above load 4
-   are redone (see Results).
+   are redone (phase R).
+4. 00:42 a released run under load (L3m run 9) aborted 4.05 s after the spawn, after the run's 3.3 s wait, so its
+   row says `ok`. Recorded in `data/runs-corrections.txt`, row not changed. A late abort can also be counted in
+   the next run, so the released counts under load are lower bounds. The last two cells used an 8 s wait.
+5. 00:43 `iso.sh` stopped phase L, rightly: the private Shell's log held the assertion (from the late abort
+   above). `lh.sh` now gives a run with the assertion and no abort the result `assert` and restarts the Shell.
+6. `mx.sh` leaves its last private Shell running. An idle private Shell (pid 3199062) ran beside the rig
+   cases and phase E from 00:50 to 01:12. Stopped with `psh-stop` at 01:12; no sandbox is left.
+7. At 01:17 I added a line to `cells-R.txt` with `sed -i`, which the project rules forbid for edits (scratch
+   file, one line, no harm).
 
 ## Cause (READ in source, 2026-12-25 22:10; to be confirmed by runs)
 

@@ -1,0 +1,12 @@
+# Phase C (26 Dec, laptop idle): redo B000/B050/B100 below load 4; fixed-size window (gate waits its 250 ms cap).
+C000 ../wt-main/assets/gnome/modern ../tgt-main/debug none destroy 0 never 10 3000 3 1
+C050 ../wt-main/assets/gnome/modern ../tgt-main/debug none destroy 50 never 10 3000 3 1
+C100 ../wt-main/assets/gnome/modern ../tgt-main/debug none destroy 100 never 10 3000 3 1
+C000fs ../wt-main/assets/gnome/modern ../tgt-main/debug none stay 0 never-fixed 5 3000 3 1
+C100f ../wt-main/assets/gnome/modern ../tgt-main/debug none destroy 100 never-fixed 10 3000 3 1
+C200f ../wt-main/assets/gnome/modern ../tgt-main/debug none destroy 200 never-fixed 10 3000 3 1
+C400f ../wt-main/assets/gnome/modern ../tgt-main/debug none destroy 400 never-fixed 10 3000 3 1
+C100fu ../wt-main/assets/gnome/modern ../tgt-main/debug none unmap 100 never-fixed 10 3000 3 1
+C100fx ../wt-main/assets/gnome/modern ../tgt-main/debug none exit 100 never-fixed 10 3000 3 1
+C100fb ../wt-main/assets/gnome/modern ../tgt-main/debug none destroy 100 black-fixed 10 3000 3 1
+W100f ../wt-v024/assets/gnome/modern ../tgt-v024/debug none destroy 100 never-fixed 10 3000 3 1
