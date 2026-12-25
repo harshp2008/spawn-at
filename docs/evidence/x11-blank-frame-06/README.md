@@ -37,7 +37,10 @@ Machine: OLD-LAPTOP, GNOME Shell 50.1, private headless Shell only. Full specs a
 | `c6-whole-window-round450.csv` | The whole-window marker (`whole`), first try on all twelve setups, 2 runs each | 24 |
 | `c6-ink-smoke-round490.csv` | The marker as ink after its mask fix (`mark6ink`), all twelve setups, 2 runs each | 24 |
 | `c6-viewer-cost-rounds521-528.csv` | Does the live viewer slow the marker (`mark6`)? Closed: 521, 523, 525, 527. Open at full rate: 522, 524. Open at 5 pictures a second: 526, 528. 2 runs were above load 4 | 160 |
-| `leaks-per-run.csv` | For every run above except the ink runs (their marker is not visible, so there is nothing to look for): did a shown frame hold our marker (`leaked` 1 or 0). It looks at the 45 patches only, also for `whole` | 3130 |
+| `c6-full-matrix-rounds501-514.csv` | Full matrix of cycle 6: 12 setups, main, grid helper, marker (`mark6`), marker as ink (`mark6ink`), whole-window marker (`whole`). Highest load 3.75 | 2600 |
+| `c6-full-matrix-picture-test.csv` | The same runs with the pass rule's picture test (`seen_bad`) | 2600 |
+| `c6-blind-check-key.csv` | Check by eye of cycle 6: which run and frame each tile is, and which 24 tiles were known leaks | 320 |
+| `leaks-per-run.csv` | For every run above except the main, grid and ink runs (their marker is not visible, so there is nothing to look for): did a shown frame hold our marker (`leaked` 1 or 0). It looks at the 45 patches only, also for `whole` | 4170 |
 | `tool-hashes.sha256` | sha256 of the helpers, test extensions and both XWayland binaries | - |
 
 `arm_round` is the arm letter and the round. N: round 2's helper. U: the same with a trace. B: the fix.
