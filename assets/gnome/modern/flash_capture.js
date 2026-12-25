@@ -50,14 +50,16 @@ export function capture(window, actor) {
  */
 export async function shrink(handle, s) {
     const stream = Gio.MemoryOutputStream.new_resizable();
+    // Scale 1/s asks the Shell for the shrunk picture, so the PNG it also makes is s*s times
+    // smaller. If the picture comes back larger than wanted, it is shrunk here as before.
     const pixbuf = await Shell.Screenshot.composite_to_stream(
-        handle.tex, handle.x, handle.y, handle.w, handle.h, 1, null, 0, 0, 1, stream);
+        handle.tex, handle.x, handle.y, handle.w, handle.h, 1 / s, null, 0, 0, 1, stream);
     stream.close(null);
+    const wantW = Math.max(1, Math.round(handle.w / s));
+    const wantH = Math.max(1, Math.round(handle.h / s));
     let small = pixbuf;
-    if (s > 1) {
-        small = pixbuf.scale_simple(Math.max(1, Math.round(pixbuf.get_width() / s)),
-            Math.max(1, Math.round(pixbuf.get_height() / s)), GdkPixbuf.InterpType.TILES);
-    }
+    if (pixbuf.get_width() > wantW + 1 || pixbuf.get_height() > wantH + 1)
+        small = pixbuf.scale_simple(wantW, wantH, GdkPixbuf.InterpType.TILES);
     if (!small.get_has_alpha())
         small = small.add_alpha(false, 0, 0, 0);
     return {
