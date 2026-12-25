@@ -225,7 +225,7 @@ main thread; the CPU cost is measured later in this run.
 - Item: `spawn-at-flash-diagnostics`, attempt 1, 2026-12-25 21:49 to about 23:59 IST, laptop
   `harsh-patel-asus-vivobook` (i7-10510U, 8 threads, 7.1 GiB RAM, 7.5 GiB swap, Ubuntu 26.04.1,
   GNOME Shell 50.1).
-- Result: `spawn-at flash-watch` built, opt-in, local only; draft pull request on
+- Result: `spawn-at flash-watch` built, opt-in, local only; draft pull request #113 on
   `feat/flash-diagnostics` from `main` `b6dd398`. Private-Shell rig: 9 of 9 late test windows
   flagged, 3 of 3 steady ones clean, 6 of 6 dark or animated "could not be judged"; about 0.065 s
   of Shell CPU per watched spawn.
