@@ -70,6 +70,7 @@ export default defineConfig({
             'environment',
             'troubleshooting',
             'flash-watch',
+            'flash-watch-privacy',
           ],
         },
         {

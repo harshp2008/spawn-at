@@ -176,7 +176,9 @@ A value on the command line beats the file, and the file beats the default; `sho
 
 ## Flash watch (opt-in, not released yet)
 
-New, and not in a release yet: `spawn-at flash-watch on` makes the GNOME extension check each window spawn-at places for about 1 to 1.5 seconds after it is shown, and note whether it changed (a "flash"). It is off by default, and `install` asks once with the default answer no. Each spawn adds one line to `~/.local/state/spawn-at/flash-watch/records.jsonl` on your computer: what the check found, the load and memory at that moment, and the computer's CPU, RAM, swap, graphics drivers and versions. It never records screenshots, window contents, titles, arguments or paths, and nothing is sent anywhere. `spawn-at flash-watch status`, `summary`, `list`, `off` and `delete` show, stop and remove it. Full list of what is recorded and what it misses: [Flash watch](https://harshp2008.github.io/spawn-at/flash-watch/).
+New, and not in a release yet: `spawn-at flash-watch on` makes the GNOME extension check each window spawn-at places for about 1 to 1.5 seconds after it is shown, and note whether it changed (a "flash"). It is off by default, and `install` asks once with the default answer no. Each spawn adds one line to `~/.local/state/spawn-at/flash-watch/records.jsonl` on your computer: what the check found, the load and memory at that moment, and the computer's CPU, RAM, swap, graphics drivers and versions. It never records screenshots, window contents, titles, arguments or paths. `spawn-at flash-watch status`, `summary`, `list`, `off` and `delete` show, stop and remove it. Full list of what is recorded and what it misses: [Flash watch](https://harshp2008.github.io/spawn-at/flash-watch/).
+
+Sending the records to the developers is a separate yes, `spawn-at flash-watch send on`, also off by default. It is built and tested against the Firestore emulator only: no Firebase project exists yet, so no build can send. What would be sent, who can read it and how to have it deleted: [Flash watch: what is sent](https://harshp2008.github.io/spawn-at/flash-watch-privacy/).
 
 ## Support
 

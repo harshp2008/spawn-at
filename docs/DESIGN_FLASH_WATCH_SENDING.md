@@ -1,7 +1,32 @@
 # Design: how flash watch records could reach us
 
-**Status:** not decided. Nothing is sent today, and no code to send exists. This page lists the
-options so the owner can choose. Written 2026-12-25 in run `flash-diagnostics-01`.
+**Status:** decided 2026-12-26: option C, on Google Firebase (Firestore, free Spark plan). Built
+in run `flash-firebase-01` (branch `feat/flash-firebase`, draft PR #116); not merged, and no
+Firebase project exists yet, so no build can send. The options below were written 2026-12-25 in
+run `flash-diagnostics-01` and are kept as they were.
+
+## Decision (2026-12-26)
+
+The owner asked (26 Dec, 00:33 IST) for records to reach the developers automatically, through
+Firebase, one document per record. What was built:
+
+- A second yes: sending is off until the user runs `spawn-at flash-watch send on` (or says yes
+  to the second install question), and only while the watch is on. `NOTICE_VERSION` is 2, so
+  people who agreed to version 1 ("nothing is sent") are asked again.
+- One Firestore document per record, created with `curl` over HTTPS. The rules in
+  `firebase/firestore.rules` allow create only, check every field the console can filter on,
+  and refuse every client read.
+- An outbox of at most 200 records; a spawn starts a background sender and never waits for it;
+  the sender backs off from 1 minute to 6 hours.
+- A random install id, and `spawn-at flash-watch forget` to ask for deletion.
+- More diagnostics: GNOME Shell's frame timing during the watch, the time the window took to
+  appear, the monitor scale, the Shell's memory, the nvidia driver version.
+
+Option C's costs from the table, and how they were met: hosting is Firebase's free plan with no
+billing account (abuse can use up the day's quota, not money); the privacy page is the guide
+page "Flash watch: what is sent"; deletion requests are `flash-watch forget`; rate limits are
+Firebase's own quota (no extra limit was built). What the owner still has to do is in
+`firebase/README.md`.
 
 ## What would be sent
 
@@ -31,4 +56,4 @@ C should wait until there are users outside the tailnet who want to help, and un
 privacy policy. Any option that sends must raise `NOTICE_VERSION` in
 `crates/spawn-at-core/src/flash_watch.rs` and ask again, because the notice says nothing is sent.
 
-Owner decision needed: pick one, or none.
+Owner decision needed: pick one, or none. (Taken 2026-12-26: C on Firebase, see "Decision" above.)
