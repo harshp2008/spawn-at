@@ -1,0 +1,76 @@
+rules_version = '2';
+
+// spawn-at flash watch uploads. Anyone may CREATE a record or a deletion request that passes
+// every check below; nobody may read, change or delete anything through the client API. The
+// owner reads the data in the Firebase console (or with an admin tool), which skips these rules.
+//
+// A record is an envelope of fields worth filtering on, each checked here, plus one `detail`
+// string: the rest of the record as JSON (crates/spawn-at-core/src/flash_send.rs, ENVELOPE and
+// upload_fields). Firestore evaluates at most 1000 expressions per request. A check for every
+// field went over that limit twice in the emulator (flash-firebase-01, the second time after 12
+// more checks), so the rules check the detail's type and size only. New diagnostic numbers then
+// need no change here. The rules protect the database from junk and from large documents; what
+// a record holds is decided by spawn-at's code, which the notice describes.
+//
+// The key list and the string limits must match flash_send.rs. The test
+// `test_the_rules_check_every_field_and_limit` (spawn-at-core) reads this file and fails when
+// they differ; firebase/tests/rules_test.mjs runs these rules in the Firestore emulator.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function uploadKeys() { return ['upload_schema', 'record_id', 'install_id', 'record_schema',
+      'hour_unix_ms', 'app', 'spawn_at_version', 'backend', 'verdict', 'reason', 'window_kind',
+      'shell_version', 'extension_protocol', 'first_frame_flash', 'cause_guess', 'detail',
+      'received']; }
+    function deletionKeys() { return ['upload_schema', 'install_id', 'hour_unix_ms',
+      'received']; }
+
+    // No other key, and as many keys as the list, so none is missing.
+    function exactly(m, keys) { return m is map && m.keys().hasOnly(keys) && m.size() == keys.size(); }
+
+    // A whole hour, not in the future, at most 90 days old (the outbox keeps uploads while the
+    // computer is offline).
+    function hour(v) {
+      return v is int && v % 3600000 == 0
+        && v <= request.time.toMillis() && v >= request.time.toMillis() - 7776000000;
+    }
+
+    function validUpload(d, rid) {
+      return exactly(d, uploadKeys())
+        && d.upload_schema == 1
+        && d.record_id == rid && rid.matches('^[0-9a-f]{32}$')
+        && d.install_id is string && d.install_id.matches('^[0-9a-f]{32}$')
+        && d.record_schema is int && hour(d.hour_unix_ms)
+        && d.app is string && d.app.size() <= 32
+        && d.spawn_at_version is string && d.spawn_at_version.size() <= 80
+        && d.backend is string && d.backend.size() <= 32
+        && d.verdict in ['flash', 'clean', 'cannot_judge', 'no_result']
+        && (d.reason == null || (d.reason is string && d.reason.size() <= 32))
+        && (d.window_kind == null || (d.window_kind is string && d.window_kind.size() <= 32))
+        && (d.shell_version == null || (d.shell_version is string && d.shell_version.size() <= 32))
+        && (d.extension_protocol == null || d.extension_protocol is int)
+        && (d.first_frame_flash == null || d.first_frame_flash is bool)
+        && d.cause_guess is bool
+        && d.detail is string && d.detail.size() <= 6000
+        && d.received == request.time;
+    }
+
+    match /flash_records/{rid} {
+      allow create: if validUpload(request.resource.data, rid);
+      allow read, update, delete: if false;
+    }
+
+    match /deletion_requests/{iid} {
+      allow create: if exactly(request.resource.data, deletionKeys())
+        && request.resource.data.upload_schema == 1
+        && request.resource.data.install_id == iid && iid.matches('^[0-9a-f]{32}$')
+        && hour(request.resource.data.hour_unix_ms)
+        && request.resource.data.received == request.time;
+      allow read, update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

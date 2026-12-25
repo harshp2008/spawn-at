@@ -1,0 +1,115 @@
+2026-12-26T02:46:45+05:30
+debug build 65ef006, emulator v1.23.0
+
+### 1. watch on, one record before sending is on
+
+The flash watch is on (notice version 2, since 2026-12-25 21:16:52 UTC).
+The flash watch is on (since 2026-12-25 21:16:52 UTC).
+Records: 1 (1 flash, 0 clean, 0 could not be judged, 0 without a result).
+Folder: /tmp/w11c-sandbox.nnA2H8/e2e-state.l0YK/spawn-at/flash-watch
+Sending: off, nothing is sent from this computer. 'spawn-at flash-watch on' prints what is recorded.
+
+### 2. send on
+
+Sending is on. New records go to the Firestore emulator at http://127.0.0.1:8080 (project demo-spawn-at, test only). Your install id is c9a463f6e095b2e08ca7085f73049828.
+
+### 3. two new records (one known app, one private tool), then send show
+2 records wait. Each is sent as one document, exactly as below:
+{
+  "upload_schema": 1,
+  "record_id": "c4ad76f238d6f55d4d96cf9f4dc83697",
+  "install_id": "c9a463f6e095b2e08ca7085f73049828",
+  "record_schema": 2,
+  "hour_unix_ms": 1798232400000,
+  "app": "firefox",
+  "spawn_at_version": "DEV BUILD",
+  "backend": "gnome",
+  "verdict": "flash",
+  "reason": null,
+  "window_kind": "XWayland",
+  "shell_version": "50.1",
+  "extension_protocol": 8,
+  "flash_frames": 1,
+  "first_frame_flash": true,
+  "worst": {
+    "t_ms": 0.0,
+    "share": 1.0,
+    "max_delta": 217,
+    "size_changed": false,
+    "size_class": "large",
+    "bbox": {
+      "x0": 0.0,
+      "y0": 0.25,
+      "x1": 1.0,
+      "y1": 1.0
+    }
+  },
+  "captures": 3,
+  "damage_events": 1,
+  "watch_ms": 1000.0,
+  "frame_w": 120,
+  "frame_h": 100,
+  "requested_w": 1100,
+  "requested_h": 760,
+  "anchor": "top-right",
+  "moment": {
+    "load_1m": 2.31,
+1798233412939-000-<rid>.json
+1798233412939-001-<rid>.json
+
+### 4. send now
+Sent 2 records (0 had already arrived). Refused by the server: 0. Still waiting: 0.
+exit 0
+documents in flash_records: 2
+
+### 5. what the server stored for one record (owner read)
+00ef9462d16c059a714bfa380923ddd3 other flash received 2026-12-25T21:16:56.541Z hour 2026-12-25T21:00:00.000Z
+  detail: 1229 chars; stage {"dropped":0,"first_ms":16,"max_gap_ms":98,"median_gap_ms":16,"paints":4,"slow_gaps":1} hidden_ms null scale 1.25 shell_rss_kb 412344
+c4ad76f238d6f55d4d96cf9f4dc83697 firefox flash received 2026-12-25T21:16:55.391Z hour 2026-12-25T21:00:00.000Z
+  detail: 1229 chars; stage {"dropped":0,"first_ms":16,"max_gap_ms":98,"median_gap_ms":16,"paints":4,"slow_gaps":1} hidden_ms null scale 1.25 shell_rss_kb 412344
+
+### 6. a client read is refused
+GET flash_records -> HTTP 403
+
+### 7. send now again with nothing waiting
+Sent 0 records (0 had already arrived). Refused by the server: 0. Still waiting: 0.
+
+### 8. a record edited by hand to break the rules is refused and dropped
+Sent 0 records (0 had already arrived). Refused by the server: 1. Still waiting: 0.
+documents in flash_records: 2
+
+### 9. no server (wrong port): the record waits and the backoff starts
+Sent 0 records (0 had already arrived). Refused by the server: 0. Still waiting: 1.
+Stopped early (no answer); the rest will be tried later.
+Sending is on.
+Records go to: the Firestore emulator at http://127.0.0.1:1 (project demo-spawn-at, test only)
+Waiting: 1. Sent so far: 2. Refused by the server: 1.
+Last reached the server: 2026-12-25 21:16:57 UTC
+Last problem: no answer
+Next try after 2026-12-25 21:17:58 UTC (1 failed tries in a row).
+Install id: c9a463f6e095b2e08ca7085f73049828
+
+### 10. background run inside the backoff does nothing; after clearing the backoff it sends
+exit 0 waiting=1
+exit 0 waiting=0
+documents in flash_records: 3
+
+### 11. forget
+Asked the spawn-at developers to delete every record sent with install id c9a463f6e095b2e08ca7085f73049828. Records not sent yet were dropped. If sending stays on, new records get a new install id.
+deletion_requests: 1; install_id file now: none
+stored deletion request for the old install id received 2026-12-25T21:16:58.806Z
+
+### 12. records sent per install id (owner query): the ones to delete
+records with that install id: 3
+
+### 13. send off, watch off
+Sending is off. Records not sent yet were dropped; the records on this computer stay.
+The flash watch is off, and so is sending. 5 records are kept; delete them with: spawn-at flash-watch delete
+
+### 14. privacy check of everything posted: no key, path, user or host name
+fw-e2e               0
+my-private-tool      0
+harsh                0
+harsh-patel-asus-vivobook 0
+/home                0
+/opt                 0

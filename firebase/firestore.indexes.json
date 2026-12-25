@@ -1,0 +1,10 @@
+{
+  "indexes": [],
+  "fieldOverrides": [
+    {
+      "collectionGroup": "flash_records",
+      "fieldPath": "detail",
+      "indexes": []
+    }
+  ]
+}

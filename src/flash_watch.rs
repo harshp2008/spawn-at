@@ -41,6 +41,8 @@ pub struct Collected {
     pub orphans_removed: usize,
     /// Files that could not be read or parsed, deleted (named in the warnings).
     pub unreadable: usize,
+    /// New records put in the outbox to be sent (sending on only).
+    pub queued: usize,
     pub warnings: Vec<String>,
 }
 
@@ -92,7 +94,7 @@ pub fn app_name(command: &[String]) -> String {
         .unwrap_or_else(|| "unknown".to_string())
 }
 
-fn write_private(path: &Path, text: &str) -> std::io::Result<()> {
+pub(crate) fn write_private(path: &Path, text: &str) -> std::io::Result<()> {
     let tmp = path.with_extension("tmp");
     {
         let mut f = fs::OpenOptions::new()
@@ -106,7 +108,7 @@ fn write_private(path: &Path, text: &str) -> std::io::Result<()> {
     fs::rename(&tmp, path)
 }
 
-fn ensure_dir(path: &Path) -> std::io::Result<()> {
+pub(crate) fn ensure_dir(path: &Path) -> std::io::Result<()> {
     fs::create_dir_all(path)?;
     fs::set_permissions(path, fs::Permissions::from_mode(0o700))
 }
@@ -130,6 +132,22 @@ impl FlashWatchDir {
     pub fn records_path(&self) -> PathBuf {
         self.root.join("records.jsonl")
     }
+    /// Uploads waiting to be sent, one file per record (`crate::flash_send`).
+    pub fn outbox_dir(&self) -> PathBuf {
+        self.root.join("outbox")
+    }
+    /// The sender's state between runs ([`spawn_at_core::flash_send::SenderState`]).
+    pub fn sender_state_path(&self) -> PathBuf {
+        self.root.join("sender.json")
+    }
+    /// The random install id, made at the first upload.
+    pub fn install_id_path(&self) -> PathBuf {
+        self.root.join("install_id")
+    }
+    /// Held by a running sender, so two never send the same upload at once.
+    pub fn send_lock_path(&self) -> PathBuf {
+        self.root.join("send.lock")
+    }
 
     /// The stored consent; `None` when there is none or it cannot be read.
     pub fn consent(&self) -> Option<Consent> {
@@ -151,27 +169,60 @@ impl FlashWatchDir {
         )
     }
 
-    /// Turns the watch on: stores a yes for [`NOTICE_VERSION`] with the time now.
+    /// Turns the watch on: stores a yes for [`NOTICE_VERSION`] with the time now. A yes to
+    /// sending is kept only when it was given to this same notice; a yes to an older notice
+    /// starts with sending off.
     pub fn turn_on(&self) -> std::io::Result<Consent> {
+        let old = self.consent().filter(|c| c.is_on());
         let c = Consent {
             enabled: true,
             notice_version: NOTICE_VERSION,
-            since_unix_ms: now_ms(),
+            since_unix_ms: old.as_ref().map_or_else(now_ms, |c| c.since_unix_ms),
+            send: old.as_ref().is_some_and(|c| c.send),
+            send_since_unix_ms: old.and_then(|c| c.send_since_unix_ms),
         };
         self.store_consent(&c)?;
         Ok(c)
     }
 
-    /// Turns the watch off: stores a no (so `install` does not ask again). The records stay
-    /// until [`Self::delete_data`]. Pending spawns are dropped, so a spawn already running
-    /// writes no record.
+    /// Turns the watch off: stores a no (so `install` does not ask again), with sending off too.
+    /// The records stay until [`Self::delete_data`]. Pending spawns and uploads not sent yet are
+    /// dropped, so a spawn already running writes no record and nothing more is sent.
     pub fn turn_off(&self) -> std::io::Result<()> {
         self.store_consent(&Consent {
             enabled: false,
             notice_version: NOTICE_VERSION,
             since_unix_ms: now_ms(),
+            ..Default::default()
         })?;
-        remove_dir_if_there(&self.pending_dir())
+        remove_dir_if_there(&self.pending_dir())?;
+        remove_dir_if_there(&self.outbox_dir())
+    }
+
+    /// Turns sending on or off. On needs the watch on (an error otherwise). Off also drops the
+    /// uploads not sent yet; the local records stay.
+    pub fn set_send(&self, on: bool) -> Result<Consent, String> {
+        let mut c = match self.consent() {
+            Some(c) if c.is_on() => c,
+            _ if !on => {
+                // Nothing to turn off; still make sure nothing waits to be sent.
+                remove_dir_if_there(&self.outbox_dir()).map_err(|e| e.to_string())?;
+                return Ok(self.consent().unwrap_or_default());
+            }
+            _ => {
+                return Err(
+                    "the flash watch is off: turn it on first with 'spawn-at flash-watch on'"
+                        .to_string(),
+                )
+            }
+        };
+        c.send = on;
+        c.send_since_unix_ms = on.then(now_ms);
+        self.store_consent(&c).map_err(|e| e.to_string())?;
+        if !on {
+            remove_dir_if_there(&self.outbox_dir()).map_err(|e| e.to_string())?;
+        }
+        Ok(c)
     }
 
     /// True when `install` should ask: no choice stored, or a yes given to an older notice.
@@ -182,11 +233,14 @@ impl FlashWatchDir {
         }
     }
 
-    /// Deletes everything recorded (records, pending spawns, results) and keeps the on/off state.
+    /// Deletes everything recorded (records, pending spawns, results, uploads not sent yet) and
+    /// keeps the on/off choices and the install id. What was already sent is deleted with
+    /// `flash-watch forget`.
     pub fn delete_data(&self) -> std::io::Result<()> {
         remove_if_there(&self.records_path())?;
         remove_dir_if_there(&self.pending_dir())?;
-        remove_dir_if_there(&self.results_dir())
+        remove_dir_if_there(&self.results_dir())?;
+        remove_dir_if_there(&self.outbox_dir())
     }
 
     /// Writes `pending/<key>.json` for a spawn that is being watched.
@@ -276,6 +330,15 @@ impl FlashWatchDir {
             if let Err(e) = self.append_records(&new_records) {
                 out.warnings.push(format!("could not write records: {e}"));
             }
+            // Only records made while sending is on are sent; older ones stay local.
+            if self.consent().is_some_and(|c| c.is_sending()) {
+                match self.queue_uploads(&new_records, now_ms) {
+                    Ok(n) => out.queued = n,
+                    Err(e) => out
+                        .warnings
+                        .push(format!("could not queue records for sending: {e}")),
+                }
+            }
         }
         out
     }
@@ -297,14 +360,14 @@ impl FlashWatchDir {
     }
 }
 
-fn remove_if_there(path: &Path) -> std::io::Result<()> {
+pub(crate) fn remove_if_there(path: &Path) -> std::io::Result<()> {
     match fs::remove_file(path) {
         Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e),
         _ => Ok(()),
     }
 }
 
-fn remove_dir_if_there(path: &Path) -> std::io::Result<()> {
+pub(crate) fn remove_dir_if_there(path: &Path) -> std::io::Result<()> {
     match fs::remove_dir_all(path) {
         Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e),
         _ => Ok(()),
@@ -362,10 +425,18 @@ pub fn gather_machine_at(root: &Path, session: Option<String>, desktop: Option<S
             let driver = fs::read_link(dev.join("driver"))
                 .ok()
                 .and_then(|l| l.file_name().map(|n| n.to_string_lossy().into_owned()));
+            // Only out-of-tree drivers such as nvidia have /sys/module/<driver>/version; an
+            // in-tree one (i915, amdgpu) goes with the kernel version.
+            let driver_version = driver.as_deref().and_then(|d| {
+                read(&format!("sys/module/{d}/version"))
+                    .map(|s| s.trim().to_string())
+                    .filter(|s| !s.is_empty())
+            });
             gpus.push(Gpu {
                 vendor_id: txt("vendor"),
                 device_id: txt("device"),
                 driver,
+                driver_version,
             });
         }
     }

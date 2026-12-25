@@ -45,6 +45,39 @@ export const RESULT_SCHEMA = 1;
 
 const round3 = v => Math.round(v * 1000) / 1000;
 
+/**
+ * Stage paints kept per watch. At 144 Hz a 1.5 s watch has about 216 paints; past this the
+ * summary says how many were dropped from it.
+ */
+export const MAX_STAGE_PAINTS = 400;
+/** A gap between two stage paints longer than this counts as slow (3 frames at 60 Hz). */
+export const SLOW_GAP_MS = 50;
+
+/**
+ * Sums up the stage paint times of one watch (ms after the reveal, in order): how many paints,
+ * when the first came, the longest and the median gap between two, and how many gaps were longer
+ * than `SLOW_GAP_MS`. The gap before the first paint counts too. `null` for no paint at all.
+ * A long gap is not always a stall: the stage paints only when something on screen changed.
+ */
+export function stageSummary(times, dropped = 0) {
+    if (!times.length)
+        return null;
+    const gaps = [times[0]];
+    for (let i = 1; i < times.length; i++)
+        gaps.push(times[i] - times[i - 1]);
+    const sorted = [...gaps].sort((a, b) => a - b);
+    const mid = sorted.length >> 1;
+    const median = sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+    return {
+        paints: times.length,
+        dropped,
+        first_ms: round3(times[0]),
+        max_gap_ms: round3(sorted[sorted.length - 1]),
+        median_gap_ms: round3(median),
+        slow_gaps: gaps.filter(g => g > SLOW_GAP_MS).length,
+    };
+}
+
 export class FlashWatch {
     /** @param {object} host - the Shell side (see extension.js `_flashWatchHost`). */
     constructor(host) {
@@ -85,6 +118,10 @@ export class FlashWatch {
             ids: [],
             done: false,
             moment: null,
+            stagePaints: [], // ms after the reveal
+            stageDropped: 0,
+            revealUnixMs: null,
+            monitorScale: null,
         };
         w.lastDamage = w.t0;
         this._watches.set(key, w);
@@ -93,9 +130,28 @@ export class FlashWatch {
         } catch (e) {
             w.errors.push(`moment:${String(e?.message ?? e).slice(0, 80)}`);
         }
+        // Wall time of the reveal: the CLI subtracts the spawn's start, which gives how long the
+        // window was hidden. The scale of the window's monitor (1, 1.25, 2, ...).
+        w.revealUnixMs = h.wallMs?.() ?? null;
+        try {
+            w.monitorScale = h.monitorScale?.(window) ?? null;
+        } catch (_e) {
+            w.monitorScale = null;
+        }
         this._take(w, 'reveal');
         w.ids.push([actor, h.connect(actor, 'damaged', () => this._onDamaged(w))]);
         w.ids.push([window, h.connect(window, 'unmanaged', () => this._finish(w, 'closed'))]);
+        // Every stage paint during the watch: the compositor's own frame times around the
+        // reveal. The handler only stores a number.
+        const stage = h.stage?.() ?? null;
+        if (stage) {
+            w.ids.push([stage, h.connect(stage, 'after-paint', () => {
+                if (w.stagePaints.length < MAX_STAGE_PAINTS)
+                    w.stagePaints.push(h.nowMs() - w.t0);
+                else
+                    w.stageDropped++;
+            })]);
+        }
         w.timer = h.addTimer(WATCH.minMs, () => this._checkEnd(w));
         h.log?.('FLASH_WATCH_START', `key=${key} kind=${info.kind ?? 'na'}`, window);
         return true;
@@ -238,6 +294,9 @@ export class FlashWatch {
                 judge_main_ms: round3(judgeMainMs),
             },
             moment: w.moment,
+            stage: stageSummary(w.stagePaints, w.stageDropped),
+            reveal_unix_ms: w.revealUnixMs,
+            monitor_scale: w.monitorScale,
             errors: w.errors,
             skipped_before: this._skipped,
         };

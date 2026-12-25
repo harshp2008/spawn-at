@@ -19,6 +19,7 @@ this page, because they act on the live session and the real home directory.
 | Update staging file | `.spawn-at.new.<pid>`, beside the running binary | `update` | `update`, when it renames it over the binary |
 | Update lock | `$XDG_STATE_HOME/spawn-at/update.lock`, else `~/.local/state/spawn-at/update.lock` | `update` | never (empty file) |
 | Flash watch records (opt-in) | `$XDG_STATE_HOME/spawn-at/flash-watch/`, else `~/.local/state/spawn-at/flash-watch/` (0700) | `flash-watch on/off`, the `install` question, `spawn` and the extension while the watch is on | `flash-watch delete` or `flash-watch off --delete` (the records); `uninstall` leaves the folder. See [Flash watch](/spawn-at/flash-watch/) |
+| Flash watch outbox (opt-in sending) | `outbox/`, `sender.json`, `install_id`, `send.lock` in the same folder | `spawn` and `flash-watch send ...` while sending is on | `flash-watch send off`, `flash-watch off` or `flash-watch forget` (the outbox); `flash-watch delete` also empties it. See [Flash watch: what is sent](/spawn-at/flash-watch-privacy/) |
 | Installer work directory | `mktemp -d` | `install.sh` | `install.sh`, on exit |
 
 `install` never edits a shell startup file. When the binary's directory is not in `PATH` it prints

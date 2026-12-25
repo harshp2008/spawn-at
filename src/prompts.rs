@@ -63,7 +63,11 @@ pub const NOTE_UPDATE_NOTIFY: &str =
     "spawn-at can print a notice in the terminal when a newer version is available.";
 
 /// Asked by `install` after the notice of `commands::flash_watch::NOTICE`; the default is no.
-pub const PROMPT_FLASH_WATCH: &str = "Turn on the flash watch? Nothing is sent anywhere";
+pub const PROMPT_FLASH_WATCH: &str = "Turn on the flash watch? It only records on this computer";
+/// Asked by `install` after a yes to the flash watch and the notice of
+/// `commands::flash_watch::SEND_NOTICE`, only by a build that has a project to send to; the
+/// default is no.
+pub const PROMPT_FLASH_SEND: &str = "Also send new records to the spawn-at developers?";
 
 // --- uninstall ---
 pub const PROMPT_REMOVE_BINARY: &str = "Do you want to remove the global 'spawn-at' executable?";
@@ -125,6 +129,7 @@ const ALL: &[(&str, &[&str])] = &[
     (PROMPT_UPDATE_CHANNEL, ITEMS_CHANNEL),
     (PROMPT_UPDATE_NOTIFY, &[]),
     (PROMPT_FLASH_WATCH, &[]),
+    (PROMPT_FLASH_SEND, &[]),
     (PROMPT_REMOVE_BINARY, ITEMS_REMOVE_BINARY),
     (PROMPT_DELETE_EXTENSION_FILES, &[]),
     (PROMPT_UPDATE_MENU, &[]),

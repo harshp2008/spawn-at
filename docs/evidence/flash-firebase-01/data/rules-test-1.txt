@@ -1,0 +1,83 @@
+2026-12-26T02:03:33+05:30
+emulator: cloud-firestore-emulator-v1.23.0.jar, firebase-tools 16.0.1, OpenJDK 25.0.5.1, project demo-spawn-at, 127.0.0.1:8080, started fresh by emulators:exec
+i  emulators: Starting emulators: firestore
+i  emulators: Detected demo project ID "demo-spawn-at", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+i  firestore: Firestore Emulator logging to firestore-debug.log
+✔  firestore: Firestore Emulator was started in standard edition.
+✔  firestore: Firestore Emulator UI websocket is running on 9150.
+i  Running script: node --test tests/rules_test.mjs
+TAP version 13
+# Subtest: a good upload is stored with the server time
+ok 1 - a good upload is stored with the server time
+  ---
+  type: 'test'
+  ...
+# retry of an existing record: HTTP 409 {"error":{"code":409,"message":"entity already exists: EntityRef[partitionRef=dev~demo-spawn-at, path=\\/flash_records\\/4f85656d4f5cab4133cd3d3f6b5ab69f]","status":"ALREADY_EXISTS"}}
+# Subtest: the same record sent twice is stored once and the retry is refused
+ok 2 - the same record sent twice is stored once and the retry is refused
+  ---
+  type: 'test'
+  ...
+# Subtest: nobody can read, list, change or delete records
+ok 3 - nobody can read, list, change or delete records
+  ---
+  type: 'test'
+  ...
+# Subtest: an extra field or a missing field is refused
+ok 4 - an extra field or a missing field is refused
+  ---
+  type: 'test'
+  ...
+# Subtest: a string over its limit is refused
+ok 5 - a string over its limit is refused
+  ---
+  type: 'test'
+  ...
+# Subtest: wrong types and values are refused
+ok 6 - wrong types and values are refused
+  ---
+  type: 'test'
+  ...
+# Subtest: the document id must be the record id
+ok 7 - the document id must be the record id
+  ---
+  type: 'test'
+  ...
+# Subtest: the hour must be whole, not in the future and at most 90 days old
+ok 8 - the hour must be whole, not in the future and at most 90 days old
+  ---
+  type: 'test'
+  ...
+# Subtest: received must be the server time, not a time the client chose
+ok 9 - received must be the server time, not a time the client chose
+  ---
+  type: 'test'
+  ...
+# Subtest: at most 4 graphics devices of 80 characters, error kinds at most 327
+ok 10 - at most 4 graphics devices of 80 characters, error kinds at most 327
+  ---
+  type: 'test'
+  ...
+# Subtest: a deletion request is stored once per install id
+ok 11 - a deletion request is stored once per install id
+  ---
+  type: 'test'
+  ...
+# Subtest: any other collection is refused
+ok 12 - any other collection is refused
+  ---
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+✔  Script exited successfully (code 0)
+i  emulators: Shutting down emulators.
+i  firestore: Stopping Firestore Emulator
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator

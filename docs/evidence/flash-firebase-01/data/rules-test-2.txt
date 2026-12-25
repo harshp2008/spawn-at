@@ -1,0 +1,208 @@
+2026-12-26T02:21:53+05:30
+emulator v1.23.0 via emulators:exec, rules with stage/hidden_ms/monitor_scale/shell memory
+i  emulators: Starting emulators: firestore
+i  emulators: Detected demo project ID "demo-spawn-at", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+i  firestore: Firestore Emulator logging to firestore-debug.log
+✔  firestore: Firestore Emulator was started in standard edition.
+✔  firestore: Firestore Emulator UI websocket is running on 9150.
+i  Running script: node --test tests/rules_test.mjs
+TAP version 13
+# Subtest: a good upload is stored with the server time
+not ok 1 - a good upload is stored with the server time
+  ---
+  type: 'test'
+  location: '/home/harsh/Documents/GITHUB PROJECTS/spawn-at-flash-firebase-wt/firebase/tests/rules_test.mjs:65:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"error":{"code":403,"message":"\nUnable to evaluate the expression as the maximum of 1000 expressions to evaluate has been reached. for 'create' @ L142, Unable to evaluate the expression as the maximum of 1000 expressions to evaluate has been reached. for 'create' @ L156","status":"PERMISSION_DENIED"}}
+    
+    403 !== 200
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 200
+  actual: 403
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/harsh/Documents/GITHUB%20PROJECTS/spawn-at-flash-firebase-wt/firebase/tests/rules_test.mjs:68:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: the same record sent twice is stored once and the retry is refused
+not ok 2 - the same record sent twice is stored once and the retry is refused
+  ---
+  type: 'test'
+  location: '/home/harsh/Documents/GITHUB PROJECTS/spawn-at-flash-firebase-wt/firebase/tests/rules_test.mjs:75:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    403 !== 200
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 200
+  actual: 403
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/harsh/Documents/GITHUB%20PROJECTS/spawn-at-flash-firebase-wt/firebase/tests/rules_test.mjs:77:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: nobody can read, list, change or delete records
+not ok 3 - nobody can read, list, change or delete records
+  ---
+  type: 'test'
+  location: '/home/harsh/Documents/GITHUB PROJECTS/spawn-at-flash-firebase-wt/firebase/tests/rules_test.mjs:84:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    403 !== 200
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 200
+  actual: 403
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/harsh/Documents/GITHUB%20PROJECTS/spawn-at-flash-firebase-wt/firebase/tests/rules_test.mjs:86:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: an extra field or a missing field is refused
+ok 4 - an extra field or a missing field is refused
+  ---
+  type: 'test'
+  ...
+# Subtest: a string over its limit is refused
+not ok 5 - a string over its limit is refused
+  ---
+  type: 'test'
+  location: '/home/harsh/Documents/GITHUB PROJECTS/spawn-at-flash-firebase-wt/firebase/tests/rules_test.mjs:114:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    403 !== 200
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 200
+  actual: 403
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/harsh/Documents/GITHUB%20PROJECTS/spawn-at-flash-firebase-wt/firebase/tests/rules_test.mjs:127:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: wrong types and values are refused
+not ok 6 - wrong types and values are refused
+  ---
+  type: 'test'
+  location: '/home/harsh/Documents/GITHUB PROJECTS/spawn-at-flash-firebase-wt/firebase/tests/rules_test.mjs:130:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    403 !== 200
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 200
+  actual: 403
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/harsh/Documents/GITHUB%20PROJECTS/spawn-at-flash-firebase-wt/firebase/tests/rules_test.mjs:158:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: a record from an extension without the stage timing is stored (null fields)
+ok 7 - a record from an extension without the stage timing is stored (null fields)
+  ---
+  type: 'test'
+  ...
+# Subtest: the document id must be the record id
+ok 8 - the document id must be the record id
+  ---
+  type: 'test'
+  ...
+# Subtest: the hour must be whole, not in the future and at most 90 days old
+not ok 9 - the hour must be whole, not in the future and at most 90 days old
+  ---
+  type: 'test'
+  location: '/home/harsh/Documents/GITHUB PROJECTS/spawn-at-flash-firebase-wt/firebase/tests/rules_test.mjs:176:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    403 !== 200
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 200
+  actual: 403
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/harsh/Documents/GITHUB%20PROJECTS/spawn-at-flash-firebase-wt/firebase/tests/rules_test.mjs:188:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: received must be the server time, not a time the client chose
+ok 10 - received must be the server time, not a time the client chose
+  ---
+  type: 'test'
+  ...
+# Subtest: at most 4 graphics devices of 80 characters, error kinds at most 327
+not ok 11 - at most 4 graphics devices of 80 characters, error kinds at most 327
+  ---
+  type: 'test'
+  location: '/home/harsh/Documents/GITHUB PROJECTS/spawn-at-flash-firebase-wt/firebase/tests/rules_test.mjs:199:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"error":{"code":403,"message":"\nUnable to evaluate the expression as the maximum of 1000 expressions to evaluate has been reached. for 'create' @ L142, Unable to evaluate the expression as the maximum of 1000 expressions to evaluate has been reached. for 'create' @ L156","status":"PERMISSION_DENIED"}}
+    
+    403 !== 200
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 200
+  actual: 403
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/harsh/Documents/GITHUB%20PROJECTS/spawn-at-flash-firebase-wt/firebase/tests/rules_test.mjs:223:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: a deletion request is stored once per install id
+ok 12 - a deletion request is stored once per install id
+  ---
+  type: 'test'
+  ...
+# Subtest: any other collection is refused
+ok 13 - any other collection is refused
+  ---
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 6
+# fail 7
+# cancelled 0
+# skipped 0
+# todo 0
+⚠  Script exited unsuccessfully (code 1)
+i  emulators: Shutting down emulators.
+i  firestore: Stopping Firestore Emulator
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator
+
+Error: Script "node --test tests/rules_test.mjs" exited with code 1

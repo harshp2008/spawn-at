@@ -4,7 +4,8 @@ title: "Flash watch (opt-in)"
 
 The flash watch checks, on your own computer, whether a window that spawn-at places changes after
 it is shown. A window that is shown and then changes is called a *flash* here. The watch is off
-unless you turn it on, and it sends nothing anywhere.
+unless you turn it on. It sends nothing anywhere unless you also turn on sending, a separate
+choice (see [Sending records](#sending-records)).
 
 It needs the GNOME extension (GNOME 45 to 50, extension protocol 8). Sway and X11 have no watch.
 
@@ -20,8 +21,10 @@ spawn-at flash-watch off --delete
 spawn-at flash-watch delete      # delete every record, keep the on or off choice
 ```
 
-`spawn-at install` asks once, in a terminal, on GNOME: "Turn on the flash watch? Nothing is sent
-anywhere". The default answer is no. Your answer is stored, so a reinstall or an update does not
+`spawn-at install` asks once, in a terminal, on GNOME: "Turn on the flash watch? It only records on
+this computer". The default answer is no. A build that has somewhere to send to then asks a
+second question, "Also send new records to the spawn-at developers?", also no by default. No
+released build has somewhere to send to yet, so today only the first question is asked. Your answer is stored, so a reinstall or an update does not
 ask again. `install --headless` never asks and never changes the answer.
 
 ## What is recorded
@@ -35,6 +38,10 @@ The folder is readable only by you (mode 0700, files 0600).
 | `records.jsonl` | One line per watched spawn, at most 1000 lines (the oldest go first). |
 | `pending/` | One small file per spawn whose check has not finished yet. |
 | `results/` | What the extension found, until the next `spawn-at` run joins it into a record. |
+| `outbox/` | With sending on: one file per record not sent yet, exactly what will be sent (at most 200). |
+| `sender.json` | With sending on: when the sender last reached the server, its last problem, and when it tries next. |
+| `install_id` | With sending on: the random id sent with your records, for deletion requests. |
+| `send.lock` | Stops two senders running at once. |
 
 Each line of `records.jsonl` holds:
 
@@ -43,12 +50,17 @@ Each line of `records.jsonl` holds:
 - what the check found: `flash`, `clean`, `cannot_judge` (with the reason) or `no_result`; how
   much of the window changed (a share and a size class), when, and whether the size changed;
   the window kind (native Wayland or XWayland), the extension protocol and GNOME Shell version;
+- how long the window took to appear (from the start of `spawn-at spawn` to the reveal), the scale
+  of the window's monitor, and GNOME Shell's frame timing during the watch: how many frames it
+  drew, the first one after the reveal, the longest and the middle gap between frames, and how
+  many gaps were longer than 50 ms;
 - the computer at that moment: load averages, CPU and memory pressure over the last 10 seconds,
-  free memory and free swap;
+  free memory and free swap, and how much memory GNOME Shell used (resident and swapped out);
 - the computer itself: CPU model and thread count, RAM, swap, each graphics chip's PCI vendor and
-  device number and its kernel driver, the kernel version, the system name from `/etc/os-release`,
+  device number, its kernel driver and, for nvidia, the driver version, the kernel version, the system name from `/etc/os-release`,
   the session type and desktop;
-- a short cause. It says `GUESS:` when it is our reasoning and not something the check saw;
+- a short cause. It says `GUESS:` when it is our reasoning and not something the check saw. A
+  flash with a gap of more than 100 ms between frames says so;
 - what the check itself cost the Shell, in milliseconds.
 
 It never records screenshots, the contents of a window, window titles, the window's app id or
@@ -98,15 +110,40 @@ memory was 1 MB lower in one run and 19 MB higher in the other; no longer leak t
 
 ## Sending records
 
-Nothing is sent, and no command sends anything. The options for sharing records later are written
-up in [Design: flash sending](/spawn-at/project/design-flash-watch-sending/).
-No decision has been made.
+Sending is a second choice, off unless you turn it on, and only while the watch is on:
+
+```sh
+spawn-at flash-watch send on      # prints exactly what is sent, then turns it on
+spawn-at flash-watch send show    # the records waiting, exactly as they will be sent
+spawn-at flash-watch send status  # on or off, waiting, sent, the last problem, the next try
+spawn-at flash-watch send now     # send what is waiting now
+spawn-at flash-watch send off     # stop; records not sent yet are dropped
+spawn-at flash-watch forget       # ask the developers to delete everything sent from here
+```
+
+With sending on, each new record is copied to `outbox/` and sent to the developers' Firebase
+database. Records made before you turned sending on are never sent. A spawn starts the sender in
+the background and never waits for it. Without a network, up to 200 records wait and go later;
+after a failed try the sender waits 1 minute, then 2, 4, and so on up to 6 hours.
+
+What is sent is less than what is recorded: the hour instead of the exact time, the program's name
+only when it is a common one (anything else is sent as `other`), and error kinds instead of error
+texts. [Flash watch: what is sent](/spawn-at/flash-watch-privacy/) lists every field, what is
+never sent, who can read it and how deletion works.
+
+No released build sends yet: the Firebase project has not been created. Until it is, `send on`
+says there is nowhere to send to and changes nothing. How the choice was made:
+[Design: flash sending](/spawn-at/project/design-flash-watch-sending/).
 
 ## Sources
 
 - `src/commands/flash_watch.rs` (the commands, the notice text and the install question)
 - `src/flash_watch.rs` (the folder, its modes, the pending files and the computer facts)
+- `src/flash_send.rs` (the outbox, the sender, its lock and backoff, `forget`) and
+  `crates/spawn-at-core/src/flash_send.rs` (what is sent, the size limits, the program list)
+- `firebase/firestore.rules` (what the database accepts)
 - `crates/spawn-at-core/src/flash_watch.rs` (the record format, the 1000-record cap, the cause guess)
 - `assets/gnome/modern/flash_watch.js` (the timing limits, `WATCH`) and
   `assets/gnome/modern/flash_compare.js` (the per-pixel rule, `RULE`)
-- `docs/evidence/flash-diagnostics-01/findings.md` (the measured cost)
+- `docs/evidence/flash-diagnostics-01/findings.md` (the measured cost) and
+  `docs/evidence/flash-firebase-01/findings.md` (sending, tested against the Firestore emulator)

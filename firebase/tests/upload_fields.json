@@ -1,0 +1,50 @@
+{
+  "app": {
+    "stringValue": "google-chrome"
+  },
+  "backend": {
+    "stringValue": "gnome"
+  },
+  "cause_guess": {
+    "booleanValue": true
+  },
+  "detail": {
+    "stringValue": "{\"anchor\":\"top-right\",\"captures\":3,\"cause\":\"an X11 app showed an empty or unfinished first picture (the XWayland blank frame); the computer was busy (load 2.31 on 8 CPUs, memory pressure 12.4%)\",\"cost\":{\"capture_main_ms\":0.0,\"judge_main_ms\":0.0,\"shrink_wall_ms\":60.0},\"damage_events\":1,\"error_kinds\":\"\",\"flash_frames\":1,\"frame_h\":100,\"frame_w\":120,\"hidden_ms\":null,\"machine\":{\"cpu_model\":\"Intel(R) Core(TM) i7-10510U CPU @ 1.80GHz\",\"cpu_threads\":8,\"desktop\":null,\"gpus\":[\"0x8086 0x9b41 i915\",\"0x10de 0x1d13 nvidia 580.196.07\"],\"kernel\":\"7.0.0-56-generic\",\"os\":null,\"ram_kb\":7405760,\"session_type\":null,\"swap_kb\":null},\"moment\":{\"cpu_pressure_10s\":4.5,\"load_15m\":1.2,\"load_1m\":2.31,\"load_5m\":1.8,\"mem_available_kb\":2927328,\"mem_total_kb\":7405760,\"memory_pressure_10s\":12.4,\"memory_pressure_full_10s\":3.1,\"shell_rss_kb\":412344,\"shell_swap_kb\":90112,\"swap_free_kb\":2211000,\"swap_total_kb\":7897176},\"monitor_scale\":1.25,\"requested_h\":760,\"requested_w\":1100,\"stage\":{\"dropped\":0,\"first_ms\":16.0,\"max_gap_ms\":98.0,\"median_gap_ms\":16.0,\"paints\":4,\"slow_gaps\":1},\"watch_ms\":1000.0,\"worst\":{\"bbox\":{\"x0\":0.0,\"x1\":1.0,\"y0\":0.25,\"y1\":1.0},\"max_delta\":217,\"share\":1.0,\"size_changed\":false,\"size_class\":\"large\",\"t_ms\":0.0}}"
+  },
+  "extension_protocol": {
+    "integerValue": "8"
+  },
+  "first_frame_flash": {
+    "booleanValue": true
+  },
+  "hour_unix_ms": {
+    "integerValue": "1766682000000"
+  },
+  "install_id": {
+    "stringValue": "fedcba9876543210fedcba9876543210"
+  },
+  "reason": {
+    "nullValue": null
+  },
+  "record_id": {
+    "stringValue": "0123456789abcdef0123456789abcdef"
+  },
+  "record_schema": {
+    "integerValue": "2"
+  },
+  "shell_version": {
+    "stringValue": "50.1"
+  },
+  "spawn_at_version": {
+    "stringValue": "v0.3.0"
+  },
+  "upload_schema": {
+    "integerValue": "1"
+  },
+  "verdict": {
+    "stringValue": "flash"
+  },
+  "window_kind": {
+    "stringValue": "XWayland"
+  }
+}

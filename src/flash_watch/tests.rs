@@ -127,6 +127,7 @@ fn test_install_asks_only_without_a_choice_or_after_a_yes_to_an_older_notice() {
         enabled: true,
         notice_version: NOTICE_VERSION - 1,
         since_unix_ms: 0,
+        ..Default::default()
     })
     .unwrap();
     assert!(d.should_ask());
@@ -134,6 +135,7 @@ fn test_install_asks_only_without_a_choice_or_after_a_yes_to_an_older_notice() {
         enabled: false,
         notice_version: NOTICE_VERSION - 1,
         since_unix_ms: 0,
+        ..Default::default()
     })
     .unwrap();
     assert!(!d.should_ask(), "an old no stays a no");
@@ -294,6 +296,10 @@ fn test_machine_facts_from_a_fake_root() {
         ("sys/class/drm/card0/device/device", "0x9b41\n"),
         ("sys/class/drm/card0-eDP-1/status", "connected\n"),
         ("drivers/i915/.keep", ""),
+        ("sys/class/drm/card1/device/vendor", "0x10de\n"),
+        ("sys/class/drm/card1/device/device", "0x1d13\n"),
+        ("drivers/nvidia/.keep", ""),
+        ("sys/module/nvidia/version", "580.196.07\n"),
     ] {
         let path = r.join(p);
         fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -302,6 +308,11 @@ fn test_machine_facts_from_a_fake_root() {
     std::os::unix::fs::symlink(
         r.join("drivers/i915"),
         r.join("sys/class/drm/card0/device/driver"),
+    )
+    .unwrap();
+    std::os::unix::fs::symlink(
+        r.join("drivers/nvidia"),
+        r.join("sys/class/drm/card1/device/driver"),
     )
     .unwrap();
     let m = gather_machine_at(r, Some("wayland".into()), Some("".into()));
@@ -313,12 +324,21 @@ fn test_machine_facts_from_a_fake_root() {
     assert_eq!(m.os.as_deref(), Some("Ubuntu 26.04.1 LTS"));
     assert_eq!(
         m.gpus,
-        vec![Gpu {
-            vendor_id: Some("0x8086".into()),
-            device_id: Some("0x9b41".into()),
-            driver: Some("i915".into()),
-        }],
-        "card0-eDP-1 is a connector, not a device"
+        vec![
+            Gpu {
+                vendor_id: Some("0x8086".into()),
+                device_id: Some("0x9b41".into()),
+                driver: Some("i915".into()),
+                driver_version: None,
+            },
+            Gpu {
+                vendor_id: Some("0x10de".into()),
+                device_id: Some("0x1d13".into()),
+                driver: Some("nvidia".into()),
+                driver_version: Some("580.196.07".into()),
+            },
+        ],
+        "card0-eDP-1 is a connector, not a device; only nvidia has a module version"
     );
     assert_eq!(m.session_type.as_deref(), Some("wayland"));
     assert_eq!(m.desktop, None);
