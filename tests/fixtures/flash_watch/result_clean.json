@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "key": "fw-4242-1766680001000",
+  "window_kind": "NativeWayland",
+  "protocol": 8,
+  "shell_version": "50.1",
+  "verdict": "clean",
+  "reason": null,
+  "captures": 3,
+  "flash_frames": 0,
+  "first_frame_flash": false,
+  "worst": null,
+  "frames": [
+    {
+      "t_ms": 0,
+      "share": 0,
+      "size_changed": false,
+      "differs": false
+    },
+    {
+      "t_ms": 120,
+      "share": 0,
+      "size_changed": false,
+      "differs": false
+    }
+  ],
+  "dark_share": 0,
+  "shrink": 1,
+  "quiet": true,
+  "damage_events": 1,
+  "watch_ms": 500,
+  "frame_size": [
+    120,
+    100
+  ],
+  "cost": {
+    "capture_main_ms": 0,
+    "shrink_wall_ms": 60,
+    "judge_main_ms": 0
+  },
+  "moment": {
+    "loadavg": "2.31 1.80 1.20 3/812 41234",
+    "pressure_cpu": "some avg10=4.50 avg60=3.00 avg300=1.00 total=123456\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0",
+    "pressure_memory": "some avg10=12.40 avg60=6.00 avg300=2.00 total=999\nfull avg10=3.10 avg60=1.00 avg300=0.50 total=444",
+    "meminfo": "MemTotal:        7405760 kB\nMemAvailable:    2927328 kB\nSwapTotal:       7897176 kB\nSwapFree:        2211000 kB"
+  },
+  "errors": [],
+  "skipped_before": 0
+}
