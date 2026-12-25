@@ -498,9 +498,9 @@ test('dispatcher: emits SpawnClaimed signal with failure status on error', async
     ext.disable();
 });
 
-test('dispatcher: ProtocolVersion property is 7', () => {
+test('dispatcher: ProtocolVersion property is 8', () => {
     const ext = new SpawnAtExtension({ path: '/dummy' });
-    assert.equal(ext.ProtocolVersion, 7);
+    assert.equal(ext.ProtocolVersion, 8);
 });
 
 test('dispatcher: GetWindows returns protocol 5 metadata (monitor, state, workspace)', () => {

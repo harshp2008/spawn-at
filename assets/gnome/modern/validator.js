@@ -4,6 +4,7 @@
  */
 
 import { DEFAULT_POLICY } from './ready_wait.js';
+import { KEY_RE as FLASH_WATCH_KEY_RE } from './flash_watch.js';
 
 const ALLOWED_OPS = new Set([
     'Snapshot',
@@ -178,7 +179,12 @@ export function validateInstruction(op) {
 
         case 'Uncloak': {
             const wake = args.wake !== undefined ? Boolean(args.wake) : true;
-            return { name, args: { wake } };
+            // The opt-in flash watch key (protocol 8). Kept only when it is a short plain name
+            // (it becomes a file name); anything else is dropped, and the spawn still happens.
+            const out = { wake };
+            if (typeof args.flash_watch === 'string' && FLASH_WATCH_KEY_RE.test(args.flash_watch))
+                out.flash_watch = args.flash_watch;
+            return { name, args: out };
         }
     }
 }

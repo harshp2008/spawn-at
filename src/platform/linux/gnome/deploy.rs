@@ -75,6 +75,22 @@ pub const EMBEDDED_EXTENSION_FILES_MODERN: &[(&str, &str)] = &[
         "ready_wait.js",
         include_str!("../../../../assets/gnome/modern/ready_wait.js"),
     ),
+    // The opt-in flash watch (protocol 8): extension.js and validator.js import
+    // flash_watch.js, which imports flash_compare.js; extension.js loads flash_capture.js with a
+    // dynamic import at enable. Without flash_watch.js or flash_compare.js the extension does
+    // not load at all; without flash_capture.js every watch ends "cannot judge".
+    (
+        "flash_watch.js",
+        include_str!("../../../../assets/gnome/modern/flash_watch.js"),
+    ),
+    (
+        "flash_compare.js",
+        include_str!("../../../../assets/gnome/modern/flash_compare.js"),
+    ),
+    (
+        "flash_capture.js",
+        include_str!("../../../../assets/gnome/modern/flash_capture.js"),
+    ),
     (
         "metadata.json",
         include_str!("../../../../assets/gnome/modern/metadata.json"),
