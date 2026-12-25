@@ -46,7 +46,7 @@ pub struct Entry {
 
 /// Every mirrored file. The order is the sidebar order: how the code is laid out, how placement
 /// behaves, the settings, the legacy extension, the design notes, then tests and house rules.
-pub const MIRRORED: [Entry; 14] = [
+pub const MIRRORED: [Entry; 15] = [
     Entry {
         file: "CODE_LAYOUT.md",
         slug: "code-layout",
@@ -130,6 +130,12 @@ pub const MIRRORED: [Entry; 14] = [
         slug: "history",
         order: 14,
         label: "Project history",
+    },
+    Entry {
+        file: "FLASH_DETECTION.md",
+        slug: "flash-detection",
+        order: 15,
+        label: "How we look for flashes",
     },
 ];
 
@@ -1213,7 +1219,7 @@ mod tests {
         fs::write(out.join("notes.txt"), "other").unwrap();
 
         let written = generate(&docs, &out, CONFIG).unwrap();
-        assert_eq!(written.len(), 14);
+        assert_eq!(written.len(), MIRRORED.len());
         assert!(out.join("test-plan.md").is_file());
         assert!(!out.join("old-page.md").exists(), "stale page removed");
         assert_eq!(
@@ -1594,7 +1600,7 @@ mod tests {
         fs::write(exp.join("6-12-why.md"), "x").unwrap();
         fs::write(exp.join("6-33-sync.md"), "x").unwrap();
         let (written, stats) = generate_linked(&docs, &out, CONFIG, Some(&exp)).unwrap();
-        assert_eq!(written.len(), 14);
+        assert_eq!(written.len(), MIRRORED.len());
         let plan = fs::read_to_string(out.join("test-plan.md")).unwrap();
         assert!(plan.contains("See [6.12](/spawn-at/experiments/6-12-why/) and [6.33](/spawn-at/experiments/6-33-sync/)."), "{plan}");
         let plan_stats = stats.iter().find(|(f, _)| *f == "TEST_PLAN.md").unwrap().1;
