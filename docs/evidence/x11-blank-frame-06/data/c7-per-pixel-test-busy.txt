@@ -1,0 +1,18 @@
+T=24 MINPIX=16
+plant   cell          arm          n   any outside spots below title one picture median max px old rule
+        chrome-cold   main        20    20            20          10           0        397944         
+        chrome-warm   main        20    20            20          20           0        380618         
+        code          main        20    20            20          20           0        447994         
+        editor-warm   main        20     8             0           0           0             0         
+        eog           main        20    20            20          20           0        592339         
+        kitty-clear   main        20    19            19          18           0           761         
+        qt5           main        20    20            20          20           0        327973         
+        qt6           main        20    20            20          20           0        346411         
+        chrome-cold   prodink     20    15             0           0           0           133         
+        chrome-warm   prodink     20    20             0           0           0           114         
+        code          prodink     20     1             1           0           0             0         
+        editor-warm   prodink     20     7             0           0           0             0         
+        eog           prodink     20     1             1           0           0             1         
+        kitty-clear   prodink     20     6             0           0           0             0         
+        qt5           prodink     20    13            13          13           0          1750         
+        qt6           prodink     20    15            15          15           0          5661         

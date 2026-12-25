@@ -1,0 +1,17 @@
+cell          arm           n  old 10% per-pixel either one picture
+chrome-cold   main         20       20        10     20           0
+chrome-warm   main         20       20        20     20           0
+code          main         20       20        20     20           0
+editor-warm   main         20        0         0      0           0
+eog           main         20       20        20     20           0
+kitty-clear   main         20      n/a        18     18           0
+qt5           main         20       15        20     20           0
+qt6           main         20       16        20     20           0
+chrome-cold   prodink      20        0         0      0           0
+chrome-warm   prodink      20        0         0      0           0
+code          prodink      20        0         0      0           0
+editor-warm   prodink      20        0         0      0           0
+eog           prodink      20        0         0      0           0
+kitty-clear   prodink      20      n/a         0      0           0
+qt5           prodink      20        0        13     13           0
+qt6           prodink      20        0        15     15           0

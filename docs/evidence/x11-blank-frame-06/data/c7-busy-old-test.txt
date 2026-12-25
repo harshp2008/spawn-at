@@ -1,0 +1,19 @@
+cell          arm               n seen bad probe helper seen-not-probe probe-not-seen seen-not-helper helper-not-seen
+chrome-cold   main             20       20    20     20              0              0               0               0
+chrome-cold   prodink          20        0     0      0              0              0               0               0
+chrome-warm   main             20       20    20     20              0              0               0               0
+chrome-warm   prodink          20        0     0      0              0              0               0               0
+code          main             20       20    20     20              0              0               0               0
+code          prodink          20        0     0      0              0              0               0               0
+editor-warm   main             20        0     0      0              0              0               0               0
+editor-warm   prodink          20        0     0      0              0              0               0               0
+eog           main             20       20     0      9             20              0              11               0
+eog           prodink          20        0     0      0              0              0               0               0
+kitty-clear   main             20       20     0     20             20              0               0               0
+kitty-clear   prodink          20       20     0     20             20              0               0               0
+qt5           main             20       15     0     10             15              0               6               1
+qt5           prodink          20        0     0      0              0              0               0               0
+qt6           main             20       16     0     14             16              0               2               0
+qt6           prodink          20        0     0      0              0              0               0               0
+ALL main: seen bad 131 of 160
+ALL prodink: seen bad 20 of 160
