@@ -1,0 +1,151 @@
+rules_version = '2';
+
+// spawn-at flash watch uploads. Anyone may CREATE a record or a deletion request that passes
+// every check below; nobody may read, change or delete anything through the client API. The
+// owner reads the data in the Firebase console (or with an admin tool), which skips these rules.
+//
+// The key lists and limits must match crates/spawn-at-core/src/flash_send.rs. The test
+// `test_the_rules_check_every_field_and_limit` (spawn-at-core) reads this file and fails when
+// they differ; firebase/tests/rules_test.mjs runs these rules in the Firestore emulator.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // --- limits (characters), the same numbers as flash_send::limits ---
+    function limitVersion() { return 80; }
+    function limitShort() { return 32; }
+    function limitCpuModel() { return 100; }
+    function limitKernel() { return 64; }
+    function limitOs() { return 64; }
+    function limitDesktop() { return 40; }
+    function limitCause() { return 400; }
+    function limitErrorKind() { return 40; }
+    function maxGpus() { return 4; }
+    function maxErrorKinds() { return 8; }
+    function uploadSchema() { return 1; }
+
+    // --- the exact keys of each map ---
+    function uploadKeys() { return ['upload_schema', 'record_id', 'install_id', 'record_schema',
+      'hour_unix_ms', 'app', 'spawn_at_version', 'backend', 'verdict', 'reason', 'window_kind',
+      'shell_version', 'extension_protocol', 'flash_frames', 'first_frame_flash', 'worst',
+      'captures', 'damage_events', 'watch_ms', 'frame_w', 'frame_h', 'requested_w',
+      'requested_h', 'anchor', 'moment', 'machine', 'cause', 'cause_guess', 'cost',
+      'error_kinds', 'received']; }
+    function worstKeys() { return ['t_ms', 'share', 'max_delta', 'size_changed', 'size_class',
+      'bbox']; }
+    function bboxKeys() { return ['x0', 'y0', 'x1', 'y1']; }
+    function momentKeys() { return ['load_1m', 'load_5m', 'load_15m', 'cpu_pressure_10s',
+      'memory_pressure_10s', 'memory_pressure_full_10s', 'mem_total_kb', 'mem_available_kb',
+      'swap_total_kb', 'swap_free_kb']; }
+    function machineKeys() { return ['cpu_model', 'cpu_threads', 'ram_kb', 'swap_kb', 'gpus',
+      'kernel', 'os', 'session_type', 'desktop']; }
+    function gpuKeys() { return ['vendor_id', 'device_id', 'driver']; }
+    function costKeys() { return ['capture_main_ms', 'shrink_wall_ms', 'judge_main_ms']; }
+    function deletionKeys() { return ['upload_schema', 'install_id', 'hour_unix_ms',
+      'received']; }
+
+    // --- value checks ---
+    function exactly(m, keys) { return m is map && m.keys().hasOnly(keys) && m.keys().hasAll(keys); }
+    function str(v, n) { return v is string && v.size() <= n; }
+    function optStr(v, n) { return v == null || str(v, n); }
+    // Whole numbers from 0 to 10^13 (RAM in kB, counts, sizes).
+    function nat(v) { return v is int && v >= 0 && v <= 10000000000000; }
+    function optNat(v) { return v == null || nat(v); }
+    // Any number in a sane range (times in ms, shares, loads, percents). NaN fails both tests.
+    function num(v) { return v is number && v >= -1000000000 && v <= 1000000000; }
+    function optNum(v) { return v == null || num(v); }
+    function optBool(v) { return v == null || v is bool; }
+    function share(v) { return v is number && v >= 0 && v <= 1; }
+    function hexId(v) { return v is string && v.matches('^[0-9a-f]{32}$'); }
+    // A whole hour, not in the future, at most 90 days old (the outbox keeps uploads while the
+    // computer is offline).
+    function hour(v) {
+      return v is int && v % 3600000 == 0
+        && v <= request.time.toMillis()
+        && v >= request.time.toMillis() - 90 * 86400000;
+    }
+
+    function validBBox(b) {
+      return b == null || (exactly(b, bboxKeys())
+        && share(b.x0) && share(b.y0) && share(b.x1) && share(b.y1));
+    }
+    function validWorst(w) {
+      return w == null || (exactly(w, worstKeys())
+        && num(w.t_ms) && share(w.share) && nat(w.max_delta) && w.size_changed is bool
+        && optStr(w.size_class, limitShort()) && validBBox(w.bbox));
+    }
+    function validMoment(m) {
+      return exactly(m, momentKeys())
+        && optNum(m.load_1m) && optNum(m.load_5m) && optNum(m.load_15m)
+        && optNum(m.cpu_pressure_10s) && optNum(m.memory_pressure_10s)
+        && optNum(m.memory_pressure_full_10s)
+        && optNat(m.mem_total_kb) && optNat(m.mem_available_kb)
+        && optNat(m.swap_total_kb) && optNat(m.swap_free_kb);
+    }
+    function validGpu(g) {
+      return exactly(g, gpuKeys())
+        && optStr(g.vendor_id, limitShort()) && optStr(g.device_id, limitShort())
+        && optStr(g.driver, limitShort());
+    }
+    function validGpus(l) {
+      return l is list && l.size() <= maxGpus()
+        && (l.size() < 1 || validGpu(l[0])) && (l.size() < 2 || validGpu(l[1]))
+        && (l.size() < 3 || validGpu(l[2])) && (l.size() < 4 || validGpu(l[3]));
+    }
+    function validMachine(m) {
+      return exactly(m, machineKeys())
+        && optStr(m.cpu_model, limitCpuModel()) && optNat(m.cpu_threads)
+        && optNat(m.ram_kb) && optNat(m.swap_kb) && validGpus(m.gpus)
+        && optStr(m.kernel, limitKernel()) && optStr(m.os, limitOs())
+        && optStr(m.session_type, limitShort()) && optStr(m.desktop, limitDesktop());
+    }
+    function validCost(c) {
+      return exactly(c, costKeys())
+        && num(c.capture_main_ms) && num(c.shrink_wall_ms) && num(c.judge_main_ms);
+    }
+    function kind(l, i) { return l.size() <= i || str(l[i], limitErrorKind()); }
+    function validErrorKinds(l) {
+      return l is list && l.size() <= maxErrorKinds()
+        && kind(l, 0) && kind(l, 1) && kind(l, 2) && kind(l, 3)
+        && kind(l, 4) && kind(l, 5) && kind(l, 6) && kind(l, 7);
+    }
+
+    function validUpload(d, rid) {
+      return exactly(d, uploadKeys())
+        && d.upload_schema == uploadSchema()
+        && d.record_id == rid && hexId(d.record_id) && hexId(d.install_id)
+        && nat(d.record_schema) && hour(d.hour_unix_ms)
+        && str(d.app, limitShort()) && str(d.spawn_at_version, limitVersion())
+        && str(d.backend, limitShort())
+        && d.verdict in ['flash', 'clean', 'cannot_judge', 'no_result']
+        && optStr(d.reason, limitShort()) && optStr(d.window_kind, limitShort())
+        && optStr(d.shell_version, limitShort()) && optNat(d.extension_protocol)
+        && nat(d.flash_frames) && optBool(d.first_frame_flash) && validWorst(d.worst)
+        && nat(d.captures) && nat(d.damage_events) && num(d.watch_ms)
+        && optNat(d.frame_w) && optNat(d.frame_h)
+        && optNat(d.requested_w) && optNat(d.requested_h)
+        && optStr(d.anchor, limitShort())
+        && validMoment(d.moment) && validMachine(d.machine)
+        && str(d.cause, limitCause()) && d.cause_guess is bool
+        && validCost(d.cost) && validErrorKinds(d.error_kinds)
+        && d.received == request.time;
+    }
+
+    match /flash_records/{rid} {
+      allow create: if validUpload(request.resource.data, rid);
+      allow read, update, delete: if false;
+    }
+
+    match /deletion_requests/{iid} {
+      allow create: if exactly(request.resource.data, deletionKeys())
+        && request.resource.data.upload_schema == uploadSchema()
+        && request.resource.data.install_id == iid && hexId(iid)
+        && hour(request.resource.data.hour_unix_ms)
+        && request.resource.data.received == request.time;
+      allow read, update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

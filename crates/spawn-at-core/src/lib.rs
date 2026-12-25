@@ -13,6 +13,7 @@
 // src/platform/.
 
 pub mod driver;
+pub mod flash_send;
 pub mod flash_watch;
 pub mod geometry;
 pub mod ready_wait;

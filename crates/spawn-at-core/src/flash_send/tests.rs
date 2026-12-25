@@ -1,0 +1,342 @@
+use super::*;
+use crate::flash_watch::{merge, Machine, SpawnContext, WatchResult};
+
+const RULES: &str = include_str!("../../../../firebase/firestore.rules");
+const RESULT_FLASH: &str = include_str!("../../../../tests/fixtures/flash_watch/result_flash.json");
+
+const RID: &str = "0123456789abcdef0123456789abcdef";
+const IID: &str = "fedcba9876543210fedcba9876543210";
+
+fn record(app: &str, errors: Vec<String>) -> Record {
+    let ctx = SpawnContext {
+        key: "fw-4242-1766680000123".to_string(),
+        unix_ms: 1_766_683_599_999,
+        app: app.to_string(),
+        spawn_at_version: "v0.3.0".to_string(),
+        backend: "gnome".to_string(),
+        requested_size: Some((1100, 760)),
+        anchor: Some("top-right".to_string()),
+    };
+    let r: WatchResult = serde_json::from_str(RESULT_FLASH).expect("fixture parses");
+    let machine = Machine {
+        cpu_model: Some("Intel(R) Core(TM) i7-10510U CPU @ 1.80GHz".to_string()),
+        cpu_threads: Some(8),
+        ram_kb: Some(7_405_760),
+        kernel: Some("7.0.0-56-generic".to_string()),
+        ..Default::default()
+    };
+    let mut rec = merge(&ctx, Some(&r), &machine);
+    rec.errors = errors;
+    rec
+}
+
+/// The object keys of `T`'s JSON form.
+fn keys_of(v: &serde_json::Value) -> Vec<String> {
+    let mut k: Vec<String> = v.as_object().expect("an object").keys().cloned().collect();
+    k.sort();
+    k
+}
+
+/// The quoted names inside `function <name>() { return [ ... ]; }` of the rules file.
+fn rules_list(name: &str) -> Vec<String> {
+    let start = RULES
+        .find(&format!("function {name}() {{ return ["))
+        .unwrap_or_else(|| panic!("rules define {name}"));
+    let rest = &RULES[start..];
+    let body = &rest[rest.find('[').unwrap() + 1..rest.find(']').unwrap()];
+    let mut v: Vec<String> = body
+        .split(',')
+        .map(|s| s.trim().trim_matches('\'').to_string())
+        .filter(|s| !s.is_empty())
+        .collect();
+    v.sort();
+    v
+}
+
+/// The number in `function <name>() { return <n>; }`.
+fn rules_number(name: &str) -> usize {
+    let pat = format!("function {name}() {{ return ");
+    let start = RULES
+        .find(&pat)
+        .unwrap_or_else(|| panic!("rules define {name}"))
+        + pat.len();
+    RULES[start..]
+        .split(';')
+        .next()
+        .unwrap()
+        .trim()
+        .parse()
+        .unwrap()
+}
+
+#[test]
+fn test_the_rules_check_every_field_and_limit() {
+    // Catches a field added to Upload (or a map in it) without the rules, which would make the
+    // server refuse every upload, and a limit changed on one side only.
+    let rec = record("google-chrome", vec![]);
+    let up = serde_json::to_value(Upload::from_record(&rec, RID, IID)).unwrap();
+    let mut top = keys_of(&up);
+    top.push(RECEIVED_FIELD.to_string());
+    top.sort();
+    assert_eq!(rules_list("uploadKeys"), top);
+    let worst = &up["worst"];
+    assert_eq!(rules_list("worstKeys"), keys_of(worst));
+    assert_eq!(rules_list("bboxKeys"), keys_of(&worst["bbox"]));
+    assert_eq!(rules_list("momentKeys"), keys_of(&up["moment"]));
+    assert_eq!(rules_list("machineKeys"), keys_of(&up["machine"]));
+    let gpu = serde_json::to_value(Gpu {
+        vendor_id: None,
+        device_id: None,
+        driver: None,
+    })
+    .unwrap();
+    assert_eq!(rules_list("gpuKeys"), keys_of(&gpu));
+    assert_eq!(rules_list("costKeys"), keys_of(&up["cost"]));
+    let del = serde_json::to_value(DeletionRequest {
+        upload_schema: UPLOAD_SCHEMA,
+        install_id: IID.to_string(),
+        hour_unix_ms: 0,
+    })
+    .unwrap();
+    let mut dk = keys_of(&del);
+    dk.push(RECEIVED_FIELD.to_string());
+    dk.sort();
+    assert_eq!(rules_list("deletionKeys"), dk);
+
+    assert_eq!(rules_number("limitVersion"), limits::VERSION);
+    assert_eq!(rules_number("limitShort"), limits::SHORT);
+    assert_eq!(rules_number("limitCpuModel"), limits::CPU_MODEL);
+    assert_eq!(rules_number("limitKernel"), limits::KERNEL);
+    assert_eq!(rules_number("limitOs"), limits::OS);
+    assert_eq!(rules_number("limitDesktop"), limits::DESKTOP);
+    assert_eq!(rules_number("limitCause"), limits::CAUSE);
+    assert_eq!(rules_number("limitErrorKind"), limits::ERROR_KIND);
+    assert_eq!(rules_number("maxGpus"), MAX_GPUS);
+    assert_eq!(rules_number("maxErrorKinds"), MAX_ERROR_KINDS);
+    assert_eq!(rules_number("uploadSchema"), UPLOAD_SCHEMA as usize);
+    assert!(RULES.contains(&format!("match /{RECORDS_COLLECTION}/")));
+    assert!(RULES.contains(&format!("match /{DELETIONS_COLLECTION}/")));
+}
+
+#[test]
+fn test_an_upload_leaves_out_the_key_the_exact_time_and_error_text() {
+    // The watch key holds a process id (fw-4242-...), the time is cut to the hour, and an error
+    // text that names a path is sent as its kind only.
+    let rec = record(
+        "google-chrome",
+        vec![
+            "capture-reveal:Error opening /home/alice/x".to_string(),
+            "capture-reveal:again".to_string(),
+            "moment:Permission denied".to_string(),
+        ],
+    );
+    let up = Upload::from_record(&rec, RID, IID);
+    let text = serde_json::to_string(&up).unwrap();
+    assert!(!text.contains("4242"), "{text}");
+    assert!(!text.contains("alice"), "{text}");
+    assert!(!text.contains("fw-"), "{text}");
+    assert_eq!(up.hour_unix_ms, 1_766_682_000_000);
+    assert_eq!(up.error_kinds, vec!["capture-reveal", "moment"]);
+    assert_eq!(up.record_id, RID);
+    assert_eq!(up.install_id, IID);
+    assert_eq!((up.frame_w, up.frame_h), (Some(120), Some(100)));
+    assert_eq!((up.requested_w, up.requested_h), (Some(1100), Some(760)));
+    assert_eq!(up.verdict, "flash");
+    assert!(up.cause_guess);
+}
+
+#[test]
+fn test_an_unknown_program_is_sent_as_other() {
+    // A private tool's file name never leaves the computer; a listed one is kept.
+    assert_eq!(
+        Upload::from_record(&record("my-secret-tool", vec![]), RID, IID).app,
+        "other"
+    );
+    assert_eq!(
+        Upload::from_record(&record("firefox", vec![]), RID, IID).app,
+        "firefox"
+    );
+    assert_eq!(shared_app_name("Firefox"), "other");
+    let mut sorted = KNOWN_APPS.to_vec();
+    sorted.sort();
+    assert_eq!(sorted, KNOWN_APPS, "KNOWN_APPS stays sorted for review");
+}
+
+#[test]
+fn test_long_strings_are_clipped_to_the_rules_limits() {
+    let mut rec = record("firefox", vec!["x".repeat(500)]);
+    rec.machine.cpu_model = Some("C".repeat(300));
+    rec.machine.desktop = Some("D".repeat(300));
+    rec.spawn_at_version = "V".repeat(300);
+    rec.cause.text = "c\u{7}".repeat(300);
+    rec.machine.gpus = (0..9)
+        .map(|i| Gpu {
+            vendor_id: Some(format!("0x{i}")),
+            device_id: None,
+            driver: Some("d".repeat(90)),
+        })
+        .collect();
+    let up = Upload::from_record(&rec, RID, IID);
+    assert_eq!(
+        up.machine.cpu_model.unwrap().chars().count(),
+        limits::CPU_MODEL
+    );
+    assert_eq!(up.machine.desktop.unwrap().chars().count(), limits::DESKTOP);
+    assert_eq!(up.spawn_at_version.chars().count(), limits::VERSION);
+    assert_eq!(up.cause, "c".repeat(300), "control characters dropped");
+    assert_eq!(up.machine.gpus.len(), MAX_GPUS);
+    assert_eq!(
+        up.machine.gpus[0].driver.as_ref().unwrap().len(),
+        limits::SHORT
+    );
+    assert_eq!(up.error_kinds, vec!["x".repeat(limits::ERROR_KIND)]);
+}
+
+#[test]
+fn test_error_kinds_keep_at_most_eight_distinct_kinds() {
+    let errs: Vec<String> = (0..12).map(|i| format!("k{i}:text")).collect();
+    let k = error_kinds(&errs);
+    assert_eq!(k.len(), MAX_ERROR_KINDS);
+    assert_eq!(k[0], "k0");
+    assert_eq!(error_kinds(&[":only text".to_string()]), vec!["other"]);
+    assert_eq!(
+        error_kinds(&["Shrink/Failed: x".to_string()]),
+        vec!["hrinkailed"]
+    );
+}
+
+#[test]
+fn test_the_endpoint_is_the_compiled_project_or_a_loopback_demo_emulator() {
+    // No compiled-in project in this build: no endpoint, so nothing can be sent.
+    assert_eq!(FIREBASE_PROJECT_ID, None);
+    assert_eq!(endpoint_from(None, None), Ok(None));
+    let ep = endpoint_from(Some("127.0.0.1:8080"), Some("demo-spawn-at-test"))
+        .unwrap()
+        .unwrap();
+    assert_eq!(ep.base_url, "http://127.0.0.1:8080");
+    assert_eq!(ep.project_id, "demo-spawn-at-test");
+    assert!(ep.emulator);
+    assert_eq!(
+        endpoint_from(Some("localhost:9"), None)
+            .unwrap()
+            .unwrap()
+            .project_id,
+        "demo-spawn-at"
+    );
+    assert!(endpoint_from(Some("[::1]:8080"), None).unwrap().is_some());
+    // Another host, a real project or a project without the emulator are refused, so the
+    // environment cannot point the uploads at another server.
+    assert!(endpoint_from(Some("example.com:443"), None).is_err());
+    assert!(endpoint_from(Some("10.0.0.1:8080"), None).is_err());
+    assert!(endpoint_from(Some("127.0.0.1:80x"), None).is_err());
+    assert!(endpoint_from(Some("127.0.0.1"), None).is_err());
+    assert!(endpoint_from(Some("127.0.0.1:8080"), Some("my-real-project")).is_err());
+    assert!(endpoint_from(None, Some("demo-spawn-at")).is_err());
+    assert_eq!(endpoint_from(Some("  "), None), Ok(None));
+}
+
+#[test]
+fn test_ids_and_project_ids_are_checked() {
+    assert!(is_hex_id(RID));
+    assert!(!is_hex_id(&RID.to_uppercase()));
+    assert!(!is_hex_id(&RID[1..]));
+    assert_eq!(hex_id(&[0xab; 16]), "ab".repeat(16));
+    assert!(is_project_id("spawn-at-flash"));
+    assert!(!is_project_id("Spawn-at"));
+    assert!(!is_project_id("1spawn"));
+    assert!(!is_project_id("short"));
+}
+
+#[test]
+fn test_firestore_values_have_the_rest_form() {
+    let v = serde_json::json!({"s": "x", "i": 3, "u": u64::MAX, "f": 1.5, "w": 1000.0, "b": true,
+        "n": null, "l": [1], "m": {"k": "v"}});
+    let f = to_firestore_value(&v);
+    let m = &f["mapValue"]["fields"];
+    assert_eq!(m["s"], serde_json::json!({"stringValue": "x"}));
+    assert_eq!(m["i"], serde_json::json!({"integerValue": "3"}));
+    assert_eq!(
+        m["u"],
+        serde_json::json!({"integerValue": i64::MAX.to_string()})
+    );
+    assert_eq!(m["f"], serde_json::json!({"doubleValue": 1.5}));
+    // A float field that happens to be whole stays a double, so the rules' `is number` holds.
+    assert_eq!(m["w"], serde_json::json!({"doubleValue": 1000.0}));
+    assert_eq!(m["b"], serde_json::json!({"booleanValue": true}));
+    assert_eq!(m["n"], serde_json::json!({"nullValue": null}));
+    assert_eq!(
+        m["l"]["arrayValue"]["values"][0],
+        serde_json::json!({"integerValue": "1"})
+    );
+    assert_eq!(
+        m["m"]["mapValue"]["fields"]["k"],
+        serde_json::json!({"stringValue": "v"})
+    );
+}
+
+#[test]
+fn test_the_commit_creates_only_and_asks_for_the_server_time() {
+    let ep = endpoint_from(Some("127.0.0.1:8080"), None)
+        .unwrap()
+        .unwrap();
+    assert_eq!(
+        commit_url(&ep),
+        "http://127.0.0.1:8080/v1/projects/demo-spawn-at/databases/(default)/documents:commit"
+    );
+    let with_key = Endpoint {
+        api_key: Some("AIza-test".to_string()),
+        ..ep.clone()
+    };
+    assert!(commit_url(&with_key).ends_with("documents:commit?key=AIza-test"));
+    let b = commit_body(
+        "demo-spawn-at",
+        RECORDS_COLLECTION,
+        RID,
+        &serde_json::json!({"a": 1}),
+    );
+    let w = &b["writes"][0];
+    assert_eq!(
+        w["update"]["name"],
+        format!("projects/demo-spawn-at/databases/(default)/documents/flash_records/{RID}")
+    );
+    assert_eq!(w["currentDocument"]["exists"], false);
+    assert_eq!(w["updateTransforms"][0]["fieldPath"], RECEIVED_FIELD);
+    assert_eq!(w["updateTransforms"][0]["setToServerValue"], "REQUEST_TIME");
+    assert_eq!(w["update"]["fields"]["a"]["integerValue"], "1");
+}
+
+#[test]
+fn test_answers_are_sorted_into_sent_retry_and_rejected() {
+    assert_eq!(classify(200, "{}"), Outcome::Sent);
+    assert_eq!(classify(409, ""), Outcome::AlreadyThere);
+    let pre = r#"{"error":{"code":400,"status":"FAILED_PRECONDITION","message":"no"}}"#;
+    assert_eq!(classify(400, pre), Outcome::AlreadyThere);
+    let denied = r#"{"error":{"code":403,"status":"PERMISSION_DENIED"}}"#;
+    assert_eq!(
+        classify(403, denied),
+        Outcome::Rejected("HTTP 403 PERMISSION_DENIED".into())
+    );
+    assert_eq!(classify(400, "{}"), Outcome::Rejected("HTTP 400".into()));
+    assert_eq!(classify(0, ""), Outcome::Retry("no answer".into()));
+    assert_eq!(classify(404, ""), Outcome::Retry("HTTP 404".into()));
+    assert_eq!(classify(429, ""), Outcome::Retry("HTTP 429".into()));
+    assert_eq!(classify(503, ""), Outcome::Retry("HTTP 503".into()));
+}
+
+#[test]
+fn test_backoff_doubles_from_a_minute_to_six_hours() {
+    assert_eq!(backoff_ms(0), 0);
+    assert_eq!(backoff_ms(1), 60_000);
+    assert_eq!(backoff_ms(2), 120_000);
+    assert_eq!(backoff_ms(8), 7_680_000);
+    assert_eq!(backoff_ms(9), 15_360_000);
+    assert_eq!(backoff_ms(10), 21_600_000);
+    assert_eq!(backoff_ms(u32::MAX), 21_600_000);
+    let s = SenderState {
+        next_attempt_unix_ms: 1000,
+        ..Default::default()
+    };
+    assert!(!should_start(0, &s, 5000), "nothing waits");
+    assert!(!should_start(3, &s, 999), "backoff not over");
+    assert!(should_start(3, &s, 1000));
+}
