@@ -1,0 +1,40 @@
+# Private headless GNOME Shell 50.1 abort, run H1b (2026-12-25 22:00:23 IST, pid 2676910, test copy, 10,000 ms hold, xlife destroy 1000).
+# Core from apport (/var/crash/_usr_bin_gnome-shell.1000.crash, copied and unpacked in scratch). gdb 'bt 25' without debug info:
+#0  __pthread_kill_implementation (threadid=<optimized out>, signo=6, no_tid=0) at ./nptl/pthread_kill.c:44
+#1  __pthread_kill_internal (threadid=<optimized out>, signo=6) at ./nptl/pthread_kill.c:89
+#2  __GI___pthread_kill (threadid=<optimized out>, signo=signo@entry=6) at ./nptl/pthread_kill.c:100
+#3  0x000079e552245bde in __GI_raise (sig=sig@entry=6) at ../sysdeps/posix/raise.c:26
+#4  0x000079e5522288ec in __GI_abort () at ./stdlib/abort.c:77
+#5  0x000079e552cec138 in ??? () at /usr/lib/x86_64-linux-gnu/libglib-2.0.so.0
+#6  0x000079e552d5d5f7 in g_assertion_message_expr () at /usr/lib/x86_64-linux-gnu/libglib-2.0.so.0
+#7  0x000079e552717526 in ??? () at /usr/lib/x86_64-linux-gnu/libmutter-18.so.0
+#8  0x000079e55271aece in ??? () at /usr/lib/x86_64-linux-gnu/libmutter-18.so.0
+#9  0x000079e55271cce6 in ??? () at /usr/lib/x86_64-linux-gnu/libmutter-18.so.0
+#10 0x000079e55271d9e5 in ??? () at /usr/lib/x86_64-linux-gnu/libmutter-18.so.0
+#11 0x000079e55271fe2b in ??? () at /usr/lib/x86_64-linux-gnu/libmutter-18.so.0
+#12 0x000079e551b34056 in ??? () at /usr/lib/x86_64-linux-gnu/libffi.so.8
+#13 0x000079e551b2fd16 in ??? () at /usr/lib/x86_64-linux-gnu/libffi.so.8
+#14 0x000079e551b327ae in ffi_call () at /usr/lib/x86_64-linux-gnu/libffi.so.8
+#15 0x000079e552b8e477 in ??? () at /usr/lib/x86_64-linux-gnu/libgjs.so.0
+#16 0x000079e552b8ec09 in ??? () at /usr/lib/x86_64-linux-gnu/libgjs.so.0
+#17 0x000079e54f78fc84 in ??? () at /usr/lib/x86_64-linux-gnu/libmozjs-140.so.0
+#18 0x000079e54f7848bc in ??? () at /usr/lib/x86_64-linux-gnu/libmozjs-140.so.0
+#19 0x000079e54f78f62b in ??? () at /usr/lib/x86_64-linux-gnu/libmozjs-140.so.0
+#20 0x000079e54f78fa51 in ??? () at /usr/lib/x86_64-linux-gnu/libmozjs-140.so.0
+#21 0x000079e54f790167 in ??? () at /usr/lib/x86_64-linux-gnu/libmozjs-140.so.0
+#22 0x000079e54f9568b4 in ??? () at /usr/lib/x86_64-linux-gnu/libmozjs-140.so.0
+#23 0x000079e54fe2c244 in ??? () at /usr/lib/x86_64-linux-gnu/libmozjs-140.so.0
+#24 0x00001bd7c4773cff in ??? ()
+
+# libmutter frames #7 to #11 resolved with addr2line on the .debug file of libmutter-18-0-dbgsym 50.1-0ubuntu2.6
+# (build-id 5385a11afb2c5039b90daea5bf07a1138f4ed8d4, load base 0x79e552600000 from ProcMaps; offset = address - base - 1):
+79e552717526 0x117525 meta_window_get_workspaces.part.0
+79e55271aece 0x11aecd meta_window_get_work_area_for_logical_monitor
+79e55271cce6 0x11cce5 meta_window_recalc_features
+79e55271d9e5 0x11d9e4 meta_window_update_monitor
+79e55271fe2b 0x11fe2a meta_window_move_resize_internal
+
+# ProcCmdline of the crashed process:
+gnome-shell --headless --wayland --wayland-display=xflash-wl --virtual-monitor 1920x1080
+
+# Signal: 6 SIGABRT

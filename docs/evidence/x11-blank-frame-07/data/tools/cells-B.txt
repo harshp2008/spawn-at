@@ -1,0 +1,17 @@
+# Phase B: the released extension, default 250 ms texture gate. Main (origin/main b6dd398) and tag v0.2.4.
+B000 ../wt-main/assets/gnome/modern ../tgt-main/debug none destroy 0 never 10 3000 12 1
+B050 ../wt-main/assets/gnome/modern ../tgt-main/debug none destroy 50 never 10 3000 12 1
+B100 ../wt-main/assets/gnome/modern ../tgt-main/debug none destroy 100 never 10 3000 12 1
+B150 ../wt-main/assets/gnome/modern ../tgt-main/debug none destroy 150 never 10 3000 12 1
+B200 ../wt-main/assets/gnome/modern ../tgt-main/debug none destroy 200 never 10 3000 12 1
+B300 ../wt-main/assets/gnome/modern ../tgt-main/debug none destroy 300 never 10 3000 12 1
+B500 ../wt-main/assets/gnome/modern ../tgt-main/debug none destroy 500 never 10 3000 12 1
+B100b ../wt-main/assets/gnome/modern ../tgt-main/debug none destroy 100 black 10 3000 12 1
+B100u ../wt-main/assets/gnome/modern ../tgt-main/debug none unmap 100 never 10 3000 12 1
+B100x ../wt-main/assets/gnome/modern ../tgt-main/debug none exit 100 never 10 3000 12 1
+B100i ../wt-main/assets/gnome/modern ../tgt-main/debug none iconify 100 never 5 3000 3 1
+B100d ../wt-main/assets/gnome/modern ../tgt-main/debug none desktop 100 never 5 3000 3 1
+B000s ../wt-main/assets/gnome/modern ../tgt-main/debug none stay 0 never 5 3000 3 1
+V100 ../wt-v024/assets/gnome/modern ../tgt-v024/debug none destroy 100 never 10 3000 12 1
+V100u ../wt-v024/assets/gnome/modern ../tgt-v024/debug none unmap 100 never 10 3000 12 1
+B100m ../wt-main/assets/gnome/modern ../tgt-main/debug none move 100 never 5 3000 3 2

@@ -54,6 +54,9 @@ both counts may be too low.
 HYPOTHESIS, not tested: the long wait let the window close while the extension still held it hidden.
 This was the test copy of the extension. The crash was not investigated further.
 
+Update (2026-12-26): the private Shell crash was explained in [6.56](/spawn-at/experiments/6-56-x11-longhold-crash/)
+(a window that closed during the wait was still moved; Mutter then aborts).
+
 ## What it means
 
 - Nothing changed in spawn-at. There is no new setting and nothing to update.
@@ -66,6 +69,9 @@ This was the test copy of the extension. The crash was not investigated further.
 - Why the recount gives 127 limit hits and the report 128.
 - Why the helper did worse than main on two apps.
 - What caused either crash.
+
+Update (2026-12-26): the private Shell crash was explained in [6.56](/spawn-at/experiments/6-56-x11-longhold-crash/)
+(a window that closed during the wait was still moved; Mutter then aborts).
 
 ## Not run
 
@@ -85,6 +91,9 @@ windows were not run. The logs show the 1000, 1500 and 4000 ms limits did run, s
 
 **Correction (2026-12-23, from [6.53](/spawn-at/experiments/6-53-x11-helper-gnome-50/)).** The
 10,000 ms limit never held a window for 10 seconds. spawn-at shows any hidden window after 6 seconds.
+Correction (2026-12-26, from [6.56](/spawn-at/experiments/6-56-x11-longhold-crash/)): that is true for
+what the screen showed. The placement still waited the full 10 seconds and then moved the window, and
+that is when the crash came.
 
 **Note (2026-12-23).** [6.53](/spawn-at/experiments/6-53-x11-helper-gnome-50/) repeated the comparison
 on another machine with GNOME 50.1. The same crash happened there. The helper was not blank more often

@@ -1,0 +1,44 @@
+(gnome-shell:3151142): GNOME Shell-CRITICAL **: 00:39:36.915: [spawn-at-time] +4418.25ms | ACTOR_MAP win=[..]
+(gnome-shell:3151142): GNOME Shell-CRITICAL **: 00:39:36.915: [spawn-at-time] +4418.37ms | DISPATCH win=[..] instructionsCount=5
+(gnome-shell:3151142): GNOME Shell-CRITICAL **: 00:39:36.916: [spawn-at-time] +4419.76ms | X11_OBS_START win=[..] kind=X11 wayland=false client_type=1 id=938364931 mono_ms=205232253.073 damaged=available first_frame=available
+(gnome-shell:3151142): GNOME Shell-CRITICAL **: 00:39:36.916: [spawn-at-time] +4420.07ms | BATCH_STEP win=[..] inst=Cloak
+(gnome-shell:3151142): GNOME Shell-CRITICAL **: 00:39:36.916: [spawn-at-time] +4420.18ms | CLOAK win=[..] opacity=0 frame=(640,298,640x517)
+(gnome-shell:3151142): GNOME Shell-CRITICAL **: 00:39:36.917: [spawn-at-time] +4420.25ms | BATCH_STEP win=[..] inst=SetSize
+(gnome-shell:3151142): GNOME Shell-CRITICAL **: 00:39:36.917: [spawn-at-time] +4420.51ms | SET_SIZE_REQUEST win=[..] requestedSize=(1000x700) clampedSafeSize=(1000x700) reportedMinSize=(0x1) preFrame=(640,298,640x517) bufferRect=(615,273,690x567)
+(gnome-shell:3151142): GNOME Shell-CRITICAL **: 00:39:36.917: [spawn-at-time] +4423.11ms | X11_OBS_MARK win=[..] what=set_size id=938364931 mono_ms=205232256.415
+(gnome-shell:3151142): GNOME Shell-CRITICAL **: 00:39:36.918: [spawn-at-time] +4423.21ms | AFTER_SET_SIZE win=[..] opacity=0 frame=(640,298,1000x700)
+(gnome-shell:3151142): GNOME Shell-CRITICAL **: 00:39:36.918: [spawn-at-time] +4423.28ms | BATCH_STEP win=[..] inst=WaitForCommit
+(gnome-shell:3151142): GNOME Shell-CRITICAL **: 00:39:36.919: [spawn-at-time] +4423.44ms | READY_WAIT_START win=[..] strategy=legacy kind=X11 why=not-native-wayland timeoutMs=300
+(gnome-shell:3151142): GNOME Shell-CRITICAL **: 00:39:36.919: [spawn-at-time] +4423.61ms | COMMIT_SAMPLE win=[..] source=initial frame=(1000x700) last=(1000x700)
+(gnome-shell:3151142): GNOME Shell-CRITICAL **: 00:39:36.920: [spawn-at-time] +4424.73ms | COMMIT_RESOLVED win=[..] reason=AT_TARGET finalFrame=(1000x700) target=(1000x700) safe=(1000x700)
+(gnome-shell:3151142): GNOME Shell-CRITICAL **: 00:39:36.920: [spawn-at-time] +4469.03ms | X11_OBS_MARK win=[..] what=commit_resolved id=938364931 mono_ms=205232302.340
+(gnome-shell:3151142): GNOME Shell-CRITICAL **: 00:39:36.923: [spawn-at-time] +4469.11ms | READY_WAIT_RESOLVED win=[..] strategy=legacy outcome=none elapsed_ms=45.7 reason=AT_TARGET
+(gnome-shell:3151142): GNOME Shell-CRITICAL **: 00:39:36.924: [spawn-at-time] +4469.59ms | X11_GATE_START win=[..] cap=250 poll=4 texture=(51x88) buffer=(1050x750)
+(gnome-shell:3151142): GNOME Shell-CRITICAL **: 00:39:36.924: [spawn-at-time] +4471.13ms | X11_OBS_SIGNAL win=[..] signal=thawed id=938364931 mono_ms=205232304.199 seq=1 texture=(51x88) texture_via=shaped>multi actor=(1050x750) frame=(640,298,1000x700) buffer=(615,273,1050x750)
+(gnome-shell:3151142): GNOME Shell-CRITICAL **: 00:39:36.924: [spawn-at-time] +4476.44ms | X11_OBS_END win=[..] id=938364931 reason=unmanaged mono_ms=205232309.761 damaged=0 first_frame=0 thawed=1
+(gnome-shell:3151142): GNOME Shell-CRITICAL **: 00:39:36.924: [spawn-at-time] +4476.92ms | X11_GATE_RESOLVED win=[..] reason=window-closed waited_ms=7.7 cap=250 texture=(na) buffer=(na)
+(gnome-shell:3151142): GNOME Shell-CRITICAL **: 00:39:36.925: [spawn-at-time] +4477.08ms | BATCH_WINDOW_CLOSED win=[..] before=SetPositionAnchored
+(gnome-shell:3151142): GNOME Shell-CRITICAL **: 00:39:36.986: [spawn-at-time] +4546.99ms | ARM_SPAWN target="xlife"
+(gnome-shell:3151142): GNOME Shell-CRITICAL **: 00:39:37.131: [spawn-at-time] +4597.03ms | WINDOW_CREATED win=[..] actorFound=true
+(gnome-shell:3151142): GNOME Shell-CRITICAL **: 00:39:37.131: [spawn-at-time] +4616.30ms | ACTOR_MAP win=[..]
+(gnome-shell:3151142): GNOME Shell-CRITICAL **: 00:39:37.132: [spawn-at-time] +4616.38ms | DISPATCH win=[..] instructionsCount=5
+(gnome-shell:3151142): GNOME Shell-CRITICAL **: 00:39:37.132: [spawn-at-time] +4620.81ms | X11_OBS_START win=[..] kind=X11 wayland=false client_type=1 id=938364932 mono_ms=205232454.115 damaged=available first_frame=available
+(gnome-shell:3151142): GNOME Shell-CRITICAL **: 00:39:37.133: [spawn-at-time] +4621.13ms | BATCH_STEP win=[..] inst=Cloak
+(gnome-shell:3151142): GNOME Shell-CRITICAL **: 00:39:37.133: [spawn-at-time] +4621.24ms | CLOAK win=[..] opacity=0 frame=(640,298,640x517)
+(gnome-shell:3151142): GNOME Shell-CRITICAL **: 00:39:37.133: [spawn-at-time] +4621.30ms | BATCH_STEP win=[..] inst=SetSize
+(gnome-shell:3151142): GNOME Shell-CRITICAL **: 00:39:37.133: [spawn-at-time] +4621.41ms | SET_SIZE_REQUEST win=[..] requestedSize=(1000x700) clampedSafeSize=(1000x700) reportedMinSize=(0x1) preFrame=(640,298,640x517) bufferRect=(615,273,690x567)
+(gnome-shell:3151142): GNOME Shell-CRITICAL **: 00:39:37.134: [spawn-at-time] +4623.24ms | X11_OBS_MARK win=[..] what=set_size id=938364932 mono_ms=205232456.567
+(gnome-shell:3151142): GNOME Shell-CRITICAL **: 00:39:37.134: [spawn-at-time] +4623.34ms | AFTER_SET_SIZE win=[..] opacity=0 frame=(640,298,1000x700)
+(gnome-shell:3151142): GNOME Shell-CRITICAL **: 00:39:37.134: [spawn-at-time] +4623.41ms | BATCH_STEP win=[..] inst=WaitForCommit
+(gnome-shell:3151142): GNOME Shell-CRITICAL **: 00:39:37.134: [spawn-at-time] +4623.48ms | READY_WAIT_START win=[..] strategy=legacy kind=X11 why=not-native-wayland timeoutMs=300
+(gnome-shell:3151142): GNOME Shell-CRITICAL **: 00:39:37.135: [spawn-at-time] +4623.63ms | COMMIT_SAMPLE win=[..] source=initial frame=(1000x700) last=(1000x700)
+(gnome-shell:3151142): GNOME Shell-CRITICAL **: 00:39:37.135: [spawn-at-time] +4623.78ms | COMMIT_RESOLVED win=[..] reason=AT_TARGET finalFrame=(1000x700) target=(1000x700) safe=(1000x700)
+(gnome-shell:3151142): GNOME Shell-CRITICAL **: 00:39:37.136: [spawn-at-time] +4683.26ms | X11_OBS_MARK win=[..] what=commit_resolved id=938364932 mono_ms=205232516.573
+(gnome-shell:3151142): GNOME Shell-CRITICAL **: 00:39:37.136: [spawn-at-time] +4683.33ms | READY_WAIT_RESOLVED win=[..] strategy=legacy outcome=none elapsed_ms=59.8 reason=AT_TARGET
+(gnome-shell:3151142): GNOME Shell-CRITICAL **: 00:39:37.136: [spawn-at-time] +4683.51ms | X11_GATE_START win=[..] cap=250 poll=4 texture=(51x88) buffer=(1050x750)
+(gnome-shell:3151142): GNOME Shell-CRITICAL **: 00:39:37.136: [spawn-at-time] +4685.40ms | X11_OBS_SIGNAL win=[..] signal=thawed id=938364932 mono_ms=205232518.559 seq=1 texture=(51x88) texture_via=shaped>multi actor=(1050x750) frame=(640,298,1000x700) buffer=(615,273,1050x750)
+(gnome-shell:3151142): GNOME Shell-CRITICAL **: 00:39:37.137: [spawn-at-time] +4685.83ms | X11_OBS_SIGNAL win=[..] signal=thawed id=938364932 mono_ms=205232519.026 seq=2 texture=(51x88) texture_via=shaped>multi actor=(1050x750) frame=(640,298,1000x700) buffer=(615,273,1050x750)
+(gnome-shell:3151142): GNOME Shell-CRITICAL **: 00:39:37.137: [spawn-at-time] +4686.40ms | X11_OBS_SIGNAL win=[..] signal=thawed id=938364932 mono_ms=205232519.548 seq=3 texture=(51x88) texture_via=shaped>multi actor=(1050x750) frame=(640,298,1000x700) buffer=(615,273,1050x750)
+(gnome-shell:3151142): GNOME Shell-CRITICAL **: 00:39:37.137: [spawn-at-time] +4692.26ms | X11_OBS_END win=[..] id=938364932 reason=unmanaged mono_ms=205232525.583 damaged=0 first_frame=0 thawed=3
+(gnome-shell:3151142): GNOME Shell-CRITICAL **: 00:39:37.138: [spawn-at-time] +4693.14ms | X11_GATE_RESOLVED win=[..] reason=window-closed waited_ms=9.7 cap=250 texture=(na) buffer=(na)
+(gnome-shell:3151142): GNOME Shell-CRITICAL **: 00:39:37.138: [spawn-at-time] +4693.26ms | BATCH_WINDOW_CLOSED win=[..] before=SetPositionAnchored

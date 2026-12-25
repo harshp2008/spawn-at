@@ -1,0 +1,69 @@
+(gnome-shell:3009035): GNOME Shell-CRITICAL **: 00:03:56.298: [spawn-at-time] +892666.32ms | ARM_SPAWN target="xlife"
+(gnome-shell:3009035): GNOME Shell-CRITICAL **: 00:03:56.321: [spawn-at-time] +892674.87ms | WINDOW_CREATED win=[..] actorFound=true
+(gnome-shell:3009035): GNOME Shell-CRITICAL **: 00:03:56.321: [spawn-at-time] +892683.66ms | ACTOR_MAP win=[..]
+(gnome-shell:3009035): GNOME Shell-CRITICAL **: 00:03:56.321: [spawn-at-time] +892683.71ms | DISPATCH win=[..] instructionsCount=5
+(gnome-shell:3009035): GNOME Shell-CRITICAL **: 00:03:56.322: [spawn-at-time] +892683.87ms | X11_OBS_START win=[..] kind=X11 wayland=false client_type=1 id=2424742545 mono_ms=203091710.592 damaged=available first_frame=available
+(gnome-shell:3009035): GNOME Shell-CRITICAL **: 00:03:56.322: [spawn-at-time] +892684.00ms | BATCH_STEP win=[..] inst=Cloak
+(gnome-shell:3009035): GNOME Shell-CRITICAL **: 00:03:56.322: [spawn-at-time] +892684.04ms | CLOAK win=[..] opacity=0 frame=(640,298,640x517)
+(gnome-shell:3009035): GNOME Shell-CRITICAL **: 00:03:56.322: [spawn-at-time] +892684.05ms | BATCH_STEP win=[..] inst=SetSize
+(gnome-shell:3009035): GNOME Shell-CRITICAL **: 00:03:56.322: [spawn-at-time] +892684.09ms | SET_SIZE_REQUEST win=[..] requestedSize=(1000x700) clampedSafeSize=(1000x700) reportedMinSize=(0x1) preFrame=(640,298,640x517) bufferRect=(615,273,690x567)
+(gnome-shell:3009035): GNOME Shell-CRITICAL **: 00:03:56.322: [spawn-at-time] +892684.21ms | X11_OBS_MARK win=[..] what=set_size id=2424742545 mono_ms=203091710.942
+(gnome-shell:3009035): GNOME Shell-CRITICAL **: 00:03:56.322: [spawn-at-time] +892684.24ms | AFTER_SET_SIZE win=[..] opacity=0 frame=(640,298,1000x700)
+(gnome-shell:3009035): GNOME Shell-CRITICAL **: 00:03:56.322: [spawn-at-time] +892684.26ms | BATCH_STEP win=[..] inst=WaitForCommit
+(gnome-shell:3009035): GNOME Shell-CRITICAL **: 00:03:56.322: [spawn-at-time] +892684.30ms | READY_WAIT_START win=[..] strategy=legacy kind=X11 why=not-native-wayland timeoutMs=300
+(gnome-shell:3009035): GNOME Shell-CRITICAL **: 00:03:56.323: [spawn-at-time] +892684.37ms | COMMIT_SAMPLE win=[..] source=initial frame=(1000x700) last=(1000x700)
+(gnome-shell:3009035): GNOME Shell-CRITICAL **: 00:03:56.323: [spawn-at-time] +892684.41ms | COMMIT_RESOLVED win=[..] reason=AT_TARGET finalFrame=(1000x700) target=(1000x700) safe=(1000x700)
+(gnome-shell:3009035): GNOME Shell-CRITICAL **: 00:03:56.323: [spawn-at-time] +892689.38ms | X11_OBS_MARK win=[..] what=commit_resolved id=2424742545 mono_ms=203091716.101
+(gnome-shell:3009035): GNOME Shell-CRITICAL **: 00:03:56.323: [spawn-at-time] +892689.41ms | READY_WAIT_RESOLVED win=[..] strategy=legacy outcome=none elapsed_ms=5.1 reason=AT_TARGET
+(gnome-shell:3009035): GNOME Shell-CRITICAL **: 00:03:56.323: [spawn-at-time] +892689.49ms | X11_GATE_START win=[..] cap=250 poll=4 texture=(51x88) buffer=(1050x750)
+(gnome-shell:3009035): GNOME Shell-CRITICAL **: 00:03:56.334: [spawn-at-time] +892702.45ms | X11_OBS_SIGNAL win=[..] signal=thawed id=2424742545 mono_ms=203091729.111 seq=1 texture=(51x88) texture_via=shaped>multi actor=(1050x750) frame=(640,298,1000x700) buffer=(615,273,1050x750)
+(gnome-shell:3009035): GNOME Shell-CRITICAL **: 00:03:56.336: [spawn-at-time] +892704.85ms | X11_OBS_SIGNAL win=[..] signal=damaged id=2424742545 mono_ms=203091731.498 seq=2 texture=(1050x750) texture_via=shaped>multi actor=(1050x750) frame=(640,298,1000x700) buffer=(615,273,1050x750)
+(gnome-shell:3009035): GNOME Shell-CRITICAL **: 00:03:56.338: [spawn-at-time] +892706.71ms | X11_GATE_RESOLVED win=[..] reason=texture-matched waited_ms=17.3 cap=250 texture=(1050x750) buffer=(1050x750)
+(gnome-shell:3009035): GNOME Shell-CRITICAL **: 00:03:56.338: [spawn-at-time] +892706.77ms | BATCH_STEP win=[..] inst=SetPositionAnchored
+(gnome-shell:3009035): GNOME Shell-CRITICAL **: 00:03:56.338: [spawn-at-time] +892706.84ms | APPLY_ANCHOR win=[..] eff=(1000x700) bounds=(0,32,1920x1048) final=(896,356)
+(gnome-shell:3009035): GNOME Shell-CRITICAL **: 00:03:56.339: [spawn-at-time] +892706.97ms | POSITION_SET win=[..] preFrame=(640,298,1000x700) postFrame=(896,356,1000x700) bufferRect=(871,331,1050x750) actor=(871,331) delta=(256,58)
+(gnome-shell:3009035): GNOME Shell-CRITICAL **: 00:03:56.339: [spawn-at-time] +892706.99ms | AFTER_SET_POSITION_ANCHORED win=[..] opacity=0 frame=(896,356,1000x700)
+(gnome-shell:3009035): GNOME Shell-CRITICAL **: 00:03:56.339: [spawn-at-time] +892707.00ms | BATCH_STEP win=[..] inst=Uncloak
+(gnome-shell:3009035): GNOME Shell-CRITICAL **: 00:03:56.339: [spawn-at-time] +892707.01ms | UNCLOAK_4A win=[..] delay=0ms (skipped)
+(gnome-shell:3009035): GNOME Shell-CRITICAL **: 00:03:56.339: [spawn-at-time] +892707.22ms | UNCLOAK_4B win=[..] wantWake=true clamped=false isVte=false
+(gnome-shell:3009035): GNOME Shell-CRITICAL **: 00:03:56.339: [spawn-at-time] +892707.24ms | UNCLOAK_4C win=[..] positioned=(1000x700) actual=(1000x700) needsReanchor=false
+(gnome-shell:3009035): GNOME Shell-CRITICAL **: 00:03:56.347: [spawn-at-time] +892713.71ms | X11_OBS_SIGNAL win=[..] signal=thawed id=2424742545 mono_ms=203091740.397 seq=3 texture=(1050x750) texture_via=shaped>multi actor=(1050x750) frame=(896,356,1000x700) buffer=(871,331,1050x750)
+(gnome-shell:3009035): GNOME Shell-CRITICAL **: 00:03:56.348: [spawn-at-time] +892713.90ms | X11_OBS_SIGNAL win=[..] signal=thawed id=2424742545 mono_ms=203091740.563 seq=4 texture=(1050x750) texture_via=shaped>multi actor=(1050x750) frame=(896,356,1000x700) buffer=(871,331,1050x750)
+(gnome-shell:3009035): GNOME Shell-CRITICAL **: 00:03:56.348: [spawn-at-time] +892716.23ms | UNCLOAK win=[..] opacity=255 frame=(896,356,1000x700)
+(gnome-shell:3009035): GNOME Shell-CRITICAL **: 00:03:56.348: [spawn-at-time] +892716.26ms | UNCLOAK_4D_REVEAL win=[..] requestedSize=(1000x700) postFrame=(896,356,1000x700) bufferRect=(871,331,1050x750)
+(gnome-shell:3009035): GNOME Shell-CRITICAL **: 00:03:56.348: [spawn-at-time] +892716.29ms | X11_OBS_MARK win=[..] what=reveal id=2424742545 mono_ms=203091743.015
+(gnome-shell:3009035): GNOME Shell-CRITICAL **: 00:03:56.348: [spawn-at-time] +892716.32ms | ANCHOR_ARMED win=[..]
+(gnome-shell:3009035): GNOME Shell-CRITICAL **: 00:03:56.351: [spawn-at-time] +892719.46ms | X11_OBS_SIGNAL win=[..] signal=damaged id=2424742545 mono_ms=203091746.093 seq=5 texture=(1050x750) texture_via=shaped>multi actor=(1050x750) frame=(896,356,1000x700) buffer=(871,331,1050x750)
+(gnome-shell:3009035): Gjs-CRITICAL **: 00:03:56.416: Object MetaWindowActorX11 (0x5644a1351220), has been already disposed — impossible to access it. This might be caused by the object having been destroyed from C code using something such as destroy(), dispose(), or remove() vfuncs.
+#0   7ffdda9e4cb0 b   resource:///org/gnome/gjs/modules/core/overrides/GObject.js:710 (1bff3bacaec0 @ 25)
+#1   7ffdda9e4d60 b   ext/extension.js:236 (74bcdd76fb0 @ 17)
+#2   7ffdda9e4e20 b   ext/extension.js:213 (74bcdd76e20 @ 52)
+#3   7ffdda9e4f20 b   ext/extension.js:236 (74bcdd76f60 @ 85)
+#4   5644a004bb38 i   ext/extension.js:948 (74bcddbd650 @ 18)
+#5   7ffdda9e5920 b   ext/x11_observe.js:251 (74bcddcdec0 @ 225)
+#6   5644a004baa8 i   ext/x11_observe.js:195 (74bcddcdce0 @ 22)
+#7   5644a004ba18 i   resource:///org/gnome/shell/ui/init.js:20 (1bff3ba8d8d0 @ 48)
+(gnome-shell:3009035): GLib-GObject-CRITICAL **: 00:03:56.416: ../../../gobject/gsignal.c:2723: instance '0x5644a1351220' has no handler with id '54930'
+(gnome-shell:3009035): Gjs-CRITICAL **: 00:03:56.416: Object MetaWindowActorX11 (0x5644a1351220), has been already disposed — impossible to access it. This might be caused by the object having been destroyed from C code using something such as destroy(), dispose(), or remove() vfuncs.
+#0   7ffdda9e4d60 b   resource:///org/gnome/gjs/modules/core/overrides/GObject.js:710 (1bff3bacaec0 @ 25)
+#1   7ffdda9e4e10 b   ext/extension.js:236 (74bcdd76fb0 @ 17)
+#2   7ffdda9e4ed0 b   ext/extension.js:213 (74bcdd76e20 @ 52)
+#3   7ffdda9e4fd0 b   ext/extension.js:236 (74bcdd76f60 @ 85)
+#4   5644a004bb38 i   ext/extension.js:948 (74bcddbd650 @ 18)
+#5   7ffdda9e5920 b   ext/x11_observe.js:251 (74bcddcdec0 @ 225)
+#6   5644a004baa8 i   ext/x11_observe.js:195 (74bcddcdce0 @ 22)
+#7   5644a004ba18 i   resource:///org/gnome/shell/ui/init.js:20 (1bff3ba8d8d0 @ 48)
+(gnome-shell:3009035): GLib-GObject-CRITICAL **: 00:03:56.416: ../../../gobject/gsignal.c:2723: instance '0x5644a1351220' has no handler with id '54931'
+(gnome-shell:3009035): Gjs-CRITICAL **: 00:03:56.416: Object MetaWindowActorX11 (0x5644a1351220), has been already disposed — impossible to access it. This might be caused by the object having been destroyed from C code using something such as destroy(), dispose(), or remove() vfuncs.
+#0   7ffdda9e4880 b   resource:///org/gnome/gjs/modules/core/overrides/GObject.js:710 (1bff3bacaec0 @ 25)
+#1   7ffdda9e4930 b   ext/extension.js:236 (74bcdd76fb0 @ 17)
+#2   7ffdda9e49f0 b   ext/extension.js:213 (74bcdd76e20 @ 52)
+#3   7ffdda9e4af0 b   ext/extension.js:236 (74bcdd76f60 @ 85)
+#4   7ffdda9e5240 b   ext/extension.js:948 (74bcddbd650 @ 18)
+#5   7ffdda9e5920 b   ext/x11_observe.js:251 (74bcddcdec0 @ 225)
+#6   5644a004baa8 i   ext/x11_observe.js:195 (74bcddcdce0 @ 22)
+#7   5644a004ba18 i   resource:///org/gnome/shell/ui/init.js:20 (1bff3ba8d8d0 @ 48)
+(gnome-shell:3009035): GLib-GObject-CRITICAL **: 00:03:56.416: ../../../gobject/gsignal.c:2723: instance '0x5644a1351220' has no handler with id '54932'
+(gnome-shell:3009035): GNOME Shell-CRITICAL **: 00:03:56.417: [spawn-at-time] +892783.91ms | X11_OBS_SIGNAL win=[..] signal=thawed id=2424742545 mono_ms=203091810.549 seq=6 texture=(1050x750) texture_via=shaped>multi actor=(1050x750) frame=(896,356,1000x700) buffer=(871,331,1050x750)
+(gnome-shell:3009035): GNOME Shell-CRITICAL **: 00:03:56.417: [spawn-at-time] +892785.40ms | X11_OBS_END win=[..] id=2424742545 reason=unmanaged mono_ms=203091812.124 damaged=2 first_frame=0 thawed=4
+(gnome-shell:3009035): GNOME Shell-CRITICAL **: 00:03:56.417: [spawn-at-time] +892785.44ms | ANCHOR_RELEASED win=[..] reason=UNMANAGED

@@ -1,0 +1,116 @@
+(gnome-shell:2706193): GNOME Shell-CRITICAL **: 22:04:54.831: [spawn-at-time] +334.35ms | ARM_SPAWN target="xlife"
+(gnome-shell:2706193): GNOME Shell-CRITICAL **: 22:04:54.979: [spawn-at-time] +350.16ms | WINDOW_CREATED win=[..] actorFound=true
+(gnome-shell:2706193): GNOME Shell-CRITICAL **: 22:04:54.979: [spawn-at-time] +412.13ms | ACTOR_MAP win=[..]
+(gnome-shell:2706193): GNOME Shell-CRITICAL **: 22:04:54.979: [spawn-at-time] +412.19ms | DISPATCH win=[..] instructionsCount=5
+(gnome-shell:2706193): GNOME Shell-CRITICAL **: 22:04:54.979: [spawn-at-time] +412.41ms | X11_OBS_START win=[..] kind=X11 wayland=false client_type=1 id=3004888557 mono_ms=195950304.887 damaged=available first_frame=available
+(gnome-shell:2706193): GNOME Shell-CRITICAL **: 22:04:54.979: [spawn-at-time] +412.67ms | BATCH_STEP win=[..] inst=Cloak
+(gnome-shell:2706193): GNOME Shell-CRITICAL **: 22:04:54.979: [spawn-at-time] +412.74ms | CLOAK win=[..] opacity=0 frame=(640,298,640x517)
+(gnome-shell:2706193): GNOME Shell-CRITICAL **: 22:04:54.980: [spawn-at-time] +412.76ms | BATCH_STEP win=[..] inst=SetSize
+(gnome-shell:2706193): GNOME Shell-CRITICAL **: 22:04:54.980: [spawn-at-time] +412.92ms | SET_SIZE_REQUEST win=[..] requestedSize=(1000x700) clampedSafeSize=(1000x700) reportedMinSize=(0x1) preFrame=(640,298,640x517) bufferRect=(615,273,690x567)
+(gnome-shell:2706193): GNOME Shell-CRITICAL **: 22:04:54.980: [spawn-at-time] +413.18ms | X11_OBS_MARK win=[..] what=set_size id=3004888557 mono_ms=195950305.645
+(gnome-shell:2706193): GNOME Shell-CRITICAL **: 22:04:54.980: [spawn-at-time] +413.31ms | AFTER_SET_SIZE win=[..] opacity=0 frame=(640,298,1000x700)
+(gnome-shell:2706193): GNOME Shell-CRITICAL **: 22:04:54.980: [spawn-at-time] +413.34ms | BATCH_STEP win=[..] inst=WaitForCommit
+(gnome-shell:2706193): GNOME Shell-CRITICAL **: 22:04:54.980: [spawn-at-time] +413.44ms | READY_WAIT_START win=[..] strategy=legacy kind=X11 why=not-native-wayland timeoutMs=300
+(gnome-shell:2706193): GNOME Shell-CRITICAL **: 22:04:54.981: [spawn-at-time] +413.63ms | COMMIT_SAMPLE win=[..] source=initial frame=(1000x700) last=(1000x700)
+(gnome-shell:2706193): GNOME Shell-CRITICAL **: 22:04:54.981: [spawn-at-time] +413.80ms | COMMIT_RESOLVED win=[..] reason=AT_TARGET finalFrame=(1000x700) target=(1000x700) safe=(1000x700)
+(gnome-shell:2706193): GNOME Shell-CRITICAL **: 22:04:54.981: [spawn-at-time] +434.91ms | X11_OBS_MARK win=[..] what=commit_resolved id=3004888557 mono_ms=195950327.388
+(gnome-shell:2706193): GNOME Shell-CRITICAL **: 22:04:54.981: [spawn-at-time] +434.97ms | READY_WAIT_RESOLVED win=[..] strategy=legacy outcome=none elapsed_ms=21.5 reason=AT_TARGET
+(gnome-shell:2706193): GNOME Shell-CRITICAL **: 22:04:54.981: [spawn-at-time] +435.25ms | X11_GATE_START win=[..] cap=250 poll=4 texture=(51x88) buffer=(1050x750)
+(gnome-shell:2706193): GNOME Shell-CRITICAL **: 22:04:54.981: [spawn-at-time] +444.06ms | X11_OBS_SIGNAL win=[..] signal=thawed id=3004888557 mono_ms=195950336.320 seq=1 texture=(51x88) texture_via=shaped>multi actor=(1050x750) frame=(640,298,1000x700) buffer=(615,273,1050x750)
+(gnome-shell:2706193): GNOME Shell-CRITICAL **: 22:04:54.981: [spawn-at-time] +456.48ms | X11_OBS_SIGNAL win=[..] signal=thawed id=3004888557 mono_ms=195950348.869 seq=2 texture=(51x88) texture_via=shaped>multi actor=(1050x750) frame=(640,298,1000x700) buffer=(615,273,1050x750)
+(gnome-shell:2706193): GNOME Shell-CRITICAL **: 22:04:54.982: [spawn-at-time] +456.81ms | X11_OBS_SIGNAL win=[..] signal=thawed id=3004888557 mono_ms=195950349.219 seq=3 texture=(51x88) texture_via=shaped>multi actor=(1050x750) frame=(640,298,1000x700) buffer=(615,273,1050x750)
+(gnome-shell:2706193): GNOME Shell-CRITICAL **: 22:04:54.982: [spawn-at-time] +458.90ms | X11_OBS_SIGNAL win=[..] signal=damaged id=3004888557 mono_ms=195950351.256 seq=4 texture=(1050x750) texture_via=shaped>multi actor=(1050x750) frame=(640,298,1000x700) buffer=(615,273,1050x750)
+(gnome-shell:2706193): GNOME Shell-CRITICAL **: 22:04:54.982: [spawn-at-time] +459.15ms | X11_OBS_SIGNAL win=[..] signal=thawed id=3004888557 mono_ms=195950351.567 seq=5 texture=(1050x750) texture_via=shaped>multi actor=(1050x750) frame=(640,298,1000x700) buffer=(615,273,1050x750)
+(gnome-shell:2706193): GNOME Shell-CRITICAL **: 22:04:54.982: [spawn-at-time] +468.01ms | X11_GATE_RESOLVED win=[..] reason=texture-matched waited_ms=33.0 cap=250 texture=(1050x750) buffer=(1050x750)
+(gnome-shell:2706193): GNOME Shell-CRITICAL **: 22:04:54.982: [spawn-at-time] +479.02ms | X11_OBS_SIGNAL win=[..] signal=damaged id=3004888557 mono_ms=195950371.366 seq=6 texture=(1050x750) texture_via=shaped>multi actor=(1050x750) frame=(640,298,1000x700) buffer=(615,273,1050x750)
+(gnome-shell:2706193): Gjs-CRITICAL **: 22:04:55.896: Object MetaWindowActorX11 (0x55b789457840), has been already disposed — impossible to access it. This might be caused by the object having been destroyed from C code using something such as destroy(), dispose(), or remove() vfuncs.
+#0   7ffd7907d7b0 b   resource:///org/gnome/gjs/modules/core/overrides/GObject.js:710 (17ea2b4caec0 @ 25)
+#1   55b784ad6ca0 i   ext/extension.js:236 (f427ed6ffb0 @ 17)
+#2   7ffd7907e0b0 b   ext/extension.js:213 (f427ed6fe20 @ 52)
+#3   55b784ad6c10 i   ext/extension.js:236 (f427ed6ff60 @ 85)
+#4   55b784ad6b80 i   ext/extension.js:1055 (f427edc4970 @ 18)
+#5   55b784ad6aa8 i   ext/x11_observe.js:251 (f427edd9240 @ 225)
+#6   55b784ad6a18 i   ext/x11_observe.js:195 (f427edd9060 @ 22)
+#7   55b784ad6988 i   resource:///org/gnome/shell/ui/init.js:20 (17ea2b48d8d0 @ 48)
+(gnome-shell:2706193): GLib-GObject-CRITICAL **: 22:04:55.896: ../../../gobject/gsignal.c:2723: instance '0x55b789457840' has no handler with id '27233'
+(gnome-shell:2706193): Gjs-CRITICAL **: 22:04:55.896: Object MetaWindowActorX11 (0x55b789457840), has been already disposed — impossible to access it. This might be caused by the object having been destroyed from C code using something such as destroy(), dispose(), or remove() vfuncs.
+#0   7ffd7907d7b0 b   resource:///org/gnome/gjs/modules/core/overrides/GObject.js:710 (17ea2b4caec0 @ 25)
+#1   55b784ad6ca0 i   ext/extension.js:236 (f427ed6ffb0 @ 17)
+#2   7ffd7907e0b0 b   ext/extension.js:213 (f427ed6fe20 @ 52)
+#3   55b784ad6c10 i   ext/extension.js:236 (f427ed6ff60 @ 85)
+#4   55b784ad6b80 i   ext/extension.js:1055 (f427edc4970 @ 18)
+#5   55b784ad6aa8 i   ext/x11_observe.js:251 (f427edd9240 @ 225)
+#6   55b784ad6a18 i   ext/x11_observe.js:195 (f427edd9060 @ 22)
+#7   55b784ad6988 i   resource:///org/gnome/shell/ui/init.js:20 (17ea2b48d8d0 @ 48)
+(gnome-shell:2706193): GLib-GObject-CRITICAL **: 22:04:55.896: ../../../gobject/gsignal.c:2723: instance '0x55b789457840' has no handler with id '27234'
+(gnome-shell:2706193): Gjs-CRITICAL **: 22:04:55.896: Object MetaWindowActorX11 (0x55b789457840), has been already disposed — impossible to access it. This might be caused by the object having been destroyed from C code using something such as destroy(), dispose(), or remove() vfuncs.
+#0   7ffd7907d7b0 b   resource:///org/gnome/gjs/modules/core/overrides/GObject.js:710 (17ea2b4caec0 @ 25)
+#1   55b784ad6ca0 i   ext/extension.js:236 (f427ed6ffb0 @ 17)
+#2   7ffd7907e0b0 b   ext/extension.js:213 (f427ed6fe20 @ 52)
+#3   55b784ad6c10 i   ext/extension.js:236 (f427ed6ff60 @ 85)
+#4   55b784ad6b80 i   ext/extension.js:1055 (f427edc4970 @ 18)
+#5   55b784ad6aa8 i   ext/x11_observe.js:251 (f427edd9240 @ 225)
+#6   55b784ad6a18 i   ext/x11_observe.js:195 (f427edd9060 @ 22)
+#7   55b784ad6988 i   resource:///org/gnome/shell/ui/init.js:20 (17ea2b48d8d0 @ 48)
+(gnome-shell:2706193): GLib-GObject-CRITICAL **: 22:04:55.896: ../../../gobject/gsignal.c:2723: instance '0x55b789457840' has no handler with id '27235'
+(gnome-shell:2706193): Gjs-CRITICAL **: 22:04:55.900: Object MetaWindowActorX11 (0x55b789457840), has been already disposed — impossible to access it. This might be caused by the object having been destroyed from C code using something such as destroy(), dispose(), or remove() vfuncs.
+#0   7ffd7907e420 b   ext/cloak.js:113 (f427edca880 @ 249)
+#1   55b784ad6988 i   resource:///org/gnome/shell/ui/init.js:20 (17ea2b48d8d0 @ 48)
+(gnome-shell:2706193): Gjs-CRITICAL **: 22:04:55.900: Object MetaWindowActorX11 (0x55b789457840), has been already disposed — impossible to access it. This might be caused by the object having been destroyed from C code using something such as destroy(), dispose(), or remove() vfuncs.
+#0   7ffd7907da60 b   resource:///org/gnome/gjs/modules/core/overrides/GObject.js:710 (17ea2b4caec0 @ 25)
+#1   55b784ad6a18 i   ext/cloak.js:90 (f427edca7e0 @ 234)
+#2   7ffd7907e420 b   ext/cloak.js:114 (f427edca880 @ 346)
+#3   55b784ad6988 i   resource:///org/gnome/shell/ui/init.js:20 (17ea2b48d8d0 @ 48)
+(gnome-shell:2706193): GLib-GObject-CRITICAL **: 22:04:55.900: ../../../gobject/gsignal.c:2723: instance '0x55b789457840' has no handler with id '26846'
+(gnome-shell:2706193): Gjs-CRITICAL **: 22:04:55.900: Object MetaWindowActorX11 (0x55b789457840), has been already disposed — impossible to access it. This might be caused by the object having been destroyed from C code using something such as destroy(), dispose(), or remove() vfuncs.
+#0   55b784ad6a18 i   ext/cloak.js:93 (f427edca7e0 @ 286)
+#1   7ffd7907e420 b   ext/cloak.js:114 (f427edca880 @ 346)
+#2   55b784ad6988 i   resource:///org/gnome/shell/ui/init.js:20 (17ea2b48d8d0 @ 48)
+(gnome-shell:2706193): Gjs-CRITICAL **: 22:04:55.900: Object MetaWindowActorX11 (0x55b789457840), has been already disposed — impossible to access it. This might be caused by the object having been destroyed from C code using something such as destroy(), dispose(), or remove() vfuncs.
+#0   55b784ad6a18 i   ext/cloak.js:95 (f427edca7e0 @ 414)
+#1   7ffd7907e420 b   ext/cloak.js:114 (f427edca880 @ 346)
+#2   55b784ad6988 i   resource:///org/gnome/shell/ui/init.js:20 (17ea2b48d8d0 @ 48)
+(gnome-shell:2706193): Gjs-CRITICAL **: 22:04:55.900: Object MetaWindowActorX11 (0x55b789457840), has been already disposed — impossible to access it. This might be caused by the object having been destroyed from C code using something such as destroy(), dispose(), or remove() vfuncs.
+#0   7ffd7907da20 b   resource:///org/gnome/shell/ui/environment.js:330 (17ea2b49a4c0 @ 94)
+#1   55b784ad6a18 i   ext/cloak.js:97 (f427edca7e0 @ 459)
+#2   7ffd7907e420 b   ext/cloak.js:114 (f427edca880 @ 346)
+#3   55b784ad6988 i   resource:///org/gnome/shell/ui/init.js:20 (17ea2b48d8d0 @ 48)
+(gnome-shell:2706193): Gjs-CRITICAL **: 22:04:55.900: Object MetaWindowActorX11 (0x55b789457840), has been already disposed — impossible to set any property on it. This might be caused by the object having been destroyed from C code using something such as destroy(), dispose(), or remove() vfuncs.
+#0   55b784ad6a18 i   ext/cloak.js:98 (f427edca7e0 @ 474)
+#1   7ffd7907e420 b   ext/cloak.js:114 (f427edca880 @ 346)
+#2   55b784ad6988 i   resource:///org/gnome/shell/ui/init.js:20 (17ea2b48d8d0 @ 48)
+(gnome-shell:2706193): Gjs-CRITICAL **: 22:04:55.900: Object MetaWindowActorX11 (0x55b789457840), has been already disposed — impossible to get any property from it. This might be caused by the object having been destroyed from C code using something such as destroy(), dispose(), or remove() vfuncs.
+#0   55b784ad6a18 i   ext/cloak.js:99 (f427edca7e0 @ 483)
+#1   7ffd7907e420 b   ext/cloak.js:114 (f427edca880 @ 346)
+#2   55b784ad6988 i   resource:///org/gnome/shell/ui/init.js:20 (17ea2b48d8d0 @ 48)
+(gnome-shell:2706193): Gjs-CRITICAL **: 22:04:55.900: Object MetaWindowActorX11 (0x55b789457840), has been already disposed — impossible to access it. This might be caused by the object having been destroyed from C code using something such as destroy(), dispose(), or remove() vfuncs.
+#0   55b784ad6a18 i   ext/cloak.js:100 (f427edca7e0 @ 542)
+#1   7ffd7907e420 b   ext/cloak.js:114 (f427edca880 @ 346)
+#2   55b784ad6988 i   resource:///org/gnome/shell/ui/init.js:20 (17ea2b48d8d0 @ 48)
+(gnome-shell:2706193): GNOME Shell-CRITICAL **: 22:04:55.903: [spawn-at-time] +1397.59ms | X11_OBS_SIGNAL win=[..] signal=thawed id=3004888557 mono_ms=195951289.922 seq=7 texture=(1050x750) texture_via=shaped>multi actor=(1050x750) frame=(640,298,1000x700) buffer=(615,273,1050x750)
+(gnome-shell:2706193): GNOME Shell-CRITICAL **: 22:04:55.903: [spawn-at-time] +1399.49ms | X11_OBS_END win=[..] id=3004888557 reason=unmanaged mono_ms=195951291.957 damaged=2 first_frame=0 thawed=5
+(gnome-shell:2706193): GNOME Shell-CRITICAL **: 22:04:58.843: [spawn-at-time] +4346.23ms | DISARM_ENTRY target="xlife" entry="spawn-at-2707107-1798216494825_TIME0" removed=false
+(gnome-shell:2706193): Gjs-CRITICAL **: 22:05:04.968: Object MetaWindowActorX11 (0x55b789457840), has been already disposed — impossible to access it. This might be caused by the object having been destroyed from C code using something such as destroy(), dispose(), or remove() vfuncs.
+#0   7ffd7907d1a0 b   resource:///org/gnome/gjs/modules/core/overrides/GObject.js:710 (17ea2b4caec0 @ 25)
+#1   55b784ad6b58 i   ext/extension.js:236 (f427ed6ffb0 @ 17)
+#2   7ffd7907db50 b   ext/extension.js:213 (f427ed6fe20 @ 52)
+#3   55b784ad6ac8 i   ext/extension.js:236 (f427ed6ff60 @ 85)
+#4   55b784ad6a18 i   ext/extension.js:957 (f427edc45b0 @ 69)
+#5   7ffd7907e560 b   ext/extension.js:1005 (f427edc4600 @ 1484)
+#6   7ffd7907e5a0 I   ext/extension.js:251 (f427edc3150 @ 37)
+#7   55b784ad6988 i   resource:///org/gnome/shell/ui/init.js:20 (17ea2b48d8d0 @ 48)
+(gnome-shell:2706193): GLib-GObject-CRITICAL **: 22:05:04.968: ../../../gobject/gsignal.c:2723: instance '0x55b789457840' has no handler with id '27261'
+(gnome-shell:2706193): Gjs-CRITICAL **: 22:05:04.968: Object MetaWindowActorX11 (0x55b789457840), has been already disposed — impossible to access it. This might be caused by the object having been destroyed from C code using something such as destroy(), dispose(), or remove() vfuncs.
+#0   7ffd7907d820 b   resource:///org/gnome/gjs/modules/core/overrides/GObject.js:710 (17ea2b4caec0 @ 25)
+#1   55b784ad6c70 i   ext/extension.js:236 (f427ed6ffb0 @ 17)
+#2   7ffd7907e1d0 b   ext/extension.js:213 (f427ed6fe20 @ 52)
+#3   55b784ad6be0 i   ext/extension.js:236 (f427ed6ff60 @ 85)
+#4   55b784ad6ac0 i   ext/extension.js:911 (f427edc4380 @ 1873)
+#5   55b784ad6a18 i   self-hosted:1432 (5eab17d920 @ 30)
+#6   7ffd7907e9d0 b   self-hosted:800 (5eab17dbf0 @ 15)
+#7   55b784ad6988 i   resource:///org/gnome/shell/ui/init.js:20 (17ea2b48d8d0 @ 48)
+(gnome-shell:2706193): GLib-GObject-CRITICAL **: 22:05:04.968: ../../../gobject/gsignal.c:2723: instance '0x55b789457840' has no handler with id '27255'
+(gnome-shell:2706193): libmutter-CRITICAL **: 22:05:04.969: meta_window_get_work_area_for_monitor: assertion 'which_monitor >= 0' failed
+(gnome-shell:2706193): GNOME Shell-WARNING **: 22:05:04.971: [spawn-at] Window is oversized (1000x700); bottom/right margins ignored to keep top-left reachable.
+libmutter:ERROR:../src/core/window.c:6043:meta_window_get_workspaces: code should not be reached
+Bail out! libmutter:ERROR:../src/core/window.c:6043:meta_window_get_workspaces: code should not be reached

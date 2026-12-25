@@ -1,0 +1,59 @@
+(gnome-shell:3169316): libmutter-WARNING **: 00:42:44.867: Unknown experimental feature 'scale-monitor-framebuffer'
+(gnome-shell:3169316): libmutter-WARNING **: 00:42:44.867: Unknown experimental feature 'xwayland-native-scaling'
+(gnome-shell:3169316): Gjs-WARNING **: 00:42:49.620: Type GITypeInfo of property NM.Object::client does not match return type GITypeInfo of getter get_client. Falling back to slow path
+(gnome-shell:3169316): GNOME Shell-CRITICAL **: 00:42:50.757: [spawn-at-time] +0.00ms | SET_LOGGING enabled=true
+(gnome-shell:3169316): GNOME Shell-CRITICAL **: 00:42:51.537: [spawn-at-time] +788.78ms | ARM_SPAWN target="xlife"
+(gnome-shell:3169316): GNOME Shell-CRITICAL **: 00:42:51.698: [spawn-at-time] +839.73ms | WINDOW_CREATED win=[..] actorFound=true
+(gnome-shell:3169316): GNOME Shell-CRITICAL **: 00:42:53.564: [spawn-at-time] +2815.78ms | DISARM_ENTRY target="xlife" entry="spawn-at-3170292-1798225971518_TIME0" removed=false
+(gnome-shell:3169316): Gjs-CRITICAL **: 00:42:55.583: Object MetaWindowActorX11 (0x5a84ec9b4cd0), has been already disposed — impossible to access it. This might be caused by the object having been destroyed from C code using something such as destroy(), dispose(), or remove() vfuncs.
+#0   7ffe823903e0 b   resource:///org/gnome/gjs/modules/core/overrides/GObject.js:710 (fcff9dcaec0 @ 25)
+#1   5a84e80485d0 i   ext/extension.js:236 (2dabdda4afb0 @ 17)
+#2   7ffe82390ce0 b   ext/extension.js:213 (2dabdda4ae20 @ 52)
+#3   5a84e8048540 i   ext/extension.js:236 (2dabdda4af60 @ 85)
+#4   5a84e80484b0 i   ext/extension.js:948 (2dabddad7650 @ 18)
+#5   5a84e80483d8 i   ext/x11_observe.js:251 (2dabddae8ec0 @ 225)
+#6   5a84e8048348 i   ext/x11_observe.js:195 (2dabddae8ce0 @ 22)
+#7   5a84e80482b8 i   resource:///org/gnome/shell/ui/init.js:20 (fcff9d8d8d0 @ 48)
+(gnome-shell:3169316): GLib-GObject-CRITICAL **: 00:42:55.583: ../../../gobject/gsignal.c:2723: instance '0x5a84ec9b4cd0' has no handler with id '28307'
+(gnome-shell:3169316): Gjs-CRITICAL **: 00:42:55.583: Object MetaWindowActorX11 (0x5a84ec9b4cd0), has been already disposed — impossible to access it. This might be caused by the object having been destroyed from C code using something such as destroy(), dispose(), or remove() vfuncs.
+#0   7ffe823903e0 b   resource:///org/gnome/gjs/modules/core/overrides/GObject.js:710 (fcff9dcaec0 @ 25)
+#1   5a84e80485d0 i   ext/extension.js:236 (2dabdda4afb0 @ 17)
+#2   7ffe82390ce0 b   ext/extension.js:213 (2dabdda4ae20 @ 52)
+#3   5a84e8048540 i   ext/extension.js:236 (2dabdda4af60 @ 85)
+#4   5a84e80484b0 i   ext/extension.js:948 (2dabddad7650 @ 18)
+#5   5a84e80483d8 i   ext/x11_observe.js:251 (2dabddae8ec0 @ 225)
+#6   5a84e8048348 i   ext/x11_observe.js:195 (2dabddae8ce0 @ 22)
+#7   5a84e80482b8 i   resource:///org/gnome/shell/ui/init.js:20 (fcff9d8d8d0 @ 48)
+(gnome-shell:3169316): GLib-GObject-CRITICAL **: 00:42:55.583: ../../../gobject/gsignal.c:2723: instance '0x5a84ec9b4cd0' has no handler with id '28308'
+(gnome-shell:3169316): Gjs-CRITICAL **: 00:42:55.583: Object MetaWindowActorX11 (0x5a84ec9b4cd0), has been already disposed — impossible to access it. This might be caused by the object having been destroyed from C code using something such as destroy(), dispose(), or remove() vfuncs.
+#0   7ffe823903e0 b   resource:///org/gnome/gjs/modules/core/overrides/GObject.js:710 (fcff9dcaec0 @ 25)
+#1   5a84e80485d0 i   ext/extension.js:236 (2dabdda4afb0 @ 17)
+#2   7ffe82390ce0 b   ext/extension.js:213 (2dabdda4ae20 @ 52)
+#3   5a84e8048540 i   ext/extension.js:236 (2dabdda4af60 @ 85)
+#4   5a84e80484b0 i   ext/extension.js:948 (2dabddad7650 @ 18)
+#5   5a84e80483d8 i   ext/x11_observe.js:251 (2dabddae8ec0 @ 225)
+#6   5a84e8048348 i   ext/x11_observe.js:195 (2dabddae8ce0 @ 22)
+#7   5a84e80482b8 i   resource:///org/gnome/shell/ui/init.js:20 (fcff9d8d8d0 @ 48)
+(gnome-shell:3169316): GLib-GObject-CRITICAL **: 00:42:55.583: ../../../gobject/gsignal.c:2723: instance '0x5a84ec9b4cd0' has no handler with id '28309'
+(gnome-shell:3169316): Gjs-CRITICAL **: 00:42:55.586: Object MetaWindowActorX11 (0x5a84ec9b4cd0), has been already disposed — impossible to access it. This might be caused by the object having been destroyed from C code using something such as destroy(), dispose(), or remove() vfuncs.
+#0   5a84e8048710 i   ext/x11_observe.js:58 (2dabddae8920 @ 16)
+#1   5a84e8048628 i   ext/x11_observe.js:76 (2dabddae89c0 @ 419)
+#2   5a84e80485a0 i   ext/extension.js:908 (2dabddad73d0 @ 9)
+#3   5a84e80484f8 i   ext/commit.js:192 (2dabddaddc40 @ 60)
+#4   5a84e8048460 i   ext/commit.js:220 (2dabddaddce0 @ 46)
+#5   5a84e80483d0 i   ext/commit.js:242 (2dabddaddd30 @ 29)
+#6   5a84e8048348 i   ext/extension.js:251 (2dabddad6150 @ 37)
+#7   5a84e80482b8 i   resource:///org/gnome/shell/ui/init.js:20 (fcff9d8d8d0 @ 48)
+(gnome-shell:3169316): Gjs-CRITICAL **: 00:42:55.586: Object MetaWindowActorX11 (0x5a84ec9b4cd0), has been already disposed — impossible to access it. This might be caused by the object having been destroyed from C code using something such as destroy(), dispose(), or remove() vfuncs.
+#0   5a84e8048710 i   ext/x11_observe.js:62 (2dabddae8970 @ 16)
+#1   7ffe82390f30 b   ext/x11_observe.js:76 (2dabddae89c0 @ 419)
+#2   5a84e80485a0 i   ext/extension.js:908 (2dabddad73d0 @ 9)
+#3   5a84e80484f8 i   ext/commit.js:192 (2dabddaddc40 @ 60)
+#4   5a84e8048460 i   ext/commit.js:220 (2dabddaddce0 @ 46)
+#5   5a84e80483d0 i   ext/commit.js:242 (2dabddaddd30 @ 29)
+#6   5a84e8048348 i   ext/extension.js:251 (2dabddad6150 @ 37)
+#7   5a84e80482b8 i   resource:///org/gnome/shell/ui/init.js:20 (fcff9d8d8d0 @ 48)
+(gnome-shell:3169316): libmutter-CRITICAL **: 00:42:55.587: meta_window_get_work_area_for_monitor: assertion 'which_monitor >= 0' failed
+(gnome-shell:3169316): GNOME Shell-WARNING **: 00:42:55.589: [spawn-at] Window is oversized (1000x700); bottom/right margins ignored to keep top-left reachable.
+libmutter:ERROR:../src/core/window.c:6043:meta_window_get_workspaces: code should not be reached
+Bail out! libmutter:ERROR:../src/core/window.c:6043:meta_window_get_workspaces: code should not be reached

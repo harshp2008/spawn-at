@@ -173,5 +173,8 @@ one-core check.
 - 2026-12-23 (from `x11-blank-frame-05`): the 10,000 ms tier never held a window for 10 s. The
   product's `cloak.js` shows any hidden window after 6 s, so that tier tested a wait of about 6 s at
   most (sections 6 and 7).
+- 2026-12-26 (from `x11-blank-frame-07`): correction to the line above. It is true for what the screen
+  showed. The placement still waited the full 10,000 ms and then moved the window; the private Shell crash
+  of this run came then. Cause and fix: `docs/evidence/x11-blank-frame-07/findings.md`.
 - 2026-12-23 (from `x11-blank-frame-05`): the same crash chain was seen again on GNOME 50.1, on another
   machine. There the helper was not blank more often than main on the text editor or the calculator.

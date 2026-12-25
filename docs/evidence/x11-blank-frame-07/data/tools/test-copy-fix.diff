@@ -1,0 +1,253 @@
+diff -ru helperext/cloak.js helperext-fix/cloak.js
+--- helperext/cloak.js	2026-12-21 12:50:37.000000000 +0530
++++ helperext-fix/cloak.js	2026-12-25 22:09:16.583440777 +0530
+@@ -66,10 +66,39 @@
+                     }
+                 });
+             }
++            // A window that closes while cloaked destroys its actor. Without this the watchdog
++            // and the after-update listener would set opacity on the destroyed actor later.
++            if (!actor._spawnAtDestroyId && typeof actor.connect === 'function')
++                actor._spawnAtDestroyId = actor.connect('destroy', () => this.forget(actor));
+         } catch (_e) {}
+     }
+ 
+     /**
++     * Drops every hold on an actor that is destroyed or about to be, without reading or setting
++     * any of its properties: it leaves the cloaked set, its watchdog is cleared and its snapshot
++     * clone (our own actor) is destroyed.
++     *
++     * @param {object} actor - Clutter.Actor whose window closed
++     */
++    forget(actor) {
++        if (!actor)
++            return;
++        this.cloakedActors.delete(actor);
++        if (this.watchdogs.has(actor)) {
++            this.timers.clearTimeout(this.watchdogs.get(actor));
++            this.watchdogs.delete(actor);
++        }
++        const clone = this.snapshots.get(actor);
++        if (clone) {
++            try {
++                clone.destroy?.();
++            } catch (_e) {}
++            this.snapshots.delete(actor);
++        }
++        this.maybeDisconnectStageListener();
++    }
++
++    /**
+      * Restores a Clutter actor to fully visible state (opacity 255).
+      *
+      * @param {object} actor - Clutter.Actor to uncloak
+@@ -90,6 +119,10 @@
+                 actor.disconnect(actor._spawnAtOpacityId);
+                 delete actor._spawnAtOpacityId;
+             }
++            if (actor._spawnAtDestroyId && typeof actor.disconnect === 'function') {
++                actor.disconnect(actor._spawnAtDestroyId);
++                delete actor._spawnAtDestroyId;
++            }
+             actor.remove_all_transitions?.();
+             if (typeof actor.set_offscreen_redirect === 'function' && this.Clutter?.OffscreenRedirect)
+                 actor.set_offscreen_redirect(this.Clutter.OffscreenRedirect.AUTOMATIC_FOR_OPACITY);
+diff -ru helperext/commit.js helperext-fix/commit.js
+--- helperext/commit.js	2026-12-21 12:50:37.000000000 +0530
++++ helperext-fix/commit.js	2026-12-25 22:19:46.848519612 +0530
+@@ -101,7 +101,8 @@
+                 this._helper.removeTimer(quietTimer);
+                 this._helper.removeTimer(idleTimer);
+                 this._helper.removeTimer(capTimer);
+-                if (actor)
++                // A closed window's actor is destroyed and its handlers went with it.
++                if (actor && !this._helper.isWindowGone?.(window))
+                     this._helper.safeDisconnect(actor, actorSigId);
+                 this._helper.safeDisconnect(window, windowSigId);
+ 
+@@ -217,6 +218,11 @@
+             const check = () => {
+                 if (finished)
+                     return;
++                // Closed while gated: stop without reading the destroyed actor's texture.
++                if (helper.isWindowGone?.(window)) {
++                    finish('window-closed', { texture: null, buffer: null });
++                    return;
++                }
+                 const seen = look();
+                 if (seen.matched === null)
+                     finish('unreadable', seen);
+@@ -247,6 +253,10 @@
+             pollTimer = helper.addTimer(X11_GATE_POLL_MS, poll);
+             capTimer = helper.addTimer(capMs, () => {
+                 capTimer = 0;
++                if (helper.isWindowGone?.(window)) {
++                    finish('window-closed', { texture: null, buffer: null });
++                    return;
++                }
+                 const seen = look();
+                 finish(seen.matched ? 'texture-matched' : 'cap', seen);
+             });
+diff -ru helperext/extension.js helperext-fix/extension.js
+--- helperext/extension.js	2026-12-21 17:54:03.000000000 +0530
++++ helperext-fix/extension.js	2026-12-25 22:09:33.259879943 +0530
+@@ -236,6 +236,37 @@
+         this._try(() => target.disconnect(id));
+     }
+ 
++    isWindowGone(window) {
++        return this._windowGone(window);
++    }
++
++    // True once Mutter has unmanaged `window` (it was closed, destroyed or withdrawn). The
++    // 'unmanaged' handler of _getState puts it in _closedWindows. The second test reads Mutter's
++    // own state, for a window that has no state: get_workspace() is null for a window that is not
++    // on all workspaces only after meta_window_unmanage. From then on any move or work-area call on
++    // the window ends in meta_window_get_workspaces, which aborts the Shell (Mutter 50.1 window.c,
++    // g_assert_not_reached; x11-blank-frame-07). A test double without these methods is not gone.
++    _windowGone(window) {
++        if (!window)
++            return true;
++        if (this._closedWindows?.has(window))
++            return true;
++        const onAll = this._try(() => window.is_on_all_workspaces?.(), undefined);
++        const workspace = this._try(() => window.get_workspace?.(), undefined);
++        return onAll === false && workspace === null;
++    }
++
++    // For a running batch: true when its window has closed. Logs BATCH_WINDOW_CLOSED once, naming
++    // the step the batch stops before, and sets ctx.closed for _runBatch's finally.
++    _batchWindowClosed(ctx, where) {
++        if (!ctx.closed && !this._windowGone(ctx.window))
++            return false;
++        if (!ctx.closed)
++            this.logTime('BATCH_WINDOW_CLOSED', `before=${where}`, ctx.window);
++        ctx.closed = true;
++        return true;
++    }
++
+     // Milliseconds on the monotonic clock the shell's logger counts from.
+     nowMs() {
+         return GLib.get_monotonic_time() / 1000;
+@@ -751,6 +782,10 @@
+             for (const op of ops) {
+                 if (this._disabled)
+                     return;
++                // The window can close while a step waits (WaitForCommit, Uncloak). The rest of
++                // the batch would move a window Mutter no longer manages, so it stops here.
++                if (this._batchWindowClosed(ctx, op.name))
++                    return;
+                 this.logTime('BATCH_STEP', `inst=${op.name}`, window);
+ 
+                 switch (op.name) {
+@@ -778,7 +813,11 @@
+                 }
+             }
+         } finally {
+-            if (!ctx.revealed) {
++            // A closed window's actor is destroyed: drop our hold on it without reading or
++            // setting its properties (each such access is a "disposed" critical in the journal).
++            if (ctx.closed || this._windowGone(window)) {
++                this._cloakManager?.forget(actor);
++            } else if (!ctx.revealed) {
+                 this._uncloak(actor);
+                 this._logActorTrace('UNCLOAK', actor, window);
+             }
+@@ -907,7 +946,8 @@
+             ctx.gate = await this._commitLatch.waitForTexture(window, ctx.actor, { capMs: args.cap_ms ?? X11_GATE_CAP_MS });
+         if (useGate && !this._disabled)
+             await this._protoReady(window, ctx.actor, commits);
+-        if (csig)
++        // FIX (CC-04): a closed window's actor is destroyed; leave it alone
++        if (csig && !this._windowGone(window))
+             this._safeDisconnect(ctx.actor, csig);
+     }
+ 
+@@ -954,7 +994,8 @@
+                 if (done)
+                     return;
+                 done = true;
+-                this._safeDisconnect(actor, sig);
++                if (!this._windowGone(window))
++                    this._safeDisconnect(actor, sig);
+                 if (fallback)
+                     this._removeTimer(fallback);
+                 const r = window.get_buffer_rect();
+@@ -964,6 +1005,11 @@
+             const poll = () => {
+                 if (done || this._disabled)
+                     return;
++                // FIX (CC-04): stop holding a window that closed
++                if (this._windowGone(window)) {
++                    finish('window-closed');
++                    return;
++                }
+                 let text = null;
+                 try {
+                     const [ok, bytes] = GLib.file_get_contents(`${dir}/${xid}`);
+@@ -1137,7 +1183,7 @@
+                     ctx.window);
+             } else {
+                 await this._focusPulse.execute(ctx);
+-                if (this._disabled)
++                if (this._disabled || this._batchWindowClosed(ctx, 'Uncloak:after-pulse'))
+                     return;
+                 this._cloak(ctx.actor);
+             }
+@@ -1166,7 +1212,9 @@
+         }
+ 
+         await this._commitLatch.waitForFrames(global.stage, 1, FRAME_WAIT_CEILING_MS);
+-        if (this._disabled)
++        // A window closed during the frame wait must not be re-anchored or revealed (_runBatch's
++        // finally drops the hold on its actor).
++        if (this._disabled || this._batchWindowClosed(ctx, 'Uncloak:after-frame'))
+             return;
+ 
+         // The 4C check above ran before this frame wait, and the reactive anchor is only armed by
+@@ -1179,7 +1227,7 @@
+         let passes = 0;
+         while (this._reanchorLateResize(ctx) && ++passes < LATE_RESIZE_MAX_PASSES) {
+             await this._commitLatch.waitForFrames(global.stage, 1, FRAME_WAIT_CEILING_MS);
+-            if (this._disabled)
++            if (this._disabled || this._batchWindowClosed(ctx, 'Uncloak:after-late-resize'))
+                 return;
+         }
+ 
+diff -ru helperext/pulse.js helperext-fix/pulse.js
+--- helperext/pulse.js	2026-12-21 12:50:37.000000000 +0530
++++ helperext-fix/pulse.js	2026-12-25 22:09:16.584330100 +0530
+@@ -100,6 +100,15 @@
+         return list;
+     }
+ 
++    // After a wait: stop when the extension was disabled or the window closed meanwhile. Both
++    // checks are made only if the helper has them; the focus calls that follow must not run on a
++    // window Mutter no longer manages.
++    _stopped(window) {
++        if (this._helper.isDisabled && this._helper.isDisabled())
++            return true;
++        return Boolean(this._helper.isWindowGone && this._helper.isWindowGone(window));
++    }
++
+     /**
+      * Executes the gated focus pulse under the cloak.
+      */
+@@ -121,7 +130,7 @@
+ 
+         // 2. Early-exit detection: listen for size-changed within PULSE_LEAVE_IDLE_MS
+         const resized = await this._waitForSizeChangedOrTimeout(window, PULSE_LEAVE_IDLE_MS);
+-        if (this._helper.isDisabled && this._helper.isDisabled())
++        if (this._stopped(window))
+             return;
+ 
+         if (!resized) {
+@@ -139,7 +148,7 @@
+         // Full execution: size-changed fired; wait for VTE expansion to settle
+         this._helper.logTime('FOCUS_PULSE_FULL_EXECUTION_START', `windowId=${winId}`, window);
+         await this._commitLatch.waitForSizeQuiet(window, 0, WAKE_QUIET_MS, WAKE_CEILING_MS);
+-        if (this._helper.isDisabled && this._helper.isDisabled())
++        if (this._stopped(window))
+             return;
+         this._helper.cloak(actor);
+ 
