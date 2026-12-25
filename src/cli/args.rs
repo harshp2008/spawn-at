@@ -770,6 +770,32 @@ pub enum FlashWatchCommands {
     Summary,
     /// Delete everything recorded and keep the on or off choice
     Delete,
+    /// Send new records to the spawn-at developers (off unless you turn it on)
+    Send {
+        #[command(subcommand)]
+        action: Option<FlashSendCommands>,
+    },
+    /// Ask the spawn-at developers to delete everything this computer sent
+    Forget,
+}
+
+/// The subcommands of `spawn-at flash-watch send`; none means `status`.
+#[derive(Subcommand, Debug, Clone, PartialEq, Eq)]
+pub enum FlashSendCommands {
+    /// Say whether sending is on, where to, and how many records wait
+    Status,
+    /// Turn sending on, after printing exactly what is sent
+    On,
+    /// Turn sending off and drop the records not sent yet
+    Off,
+    /// Send the waiting records now
+    Now {
+        /// Run quietly, and only when the wait after a failure is over (started by spawn)
+        #[arg(long, hide = true)]
+        background: bool,
+    },
+    /// Print the waiting records exactly as they will be sent
+    Show,
 }
 
 /// Arguments of `spawn-at config`.

@@ -20,6 +20,7 @@ mod cli;
 mod commands;
 mod config;
 mod diagnostics;
+mod flash_send;
 mod flash_watch;
 mod platform;
 mod prompts;

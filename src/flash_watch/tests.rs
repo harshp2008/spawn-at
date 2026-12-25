@@ -127,6 +127,7 @@ fn test_install_asks_only_without_a_choice_or_after_a_yes_to_an_older_notice() {
         enabled: true,
         notice_version: NOTICE_VERSION - 1,
         since_unix_ms: 0,
+        ..Default::default()
     })
     .unwrap();
     assert!(d.should_ask());
@@ -134,6 +135,7 @@ fn test_install_asks_only_without_a_choice_or_after_a_yes_to_an_older_notice() {
         enabled: false,
         notice_version: NOTICE_VERSION - 1,
         since_unix_ms: 0,
+        ..Default::default()
     })
     .unwrap();
     assert!(!d.should_ask(), "an old no stays a no");

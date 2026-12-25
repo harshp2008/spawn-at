@@ -369,6 +369,8 @@ pub async fn run_spawn_with_watch(
         .map(|w| {
             let now = crate::flash_watch::now_ms();
             w.collect(now, &crate::flash_watch::gather_machine);
+            // Sending on and records waiting: a separate process sends them; this spawn goes on.
+            crate::flash_send::maybe_start_background(w, now);
             (w, crate::flash_watch::new_key(), now)
         });
 

@@ -1,11 +1,15 @@
-//! `spawn-at flash-watch`: the opt-in local flash watch. It needs no compositor.
+//! `spawn-at flash-watch`: the opt-in flash watch and the opt-in sending of its records. It
+//! needs no compositor.
 //!
-//! The files are in `crate::flash_watch` and the formats in `spawn_at_core::flash_watch`. This
-//! module prints the notice, turns the watch on and off, deletes the data and shows the records.
-//! Nothing here, or anywhere in spawn-at, sends a record off the computer.
+//! The files are in `crate::flash_watch` and `crate::flash_send`; the formats in
+//! `spawn_at_core::flash_watch` and `spawn_at_core::flash_send`. This module prints the two
+//! notices, turns the watch and the sending on and off, deletes the data, shows the records and
+//! what will be sent, and asks for deletion of what was sent (`forget`).
 
-use crate::cli::args::{FlashWatchArgs, FlashWatchCommands};
+use crate::cli::args::{FlashSendCommands, FlashWatchArgs, FlashWatchCommands};
+use crate::flash_send::{forget, send_pending, Answer, SendReport, Transport};
 use crate::flash_watch::FlashWatchDir;
+use spawn_at_core::flash_send::{should_start, Endpoint, MAX_PER_RUN};
 use spawn_at_core::flash_watch::{summarize, utc_string, Record, NOTICE_VERSION};
 use std::fmt::Write as _;
 
@@ -34,19 +38,92 @@ them as soon as it has compared them. It watches each window for 1 to
 1.5 seconds; in our test that cost GNOME Shell about 0.07 s of CPU time
 per window.
 
-Nothing is sent anywhere. The records stay in
-~/.local/state/spawn-at/flash-watch/ until you delete them.
+The records stay in ~/.local/state/spawn-at/flash-watch/ until you delete
+them. They are sent nowhere unless you also turn on sending, which is a
+separate choice: spawn-at flash-watch send on
   Turn it off:          spawn-at flash-watch off
   Delete the records:   spawn-at flash-watch delete
 ";
+
+/// What the user agrees to by turning sending on (`flash-watch send on`, the second install
+/// question). Every field of `spawn_at_core::flash_send::Upload` is named here; a change to what
+/// is sent must change this text and raise `NOTICE_VERSION`.
+pub const SEND_NOTICE: &str = "\
+Sending is a second choice, off unless you turn it on. With it on, each
+new flash watch record is also sent to the spawn-at developers, so we can
+see where windows still flash and why. It goes to a Google Firebase
+(Firestore) database that only the developers can read.
+
+Each record sent holds:
+  - a random record id, and a random install id made for this computer;
+    it lets you ask for deletion and is not linked to your name;
+  - the hour of the spawn (not the minute), the spawn-at version, and the
+    program's file name only if it is a common one such as firefox (any
+    other program is sent as \"other\");
+  - what the check found, the size and corner you asked for, and how
+    long the check took in GNOME Shell;
+  - the computer at that moment: load, CPU and memory pressure, free
+    memory and free swap;
+  - the computer itself: CPU model and count, RAM, swap, graphics chip
+    numbers and drivers, kernel, system name, GNOME version, session type;
+  - the kind of any error (for example capture-reveal), not its text.
+
+It never sends: screenshots, what is in a window, window titles, app ids,
+paths, arguments, your user name or the computer's name. Google receives
+your IP address with each request, as with any web request; the records
+do not hold it.
+
+Records made before you turn sending on are not sent. Without a network,
+up to 200 wait on this computer and go later; a spawn never waits for it.
+  See what will be sent:   spawn-at flash-watch send show
+  Turn sending off:        spawn-at flash-watch send off
+  Delete what was sent:    spawn-at flash-watch forget
+";
+
+/// Said when this build has nowhere to send to.
+pub const NO_ENDPOINT: &str = "This build of spawn-at has no address to send records to yet, so \
+nothing can be sent. Your records stay on this computer.";
 
 fn no_dir() -> String {
     "cannot find the state directory: set HOME or XDG_STATE_HOME".to_string()
 }
 
+/// Where and how to send: the endpoint (from `crate::flash_send::endpoint`) and the transport.
+pub struct SendEnv<'a> {
+    pub endpoint: Result<Option<Endpoint>, String>,
+    pub post: Transport<'a>,
+}
+
+impl SendEnv<'_> {
+    fn require(&self) -> Result<&Endpoint, String> {
+        match &self.endpoint {
+            Ok(Some(ep)) => Ok(ep),
+            Ok(None) => Err(NO_ENDPOINT.to_string()),
+            Err(e) => Err(format!("cannot send: {e}")),
+        }
+    }
+}
+
+/// A short name for where the records go.
+fn target(ep: &Endpoint) -> String {
+    if ep.emulator {
+        format!(
+            "the Firestore emulator at {} (project {}, test only)",
+            ep.base_url, ep.project_id
+        )
+    } else {
+        format!("Firebase project {}", ep.project_id)
+    }
+}
+
 /// Runs one subcommand against `dir` and returns the text for stdout. `now_ms` is the current
 /// Unix time, used to join finished watches before `status`, `list` and `summary`.
-pub fn run_with(dir: &FlashWatchDir, args: FlashWatchArgs, now_ms: u64) -> Result<String, String> {
+pub fn run_with(
+    dir: &FlashWatchDir,
+    args: FlashWatchArgs,
+    now_ms: u64,
+    env: &SendEnv,
+) -> Result<String, String> {
     let mut out = String::new();
     let io = |e: std::io::Error| format!("{}: {e}", dir.root.display());
     match args.action.unwrap_or(FlashWatchCommands::Status) {
@@ -59,10 +136,13 @@ pub fn run_with(dir: &FlashWatchDir, args: FlashWatchArgs, now_ms: u64) -> Resul
                 c.notice_version,
                 utc_string(c.since_unix_ms)
             );
+            if c.send {
+                out.push_str("Sending stays on: spawn-at flash-watch send status\n");
+            }
         }
         FlashWatchCommands::Off { delete } => {
             dir.turn_off().map_err(io)?;
-            out.push_str("The flash watch is off.");
+            out.push_str("The flash watch is off, and so is sending.");
             if delete {
                 dir.delete_data().map_err(io)?;
                 out.push_str(" Everything it recorded is deleted.\n");
@@ -77,14 +157,24 @@ pub fn run_with(dir: &FlashWatchDir, args: FlashWatchArgs, now_ms: u64) -> Resul
         FlashWatchCommands::Delete => {
             let n = dir.records().len();
             dir.delete_data().map_err(io)?;
-            let _ = writeln!(out, "Deleted {n} records and every waiting result.");
+            let _ = writeln!(
+                out,
+                "Deleted {n} records, every waiting result and every record not sent yet."
+            );
+            if dir.existing_install_id().is_some() {
+                out.push_str(
+                    "Records already sent stay with the developers until you run: \
+                     spawn-at flash-watch forget\n",
+                );
+            }
         }
         FlashWatchCommands::Status => {
             let collected = dir.collect(now_ms, &crate::flash_watch::gather_machine);
             for w in &collected.warnings {
                 crate::diagnostics::render_warning(w);
             }
-            match dir.consent() {
+            let consent = dir.consent();
+            match &consent {
                 Some(c) if c.is_on() => {
                     let _ = writeln!(
                         out,
@@ -117,7 +207,18 @@ pub fn run_with(dir: &FlashWatchDir, args: FlashWatchArgs, now_ms: u64) -> Resul
                 all.no_result
             );
             let _ = writeln!(out, "Folder: {}", dir.root.display());
-            out.push_str("Nothing is ever sent from this computer. 'spawn-at flash-watch on' prints what is recorded.\n");
+            if consent.is_some_and(|c| c.is_sending()) {
+                let _ = writeln!(
+                    out,
+                    "Sending: on, {} records waiting. Details: spawn-at flash-watch send status",
+                    dir.outbox_files().len()
+                );
+            } else {
+                out.push_str(
+                    "Sending: off, nothing is sent from this computer. 'spawn-at flash-watch on' \
+                     prints what is recorded.\n",
+                );
+            }
         }
         FlashWatchCommands::List { json, last } => {
             dir.collect(now_ms, &crate::flash_watch::gather_machine);
@@ -165,8 +266,176 @@ pub fn run_with(dir: &FlashWatchDir, args: FlashWatchArgs, now_ms: u64) -> Resul
                  'unknown' could not be judged (see 'spawn-at flash-watch list').\n",
             );
         }
+        FlashWatchCommands::Send { action } => run_send(
+            dir,
+            action.unwrap_or(FlashSendCommands::Status),
+            now_ms,
+            env,
+            &mut out,
+        )?,
+        FlashWatchCommands::Forget => {
+            let ep = env.require()?;
+            match forget(dir, ep, now_ms, env.post)? {
+                None => out.push_str(
+                    "Nothing was ever sent from this computer (it has no install id), so there \
+                     is nothing to delete.\n",
+                ),
+                Some(iid) => {
+                    let _ = writeln!(
+                        out,
+                        "Asked the spawn-at developers to delete every record sent with install \
+                         id {iid}. Records not sent yet were dropped. If sending stays on, new \
+                         records get a new install id."
+                    );
+                }
+            }
+        }
     }
     Ok(out)
+}
+
+fn run_send(
+    dir: &FlashWatchDir,
+    action: FlashSendCommands,
+    now_ms: u64,
+    env: &SendEnv,
+    out: &mut String,
+) -> Result<(), String> {
+    match action {
+        FlashSendCommands::On => {
+            let ep = env.require()?;
+            out.push_str(SEND_NOTICE);
+            dir.set_send(true)?;
+            let iid = dir.install_id().map_err(|e| e.to_string())?;
+            let _ = writeln!(
+                out,
+                "\nSending is on. New records go to {}. Your install id is {iid}.",
+                target(ep)
+            );
+        }
+        FlashSendCommands::Off => {
+            dir.set_send(false)?;
+            out.push_str(
+                "Sending is off. Records not sent yet were dropped; the records on this computer \
+                 stay.\n",
+            );
+            if dir.existing_install_id().is_some() {
+                out.push_str(
+                    "Records already sent stay with the developers until you run: spawn-at \
+                     flash-watch forget\n",
+                );
+            }
+        }
+        FlashSendCommands::Status => {
+            let on = dir.consent().is_some_and(|c| c.is_sending());
+            let s = dir.sender_state();
+            if on {
+                out.push_str("Sending is on.\n");
+            } else {
+                out.push_str(
+                    "Sending is off (the default). Turn it on with: spawn-at flash-watch send on\n",
+                );
+            }
+            match &env.endpoint {
+                Ok(Some(ep)) => {
+                    let _ = writeln!(out, "Records go to: {}", target(ep));
+                }
+                Ok(None) => {
+                    let _ = writeln!(out, "{NO_ENDPOINT}");
+                }
+                Err(e) => {
+                    let _ = writeln!(out, "Cannot send: {e}");
+                }
+            }
+            let _ = writeln!(
+                out,
+                "Waiting: {}. Sent so far: {}. Refused by the server: {}.",
+                dir.outbox_files().len(),
+                s.sent_total,
+                s.rejected_total
+            );
+            if let Some(t) = s.last_ok_unix_ms {
+                let _ = writeln!(out, "Last reached the server: {} UTC", utc_string(t));
+            }
+            if let Some(e) = &s.last_error {
+                let _ = writeln!(out, "Last problem: {e}");
+            }
+            if s.next_attempt_unix_ms > now_ms {
+                let _ = writeln!(
+                    out,
+                    "Next try after {} UTC ({} failed tries in a row).",
+                    utc_string(s.next_attempt_unix_ms),
+                    s.failures
+                );
+            }
+            match dir.existing_install_id() {
+                Some(iid) => {
+                    let _ = writeln!(out, "Install id: {iid}");
+                }
+                None => out.push_str("Install id: none (nothing sent yet)\n"),
+            }
+        }
+        FlashSendCommands::Show => {
+            dir.collect(now_ms, &crate::flash_watch::gather_machine);
+            let files = dir.outbox_files();
+            if files.is_empty() {
+                out.push_str("No records wait to be sent.\n");
+            } else {
+                let _ = writeln!(
+                    out,
+                    "{} records wait. Each is sent as one document, exactly as below:",
+                    files.len()
+                );
+                for f in files {
+                    let text = std::fs::read_to_string(&f).map_err(|e| e.to_string())?;
+                    out.push_str(text.trim_end());
+                    out.push('\n');
+                }
+            }
+        }
+        FlashSendCommands::Now { background } => {
+            if background {
+                // Started by a spawn: quiet, and only when the backoff is over.
+                let waiting = dir.outbox_files().len();
+                if !should_start(waiting, &dir.sender_state(), now_ms) {
+                    return Ok(());
+                }
+                if let Ok(Some(ep)) = &env.endpoint {
+                    let _ = send_pending(dir, ep, now_ms, MAX_PER_RUN, env.post);
+                }
+                return Ok(());
+            }
+            let ep = env.require()?;
+            if !dir.consent().is_some_and(|c| c.is_sending()) {
+                return Err(
+                    "sending is off: turn it on with 'spawn-at flash-watch send on'".to_string(),
+                );
+            }
+            dir.collect(now_ms, &crate::flash_watch::gather_machine);
+            let rep =
+                send_pending(dir, ep, now_ms, MAX_PER_RUN, env.post).map_err(|e| e.to_string())?;
+            out.push_str(&report_text(&rep));
+        }
+    }
+    Ok(())
+}
+
+/// One run's result in plain words.
+fn report_text(r: &SendReport) -> String {
+    if r.locked {
+        return "Another spawn-at is sending right now; nothing was done.\n".to_string();
+    }
+    let mut s = format!(
+        "Sent {} records ({} had already arrived). Refused by the server: {}. Still waiting: {}.\n",
+        r.sent + r.already_there,
+        r.already_there,
+        r.rejected,
+        r.waiting
+    );
+    if let Some(why) = &r.retry_reason {
+        let _ = writeln!(s, "Stopped early ({why}); the rest will be tried later.");
+    }
+    s
 }
 
 /// One record in one line: time, program, verdict, the largest change, the cause and its label.
@@ -196,17 +465,30 @@ fn list_line(r: &Record) -> String {
     )
 }
 
+/// The real transport: `curl`.
+fn real_post(url: &str, body: &str) -> Answer {
+    crate::flash_send::curl_post(url, body)
+}
+
 /// [`run_with`] on the user's own folder, printing to stdout.
 pub fn run_flash_watch(args: FlashWatchArgs) -> Result<(), String> {
     let dir = FlashWatchDir::from_env().ok_or_else(no_dir)?;
-    print!("{}", run_with(&dir, args, crate::flash_watch::now_ms())?);
+    let env = SendEnv {
+        endpoint: crate::flash_send::endpoint(),
+        post: &real_post,
+    };
+    print!(
+        "{}",
+        run_with(&dir, args, crate::flash_watch::now_ms(), &env)?
+    );
     Ok(())
 }
 
-/// The install question, asked by `spawn-at install` in a terminal on a backend with the GNOME
+/// The install questions, asked by `spawn-at install` in a terminal on a backend with the GNOME
 /// extension. Asked only when no choice is stored yet (or a yes was given to an older notice), so
 /// a reinstall or an update never asks again and never changes an earlier answer. The default is
-/// no, and a no is stored too. Errors are printed as warnings.
+/// no, and a no is stored too. After a yes, a build that has somewhere to send to also asks about
+/// sending (default no). Errors are printed as warnings.
 pub fn ask_at_install(dir: Option<FlashWatchDir>) {
     let Some(dir) = dir else { return };
     if !dir.should_ask() {
@@ -224,9 +506,32 @@ pub fn ask_at_install(dir: Option<FlashWatchDir>) {
             Ok(_) => {
                 println!("The flash watch is on. Turn it off any time: spawn-at flash-watch off")
             }
-            Err(e) => crate::diagnostics::render_warning(&format!(
-                "Could not turn the flash watch on: {e}"
-            )),
+            Err(e) => {
+                crate::diagnostics::render_warning(&format!(
+                    "Could not turn the flash watch on: {e}"
+                ));
+                return;
+            }
+        }
+        if let Ok(Some(_)) = crate::flash_send::endpoint() {
+            println!("\n{SEND_NOTICE}");
+            let send = dialoguer::Confirm::new()
+                .with_prompt(crate::prompts::PROMPT_FLASH_SEND)
+                .default(false)
+                .interact()
+                .unwrap_or(false);
+            if send {
+                match dir.set_send(true) {
+                    Ok(_) => println!(
+                        "Sending is on. Turn it off any time: spawn-at flash-watch send off"
+                    ),
+                    Err(e) => crate::diagnostics::render_warning(&format!(
+                        "Could not turn sending on: {e}"
+                    )),
+                }
+            } else {
+                println!("Sending stays off. Turn it on later with: spawn-at flash-watch send on");
+            }
         }
     } else {
         // Store the "no", so the question is not asked at the next install either.
@@ -234,6 +539,7 @@ pub fn ask_at_install(dir: Option<FlashWatchDir>) {
             enabled: false,
             notice_version: NOTICE_VERSION,
             since_unix_ms: crate::flash_watch::now_ms(),
+            ..Default::default()
         };
         if let Err(e) = dir.store_consent(&off) {
             crate::diagnostics::render_warning(&format!("Could not save the answer: {e}"));

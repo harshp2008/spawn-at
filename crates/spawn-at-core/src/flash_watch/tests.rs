@@ -223,11 +223,34 @@ fn test_consent_is_on_only_when_enabled_for_this_notice() {
         enabled,
         notice_version: v,
         since_unix_ms: 0,
+        ..Default::default()
     };
     assert!(c(true, NOTICE_VERSION).is_on());
     assert!(!c(false, NOTICE_VERSION).is_on());
     assert!(!c(true, NOTICE_VERSION + 1).is_on());
     assert!(!c(true, 0).is_on());
+}
+
+#[test]
+fn test_sending_needs_the_watch_on_and_its_own_yes() {
+    let c = |enabled, v, send| Consent {
+        enabled,
+        notice_version: v,
+        send,
+        ..Default::default()
+    };
+    assert!(c(true, NOTICE_VERSION, true).is_sending());
+    assert!(!c(true, NOTICE_VERSION, false).is_sending());
+    assert!(!c(false, NOTICE_VERSION, true).is_sending(), "watch off");
+    assert!(
+        !c(true, 1, true).is_sending(),
+        "a yes to notice 1 sends nothing"
+    );
+    // A consent file written by PR #113's build (notice 1, no send field) parses, as not sending.
+    let old: Consent =
+        serde_json::from_str(r#"{"enabled":true,"notice_version":1,"since_unix_ms":5}"#).unwrap();
+    assert!(!old.send && !old.is_on() && !old.is_sending());
+    assert_eq!(NOTICE_VERSION, 2, "raised for sending (flash-firebase-01)");
 }
 
 #[test]

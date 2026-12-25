@@ -18,8 +18,10 @@
 use serde::{Deserialize, Serialize};
 
 /// Version of the text the user agreed to (`flash-watch on`, the install question). Raise it
-/// when the list of what is recorded changes: a consent for an older version counts as off.
-pub const NOTICE_VERSION: u32 = 1;
+/// when the list of what is recorded or sent changes: a consent for an older version counts as
+/// off. 1: local records only (PR #113). 2: the records may also be sent, after a second yes
+/// (`flash-watch send on`), and they hold more diagnostic numbers.
+pub const NOTICE_VERSION: u32 = 2;
 /// The extension's result format this build reads (`RESULT_SCHEMA` in flash_watch.js).
 pub const RESULT_SCHEMA: u32 = 1;
 /// The format of a [`Record`].
@@ -32,17 +34,28 @@ pub const MAX_RECORDS: usize = 1000;
 
 /// The user's yes. Off is the absence of this file, or `enabled: false`, or an older
 /// [`NOTICE_VERSION`].
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Consent {
     pub enabled: bool,
     pub notice_version: u32,
     pub since_unix_ms: u64,
+    /// The second yes: send new records to the spawn-at developers. Absent (a consent written by
+    /// PR #113's build) means no.
+    #[serde(default)]
+    pub send: bool,
+    #[serde(default)]
+    pub send_since_unix_ms: Option<u64>,
 }
 
 impl Consent {
     /// True when the watch should run: enabled, for the current notice.
     pub fn is_on(&self) -> bool {
         self.enabled && self.notice_version == NOTICE_VERSION
+    }
+
+    /// True when new records should be sent: the watch is on and the user said yes to sending.
+    pub fn is_sending(&self) -> bool {
+        self.is_on() && self.send
     }
 }
 
