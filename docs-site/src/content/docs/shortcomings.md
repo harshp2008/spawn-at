@@ -91,6 +91,11 @@ What it does **not** fix, and what it costs:
   remaining problem for Chrome. The gate is not useless for Chrome: it reached the texture match in
   20 of 20 runs after a median of 9 to 13 ms (at most 58 ms), so it is not a cap case. Qt's drop from
   16 of 20 blank runs before the gate to 5 of 20 after is not explained.
+
+  An experimental setting, `wait.x11_marker`, is aimed at exactly this frame. It is off by default and not in a
+  release yet. In a private headless GNOME Shell 50.1, runs with an empty frame went from 206 of 400 to 1 of
+  400 over nine setups; windows appear later. It was never run in a live session. See
+  [the X11 marker](/spawn-at/environments/x11-xwayland/#the-x11-marker-experimental).
 - **A texture that does not arrive in 250 ms** is not fixed. The gate fixed the old-size frame for
   runs whose texture arrives before the cap, but it still stops waiting at 250 ms, and a later
   texture can still show the old frame. In 04, 2 of 20 editor runs at 1100x760 reached the cap in the

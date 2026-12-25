@@ -39,7 +39,12 @@ by at most 1 of 255 per colour, so you could not see it even if a trace of it st
 - If the marker cannot be used (no answer within 150 ms), the texture gate above decides.
 - It does nothing for native Wayland windows, windows without a size request, `--no-wait`, and GNOME 42
   to 44.
-- The window appears later than without it, because `spawn-at` waits for the program.
+- The window appears later than without it, because `spawn-at` waits for the program: 4 to 14 ms more for the
+  text editor and the calculator, 12 ms for Chrome when it is running already, 183 ms for its first start.
+- Measured in a private test session on GNOME 50.1 only, not in a normal desktop session: runs that showed an empty
+  frame went from 206 of 400 to 1 of 400 over nine setups. The one that was left was a Qt 6 program.
+- Known gap: when a program draws at its old size just before the resize, that drawing counts. Qt 5 showed its old
+  layout for one frame in 2 of 38 runs.
 
 ## 2. The native X11 driver
 
@@ -138,7 +143,7 @@ variables for apps that can run on Wayland.
 
 ## Sources
 
-- `README.md` ("Support", "X11/XWayland: investigated, no reliable signal")
+- `README.md` ("Support", "X11/XWayland windows can still flash empty by default")
 - `docs/DESIGN_READY_WAIT.md`, sections 12 to 15 (the candidate table, the status after 6.31 to 6.35, the future direction)
 - `docs/TEST_LOG.md`, sections 6.16 to 6.18 (flash counts on X11 and XWayland), 6.23 to 6.35 (the experiments; 6.29 for the crash, 6.33 and 6.34 for the sync counter, 6.35 for the shim)
 - `docs/DESIGN_PLATFORMS.md`, sections 3 (Leak 11) and 5 ("X11")
