@@ -49,7 +49,10 @@ This is the status of v0.2.4.
   listed as supported.
 - **Experimental:** Sway, opt-in with `SPAWN_AT_BACKEND=sway`, run only against a private headless
   Sway 1.9 with the project's test window. X11 and XWayland (the fallback backend): partly tested
-  with the test window only, no cloaking, so windows can flash.
+  with the test window only, no cloaking, so windows can flash. XWayland windows on GNOME flash too:
+  with real apps in a private headless GNOME Shell 50.1, Chrome flashed in 40 of 40 runs and VS Code
+  in 39 of 40 ([6.55](/spawn-at/experiments/6-55-x11-marker/), measured inside the compositor, not on
+  the real screen).
 - **Not implemented:** KDE, Hyprland, macOS and Windows. The macOS and Windows builds are
   compile-checked in CI and have never been run.
 - **Prebuilt binaries:** Linux x86_64 only.

@@ -23,6 +23,17 @@ The gate is not useless for Chrome: it reached the texture match in 20 of 20 run
 is what remains. The added hidden time and what was not run are there too. Windows can still flash; no
 live session or real Xorg session was used.
 
+Measured again on 25 Dec 2026 with real X11 apps, in a private headless GNOME Shell 50.1 and with
+in-compositor capture (GNOME's own picture of each frame, not the real screen). With `main` at
+`b6dd398`, which has the X11 behaviour of 0.2.4, Chrome flashed at its first start in 40 of 40 runs,
+VS Code in 39 of 40, Qt 6 Assistant in 37 of 40 and the image viewer in 21 of 40. So zero flicker
+does not hold on X11 or XWayland for any released version. An experimental setting, `wait.x11_marker`
+(commit `7eaf862`, not merged), removed these flashes except for Qt, which still showed one frame laid
+out for another size in 50 of 160 (Qt 5) and 34 of 160 (Qt 6) runs. Numbers, the busy-laptop runs and
+the caveats: [6.55](/spawn-at/experiments/6-55-x11-marker/) and
+[How we look for flashes](/spawn-at/project/flash-detection/). A re-test on the real screen is planned.
+A later version may change these numbers.
+
 ## 2. The native X11 driver
 
 A separate backend (`src/platform/linux/x11/`) that talks to the X server with EWMH atoms
