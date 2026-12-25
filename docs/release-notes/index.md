@@ -4,6 +4,7 @@ One page for each release, newest first. Each page says what is new, what change
 
 A release without a page here fails the release check, so a new release always adds one.
 
+- [0.2.5](0.2.5.md), 2026-12-26: fixes two GNOME Shell crashes; log out and back in after upgrading.
 - [0.2.4](0.2.4.md), 2026-10-21: clearer installer and updater messages, a log-out notice after a quiet update, and honest GNOME test status.
 - [0.2.3](0.2.3.md), 2026-10-21: fixes a window placed with the wrong instruction after an app reused its open window.
 - [0.2.2](0.2.2.md), 2026-10-21: support for GNOME Shell 49 and 50, and clearer errors when the extension is missing.
