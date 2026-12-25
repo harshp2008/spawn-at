@@ -64,6 +64,28 @@ that one of them calls bad. 40 runs per row and side, calculator 80, Qt 160 with
 We checked these by eye; they are not flashes. For the person using spawn-at: with the marker,
 windows appear a little later, but with something in them, except that Qt may jump once.
 
+## Result on a busy laptop
+
+The same two versions, 20 runs per row and side, while the laptop ran Chrome with 3 animated tabs, a
+text window, the file manager, a playing video, 4 busy loops and 1 GiB of held memory. Load average:
+median 6.61, highest 10.75, on 8 threads (quiet rounds: highest 3.7). Counts are "either test".
+
+| Program | Without, quiet | Without, busy | With, quiet | With, busy | Shown later with the marker, busy |
+| :-- | :-: | :-: | :-: | :-: | :-: |
+| Chrome, first start | 40 of 40 | 20 of 20 | 0 of 40 | 0 of 20 | 437 ms (quiet 186 ms) |
+| Chrome, already running | 30 of 40 | 20 of 20 | 1 of 40 | 0 of 20 | 94 ms (quiet 16 ms) |
+| VS Code | 39 of 40 | 20 of 20 | 9 of 40 | 0 of 20 | 192 ms (quiet 84 ms) |
+| Text editor, one already open | 17 of 40 | 0 of 20 | 0 of 40 | 0 of 20 | about 0 ms (quiet 11 ms) |
+| Image viewer (eog) | 21 of 40 | 20 of 20 | 0 of 40 | 0 of 20 | 68 ms (quiet 67 ms) |
+| kitty, clear background | 40 of 40 | 18 of 20 | 0 of 40 | 0 of 20 | 240 ms (quiet 134 ms) |
+| Qt 5 Assistant | 25 of 40 | 20 of 20 | 50 of 160 | 13 of 20 | 41 ms (quiet 26 ms) |
+| Qt 6 Assistant | 37 of 40 | 20 of 20 | 34 of 160 | 15 of 20 | 44 ms (quiet 26 ms) |
+
+The window limit was raised to 10000 ms for both sides. With the default 2000 ms, VS Code's window
+came too late under this load and spawn-at did not place it at all. For the person using spawn-at:
+on a busy laptop the released version flashes in almost every X11 start; the marker removes that,
+except for Qt, and it makes Chrome's first window wait up to about half a second longer.
+
 ## What we tried on the way
 
 | Cycle | What changed | Result |

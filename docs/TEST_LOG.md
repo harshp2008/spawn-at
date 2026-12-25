@@ -1948,7 +1948,9 @@ Number 6.54 is taken on `main`. Machine: **OLD-LAPTOP** (as in 6.53), private he
 
 **A stricter flash test** (`docs/FLASH_DETECTION.md`). Every shown frame is compared pixel by pixel with the settled window. Planted flashes (white, old layout, 5%, 1%, 8x8 patch): found 585 of 585; the empty test found 0 of 435. Clean runs: largest difference 0 of 255 in 529 runs. With it, the built version still shows one frame laid out for another window size with Qt: Qt 5 50 of 160 runs, Qt 6 34 of 160 (fault G, not fixed). VS Code 9 of 40, Chrome running 1 of 40 and calculator 1 of 80 are focus colour changes, checked by eye. Chrome first start, the text editor, the image viewer and the black and clear programs: 0. Main: Chrome first start 40 of 40, Chrome running 30 of 40, VS Code 39 of 40, kitty 40 of 40.
 
-Not run: a live session, the real screen, Xorg, other GNOME versions, other computers, a full check by eye of the built version.
+**Busy laptop** (rounds 753 and 754, 20 runs per setup and version, 8 setups; Chrome with 3 animated tabs, a text window, the file manager, a 30 fps video, 4 busy loops and 1 GiB held; load average median 6.61, highest 10.75, on 8 threads; window limit 10000 ms on both sides). Either test, main against built: Chrome first start 20 of 20 against 0, Chrome running 20 against 0, VS Code 20 against 0, text editor with one open 0 against 0, image viewer 20 against 0, kitty clear 18 against 0, Qt 5 20 against 13, Qt 6 20 against 15. All 160 marker runs "drawn". Added time with the marker: Chrome first start +436.6 ms, VS Code +191.6 ms, kitty +239.5 ms, Qt +41 to 44 ms. A first try with the default 2000 ms window limit stopped: VS Code's window came too late and was not placed.
+
+Not run: a live session, the real screen, Xorg, other GNOME versions, other computers, a full check by eye of the built version, a check by eye of the busy Qt frames.
 
 ### 6.53 The X11 content helper on GNOME 50: baseline, longer caps, one core, and a third crash (2026-12-23)
 

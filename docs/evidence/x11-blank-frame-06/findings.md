@@ -125,6 +125,28 @@ MEASURED: `data/c7-fixed-build-rounds711-724.csv`, `data/c7-fixed-build-old-test
 - So the fixed build passes round 2's rule. **But that rule uses the empty test, which cannot see fault G.** The per-pixel test can; its table per app is
   in `docs/FLASH_DETECTION.md`, section "What the checks say".
 
+### Busy laptop (rounds 753 and 754)
+
+MEASURED: `data/c7-busy-rounds753-754.csv`, `data/c7-verdict-busy.txt`, `data/c7-busy-times-rounds753-754.txt`, `data/c7-busy-marker-place-load.txt`,
+`data/c7-per-pixel-test-busy.txt`. 20 runs per setup and version, 8 setups, 20:26 to 21:35 on 25 Dec. Load inside the same private Shell: Chrome with
+3 animated tabs, `zenity --text-info --editable` on 2000 lines, the file manager, a 30 fps ffplay test video, 4 busy loops, 1 GiB held.
+Load average (1 min) at the runs: median 6.61, 3.14 to 10.75, 8 threads. `spawn.window_timeout_ms = 10000` on both sides (a first try at 2000 ms
+lost VS Code's window: `no_window`, not counted).
+
+| Setup | Main busy | Built busy | Built added (median) |
+| :-- | --: | --: | --: |
+| Chrome first start | 20 of 20 | 0 of 20 | +436.6 ms |
+| Chrome running | 20 of 20 | 0 of 20 | +94.1 ms |
+| VS Code | 20 of 20 | 0 of 20 | +191.6 ms |
+| Text editor, one open | 0 of 20 | 0 of 20 | -2.8 ms |
+| Image viewer | 20 of 20 | 0 of 20 | +68.1 ms |
+| kitty clear | 18 of 20 | 0 of 20 | +239.5 ms |
+| Qt 5 | 20 of 20 | 13 of 20 | +41.2 ms |
+| Qt 6 | 20 of 20 | 15 of 20 | +44.3 ms |
+
+The built Qt flashes are of the fault G kind by size and place (1 to 3 frames, up to 3.5% of the window); GUESS for the busy runs, as they were not
+looked at by eye. Fault G is worse under load: 28 of 40 against 84 of 320 quiet.
+
 ## 5. The gap that is left: fault G
 
 Fault F (a picture from before the drawing was shown, Qt 6 black for one frame in 2 of 44 runs of the first build) is fixed: 0 black or empty frames in
