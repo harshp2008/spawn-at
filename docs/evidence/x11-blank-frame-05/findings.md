@@ -166,6 +166,9 @@ cell is "seen bad of 10, median time until shown":
 A 10,000 ms cap does not hold a window for 10 seconds. The product's `cloak.js` shows any hidden window
 after 6 seconds (READ, line 49). The 8 s window at that cap was shown after 5.98 s, still empty
 (MEASURED). So the 10,000 ms tiers here and on 21 Dec only ever tested a wait of about 6 s.
+Correction (2026-12-26, from `x11-blank-frame-07`): that is true for what the screen showed. The placement
+still waited the full 10,000 ms and then moved the window; the private Shell crash S225 came then (10.16 s
+after the wait started). Cause and fix: `docs/evidence/x11-blank-frame-07/findings.md`.
 
 ## 7. One core (slow laptop check), cap 250 ms
 

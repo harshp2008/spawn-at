@@ -1928,6 +1928,28 @@ The 170 are the runs whose `paint_source` is `wire` (the other 10 paint no windo
 - Not verified: the exit codes and the two "after" load figures quoted by the owner (see above); the cause of any single legacy flash; that the legacy rule is what 0.1.0 did.
 - Effect on 6.36: its open point (what a strict-flash run shows once the cursor surface is excluded) is answered for this pair of runs: legacy flashes remain, the default has none. The earlier run of 6.36 (6 of 28 specs failed 5 of 5) is a different run and is not compared here.
 
+### 6.56 Why a long-hidden X11 window crashes GNOME Shell, and the fix (2026-12-25 to 26)
+
+Machine: **OLD-LAPTOP** (as in 6.53 and 6.55), private headless GNOME Shell 50.1, mutter 50.1-0ubuntu2.6, XWayland 24.1.10. Evidence: `docs/evidence/x11-blank-frame-07/`. Record: `docs/experiments/2026-12-25-x11-longhold-crash-04.md`. Counts MEASURED from `data/runs.csv` and `data/rig-arms.csv`; a run is a crash when the private Shell died or logged the abort. Fix: branch `fix/x11-longhold-crash`, draft pull request.
+
+**Cause.** The extension hides a new X11 window, waits, then moves it. When the window closed during the wait, it was still moved. Mutter had already cleared its workspace and monitor (`meta_window_unmanage`); the move gave it a monitor again, `meta_window_recalc_features` asked for its work area, and `meta_window_get_workspaces` reached `g_assert_not_reached` (window.c 6043): the Shell aborted. READ in the Mutter 50.1 source, and the same chain in the C backtrace of a private Shell core (`data/backtrace-H1b.txt`).
+
+**Test window.** `xlife`, our own X11 client: a 640x480 window that never draws (or is black) and, a set time after it appears, destroys itself, withdraws, exits, minimizes, changes workspace or moves.
+
+**Test copy, 4 to 10 s wait.** Window closed (destroyed, withdrawn or app exit) 1 s after it appeared: 45 of 45 crashes in phase A, plus 1 of 1 in the first try. Destroyed at 5 s after a 4000 ms wait had ended, window that stays, minimized, or moved to another workspace: 0 of 20. With the fix: the smallest case (4000 ms, destroyed at 1 s) 0 of 40, all cases 0 of 95. Redo of the 8 phase A cells that had runs above load 4 (50 runs, highest load 1.47): the same result in every cell, 30 of 30 crashes when the window closed during the wait, 0 of 20 otherwise.
+
+**Original rig cases** (slowwin never-drawing window and ffplay black, xready helper): unfixed 0 crashes in 20 runs at 4000 ms; at 6000 and 10,000 ms 6 of 6 private Shells aborted after 1 or 2 finished runs. Fixed: 0 in 60 runs.
+
+**Released extension** (`main` `b6dd398` and `v0.2.4`, 250 ms texture gate), 285 runs by load at the start: below 2, 0 of 198; 2 to 4, 3 of 19; 4 to 8, 10 of 20; 8 and above, 35 of 48. At idle it places the window about 22 ms after it appears. A window that cannot take the asked size did not hold the gate longer (0 of 75).
+
+**Same busy laptop** (8 busy loops of our own, load 6 to 13), window destroyed 50 or 100 ms after it appeared, released and fixed taking turns: released 33 of 40 (one abort came after its run ended, so these are lower bounds), fixed 0 of 40. Fixed at idle: placement the same as released in 20 of 20, close cases 0 of 20.
+
+**The fix.** `_runBatch` checks before every step and after each wait in Uncloak whether the window is gone (our 'unmanaged' record, or no workspace and not on all workspaces), logs `BATCH_WINDOW_CLOSED`, and stops. `cloak.js` forgets a destroyed actor without touching it; the texture gate and the focus pulse stop too; the X11 observer no longer disconnects from a destroyed actor. Same checks in the legacy extension (not run). 12 new node tests (305 of 305 pass), Rust 1411 passed and 5 ignored.
+
+Not run: a live session, a real screen, Xorg, other GNOME versions, the legacy extension, real apps that close while hidden, the main laptop.
+
+Update to 6.52 and 6.53: their crash is this one. 6.52's guess that "the long wait let the window close while the extension still held it" is confirmed. Correction (2026-12-26) to 6.52's correction of 2026-12-23: the 6 s watchdog only shows the window; the batch still waited the full 10,000 ms and moved the window after it.
+
 ### 6.55 The X11 marker: why it leaked, seven cycles of fixes, the built version, and a stricter flash test (2026-12-23 to 25)
 
 Number 6.54 is taken on `main`. Machine: **OLD-LAPTOP** (as in 6.53), private headless GNOME Shell 50.1, XWayland 24.1.10 and, for leak tests, 23.2.6. Evidence: `docs/evidence/x11-blank-frame-06/`. Record: `docs/experiments/2026-12-23-x11-marker-03.md`. All counts MEASURED, with in-compositor capture (not the real screen). Versions: main `b6dd398` (after v0.2.4) and the built version, branch `feat/x11-marker-gate`. A later version may change these numbers.
@@ -1966,7 +1988,7 @@ Machine: **OLD-LAPTOP** (ASUS VivoBook X521FL, i7-10510U, Intel UHD, 7.1 GiB, Ub
 
 **One core.** Chrome first start was blank in 10 of 10 helper runs (cap hit every time). Chrome already running: 10 of 10 blank on main, 0 of 10 with the helper.
 
-**Crash.** 23:04:33, the private Shell, second run of the never-drawing window at 10,000 ms: "disposed" errors from the test copy, `meta_window_get_work_area_for_monitor: assertion 'which_monitor >= 0' failed`, then `meta_window_get_workspaces: code should not be reached` and abort. Same chain as 6.52, now on GNOME 50.1. Live Shell unaffected. Nothing was rerun or investigated. No pull request was opened.
+**Crash.** 23:04:33, the private Shell, second run of the never-drawing window at 10,000 ms: "disposed" errors from the test copy, `meta_window_get_work_area_for_monitor: assertion 'which_monitor >= 0' failed`, then `meta_window_get_workspaces: code should not be reached` and abort. Same chain as 6.52, now on GNOME 50.1. Live Shell unaffected. Nothing was rerun or investigated. No pull request was opened. Update (2026-12-26): investigated in 6.56. The window had closed during the wait; the released extension has the same bug, fixed on `fix/x11-longhold-crash`.
 
 Not run: 9 of 10 never-window runs at 10,000 ms, VS Code, Qt 5, Qt 6, a real screen, Xorg, the released extension under these caps.
 
@@ -1982,13 +2004,13 @@ Machine: **main laptop** (HP Laptop 15-fd1xxx, Core Ultra 7 155H, Intel Arc, 22 
 
 **Edge fix (MEASURED).** The edge patches sat in the see-through shadow border of GTK windows: 90 of 120 runs hit the cap. Moving them inside the border: eog 0 of 20, text editor 2 of 40.
 
-**Two crashes.** (1) 21 Dec 19:35, the live Shell: `BadWindow` on SendEvent, signal 5, while no rig batch ran (MEASURED); the owner says it is a known Mutter crash. (2) 22 Dec 00:18, the private Shell, first ffplay run of the 10,000 ms cap tier: `meta_window_get_work_area_for_monitor: assertion 'which_monitor >= 0' failed`, then `meta_window_get_workspaces: code should not be reached` and the Shell aborted (MEASURED). HYPOTHESIS, not tested: the long wait let the window close while the extension still held it.
+**Two crashes.** (1) 21 Dec 19:35, the live Shell: `BadWindow` on SendEvent, signal 5, while no rig batch ran (MEASURED); the owner says it is a known Mutter crash. (2) 22 Dec 00:18, the private Shell, first ffplay run of the 10,000 ms cap tier: `meta_window_get_work_area_for_monitor: assertion 'which_monitor >= 0' failed`, then `meta_window_get_workspaces: code should not be reached` and the Shell aborted (MEASURED). HYPOTHESIS, not tested: the long wait let the window close while the extension still held it. Update (2026-12-26): confirmed in 6.56, where the crash was made on purpose and fixed.
 
 **Cap tiers (MEASURED from the logs).** 1000, 1500 and 4000 ms finished (160 runs each, slow-start windows included); 10,000 ms stopped after 81 runs. Their blank counts were not analysed. Correction (2026-12-23): the write-up brief said the remaining tiers and the slow windows were not run.
 
 Not run: the rest of the 10,000 ms tier, slow windows at 250 ms, the one-core check, a real screen, Xorg, other GNOME versions.
 
-Correction (2026-12-23, from 6.53): the 10,000 ms tier never held a window for 10 s. The product's `cloak.js` shows any hidden window after 6 s. The same crash chain was seen again on GNOME 50.1 (6.53), on another machine, where the helper was not blank more often than main on the text editor or the calculator.
+Correction (2026-12-23, from 6.53): the 10,000 ms tier never held a window for 10 s. The product's `cloak.js` shows any hidden window after 6 s. Correction (2026-12-26, from 6.56): that is true for what the screen showed. The placement itself still waited the full 10,000 ms and then moved the window, and that is when the crash came. The same crash chain was seen again on GNOME 50.1 (6.53), on another machine, where the helper was not blank more often than main on the text editor or the calculator.
 
 ### 6.51 A helper outside the Shell that waits for real X11 content (2026-12-21)
 
