@@ -2,7 +2,9 @@
 
 **Status:** done. 2026-12-25 21:50 IST to 2026-12-26 01:40 IST, with a stop from 22:26 to 00:05 (usage limit;
 phase B ran on alone). Evidence folder: `docs/evidence/x11-blank-frame-07/` (results in its `findings.md`).
-Fix: branch `fix/x11-longhold-crash`, draft pull request (see the end).
+Fix: branch `fix/x11-longhold-crash`, draft pull request
+[#114](https://github.com/harshp2008/spawn-at/pull/114). This record: draft pull request
+[#115](https://github.com/harshp2008/spawn-at/pull/115), on top of #111. Nothing merged, tagged or released.
 
 **Answer.** An X11 window that closes while spawn-at hides it is still moved after the wait, and on GNOME 50.1
 that move aborts GNOME Shell in `meta_window_get_workspaces`. The released extension has it too: 33 of 40 runs
@@ -146,7 +148,7 @@ Nothing left in this run. Open items for later are in "Not run" and "Not sure" o
 7. At 01:17 I added a line to `cells-R.txt` with `sed -i`, which the project rules forbid for edits (scratch
    file, one line, no harm).
 
-## Cause (READ in source, 2026-12-25 22:10; to be confirmed by runs)
+## Cause (READ in source, 2026-12-25 22:10; confirmed by the core backtrace and the runs)
 
 1. The extension holds a window in `_runBatch` (`assets/gnome/modern/extension.js` 711 to 791): Cloak,
    SetSize, `await` WaitForCommit, SetPositionAnchored, `await` Uncloak. Nothing between the steps checks
