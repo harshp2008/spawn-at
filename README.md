@@ -182,7 +182,7 @@ A value on the command line beats the file, and the file beats the default; `sho
 | :--- | :--- |
 | GNOME 46, Wayland session | **Tested** |
 | GNOME 46, X11 session | Partly tested (the test fixture only, no real apps) |
-| XWayland windows (X11 apps on a Wayland session) | Test window only, no real apps. Uses the old rule, so it flashes more |
+| XWayland windows (X11 apps on a Wayland session) | Test window only, no real apps. Uses the old rule, so it flashes more. v0.2.4 can crash GNOME Shell 50.1 (you are logged out) when an X11 window closes while spawn-at still hides it; seen in a private GNOME Shell on a busy laptop in 33 of 40 runs, 0 of 198 when idle. Fixed on this branch, not released yet (see CHANGELOG, Unreleased) |
 | GNOME 42, 43, 44 (the legacy extension) | **Untested**: never run on a real GNOME 42-44, it may not work at all |
 | GNOME 50 (run on 50.1, Ubuntu 26.04), Wayland session | **Partly tested, with failures.** One run of the `release-gate` cases on a clean build (`c2437c7`, one monitor, the test window only): of 36 required cases 16 passed, 9 failed, 4 were skipped and 7 await a human verdict. All 9 failures are "request below the minimum size" cases: a window asked to be 300x200 with a 300x200 minimum came out 300x300. The 4 skipped cloak cases are limited to Shell 42-48 by their spec. So 50.1 is **not** listed as tested. The maintainer also did a full install and one login on 50.1 and ran the stale-arm checks with a real app on 2026-10-21; those were not part of this run |
 | GNOME 45, 47, 48, 49 and 51+ | Untested (the extension's metadata lists 45 to 50, but only 46 has been run in earnest) |
