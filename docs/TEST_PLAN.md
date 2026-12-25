@@ -25,7 +25,7 @@ The rows of each table add up to the totals on the Testing page.
 
 | Binary | Tests |
 | :-- | --: |
-| Unit tests (`src/main.rs`) | 510 |
+| Unit tests (`src/main.rs`) | 533 |
 | `tests/config_cli_test.rs` | 10 |
 | `tests/install_notice_cli_test.rs` | 7 |
 | `tests/no_tty_cli_test.rs` | 1 |
@@ -34,12 +34,13 @@ The rows of each table add up to the totals on the Testing page.
 | `tests/update_cli_test.rs` | 8 |
 | `tests/version_cli_test.rs` | 1 |
 
-The 510 unit tests by module:
+The 533 unit tests by module:
 
 | Module | Tests |
 | :-- | --: |
-| `platform::linux` | 203 |
-| `commands` (`state_command_tests` 31, `tests` 23, `spawn` 30, `query` 7) | 91 |
+| `platform::linux` | 204 |
+| `commands` (`state_command_tests` 31, `tests` 23, `spawn` 31, `query` 7, `flash_watch` 7) | 99 |
+| `flash_watch` | 14 |
 | `update` | 45 |
 | `cli` | 30 |
 | `diagnostics` | 26 |
@@ -51,14 +52,14 @@ The 510 unit tests by module:
 | `platform` (`installer` 8, `capability` 7, `install_notice` 9, `provisioner` 3, `update_hooks` 3, `session_actions` 2, `null_backend` 1) | 33 |
 | `prompts` | 5 |
 
-The 203 of `platform::linux` are `sway` 70, `gnome` 100, `registry` 10, `x11` 9, `host` 4, `xdg` 5,
+The 204 of `platform::linux` are `sway` 70, `gnome` 101, `registry` 10, `x11` 9, `host` 4, `xdg` 5,
 `config_store` 2 and `tests` 3.
 
 `spawn-at-core`:
 
 | Binary | Tests |
 | :-- | --: |
-| Unit tests (`src/lib.rs`) | 60 |
+| Unit tests (`src/lib.rs`) | 76 |
 | `tests/golden_placement.rs` | 2 |
 | `tests/ready_wait_vectors.rs` | 2 |
 
@@ -118,24 +119,28 @@ Without `tui` the library has 6 fewer (the 5 of `tui::app` and the 1 of `tui::lo
 known-empty list, and that every spec is selected by some suite. The unreachable categories `focus`
 and `platform` are pinned.
 
-Node, 15 files:
+Node, 19 files:
 
 | File | Tests |
 | :-- | --: |
 | `tests/ready_wait_wiring_test.js` | 67 |
+| `tests/flash_compare_test.js` (the flash watch's per-pixel test) | 42 |
 | `tests/records_test.js` (the docs site's records integration, not the extension) | 40 |
 | `tests/ready_wait_test.js` | 31 |
 | `tests/dispatcher_test.js` | 28 |
 | `tests/legacy_dispatcher_test.js` | 22 |
 | `tests/x11_observe_test.js` | 21 |
 | `tests/window_control_test.js` | 18 |
+| `tests/flash_watch_test.js` | 14 |
 | `tests/stale_arm_test.js` | 14 |
 | `tests/window_state_leak_test.js` | 14 |
 | `tests/wait_override_test.js` | 9 |
 | `tests/extension_test.js` | 8 |
+| `tests/flash_watch_wiring_test.js` | 7 |
 | `tests/cloak_test.js` | 5 |
 | `tests/late_resize_test.js` | 5 |
 | `tests/launch_key_test.js` | 3 |
+| `tests/flash_watch_contract_test.js` (the result fixtures the Rust tests read) | 2 |
 | `tests/golden_anchor_test.js` | 1 |
 
 ### 1.3 Live checks and measurements that are still open

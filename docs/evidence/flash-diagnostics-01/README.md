@@ -22,3 +22,12 @@ folder, with our own test windows only.
 | :-- | :-- |
 | `findings.md` | the story of the run: what was built, what was measured, choices, bugs, not run |
 | `data/spike-capture.jsonl` | the first check that a Shell extension can read a window's own pixels (6 test windows, 2 sizes) |
+| `data/rig-func2-*` | rig run with a 500 ms watch minimum: `records.jsonl` (one record per spawn, as `flash-watch list --json` prints it), `runs.tsv` (label, exit code, spawn time, `spawn --json` line), `list.txt` (`flash-watch list`) |
+| `data/rig-func3-*` | the same with the 1000 ms minimum, plus `summary.txt` (`flash-watch summary`) |
+| `data/rig-func4-*` | the same with the Shell asked for the shrunk picture (final code) |
+| `data/cost1-*`, `data/cost2-*` | cost runs, before and after the shrink change. `shell.tsv`: watch state, spawn number, private Shell CPU ticks (100 per second) over the spawn and the 2.5 s after it, Shell RSS in kB before and after; `runs.tsv`: spawn times |
+
+The rig runs used 18 spawns with the watch on (6 kinds of test window, 3 rounds, in a fixed order:
+clean, white 150 ms, white 600 ms, grey patch 600 ms, black, moving square), then 2 with it off.
+The cost runs used 4 blocks of 6 spawns of the clean window: on, off, on, off. The rig scripts are
+throwaway files in the gitignored `scratch/flashdiag/` of the worktree and are not committed.
