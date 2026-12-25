@@ -34,6 +34,27 @@
   helper wait had started at 23:04:22.910 with a 10,000 ms cap; the crash came at 23:04:33.069, 10.16 s after
   that start. So the wait ran on after the window was gone, ran out, and the batch went on with a dead window.
 - 22:00 to 22:10 read Mutter 50.1 and our extension. The chain is in "Cause" below (READ, not yet run).
+- 21:56 built the CLI from `origin/main` (`b6dd398`, prints "DEV BUILD 0.2.4") and from tag `v0.2.4`
+  (`07228c4`, prints "spawn-at 0.2.4") in scratch worktrees (`scratch/wt-main`, `scratch/wt-v024`), to test the
+  released extension with its own CLI. No tag was created.
+- 21:58 wrote the test window `xlife` (`scratch/root/xlife.c`, our own client, guard of `guard.h`). It maps a
+  640x480 X11 window that never draws (or has a black background) and, a set time after its MapNotify,
+  destroys, withdraws, minimizes or moves itself, or exits. Guard: refused with no sandbox and with `DISPLAY=:0`
+  (exit 4), accepted inside `psh` on the private `:2`.
+- 21:59 rig `scratch/root/lh.sh` (start a private Shell with a chosen extension and no probe, one CSV row per
+  run) and `mx.sh` (a list of cells; restarts the private Shell after each crash).
+- 22:00 **first repro, first try** (H1b): test copy, 10,000 ms hold, window destroyed 1 s after map. The private
+  Shell (pid 2676910) aborted 10 s after the map with the same lines and the same script frames as S225
+  (extension.js 236, 213, 236, 957, 1005, 251, then 911). Live Shell unchanged.
+- 22:01 C backtrace (MEASURED): apport saved the private Shell's core in `/var/crash` (see Bugs). Unpacked into
+  scratch, symbols from Ubuntu's `libmutter-18-0-dbgsym_50.1-0ubuntu2.6` package (downloaded and unpacked in
+  scratch, not installed), resolved with `addr2line`: `meta_window_move_resize_internal` →
+  `meta_window_update_monitor` → `meta_window_recalc_features` → `meta_window_get_work_area_for_logical_monitor`
+  → `meta_window_get_workspaces` → `g_assertion_message_expr` → abort, called from gjs through libffi. This is
+  the chain read in the source. `meta_window_move_frame` itself is not in the trace (inlined into the call).
+- 22:04 to 22:16 phase A (test copy, every X11 window held for the full cap because no helper runs):
+  destroy at 1 s: 10 of 10 crashes at 10,000 ms, 10 of 10 at 6000 ms, 10 of 10 at 4000 ms. Destroy at 5 s with a
+  4000 ms cap (the hold had ended): 0 of 5. Window that stays: 0 of 5.
 
 ### To do
 
@@ -46,7 +67,16 @@
 
 ### Bugs
 
-(none yet)
+1. 22:03 my `mx.sh` read the cell lines with `read`, which split the repo path at its space; the first start
+   failed before any run and left an empty sandbox (`/tmp/xflash-priv.xgntJ8`, 0 bytes, no process, no mount).
+   Removed it; the cells now name the extension and binary relative to `scratch/root`. No data lost.
+2. Every private Shell abort makes apport write `/var/crash/_usr_bin_gnome-shell.1000.crash` and a `.upload`
+   marker, and `whoopsie` is active on this laptop. So the crash report may be sent to Ubuntu's error tracker,
+   as it may have been for the 21 and 23 Dec crashes. It holds the private Shell's memory only. I did not change
+   or delete it (system setting, the owner's choice). Apport keeps only the first report while it is unread.
+3. Load above 4 during cells A06 to A10s (up to 5.15): another Claude session (a work-queue job in
+   `spawn-at-flash-diag-wt`, started before the quiet flag) ran `cargo test`. Not mine to stop. Runs above load 4
+   are redone (see Results).
 
 ## Cause (READ in source, 2026-12-25 22:10; to be confirmed by runs)
 
