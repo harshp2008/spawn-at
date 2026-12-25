@@ -41,7 +41,18 @@ Machine: OLD-LAPTOP, GNOME Shell 50.1, private headless Shell only. Full specs a
 | `c6-full-matrix-picture-test.csv` | The same runs with the pass rule's picture test (`seen_bad`) | 2600 |
 | `c6-blind-check-key.csv` | Check by eye of cycle 6: which run and frame each tile is, and which 24 tiles were known leaks | 320 |
 | `leaks-per-run.csv` | For every run above except the main, grid and ink runs (their marker is not visible, so there is nothing to look for): did a shown frame hold our marker (`leaked` 1 or 0). It looks at the 45 patches only, also for `whole` | 4170 |
-| `tool-hashes.sha256` | sha256 of the helpers, test extensions and both XWayland binaries | - |
+| `c7-fixed-build-rounds711-724.csv` | Cycle 7, the fixed build `7eaf862` against main `b6dd398`, quiet laptop, one row per run | 1280 |
+| `c7-fixed-build-old-test-rounds711-724.txt`, `c7-fixed-build-old-test-rounds731-746.txt` | The empty (10%) test per setup and version; extra Qt and test-build rounds | - |
+| `c7-fixed-build-times-rounds711-724.txt` | Time until shown, added time, time-limit and final-size counts | - |
+| `c7-fixed-build-marker-place-load.txt` | Marker reasons, marker on screen (visible test build), place and size of the first frame, load per setup | - |
+| `c7-per-pixel-test-fixed-build.csv`, `.txt` | The per-pixel test on the quiet runs, one row per run, and its summary | 1680 |
+| `c7-per-pixel-test-build-before-fix-rounds611-634.txt` | The per-pixel test on the build before the fault F fix | - |
+| `c7-planted-flashes.txt` | Planted white, old-layout, 5%, 1% and 8x8 flashes: what each test found | - |
+| `c7-verdict-quiet.txt`, `c7-verdict-busy.txt` | Both tests joined run by run, quiet and busy: runs with a flash per setup | - |
+| `c7-busy-rounds753-754.csv` | Busy laptop, rounds 753 and 754, one row per run | 320 |
+| `c7-busy-old-test.txt`, `c7-per-pixel-test-busy.csv`, `c7-per-pixel-test-busy.txt` | Both tests on the busy runs | 320 |
+| `c7-busy-times-rounds753-754.txt`, `c7-busy-marker-place-load.txt` | Busy runs: times, marker reasons, load per setup and the run log lines | - |
+| `tool-hashes.sha256` | sha256 of the helpers, test extensions and both XWayland binaries; `c7` lines for the cycle 7 scripts | - |
 
 `arm_round` is the arm letter and the round. N: round 2's helper. U: the same with a trace. B: the fix.
 E: first-commit rule with the race injected. F: the fix with the race injected. J: round 2's rule with
