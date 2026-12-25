@@ -15,7 +15,7 @@
 //! A spawn never waits for the network: it only checks the outbox and, when uploads wait and
 //! the backoff is over, starts `spawn-at flash-watch send now --background` as a separate
 //! process and goes on ([`maybe_start_background`]). That process sends at most
-//! [`MAX_PER_RUN`] uploads with `curl` (5 s to connect, 15 s per request) and exits.
+//! [`MAX_PER_RUN`](spawn_at_core::flash_send::MAX_PER_RUN) uploads with `curl` (5 s to connect, 15 s per request) and exits.
 
 use crate::flash_watch::{ensure_dir, remove_if_there, write_private, FlashWatchDir};
 use spawn_at_core::flash_send::{

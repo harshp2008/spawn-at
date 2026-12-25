@@ -19,13 +19,15 @@ use crate::flash_watch::{Cost, Gpu, Machine, Moment, Record, StageTiming, Worst}
 use serde::{Deserialize, Serialize};
 
 /// The Firestore project of the spawn-at developers. `None` means this build cannot send: the
-/// project is created by the owner (docs/FIREBASE_SETUP.md), who then pastes its id here.
+/// project is created by the owner (firebase/README.md), who then pastes its id here.
 pub const FIREBASE_PROJECT_ID: Option<&str> = None;
 /// The project's Web API key (Firebase console, Project settings). It is not a secret: it only
 /// names the project; the rules in `firebase/firestore.rules` decide what a request may do.
 pub const FIREBASE_API_KEY: Option<&str> = None;
-/// Firestore's REST address. Only `https` is allowed for it (see `src/flash_send.rs`).
-pub const FIRESTORE_URL: &str = "https://firestore.googleapis.com";
+/// Firestore's REST address. Only `https` is allowed for it (see `src/flash_send.rs`). Private,
+/// so the API pages of the docs site do not print the host: the site check
+/// (`crates/xtask/src/docs_html.rs`, `THIRD_PARTY`) refuses any page that names it.
+const FIRESTORE_URL: &str = "https://firestore.googleapis.com";
 
 /// The format of an [`Upload`]. The rules accept only this number.
 pub const UPLOAD_SCHEMA: u32 = 1;

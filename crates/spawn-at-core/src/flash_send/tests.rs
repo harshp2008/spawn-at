@@ -296,7 +296,9 @@ fn test_error_kinds_keep_at_most_eight_distinct_kinds() {
 
 #[test]
 fn test_the_endpoint_is_the_compiled_project_or_a_loopback_demo_emulator() {
-    // No compiled-in project in this build: no endpoint, so nothing can be sent.
+    // No compiled-in project in this build: no endpoint, so nothing can be sent. Pasting a
+    // project id (firebase/README.md, step 6) fails this line on purpose; change it in the same
+    // commit, so the step that lets builds send is one reviewed diff.
     assert_eq!(FIREBASE_PROJECT_ID, None);
     assert_eq!(endpoint_from(None, None), Ok(None));
     let ep = endpoint_from(Some("127.0.0.1:8080"), Some("demo-spawn-at-test"))
