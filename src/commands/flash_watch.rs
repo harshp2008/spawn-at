@@ -30,7 +30,9 @@ Each time spawn-at places a window, it records on this computer only:
 It never records: screenshots, what is in a window, window titles, the
 command's arguments or paths, your name or your files. The check looks at
 small copies of the window's pictures in GNOME Shell's memory and drops
-them as soon as it has compared them.
+them as soon as it has compared them. It watches each window for 1 to
+1.5 seconds; in our test that cost GNOME Shell about 0.07 s of CPU time
+per window.
 
 Nothing is sent anywhere. The records stay in
 ~/.local/state/spawn-at/flash-watch/ until you delete them.
