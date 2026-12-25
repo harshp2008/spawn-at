@@ -1,0 +1,42 @@
+T=24 MINPIX=16
+plant   cell          arm          n   any outside spots below title one picture median max px
+        chrome-cold   main        40    40            40          40           0        959943
+        chrome-warm   main        40    40            30          30           0        380743
+        code          main        40    39            39          39           0        959976
+        editor-reset  main        40    36             1           1           4            19
+        editor-warm   main        40    21            21          17           0          2106
+        eog           main        40    21            21          21           0         64915
+        ffplay-black  main        40    15            15           0           0             0
+        kitty-clear   main        40    40            40          40           0           930
+        qt5           main        40    25            25          25          12         29499
+        qt6           main        40    37            37          37           0          6461
+        xterm-black   main        40     0             0           0          37             0
+        calc          main        80    62            27          27           4            52
+        chrome-cold   prodink     40    38             0           0           0           126
+        chrome-warm   prodink     40    40             1           1           0           123
+        code          prodink     40     9             9           9           0             0
+        editor-reset  prodink     40    26             0           0           0            19
+        editor-warm   prodink     40     2             2           0           0             0
+        eog           prodink     40     0             0           0           0             0
+        ffplay-black  prodink     40     0             0           0           0             0
+        kitty-clear   prodink     40    40             0           0           0            87
+        qt5           prodink     40    18            18          18           4           809
+        qt6           prodink     40     4             4           4          12             0
+        xterm-black   prodink     40     0             0           0           0             0
+        calc          prodink     80    50             1           1           0            52
+        chrome-cold   prodnoise   40    36             0           0           0           126
+        chrome-warm   prodnoise   40    40             0           0           0           122
+        editor-reset  prodnoise   40    35             0           0           0            19
+        editor-warm   prodnoise   40     5             5           0           0             0
+        qt5           prodnoise   40    12            12          12           9             0
+        qt6           prodnoise   40    12            12          12           9             0
+T=24 MINPIX=16
+plant   cell          arm          n   any outside spots below title one picture median max px
+        chrome-cold   prodnoise   40    34             0           0           0           133
+        chrome-warm   prodnoise   40    40             0           0           0           119
+        editor-reset  prodnoise   40    36             0           0           0            19
+        editor-warm   prodnoise   40     1             1           0           0             0
+T=24 MINPIX=16
+plant   cell          arm          n   any outside spots below title one picture median max px
+        qt5           prodink    120    32            32          32          15             0
+        qt6           prodink    120    30            30          30          42             0

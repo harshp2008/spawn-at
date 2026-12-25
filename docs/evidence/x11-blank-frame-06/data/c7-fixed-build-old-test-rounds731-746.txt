@@ -1,0 +1,10 @@
+cell          arm               n seen bad probe helper seen-not-probe probe-not-seen seen-not-helper helper-not-seen
+chrome-cold   prodnoise        40        0     0      0              0              0               0               0
+chrome-warm   prodnoise        40        0     0      0              0              0               0               0
+editor-reset  prodnoise        40        0     0      0              0              0               0               0
+editor-warm   prodnoise        40        0     0      0              0              0               0               0
+ALL prodnoise: seen bad 0 of 160
+cell          arm               n seen bad probe helper seen-not-probe probe-not-seen seen-not-helper helper-not-seen
+qt5           prodink         120        0     0      0              0              0               0               0
+qt6           prodink         120        0     0      0              0              0               0               0
+ALL prodink: seen bad 0 of 240

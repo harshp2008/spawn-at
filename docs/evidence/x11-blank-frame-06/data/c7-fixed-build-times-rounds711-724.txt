@@ -1,0 +1,35 @@
+cell          arm               n blank old wrong gcap hcap show med show max  added xready med disagree
+editor-reset  main             40     0   0     0    4    0     96.8    277.8   +0.0       82.2        4
+editor-reset  prodink          40     0   0     0    0    0    100.5   1077.5   +3.7       12.5        0
+editor-reset  prodnoise        40     0   0     0    0    0    101.5   1099.9   +4.7       12.0        0
+editor-warm   main             40     0   0     0    0    0     30.6     46.0   +0.0       26.2        8
+editor-warm   prodink          40     0   0     0    0    0     41.5     63.9  +10.9        6.8        0
+editor-warm   prodnoise        40     0   0     0    0    0     42.8     64.1  +12.2        7.8        0
+calc          main             80    12   0     0    4    0    112.7    276.3   +0.0       98.7       19
+calc          prodink          80     0   0     0    0    0    117.8   1476.4   +5.1        9.7        0
+eog           main             40     0   0    20    0    0     33.0     56.7   +0.0        9.8       10
+eog           prodink          40     0   0    20    0    0     99.8    247.5  +66.8        8.5        0
+qt5           main             40     0   0     0    0    0     33.2     66.0   +0.0       22.4        3
+qt5           prodink          40     0   0     0    0    0     59.6    106.3  +26.4       19.6        0
+qt5           prodnoise        40     0   0     0    0    0     60.0     91.4  +26.8       18.8        0
+qt6           main             40     0   0     0    0    0     38.5     58.0   +0.0       24.4        2
+qt6           prodink          40     0   0     0    0    0     64.0    105.1  +25.5       23.7        0
+qt6           prodnoise        40     0   0     0    0    0     65.0     87.8  +26.5       24.8        0
+code          main             40    39   0     0    0    0     33.0     49.5   +0.0       98.4        0
+code          prodink          40     0   0     0    0    0    117.0    151.7  +84.0       10.0        0
+chrome-cold   main             40    40   0    20    0    0     48.0     86.5   +0.0      220.5        0
+chrome-cold   prodink          40     0   0    20    0    0    234.1    373.6 +186.1       22.6        0
+chrome-cold   prodnoise        40     0   0    20    0    0    236.3    423.4 +188.3       22.9        0
+chrome-warm   main             40    27   0    20    0    0     48.0     53.5   +0.0       48.0        4
+chrome-warm   prodink          40     0   0    20    0    0     63.9    312.0  +15.9       16.3        0
+chrome-warm   prodnoise        40     0   0    20    0    0     63.9    107.9  +15.9       17.2        0
+ffplay-black  main             40     0   0     0    0    0     31.8     45.2   +0.0        nan       40
+ffplay-black  prodink          40     0   0     0    0    0    124.1    144.6  +92.3        nan       40
+kitty-clear   main             40     0   0     0    0    0     36.0     46.8   +0.0        nan       40
+kitty-clear   prodink          40     0   0     0    0    0    170.3    416.7 +134.3        nan       40
+xterm-black   main             40     0   0    40    0    0     57.3     63.1   +0.0        nan       40
+xterm-black   prodink          40     0   0    40    0    0    128.0    141.7  +70.7        nan       40
+ALL main: blank 118 of 520; old-size runs 0; wrong final size 100; gate caps 8; helper caps 0; helper reasons {}
+ALL prodink: blank 0 of 520; old-size runs 0; wrong final size 100; gate caps 0; helper caps 0; helper reasons {}
+ALL prodnoise: blank 0 of 240; old-size runs 0; wrong final size 40; gate caps 0; helper caps 0; helper reasons {}
+discarded (not XWayland on both sides): 0 {}

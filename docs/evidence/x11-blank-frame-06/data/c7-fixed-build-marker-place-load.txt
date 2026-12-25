@@ -1,0 +1,93 @@
+prodink    chrome-cold   runs 40 reasons {'drawn': 40} rules {'first': 36, 'second': 4} seeds 0 frames 0 leaked 0 planted found 0
+prodink    chrome-warm   runs 40 reasons {'drawn': 40} rules {'first': 26, 'second': 14} seeds 0 frames 0 leaked 0 planted found 0
+prodink    code          runs 40 reasons {'drawn': 40} rules {'first': 37, 'second': 3} seeds 0 frames 0 leaked 0 planted found 0
+prodink    editor-reset  runs 40 reasons {'drawn': 40} rules {'first': 2, 'second': 38} seeds 0 frames 0 leaked 0 planted found 0
+prodink    editor-warm   runs 40 reasons {'drawn': 40} rules {'second': 40} seeds 0 frames 0 leaked 0 planted found 0
+prodink    eog           runs 40 reasons {'drawn': 40} rules {'first': 24, 'second': 16} seeds 0 frames 0 leaked 0 planted found 0
+prodink    ffplay-black  runs 40 reasons {'drawn': 40} rules {'first': 38, 'second': 2} seeds 0 frames 0 leaked 0 planted found 0
+prodink    kitty-clear   runs 40 reasons {'drawn': 40} rules {'first': 16, 'second': 24} seeds 0 frames 0 leaked 0 planted found 0
+prodink    qt5           runs 40 reasons {'drawn': 40} rules {'second': 40} seeds 0 frames 0 leaked 0 planted found 0
+prodink    qt6           runs 40 reasons {'drawn': 40} rules {'second': 40} seeds 0 frames 0 leaked 0 planted found 0
+prodink    xterm-black   runs 40 reasons {'drawn': 40} rules {'second': 40} seeds 0 frames 0 leaked 0 planted found 0
+prodink    calc          runs 80 reasons {'drawn': 80} rules {'second': 50, 'first': 30} seeds 0 frames 0 leaked 0 planted found 0
+prodnoise  chrome-cold   runs 40 reasons {'drawn': 40} rules {'first': 38, 'second': 2} seeds 40 frames 253 leaked 0 planted found 40
+prodnoise  chrome-warm   runs 40 reasons {'drawn': 40} rules {'first': 31, 'second': 9} seeds 40 frames 523 leaked 0 planted found 40
+prodnoise  editor-reset  runs 40 reasons {'drawn': 40} rules {'second': 39, 'first': 1} seeds 40 frames 1589 leaked 0 planted found 40
+prodnoise  editor-warm   runs 40 reasons {'drawn': 40} rules {'second': 40} seeds 40 frames 1585 leaked 0 planted found 40
+prodnoise  qt5           runs 40 reasons {'drawn': 40} rules {'second': 40} seeds 39 frames 71 leaked 0 planted found 39
+prodnoise  qt6           runs 40 reasons {'drawn': 40} rules {'second': 40} seeds 39 frames 72 leaked 0 planted found 39
+main          chrome-cold   runs 40 first frame at another place 0, another size 0 []
+main          chrome-warm   runs 40 first frame at another place 0, another size 0 []
+main          code          runs 40 first frame at another place 0, another size 0 []
+main          editor-reset  runs 40 first frame at another place 0, another size 0 []
+main          editor-warm   runs 40 first frame at another place 0, another size 0 []
+main          eog           runs 40 first frame at another place 0, another size 0 []
+main          ffplay-black  runs 40 first frame at another place 0, another size 0 []
+main          kitty-clear   runs 40 first frame at another place 0, another size 0 []
+main          qt5           runs 40 first frame at another place 0, another size 0 []
+main          qt6           runs 40 first frame at another place 0, another size 0 []
+main          xterm-black   runs 40 first frame at another place 0, another size 0 []
+main          calc          runs 80 first frame at another place 0, another size 0 []
+prodink       chrome-cold   runs 40 first frame at another place 0, another size 0 []
+prodink       chrome-warm   runs 40 first frame at another place 0, another size 0 []
+prodink       code          runs 40 first frame at another place 0, another size 0 []
+prodink       editor-reset  runs 40 first frame at another place 0, another size 0 []
+prodink       editor-warm   runs 40 first frame at another place 0, another size 0 []
+prodink       eog           runs 40 first frame at another place 0, another size 0 []
+prodink       ffplay-black  runs 40 first frame at another place 0, another size 0 []
+prodink       kitty-clear   runs 40 first frame at another place 0, another size 0 []
+prodink       qt5           runs 40 first frame at another place 0, another size 0 []
+prodink       qt6           runs 40 first frame at another place 0, another size 0 []
+prodink       xterm-black   runs 40 first frame at another place 0, another size 0 []
+prodink       calc          runs 80 first frame at another place 0, another size 0 []
+prodnoise     chrome-cold   runs 40 first frame at another place 0, another size 0 []
+prodnoise     chrome-warm   runs 40 first frame at another place 0, another size 0 []
+prodnoise     editor-reset  runs 40 first frame at another place 0, another size 0 []
+prodnoise     editor-warm   runs 40 first frame at another place 0, another size 0 []
+prodnoise     qt5           runs 40 first frame at another place 0, another size 0 []
+prodnoise     qt6           runs 40 first frame at another place 0, another size 0 []
+load taken from {'run': 1280}
+m701.csv main chrome-cold runs 40 max load 1.89 runs over 4: 0
+m701.csv main chrome-warm runs 40 max load 1.96 runs over 4: 0
+m701.csv main code runs 40 max load 3.6 runs over 4: 0
+m701.csv main editor-reset runs 40 max load 1.01 runs over 4: 0
+m701.csv main editor-warm runs 40 max load 2.46 runs over 4: 0
+m701.csv main eog runs 40 max load 1.83 runs over 4: 0
+m701.csv main ffplay-black runs 40 max load 1.57 runs over 4: 0
+m701.csv main kitty-clear runs 40 max load 1.23 runs over 4: 0
+m701.csv main qt5 runs 40 max load 2.89 runs over 4: 0
+m701.csv main qt6 runs 40 max load 1.18 runs over 4: 0
+m701.csv main xterm-black runs 40 max load 0.81 runs over 4: 0
+m701.csv main calc runs 80 max load 1.99 runs over 4: 0
+m701.csv prodink chrome-cold runs 40 max load 3.07 runs over 4: 0
+m701.csv prodink chrome-warm runs 40 max load 1.11 runs over 4: 0
+m701.csv prodink code runs 40 max load 2.95 runs over 4: 0
+m701.csv prodink editor-reset runs 40 max load 2.24 runs over 4: 0
+m701.csv prodink editor-warm runs 40 max load 1.59 runs over 4: 0
+m701.csv prodink eog runs 40 max load 3.7 runs over 4: 0
+m701.csv prodink ffplay-black runs 40 max load 1.53 runs over 4: 0
+m701.csv prodink kitty-clear runs 40 max load 1.11 runs over 4: 0
+m701.csv prodink qt5 runs 40 max load 3.08 runs over 4: 0
+m701.csv prodink qt6 runs 40 max load 2.67 runs over 4: 0
+m701.csv prodink xterm-black runs 40 max load 0.78 runs over 4: 0
+m701.csv prodink calc runs 80 max load 1.77 runs over 4: 0
+m701.csv prodnoise chrome-cold runs 40 max load 2.26 runs over 4: 0
+m701.csv prodnoise chrome-warm runs 40 max load 1.92 runs over 4: 0
+m701.csv prodnoise editor-reset runs 40 max load 1.71 runs over 4: 0
+m701.csv prodnoise editor-warm runs 40 max load 1.95 runs over 4: 0
+m701.csv prodnoise qt5 runs 40 max load 1.55 runs over 4: 0
+m701.csv prodnoise qt6 runs 40 max load 1.91 runs over 4: 0
+prodnoise     chrome-cold   runs 40 first frame at another place 0, another size 0 []
+prodnoise     chrome-warm   runs 40 first frame at another place 0, another size 0 []
+prodnoise     editor-reset  runs 40 first frame at another place 0, another size 0 []
+prodnoise     editor-warm   runs 40 first frame at another place 0, another size 0 []
+load taken from {'run': 160}
+m731.csv prodnoise chrome-cold runs 40 max load 2.05 runs over 4: 0
+m731.csv prodnoise chrome-warm runs 40 max load 1.92 runs over 4: 0
+m731.csv prodnoise editor-reset runs 40 max load 1.54 runs over 4: 0
+m731.csv prodnoise editor-warm runs 40 max load 1.8 runs over 4: 0
+prodink       qt5           runs 120 first frame at another place 0, another size 0 []
+prodink       qt6           runs 120 first frame at another place 0, another size 0 []
+load taken from {'run': 240}
+m741.csv prodink qt5 runs 120 max load 1.18 runs over 4: 0
+m741.csv prodink qt6 runs 120 max load 1.21 runs over 4: 0

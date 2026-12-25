@@ -1,0 +1,30 @@
+T=24 MINPIX=16
+plant   cell          arm          n   any outside spots below title one picture median max px old rule
+        chrome-cold   main        40    40            40          40           0        959943         
+        chrome-warm   main        40    40            29          29           0        380743         
+        code          main        40    40            40          40           0        959976         
+        editor-reset  main        40    36             0           0           4            19         
+        editor-warm   main        40    20            20          16           0          2106         
+        eog           main        40    21            21          21           0         64915         
+        ffplay-black  main        40    10            10           0           0             0         
+        kitty-clear   main        40    40            40          40           0           930         
+        qt5           main        40    27            27          27           9         10939         
+        qt6           main        40    35            35          35           0          6461         
+        xterm-black   main        40     0             0           0          32             0         
+        calc          main        80    46            27          27           4            52         
+        chrome-cold   prodink     40    32             0           0           0           121         
+        chrome-warm   prodink     40    40             1           1           0           123         
+        code          prodink     40    10            10           8           0             0         
+        editor-reset  prodink     40    34             0           0           0            19         
+        editor-warm   prodink     40     5             5           0           0             0         
+        eog           prodink     40     0             0           0           0             0         
+        ffplay-black  prodink     40     0             0           0           0             0         
+        kitty-clear   prodink     40    33             4           4           1           122         
+        qt5           prodink     40    20            20          20           2            43         
+        qt6           prodink     40    10            10          10           8             0         
+        xterm-black   prodink     40     0             0           0           0             0         
+        calc          prodink     80    43             0           0           0            52         
+        chrome-cold   prodnoise   40    30             0           0           0           119         
+        chrome-warm   prodnoise   40    40             0           0           0           124         
+        editor-reset  prodnoise   40    28             0           0           0            19         
+        editor-warm   prodnoise   40     5             5           0           0             0         
