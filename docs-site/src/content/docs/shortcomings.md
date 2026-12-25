@@ -125,7 +125,7 @@ What it does **not** fix, and what it costs:
 
 ### A window that closed while still hidden could abort the Shell
 
-Status: **fixed** in 0.2.5 (closed-window crash). Releases up to 0.2.4 have it.
+Status: **fixed** in 0.2.5 (closed-window crash). Releases up to 0.2.4 have the same code path.
 
 The extension hides a new X11 or XWayland window while it gets its size, then moves it and shows it.
 If the window closed during that wait (a splash screen, an app that quits at once), the extension
@@ -138,8 +138,11 @@ Measured in a private headless GNOME Shell 50.1 on one laptop, with a test windo
 
 | Extension measured | Busy laptop (load 6 to 13) | Idle laptop (load below 2) |
 | :-- | --: | --: |
-| `main` `b6dd398`, the same placement code as 0.2.4 | 33 of 40 crashed | 0 of 198 crashed |
+| `main` `b6dd398`, before the fix (not a release) | 33 of 40 crashed | 0 of 168 crashed |
+| Release 0.2.4 | not run | 0 of 30 crashed |
 | The fix, `7fa5464`, the same extension files as 0.2.5 | 0 of 40 crashed | 0 of 20 close cases crashed |
+
+That 0.2.4 moves a closed window too is read from its code; no crash of 0.2.4 itself was reproduced.
 
 Not run: a live session, a real screen, Xorg, GNOME 46 and other versions, real apps that close while
 hidden, and the legacy extension (GNOME 42 to 44), which has the same check. When a window closes
