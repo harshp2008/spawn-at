@@ -29,11 +29,18 @@ end of this file.
   window's first capture had a mean red of 252 and the later one 73, so the white first frame is
   visible to this method.
 
+- `flash_compare.js` (per-pixel test, pure, 42 node tests with the five planted flashes of the
+  25 Dec proof at 640x480, 1100x760 and 1920x1080, all found; identical and +20 noise pictures
+  clean). Commits `5b353a1`, `0309f27`.
+- `flash_watch.js` (watch lifecycle, 14 node tests with a fake host). Commit `1badc8f`.
+- Extension wiring, protocol 8, `flash_capture.js` (Shell calls), 7 node wiring tests.
+  Commit `3b782f8`.
+- `spawn-at-core::flash_watch` (records, /proc parsing, cause guess, summary; 16 Rust tests) and
+  the shared result fixtures with a node contract test. Commit `643e1c1`.
+
 ### To do
 
-- Pure comparison module (JavaScript, node tests, planted flashes).
-- Extension: watch after the reveal, write a local result file.
-- CLI: opt-in setting, records, system facts, `spawn-at flash-watch` commands.
+- CLI: the files (`src/flash_watch.rs`), the spawn hook, `spawn-at flash-watch` commands.
 - The question at `spawn-at install`.
 - Rig tests in a private Shell: clean, late white, small patch, black, animated windows.
 - Cost: CPU, memory and delay, watch on against off.
@@ -41,7 +48,29 @@ end of this file.
 
 ### Bugs
 
-- none yet
+- B1 (found and fixed in this run, never shipped): the 46 px top band covered the whole of a
+  window lower than 47 px, so every picture of it compared as clean. Found by a node test whose
+  fake picture was 40x30. Fixed in `0309f27`: at most a quarter of the height is skipped.
+
+### Choices (each with its undo)
+
+- C1. The per-pixel test runs inside the extension (JavaScript), on pictures shrunk to at most
+  480 px a side, not in the CLI. Why: the pictures then never leave the Shell's memory, so no
+  screenshot is ever written to disk. Undo: drop `flash_compare.js` and send pictures out; not
+  advised for privacy.
+- C2. Thresholds copied from the 25 Dec `strict.py` (24 of 255 per channel, one 4x4 block, a
+  46 px top band). Undo: change `RULE` in `flash_compare.js`; the node tests name each value.
+- C3. A watch ends after 150 ms with no redraw (earliest 500 ms, latest 1500 ms after the
+  reveal); at most 8 pictures, at most 4 windows at once. Undo: `WATCH` in `flash_watch.js`.
+- C4. The opt-in is its own consent file, `$XDG_STATE_HOME/spawn-at/flash-watch/consent.json`,
+  not a key of `config.toml`. Why: "off" and "delete everything" are then one file and one
+  folder, and the consent names the version of the notice the user agreed to. Undo: add a
+  `Key` in `settings.rs` and read it instead.
+- C5. The extension's protocol goes from 7 to 8. An older extension drops the key and watches
+  nothing; the CLI then records `no_result` after 2 minutes. Undo: revert `3b782f8`.
+- C6. Window kinds the watch cannot judge are named, never counted as flash or clean:
+  still redrawing at the end, dark or see-through with no change, closed during the watch,
+  pictures that failed. Undo: none needed; it only adds a verdict.
 
 ## Spike numbers (MEASURED, `data/spike-capture.jsonl`)
 
