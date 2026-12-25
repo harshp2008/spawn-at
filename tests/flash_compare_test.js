@@ -264,3 +264,12 @@ test('darkOrClearShare counts black and see-through pixels', () => {
     const p = rect(picture(10, 10, [0, 0, 0, 255]), 0, 0, 10, 5, [100, 100, 100, 255]);
     assert.equal(darkOrClearShare(p), 0.5);
 });
+
+test('a window lower than the top band is still compared (at most a quarter is skipped)', () => {
+    const settled = picture(300, 40);
+    const white = picture(300, 40, [255, 255, 255, 255]);
+    const r = judge([{ ...white, t: 0 }, { ...settled, t: 20 }], 1);
+    assert.equal(r.verdict, 'flash');
+    const d = diffFrames(white, settled, 1);
+    assert.equal(d.comparedPixels, 300 * 30);
+});

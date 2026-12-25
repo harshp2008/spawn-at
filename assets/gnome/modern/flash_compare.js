@@ -20,6 +20,7 @@
  *   as in strict.py). On a picture shrunk by `s` that is 16 / s^2 pixels, at least 1.
  * - topBandPx: the top band left out of the test, in full-size pixels. A title bar changes colour
  *   when the window gets focus, which happens right after the reveal; strict.py left out 46 px.
+ *   Never more than a quarter of the picture's height, so a window lower than 184 px loses less.
  * - maxSide: the longest side of a shrunk picture. 480 keeps a 1920x1080 window at a shrink of 4,
  *   where an 8x8 change still covers at least one whole shrunk pixel.
  * - dark / clearAlpha / darkShare: a settled picture with at least `darkShare` of its pixels black
@@ -73,7 +74,8 @@ export function diffFrames(a, b, s = 1, rule = RULE) {
     const sa = checkFrame(a), sb = checkFrame(b);
     if (a.width !== b.width || a.height !== b.height)
         return { sizeChanged: true, diffPixels: 0, comparedPixels: 0, maxDelta: 0, bbox: null };
-    const top = Math.min(b.height, Math.ceil(rule.topBandPx / s));
+    // At most a quarter of the picture is skipped, so a low window is still compared.
+    const top = Math.min(Math.floor(b.height / 4), Math.ceil(rule.topBandPx / s));
     let diff = 0, maxDelta = 0;
     let x0 = Infinity, y0 = Infinity, x1 = -1, y1 = -1;
     for (let y = top; y < b.height; y++) {
