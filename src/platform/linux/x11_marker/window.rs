@@ -38,6 +38,8 @@ const MAX_ASKS: u32 = 3;
 const ENOUGH: usize = PATCHES - 2;
 /// Time between two requests that make XWayland send the window again.
 const KICK_MS: f64 = 5.0;
+/// X requests at most this far apart from the first one belong to one drawing.
+const ONE_DRAW_MS: f64 = 1.0;
 /// Stop such requests if the extension never said that the window is on screen.
 const GIVE_UP_MS: f64 = 2000.0;
 /// How often the time limits above are looked at while a window is hidden.
@@ -267,6 +269,43 @@ struct Painted {
     target: Target,
 }
 
+/// When the window was drawn to. Several X requests can make up one drawing, so what comes within
+/// [`ONE_DRAW_MS`] of its first request belongs to it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Drawn {
+    first: f64,
+    last: f64,
+    /// The end of the drawing before this one.
+    before: f64,
+}
+
+impl Drawn {
+    /// Something changed at `t`, and what happened before it is not known.
+    fn at(t: f64) -> Self {
+        Drawn {
+            first: t,
+            last: t,
+            before: t,
+        }
+    }
+
+    /// Notes a drawing request at server time `t`. The same event may be noted twice.
+    fn note(&mut self, t: f64) {
+        if t <= self.last {
+            return;
+        }
+        if t - self.first > ONE_DRAW_MS {
+            (self.before, self.first) = (self.last, t);
+        }
+        self.last = t;
+    }
+
+    /// How long nothing was drawn before the last drawing.
+    fn quiet(&self) -> f64 {
+        self.last - self.before
+    }
+}
+
 /// The first picture has empty places; waiting whether the application fills them.
 struct Settle {
     last_draw: f64,
@@ -289,8 +328,8 @@ struct Hidden {
     /// When the wait began: at the order, and again at each new size.
     since: f64,
     ready: Option<f64>,
-    /// Server times of the last two drawings.
-    drawn: (f64, f64),
+    /// Server times of the last drawing, and of the one before it.
+    drawn: Drawn,
     /// Local time of the last drawing.
     noticed: f64,
     good: usize,
@@ -315,13 +354,6 @@ impl Hidden {
         self.settle
             .as_ref()
             .is_some_and(|s| now - s.last_draw >= SETTLE_MS || s.draws >= SETTLE_DRAWS)
-    }
-
-    /// Notes a drawing at server time `at`.
-    fn note_draw(&mut self, at: f64) {
-        if at > self.drawn.0 {
-            self.drawn = (at, self.drawn.0);
-        }
     }
 
     fn overdue(&self, now: f64) -> bool {
@@ -399,8 +431,8 @@ impl Watcher {
             xid: w.name,
             state,
             size: w.size,
-            draw_ms: w.drawn.0,
-            quiet_ms: w.drawn.0 - w.drawn.1,
+            draw_ms: w.drawn.last,
+            quiet_ms: w.drawn.quiet(),
         });
     }
 
@@ -445,7 +477,10 @@ impl Watcher {
             return Ok(None);
         }
         let damage = conn.generate_id()?;
-        conn.damage_create(damage, top, damage::ReportLevel::NON_EMPTY)?
+        // Raw: one event for every drawing, each with its own time. With `NON_EMPTY` the server stays
+        // silent between the first drawing and our answer to it, and a picture finished in that gap
+        // was reported with the time of the first drawing: the window was shown too early, black.
+        conn.damage_create(damage, top, damage::ReportLevel::RAW_RECTANGLES)?
             .check()?;
         let (size, t) = ((geometry.width, geometry.height), now());
         let whole = Target {
@@ -465,7 +500,7 @@ impl Watcher {
             painted: None,
             since: t,
             ready: None,
-            drawn: (t, t),
+            drawn: Drawn::at(t),
             noticed: t,
             good: 0,
             asks: 0,
@@ -564,7 +599,7 @@ impl Watcher {
             Ok(left)
         })?;
         if left.contains(&true) {
-            w.drawn = (now(), now());
+            w.drawn = Drawn::at(now());
             if w.good > 0 {
                 self.ask(w, painted.target, &left)?;
             }
@@ -710,7 +745,7 @@ impl Watcher {
         for event in &self.queue {
             if let Event::DamageNotify(e) = event {
                 if e.damage == w.damage {
-                    w.note_draw(server_time(e.timestamp, now()));
+                    w.drawn.note(server_time(e.timestamp, now()));
                 }
             }
         }
@@ -766,11 +801,8 @@ impl Watcher {
         for event in events {
             match event {
                 Event::DamageNotify(e) if e.damage == w.damage => {
-                    self.server
-                        .conn
-                        .damage_subtract(w.damage, x11rb::NONE, x11rb::NONE)?;
                     w.noticed = now();
-                    w.note_draw(server_time(e.timestamp, w.noticed));
+                    w.drawn.note(server_time(e.timestamp, w.noticed));
                     if let Some(s) = &mut w.settle {
                         if w.noticed - s.last_draw >= SAME_DRAW_MS {
                             s.draws += 1;
@@ -840,6 +872,26 @@ mod tests {
         assert_eq!(strip[16], 100);
         assert_eq!(strip[usize::from(STRIP_W) * 4], 4);
         assert_eq!(from_strip(&strip), patches);
+    }
+
+    /// A drawing that ends later than it began must be reported with its end, and a second drawing
+    /// must not count as quiet: both let the Shell show a picture from before the drawing.
+    #[test]
+    fn drawing_times_are_never_too_early() {
+        let mut d = Drawn::at(100.0);
+        d.note(130.0);
+        d.note(131.0);
+        d.note(131.0);
+        assert_eq!(
+            (d.last, d.quiet()),
+            (131.0, 31.0),
+            "two requests, one drawing"
+        );
+        d.note(132.0);
+        assert_eq!((d.last, d.quiet()), (132.0, 1.0), "drawn again right after");
+        d.note(110.0);
+        assert_eq!(d.last, 132.0, "an old event changes nothing");
+        assert_eq!(Drawn::at(5.0).quiet(), 0.0);
     }
 
     /// Server time has 32 bits and wraps; the Shell compares it with its own 64-bit clock.
