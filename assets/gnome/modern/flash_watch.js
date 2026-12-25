@@ -20,7 +20,9 @@ import { judge, shrinkFactor } from './flash_compare.js';
 
 /**
  * Timing and size limits.
- * - minMs: the earliest end of the watch after the reveal.
+ * - minMs: the earliest end of the watch after the reveal. At 500 ms the rig missed 2 of 6
+ *   windows that changed about 500 ms after the reveal (flash-diagnostics-01, out-func2), so it
+ *   is 1000 ms; a window that does not redraw still costs only its two pictures.
  * - quietMs: the window must not redraw for this long before the last picture is taken.
  * - hardMs: the latest end; a window that still redraws then is "still changing".
  * - maxCaptures: most pictures per window, the last one included. Each is a GPU copy of the
@@ -28,7 +30,7 @@ import { judge, shrinkFactor } from './flash_compare.js';
  * - maxWatches: most windows watched at once; more are skipped and counted, not queued.
  */
 export const WATCH = Object.freeze({
-    minMs: 500,
+    minMs: 1000,
     quietMs: 150,
     hardMs: 1500,
     maxCaptures: 8,

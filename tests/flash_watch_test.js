@@ -155,7 +155,7 @@ test('a redraw near minMs moves the end until the window has been quiet for quie
     const h = makeHost();
     const fw = new FlashWatch(h);
     fw.start(WIN, ACTOR, 'k3', {});
-    h.advance(450);
+    h.advance(WATCH.minMs - 50);
     h.emit(ACTOR, 'damaged');
     h.runIdles();
     h.advance(50); // minMs reached, but quiet for 50 ms only
@@ -164,7 +164,7 @@ test('a redraw near minMs moves the end until the window has been quiet for quie
     assert.equal(h.results.length, 0);
     h.advance(1);
     await settle();
-    assert.equal(h.results[0].obj.watch_ms, 450 + WATCH.quietMs);
+    assert.equal(h.results[0].obj.watch_ms, WATCH.minMs - 50 + WATCH.quietMs);
     assert.equal(h.results[0].obj.quiet, true);
 });
 
