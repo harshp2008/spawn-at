@@ -57,7 +57,7 @@ below 45, the modern set otherwise, **and also when the version cannot be read**
 | GNOME Shell | File set | `shell-version` in its metadata | Notice at install | Status in the README |
 | :--- | :--- | :--- | :--- | :--- |
 | 42, 43, 44 | legacy (9 files) | `42`, `43`, `44` | "legacy extension ... UNTESTED" | untested |
-| 45 | modern (11 files) | `45` to `50` | "is UNTESTED" | untested |
+| 45 | modern (12 files) | `45` to `50` | "is UNTESTED" | untested |
 | 46 on Wayland | modern | listed | none | tested |
 | 46 on X11 | modern | listed | "only PARTLY tested" | partly tested (test window only) |
 | 47, 48, 49 | modern | listed | "is UNTESTED" | untested |

@@ -57,6 +57,7 @@ Outside the crates: `assets/gnome/{modern,legacy}/` (the GNOME Shell extensions,
 | `src/platform/linux/gnome/diagnose.rs` | Why the extension did not answer on the session bus: not installed, disabled, OUT OF DATE for the running Shell, or loaded with an older protocol. Pure over injected facts. |
 | `src/platform/linux/gnome/driver.rs` | The GNOME Wayland driver: D-Bus communication with the extension, arming, claims, and the window queries and actions of the compositor backend. |
 | `src/platform/linux/gnome/logout.rs` | Decides whether a GNOME Wayland install still needs a log-out. |
+| `src/platform/linux/gnome/marker.rs` | Connects the X11 marker helper (`linux/x11_marker`) with the extension. |
 | `src/platform/linux/gnome/mechanics.rs` | Internal GNOME Compositor Mechanics |
 | `src/platform/linux/gnome/mod.rs` | GNOME Compositor Backend & Extension Driver |
 | `src/platform/linux/gnome/needs_logout.rs` | The "log out to finish" follow-up of a headless update: one desktop notification and a marker file that `spawn` reads. |
@@ -79,6 +80,9 @@ Outside the crates: `assets/gnome/{modern,legacy}/` (the GNOME Shell extensions,
 | `src/platform/linux/x11/mod.rs` | Native X11 Compositor Driver |
 | `src/platform/linux/x11/session.rs` | X11 Display Session and Window Operations |
 | `src/platform/linux/x11/tests.rs` | Native X11 Driver Tests |
+| `src/platform/linux/x11_marker/mod.rs` | The X11 marker (`wait.x11_marker`, off by default): finds out when an X11 application has really drawn its window. |
+| `src/platform/linux/x11_marker/patches.rs` | The marker itself: where the 45 patches lie, which pixels go in, and how to tell whether an application has painted over them. |
+| `src/platform/linux/x11_marker/window.rs` | Watches hidden XWayland windows for the extension: paints the marker of `patches.rs` into a window nobody has drawn to yet, waits until the application has painted over it, takes out what is left, and reports the window ready. |
 | `src/platform/linux/xdg.rs` | Linux XDG Desktop Entry & Wayland App ID Resolver |
 | `src/platform/mod.rs` | Platform & Compositor Driver Abstraction Layer |
 | `src/platform/null_backend.rs` | The backend of an operating system spawn-at does not support. |
@@ -290,6 +294,7 @@ Outside the crates: `assets/gnome/{modern,legacy}/` (the GNOME Shell extensions,
 | `assets/gnome/modern/dbus.js` | spawn-at — D-Bus interface definition and session export. |
 | `assets/gnome/modern/extension.js` | spawn-at — precise window spawning, sizing, positioning and orchestration for GNOME Shell (Wayland / X11). |
 | `assets/gnome/modern/logger.js` | spawn-at — persistent session logging and enriched telemetry. |
+| `assets/gnome/modern/marker.js` | spawn-at — X11 marker (`wait.x11_marker`, off by default). |
 | `assets/gnome/modern/pulse.js` | spawn-at — VTE / terminal cursor heartbeat and focus pulse tracking. |
 | `assets/gnome/modern/ready_wait.js` | spawn-at — ready-wait state machine (JS port of crates/spawn-at-core/src/ready_wait.rs). |
 | `assets/gnome/modern/validator.js` | Strict instruction validator with allow-listed operations and bounded numbers. |
@@ -307,6 +312,7 @@ Outside the crates: `assets/gnome/{modern,legacy}/` (the GNOME Shell extensions,
 | `tests/golden_anchor_test.js` | no module header |
 | `tests/late_resize_test.js` | no module header |
 | `tests/legacy_dispatcher_test.js` | no module header |
+| `tests/marker_test.js` | no module header |
 | `tests/ready_wait_test.js` | no module header |
 | `tests/ready_wait_wiring_test.js` | no module header |
 | `tests/stale_arm_test.js` | no module header |

@@ -536,6 +536,12 @@ impl Watcher {
                 return Ok(None);
             }
             server.write(target.id, target.depth, target.size, &write, &changed)?;
+            // Test builds: with the seed a captured frame can be searched for exactly this marker.
+            #[cfg(feature = "visible-marker")]
+            eprintln!(
+                "x11-marker painted seed={seed} xid={:#x} size={}x{}",
+                target.id, target.size.0, target.size.1
+            );
             Ok(Some(Painted { marker, target }))
         })?;
         Ok(())

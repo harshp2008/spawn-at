@@ -23,6 +23,24 @@ The gate is not useless for Chrome: it reached the texture match in 20 of 20 run
 is what remains. The added hidden time and what was not run are there too. Windows can still flash; no
 live session or real Xorg session was used.
 
+### The X11 marker (experimental)
+
+`spawn-at config set wait.x11_marker true` turns on a second, stronger check. It is off by default, not
+in a release yet, and needs GNOME 45 or newer.
+
+An XWayland window exists before its program has drawn it, and an empty window looks the same as one
+that was drawn black or clear. So size and content cannot tell whether the program is done. With
+the marker on, `spawn-at` paints a faint pattern into 45 small spots of the window while it is still
+hidden. When the program has painted over the spots, it has drawn, also if it drew plain black. The
+rest of the pattern is then taken out and the window is shown. The pattern differs from the empty window
+by at most 1 of 255 per colour, so you could not see it even if a trace of it stayed.
+
+- The window stays hidden for at most 2 seconds, then it is shown as it is.
+- If the marker cannot be used (no answer within 150 ms), the texture gate above decides.
+- It does nothing for native Wayland windows, windows without a size request, `--no-wait`, and GNOME 42
+  to 44.
+- The window appears later than without it, because `spawn-at` waits for the program.
+
 ## 2. The native X11 driver
 
 A separate backend (`src/platform/linux/x11/`) that talks to the X server with EWMH atoms

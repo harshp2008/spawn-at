@@ -11,9 +11,9 @@
 //! read as 0, so an unreachable extension looks like "older extension". The exceptions are `arm`
 //! and `prepare_claim_wait`, which keep a failed read apart so `diagnose.rs` can say why the
 //! extension is missing instead of calling it old. The thresholds used here
-//! are 2 (claim signal), 3 (close, and the version `arm` warns below), 4 (layout) and 6
-//! (resize outcome). The extension reports 6 (modern) or 5 (legacy), read from
-//! `assets/gnome/*/extension.js`.
+//! are 2 (claim signal), 3 (close, and the version `arm` warns below), 4 (layout), 6 (resize
+//! outcome), 7 (keyed arm and disarm) and 8 (X11 marker). What an extension reports is
+//! `ProtocolVersion` in `assets/gnome/*/extension.js`.
 //!
 //! It must not touch files or the Shell process; installing the extension is the provisioner's
 //! job (`deploy.rs`).

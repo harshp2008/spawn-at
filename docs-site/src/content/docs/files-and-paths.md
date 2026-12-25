@@ -24,7 +24,7 @@ this page, because they act on the live session and the real home directory.
 a warning and the line to add.
 
 To check what an install wrote, list the paths in this table, for example
-`ls ~/.local/share/gnome-shell/extensions/spawn-at@harsh.local`. By the code that lists the 11 files
+`ls ~/.local/share/gnome-shell/extensions/spawn-at@harsh.local`. By the code that lists the 12 files
 of the modern set (or the 9 of the legacy set) named below. If a path is missing or `spawn-at` is
 not found, see [Troubleshooting](/spawn-at/troubleshooting/#spawn-at-command-not-found-after-install).
 
@@ -48,10 +48,10 @@ The GNOME backend writes the embedded extension files into
   (the constant `EXTENSION_UUID` holds the same string).
 - The file set is the **legacy** one when the Shell's major version is below 45, otherwise the
   **modern** one, also when the version cannot be read.
-- The modern set is the 11 files of `assets/gnome/modern`: `anchor.js`, `cloak.js`, `commit.js`,
-  `dbus.js`, `extension.js`, `logger.js`, `metadata.json`, `pulse.js`, `ready_wait.js`,
+- The modern set is the 12 files of `assets/gnome/modern`: `anchor.js`, `cloak.js`, `commit.js`,
+  `dbus.js`, `extension.js`, `logger.js`, `marker.js`, `metadata.json`, `pulse.js`, `ready_wait.js`,
   `validator.js` and `x11_observe.js`. The legacy set is the 9 files of `assets/gnome/legacy` (the
-  same names without `ready_wait.js` and `x11_observe.js`).
+  same names without `marker.js`, `ready_wait.js` and `x11_observe.js`).
 - A file whose bytes already match is not rewritten, so its modification time still says when the
   running Shell could have loaded it.
 - Files already in the directory that are not in the set (for example from the other set) are left

@@ -156,6 +156,7 @@ The numbers and method are on the [Findings](https://harshp2008.github.io/spawn-
 | :--- | :--- | :--- | :--- |
 | `wait.cap_ms` | not sent (the extension's own default: 250 ms from this release, 150 ms before) | whole milliseconds, 1 to 1500 | The longest the extension waits for an app to answer a size request before it shows the window anyway. |
 | `wait.strategy` | `auto` | `auto`, `legacy`, `ready-wait` | Which rule waits for the resized window. `auto` lets the extension choose; `legacy` is the original 30 ms quiet rule; `ready-wait` is the newer wait on GNOME Wayland. |
+| `wait.x11_marker` | `false` | `true`, `false` | Experimental, GNOME 45 and newer. For X11 (XWayland) programs: keeps the hidden window hidden until the program has really drawn it, so it does not flash empty first. It then appears a little later. At most 2 seconds. |
 | `spawn.window_timeout_ms` | 2000 | whole milliseconds, 200 to 60000 | How long `spawn` waits for the new window to appear before it warns that it did not (applies to the extension's claim and again to the fallback poll). |
 
 ```sh

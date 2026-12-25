@@ -17,7 +17,7 @@ So spawn-at keeps two asset trees, and the installer picks one from the Shell's 
 | Modern | `assets/gnome/modern/` | 45 to 50 | 7 | 10 |
 | Legacy | `assets/gnome/legacy/` | 42, 43, 44 | 5 | 8 |
 
-The legacy tree has no `ready_wait.js` and no `x11_observe.js`.
+The legacy tree has no `marker.js`, no `ready_wait.js` and no `x11_observe.js`.
 
 ---
 
@@ -39,6 +39,7 @@ The legacy tree has no `ready_wait.js` and no `x11_observe.js`.
 | Wait for the window | ready-wait (`ready_wait.js`) | 30 ms quiet rule (`commit.js`) | different |
 | Re-anchor just before the reveal | `_reanchorLateResize` | none | different |
 | Per-spawn wait override | yes | no | different |
+| X11 marker (`wait.x11_marker`) | `marker.js`, off by default | none (the switch does nothing) | different |
 | X11 observation logging | `x11_observe.js` | none | different |
 | `cloak.js` logic | line for line the same | line for line the same | same |
 | Unmaximize helper `_unmaximize(window)` | `window.unmaximize(Meta.MaximizeFlags.BOTH)`, and `window.unmaximize()` if that throws | same | same |
