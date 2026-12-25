@@ -27,11 +27,21 @@ branch must be rebased onto it.
 
 - Read the item, PR #113's report, `docs/DESIGN_FLASH_WATCH_SENDING.md`, the flash watch code and
   the KNOWLEDGE entries about it.
+- Emulator tools, in the sandbox `/tmp/w11c-sandbox.nnA2H8` (HOME pointed inside it, nothing in
+  the real home): firebase-tools 16.0.1 (npm), Firestore emulator
+  `cloud-firestore-emulator-v1.23.0.jar`, OpenJDK 25.0.5.1 (Temurin JRE tarball). Java 21 was
+  tried first; firebase-tools 16 refuses Java before 25.
+- Pure core `spawn_at_core::flash_send` (commit `93b9df4`, fixed in `674fa8a`): the `Upload`
+  (what is sent), the Firestore REST encoding, the `documents:commit` body (create only, and
+  `received` set to the server's time), the answer sorting, the backoff, the endpoint rule.
+  13 Rust tests.
+- Firestore rules `firebase/firestore.rules` and the emulator test
+  `firebase/tests/rules_test.mjs`: 12 of 12 pass in a fresh emulator. MEASURED,
+  `data/rules-test-1.txt`. A retry of a record already stored gets HTTP 409 `ALREADY_EXISTS`
+  (MEASURED, same file), so the sender counts a 409 as "already there".
 
 ### To do
 
-- Pure core: what is sent, the Firestore encoding, the limits shared with the rules.
-- Firestore rules and the emulator setup, with rules tests.
 - CLI: outbox (one file per record), the sender, the background start from `spawn`, commands.
 - Notice version 2 and the install question for sending.
 - End-to-end run of the real binary against the emulator.
@@ -41,8 +51,41 @@ branch must be rebased onto it.
 
 ### Bugs
 
-None yet.
+- B1, fixed in `674fa8a`. The first rules refused every good upload: "the maximum of 1000
+  expressions to evaluate has been reached" (emulator v1.23.0). Each field check called helper
+  functions (`str(v, limitShort())`, `optStr`), and each graphics device was a map of three
+  checked fields. Bisecting in the emulator showed the cost is the sum over all fields, not one
+  part. Fix: one string per graphics device, the error kinds as one joined string, no range
+  checks on plain numbers, and every check written out with a literal limit. MEASURED: 12 of 12
+  rules tests pass after it, 6 of 12 before (`data/rules-test-1.txt`; the "before" run was not
+  kept as a file, its output is quoted here).
+- B2, a test-tool problem, worked around. The emulator's rules hot reload stopped applying
+  changes after a few quick saves: it printed "Rules updated" but kept refusing even
+  `allow create: if true`. The first rerun after the mutation check (7 of 12 failed) is kept in
+  `data/rules-test-0-during-reload.txt`; it does not test the committed rules. Work-around: run
+  the rules tests with `firebase emulators:exec`, which starts a fresh emulator each time.
 
 ## Choices (each with its undo)
 
-None yet.
+- C1. Firestore REST through `curl`, the same way `update.rs` already talks to GitHub. No HTTP
+  library and no Firebase SDK in the binary. Undo: replace `src/flash_send.rs`'s transport.
+- C2. No sign-in. Anyone may create a document that passes the rules; nobody can read one through
+  the client API. Firebase anonymous sign-in or App Check would need more Google calls from every
+  computer and do not stop a determined sender. On the free Spark plan with no billing account,
+  abuse can use up the free quota (20,000 writes a day) but cannot cost money. Undo: add
+  `request.auth != null` to the rules and a sign-in call in the sender.
+- C3. One write per request, with `currentDocument.exists = false` and the server time in
+  `received`. A retry after a lost answer gets 409 and is counted as sent, so a record is never
+  stored twice. Undo: `commit_body` in `flash_send.rs`.
+- C4. Program names are sent only when they are on `KNOWN_APPS` (85 common desktop programs),
+  else `other`. Undo: `shared_app_name`.
+- C5. The spawn time is sent rounded down to the hour; the watch key (it holds a process id) is
+  not sent; error texts are cut to their kind (`capture-reveal`). Undo: `Upload::from_record`.
+- C6. Each graphics device is one string `vendor device driver`, and the error kinds one string
+  joined with commas, to stay under the 1000-expression rules limit (B1). Undo: the rules would
+  need another way to stay under the limit.
+- C7. Numbers in the upload are checked for their type only, not their range (B1). A NaN time
+  is accepted; it holds no data. Undo: add range checks and drop other checks to make room.
+- C8. The endpoint is either the project compiled into the build (`FIREBASE_PROJECT_ID`, `None`
+  in this branch) or an emulator on a loopback address with a `demo-` project. The environment
+  cannot point the binary at any other server. Undo: `endpoint_from`.
