@@ -1,6 +1,6 @@
 # Why a long-hidden X11 window crashes GNOME Shell, and the fix (CC-X11-LONGHOLD-CRASH-04)
 
-**Status:** done. 2026-12-25 21:50 IST to 2026-12-26 01:40 IST, with a stop from 22:26 to 00:05 (usage limit;
+**Status:** done. 2026-12-25 21:50 IST to 2026-12-26 01:30 IST, with a stop from 22:26 to 00:05 (usage limit;
 phase B ran on alone). Evidence folder: `docs/evidence/x11-blank-frame-07/` (results in its `findings.md`).
 Fix: branch `fix/x11-longhold-crash`, draft pull request
 [#114](https://github.com/harshp2008/spawn-at/pull/114). This record: draft pull request

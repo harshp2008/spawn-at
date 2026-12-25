@@ -1,6 +1,6 @@
 # x11-blank-frame-07: why a long-hidden X11 window crashes GNOME Shell, and the fix
 
-Run CC-X11-LONGHOLD-CRASH-04, 2026-12-25 21:50 to 2026-12-26 01:40 IST, on OLD-LAPTOP (GNOME Shell 50.1,
+Run CC-X11-LONGHOLD-CRASH-04, 2026-12-25 21:50 to 2026-12-26 01:30 IST, on OLD-LAPTOP (GNOME Shell 50.1,
 mutter 50.1-0ubuntu2.6, XWayland 24.1.10). Private headless GNOME Shell only. The record with the timeline,
 the machine and every choice is `docs/experiments/2026-12-25-x11-longhold-crash-04.md`.
 

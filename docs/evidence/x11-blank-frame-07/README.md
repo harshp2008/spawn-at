@@ -1,6 +1,6 @@
 # x11-blank-frame-07: data of the long-hold crash run (CC-X11-LONGHOLD-CRASH-04)
 
-Status: done, 2026-12-25 21:50 to 2026-12-26 01:40 IST. The story and the results are in `findings.md`. The
+Status: done, 2026-12-25 21:50 to 2026-12-26 01:30 IST. The story and the results are in `findings.md`. The
 timeline, the machine and every choice are in `docs/experiments/2026-12-25-x11-longhold-crash-04.md`.
 
 Machine: OLD-LAPTOP, GNOME Shell 50.1, mutter 50.1-0ubuntu2.6, XWayland 24.1.10. Private headless GNOME Shell
