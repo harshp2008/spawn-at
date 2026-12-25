@@ -76,8 +76,68 @@ fn test_moment_without_psi_or_with_garbage_is_none_not_a_panic() {
         pressure_cpu: None,
         pressure_memory: Some("nonsense".to_string()),
         meminfo: Some("MemTotal: lots kB".to_string()),
+        shell_status: Some("VmRSS: many kB".to_string()),
     });
     assert_eq!(m, Moment::default());
+}
+
+#[test]
+fn test_the_new_diagnostics_reach_the_record() {
+    // The flash fixture (made by flash_watch.js): the Shell's memory, 4 stage paints with one
+    // 98 ms gap, the reveal 1500 ms after the spawn's start, monitor scale 1.25.
+    let r = result(RESULT_FLASH);
+    let mut c = ctx("fw-4242-1766680000000");
+    c.unix_ms = 1_766_680_000_000;
+    let rec = merge(&c, Some(&r), &machine(8));
+    assert_eq!(rec.schema, 2);
+    assert_eq!(rec.moment.shell_rss_kb, Some(412_344));
+    assert_eq!(rec.moment.shell_swap_kb, Some(90_112));
+    let s = rec.stage.as_ref().unwrap();
+    assert_eq!((s.paints, s.slow_gaps, s.max_gap_ms), (4, 1, 98.0));
+    assert_eq!(rec.hidden_ms, Some(1500));
+    assert_eq!(rec.monitor_scale, Some(1.25));
+    // A reveal "before" the spawn (clocks that disagree) gives no hidden time, not a wrap.
+    c.unix_ms = 1_766_690_000_000;
+    assert_eq!(merge(&c, Some(&r), &machine(8)).hidden_ms, None);
+}
+
+#[test]
+fn test_a_flash_with_a_long_stage_gap_names_it_in_the_cause() {
+    let mut r = result(RESULT_FLASH);
+    let m = Moment::default();
+    assert!(!guess_cause("flash", Some(&r), &m, Some(8))
+        .text
+        .contains("drew no frame"));
+    r.stage.as_mut().unwrap().max_gap_ms = 240.4;
+    let c = guess_cause("flash", Some(&r), &m, Some(8));
+    assert!(c.guess);
+    assert!(
+        c.text
+            .ends_with("; GNOME Shell drew no frame for 240 ms during the watch"),
+        "{}",
+        c.text
+    );
+    // Only flashes get it: a clean window's cause is known, not a guess about stalls.
+    let clean = guess_cause("clean", Some(&r), &m, Some(8));
+    assert!(!clean.text.contains("drew no frame"));
+}
+
+#[test]
+fn test_a_schema_one_record_line_still_parses() {
+    // A line written by PR #113's build has none of the new fields.
+    let r = result(RESULT_FLASH);
+    let mut v = serde_json::to_value(merge(&ctx("k"), Some(&r), &machine(8))).unwrap();
+    let o = v.as_object_mut().unwrap();
+    for k in ["stage", "hidden_ms", "monitor_scale"] {
+        o.remove(k);
+    }
+    o["moment"].as_object_mut().unwrap().remove("shell_rss_kb");
+    o["moment"].as_object_mut().unwrap().remove("shell_swap_kb");
+    o.insert("schema".to_string(), serde_json::json!(1));
+    let back: Record = serde_json::from_value(v).unwrap();
+    assert_eq!(back.schema, 1);
+    assert_eq!(back.stage, None);
+    assert_eq!(back.moment.shell_rss_kb, None);
 }
 
 #[test]

@@ -146,6 +146,12 @@ fn test_a_sent_upload_leaves_the_outbox_and_is_counted() {
         .as_str()
         .unwrap();
     assert!(name.ends_with(&format!("/flash_records/{rid}")), "{name}");
+    // The sent document is the envelope plus one detail string, the shape the rules accept.
+    let f = w["update"]["fields"].as_object().unwrap();
+    assert_eq!(f.len(), spawn_at_core::flash_send::ENVELOPE.len() + 1);
+    let detail: serde_json::Value =
+        serde_json::from_str(f["detail"]["stringValue"].as_str().unwrap()).unwrap();
+    assert!(detail["moment"].is_object() && detail["machine"].is_object());
     let s = d.sender_state();
     assert_eq!(
         (s.sent_total, s.failures, s.last_ok_unix_ms),

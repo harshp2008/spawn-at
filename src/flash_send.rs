@@ -19,9 +19,9 @@
 
 use crate::flash_watch::{ensure_dir, remove_if_there, write_private, FlashWatchDir};
 use spawn_at_core::flash_send::{
-    backoff_ms, classify, commit_body, commit_url, endpoint_from, hex_id, is_hex_id, to_hour,
-    DeletionRequest, Endpoint, Outcome, SenderState, Upload, DELETIONS_COLLECTION, MAX_OUTBOX,
-    RECORDS_COLLECTION, UPLOAD_SCHEMA,
+    backoff_ms, classify, commit_body, commit_url, document_fields, endpoint_from, hex_id,
+    is_hex_id, to_hour, upload_fields, DeletionRequest, Endpoint, Outcome, SenderState, Upload,
+    DELETIONS_COLLECTION, MAX_OUTBOX, RECORDS_COLLECTION, UPLOAD_SCHEMA,
 };
 use spawn_at_core::flash_watch::Record;
 use std::fs;
@@ -254,8 +254,18 @@ pub fn send_pending(
             state.last_error = Some("an outbox file could not be read; deleted".to_string());
             continue;
         };
-        let doc = serde_json::to_value(&up).map_err(std::io::Error::other)?;
-        let body = commit_body(&ep.project_id, RECORDS_COLLECTION, &up.record_id, &doc);
+        let fields = match upload_fields(&up) {
+            Ok(f) => f,
+            Err(why) => {
+                // Cannot happen with clipped strings; never send what the rules would refuse.
+                let _ = fs::remove_file(&path);
+                rep.rejected += 1;
+                state.rejected_total += 1;
+                state.last_error = Some(format!("not sent: {why}"));
+                continue;
+            }
+        };
+        let body = commit_body(&ep.project_id, RECORDS_COLLECTION, &up.record_id, fields);
         let ans = post(&url, &body.to_string());
         match classify(ans.status, &ans.body) {
             Outcome::Sent => {
@@ -320,7 +330,12 @@ pub fn forget(
         hour_unix_ms: to_hour(now_ms),
     };
     let doc = serde_json::to_value(&req).map_err(|e| e.to_string())?;
-    let body = commit_body(&ep.project_id, DELETIONS_COLLECTION, &iid, &doc);
+    let body = commit_body(
+        &ep.project_id,
+        DELETIONS_COLLECTION,
+        &iid,
+        document_fields(&doc),
+    );
     let ans = post(&commit_url(ep), &body.to_string());
     match classify(ans.status, &ans.body) {
         Outcome::Sent | Outcome::AlreadyThere => {}

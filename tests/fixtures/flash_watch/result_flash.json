@@ -54,8 +54,19 @@
     "loadavg": "2.31 1.80 1.20 3/812 41234",
     "pressure_cpu": "some avg10=4.50 avg60=3.00 avg300=1.00 total=123456\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0",
     "pressure_memory": "some avg10=12.40 avg60=6.00 avg300=2.00 total=999\nfull avg10=3.10 avg60=1.00 avg300=0.50 total=444",
-    "meminfo": "MemTotal:        7405760 kB\nMemAvailable:    2927328 kB\nSwapTotal:       7897176 kB\nSwapFree:        2211000 kB"
+    "meminfo": "MemTotal:        7405760 kB\nMemAvailable:    2927328 kB\nSwapTotal:       7897176 kB\nSwapFree:        2211000 kB",
+    "shell_status": "VmRSS:\t  412344 kB\nVmSwap:\t   90112 kB"
   },
+  "stage": {
+    "paints": 4,
+    "dropped": 0,
+    "first_ms": 16,
+    "max_gap_ms": 98,
+    "median_gap_ms": 16,
+    "slow_gaps": 1
+  },
+  "reveal_unix_ms": 1766680001500,
+  "monitor_scale": 1.25,
   "errors": [],
   "skipped_before": 0
 }

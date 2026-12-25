@@ -104,53 +104,61 @@ test('an extra field or a missing field is refused', async () => {
     f.window_title = { stringValue: 'secret.txt - gedit' };
     await expectRefused('flash_records', rid, f);
     ({ rid, f } = good());
-    delete f.cause;
+    delete f.detail;
     await expectRefused('flash_records', rid, f);
     ({ rid, f } = good());
-    f.machine.mapValue.fields.hostname = { stringValue: 'alice-laptop' };
+    delete f.cause_guess;
     await expectRefused('flash_records', rid, f);
 });
 
 test('a string over its limit is refused', async () => {
     let { rid, f } = good();
-    f.cause = { stringValue: 'x'.repeat(401) };
+    f.detail = { stringValue: 'x'.repeat(6001) };
     await expectRefused('flash_records', rid, f);
     ({ rid, f } = good());
     f.app = { stringValue: 'a'.repeat(33) };
     await expectRefused('flash_records', rid, f);
     ({ rid, f } = good());
-    f.machine.mapValue.fields.cpu_model = { stringValue: 'c'.repeat(101) };
+    f.spawn_at_version = { stringValue: 'v'.repeat(81) };
     await expectRefused('flash_records', rid, f);
     // Exactly at the limit is fine.
     ({ rid, f } = good());
-    f.cause = { stringValue: 'x'.repeat(400) };
-    assert.equal((await commit('flash_records', rid, f)).status, 200);
+    f.detail = { stringValue: 'x'.repeat(6000) };
+    f.spawn_at_version = { stringValue: 'v'.repeat(80) };
+    for (const k of ['app', 'backend', 'reason', 'window_kind', 'shell_version'])
+        f[k] = { stringValue: 'a'.repeat(32) };
+    const r = await commit('flash_records', rid, f);
+    assert.equal(r.status, 200, r.body);
 });
 
 test('wrong types and values are refused', async () => {
     const cases = [
         f => { f.verdict = { stringValue: 'maybe' }; },
         f => { f.upload_schema = { integerValue: '2' }; },
-        f => { f.captures = { stringValue: '3' }; },
-        f => { f.captures = { integerValue: '-1' }; },
-        f => { f.worst.mapValue.fields.share = { doubleValue: 1.5 }; },
+        f => { f.record_schema = { stringValue: '2' }; },
+        f => { f.extension_protocol = { stringValue: '8' }; },
+        f => { f.first_frame_flash = { integerValue: '1' }; },
         f => { f.cause_guess = { stringValue: 'yes' }; },
+        f => { f.cause_guess = { nullValue: null }; },
         f => { f.install_id = { stringValue: 'not-hex' }; },
         f => { f.install_id = { stringValue: 'A'.repeat(32) }; },
-        f => { f.moment = { stringValue: 'x' }; },
-        f => { f.moment.mapValue.fields.load_1m = { stringValue: 'x'.repeat(5000) }; },
-        f => { f.worst.mapValue.fields.bbox = { stringValue: 'x' }; },
+        f => { f.detail = { mapValue: { fields: { a: { stringValue: 'x' } } } }; },
+        f => { f.detail = { nullValue: null }; },
+        f => { f.app = { nullValue: null }; },
     ];
     for (const change of cases) {
         const { rid, f } = good();
         change(f);
         await expectRefused('flash_records', rid, f);
     }
-    // Numbers are checked for their type only (range checks cost too many of the 1000
-    // expressions), so a NaN time is stored; it holds nothing and takes 8 bytes.
+});
+
+test('optional envelope fields may be null', async () => {
     const { rid, f } = good();
-    f.watch_ms = { doubleValue: 'NaN' };
-    assert.equal((await commit('flash_records', rid, f)).status, 200);
+    for (const k of ['reason', 'window_kind', 'shell_version', 'extension_protocol', 'first_frame_flash'])
+        f[k] = { nullValue: null };
+    const r = await commit('flash_records', rid, f);
+    assert.equal(r.status, 200, r.body);
 });
 
 test('the document id must be the record id', async () => {
@@ -179,33 +187,6 @@ test('received must be the server time, not a time the client chose', async () =
     ({ rid, f } = good());
     f.received = { timestampValue: new Date().toISOString() };
     await expectRefused('flash_records', rid, f, { transform: false });
-});
-
-test('at most 4 graphics devices of 80 characters, error kinds at most 327', async () => {
-    const gpuList = n => ({ arrayValue: { values: Array.from({ length: n }, (_, i) => ({ stringValue: `0x8086 0x${i} i915` })) } });
-    let { rid, f } = good();
-    f.machine.mapValue.fields.gpus = gpuList(5);
-    await expectRefused('flash_records', rid, f);
-    ({ rid, f } = good());
-    f.machine.mapValue.fields.gpus = gpuList(4);
-    f.machine.mapValue.fields.gpus.arrayValue.values[3] = { stringValue: 'd'.repeat(81) };
-    await expectRefused('flash_records', rid, f);
-    ({ rid, f } = good());
-    f.machine.mapValue.fields.gpus = gpuList(4);
-    f.machine.mapValue.fields.gpus.arrayValue.values[3] = { integerValue: '1' };
-    await expectRefused('flash_records', rid, f);
-    ({ rid, f } = good());
-    f.error_kinds = { stringValue: 'e'.repeat(328) };
-    await expectRefused('flash_records', rid, f);
-    // The largest upload: 4 devices of 80, 8 error kinds of 40, every string at its limit.
-    ({ rid, f } = good());
-    f.machine.mapValue.fields.gpus = { arrayValue: { values: [0, 1, 2, 3].map(() => ({ stringValue: 'g'.repeat(80) })) } };
-    f.error_kinds = { stringValue: 'e'.repeat(327) };
-    f.cause = { stringValue: 'c'.repeat(400) };
-    f.spawn_at_version = { stringValue: 'v'.repeat(80) };
-    f.machine.mapValue.fields.cpu_model = { stringValue: 'm'.repeat(100) };
-    const r = await commit('flash_records', rid, f);
-    assert.equal(r.status, 200, r.body);
 });
 
 test('a deletion request is stored once per install id', async () => {

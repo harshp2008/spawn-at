@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { FlashWatch, WATCH, KEY_RE, RESULT_SCHEMA } from '../assets/gnome/modern/flash_watch.js';
+import { FlashWatch, WATCH, KEY_RE, RESULT_SCHEMA, stageSummary, SLOW_GAP_MS, MAX_STAGE_PAINTS } from '../assets/gnome/modern/flash_watch.js';
 
 // The flash watch's lifecycle with a fake host: a manual clock, timers, idle callbacks and
 // signal handlers that the test fires by hand. A "picture" here is a small RGBA frame that the
@@ -306,4 +306,75 @@ test('a failing result write is logged, not thrown', async () => {
     h.advance(WATCH.minMs);
     await settle();
     assert.ok(h.logs.some(l => l.startsWith('FLASH_WATCH_WRITE_FAILED key=k11')));
+});
+
+// --- stage paint timing, reveal wall time, monitor scale (flash-firebase-01) ---
+
+test('stageSummary: paints, first paint, longest and median gap, slow gaps', () => {
+    assert.equal(stageSummary([]), null);
+    // Gaps: 16 (to the first), 16, 98, 16.
+    assert.deepEqual(stageSummary([16, 32, 130, 146]), {
+        paints: 4, dropped: 0, first_ms: 16, max_gap_ms: 98, median_gap_ms: 16, slow_gaps: 1,
+    });
+    // An even count takes the middle two; exactly SLOW_GAP_MS is not slow.
+    assert.deepEqual(stageSummary([10, 20 + SLOW_GAP_MS, 30 + SLOW_GAP_MS], 3), {
+        paints: 3, dropped: 3, first_ms: 10, max_gap_ms: 60, median_gap_ms: 10, slow_gaps: 1,
+    });
+    assert.equal(stageSummary([SLOW_GAP_MS]).slow_gaps, 0);
+    assert.equal(stageSummary([SLOW_GAP_MS + 0.5]).slow_gaps, 1);
+});
+
+test('the watch times stage paints, keeps the reveal wall time and the monitor scale', async () => {
+    const h = makeHost();
+    const STAGE = { name: 'stage' };
+    h.stage = () => STAGE;
+    h.wallMs = () => 1766680001500;
+    h.monitorScale = w => (w === WIN ? 2 : null);
+    const fw = new FlashWatch(h);
+    fw.start(WIN, ACTOR, 'k20', {});
+    const on = [...h.handlers.values()].filter(x => x.target === STAGE && x.signal === 'after-paint');
+    assert.equal(on.length, 1, 'one after-paint handler on the stage');
+    h.advance(16);
+    h.emit(STAGE, 'after-paint');
+    h.advance(84);
+    h.emit(STAGE, 'after-paint');
+    h.advance(WATCH.minMs);
+    await settle();
+    const r = h.results[0].obj;
+    assert.deepEqual(r.stage, { paints: 2, dropped: 0, first_ms: 16, max_gap_ms: 84, median_gap_ms: 50, slow_gaps: 1 });
+    assert.equal(r.reveal_unix_ms, 1766680001500);
+    assert.equal(r.monitor_scale, 2);
+    assert.equal(h.handlers.size, 0, 'the stage handler is disconnected too');
+    // A paint after the end is not counted (and finds no handler).
+    h.emit(STAGE, 'after-paint');
+    assert.equal(r.stage.paints, 2);
+});
+
+test('the stage paints kept are capped, the rest counted as dropped', async () => {
+    const h = makeHost();
+    const STAGE = {};
+    h.stage = () => STAGE;
+    const fw = new FlashWatch(h);
+    fw.start(WIN, ACTOR, 'k21', {});
+    for (let i = 0; i < MAX_STAGE_PAINTS + 7; i++)
+        h.emit(STAGE, 'after-paint');
+    h.advance(WATCH.minMs);
+    await settle();
+    const s = h.results[0].obj.stage;
+    assert.equal(s.paints, MAX_STAGE_PAINTS);
+    assert.equal(s.dropped, 7);
+});
+
+test('a host without stage, wall clock or monitor scale gives nulls, not errors', async () => {
+    const h = makeHost();
+    h.monitorScale = () => { throw new Error('no monitor'); };
+    const fw = new FlashWatch(h);
+    fw.start(WIN, ACTOR, 'k22', {});
+    h.advance(WATCH.minMs);
+    await settle();
+    const r = h.results[0].obj;
+    assert.equal(r.stage, null);
+    assert.equal(r.reveal_unix_ms, null);
+    assert.equal(r.monitor_scale, null);
+    assert.deepEqual(r.errors, []);
 });

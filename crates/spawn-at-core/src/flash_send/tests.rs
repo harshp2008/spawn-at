@@ -86,20 +86,19 @@ fn rules_limits() -> Vec<(String, usize)> {
 
 #[test]
 fn test_the_rules_check_every_field_and_limit() {
-    // Catches a field added to Upload (or a map in it) without the rules, which would make the
-    // server refuse every upload, and a limit changed on one side only.
+    // Catches a field added to the envelope without the rules, which would make the server
+    // refuse every upload, and a limit changed on one side only.
     let rec = record("google-chrome", vec![]);
-    let up = serde_json::to_value(Upload::from_record(&rec, RID, IID)).unwrap();
-    let mut top = keys_of(&up);
+    let up = Upload::from_record(&rec, RID, IID);
+    let stored = upload_fields(&up).unwrap();
+    let mut top = keys_of(&stored);
     top.push(RECEIVED_FIELD.to_string());
     top.sort();
     assert_eq!(rules_list("uploadKeys"), top);
-    let worst = &up["worst"];
-    assert_eq!(rules_list("worstKeys"), keys_of(worst));
-    assert_eq!(rules_list("bboxKeys"), keys_of(&worst["bbox"]));
-    assert_eq!(rules_list("momentKeys"), keys_of(&up["moment"]));
-    assert_eq!(rules_list("machineKeys"), keys_of(&up["machine"]));
-    assert_eq!(rules_list("costKeys"), keys_of(&up["cost"]));
+    let all = keys_of(&serde_json::to_value(&up).unwrap());
+    for k in ENVELOPE {
+        assert!(all.contains(&k.to_string()), "{k} is an Upload field");
+    }
     let del = serde_json::to_value(DeletionRequest {
         upload_schema: UPLOAD_SCHEMA,
         install_id: IID.to_string(),
@@ -111,8 +110,8 @@ fn test_the_rules_check_every_field_and_limit() {
     dk.sort();
     assert_eq!(rules_list("deletionKeys"), dk);
 
-    // Each string field and the limit Upload::from_record clips it to. A string field missing
-    // here would have no size check in the rules.
+    // Each envelope string field and the limit Upload::from_record clips it to, plus the
+    // detail. A string field missing here would have no size check in the rules.
     let mut want: Vec<(String, usize)> = [
         ("app", limits::SHORT),
         ("spawn_at_version", limits::VERSION),
@@ -120,20 +119,7 @@ fn test_the_rules_check_every_field_and_limit() {
         ("reason", limits::SHORT),
         ("window_kind", limits::SHORT),
         ("shell_version", limits::SHORT),
-        ("anchor", limits::SHORT),
-        ("cause", limits::CAUSE),
-        ("error_kinds", limits::ERROR_KINDS),
-        ("size_class", limits::SHORT),
-        ("cpu_model", limits::CPU_MODEL),
-        ("kernel", limits::KERNEL),
-        ("os", limits::OS),
-        ("session_type", limits::SHORT),
-        ("desktop", limits::DESKTOP),
-        ("l[0]", limits::GPU),
-        ("l[1]", limits::GPU),
-        ("l[2]", limits::GPU),
-        ("l[3]", limits::GPU),
-        ("l", MAX_GPUS),
+        ("detail", limits::DETAIL),
     ]
     .iter()
     .map(|(k, n)| (k.to_string(), *n))
@@ -231,6 +217,46 @@ fn test_long_strings_are_clipped_to_the_rules_limits() {
     let errs: Vec<String> = (0..8).map(|i| format!("{i}{}:t", "k".repeat(60))).collect();
     let up = Upload::from_record(&record("firefox", errs), RID, IID);
     assert_eq!(up.error_kinds.chars().count(), limits::ERROR_KINDS);
+}
+
+#[test]
+fn test_the_largest_upload_fits_the_detail_limit() {
+    // Every string of the detail at its limit, made of `"` (2 characters each once in JSON),
+    // 4 graphics devices and 8 error kinds: the longest detail this build can make. Catches a
+    // new detail field or a longer limit that would push real uploads past the rules' 6000.
+    let q = |n: usize| "\"".repeat(n);
+    let errs: Vec<String> = (0..8).map(|i| format!("{i}{}:t", q(60))).collect();
+    let mut rec = record("firefox", errs);
+    rec.anchor = Some(q(500));
+    rec.cause.text = q(1000);
+    rec.machine.cpu_model = Some(q(500));
+    rec.machine.kernel = Some(q(500));
+    rec.machine.os = Some(q(500));
+    rec.machine.session_type = Some(q(500));
+    rec.machine.desktop = Some(q(500));
+    rec.machine.gpus = (0..6)
+        .map(|_| Gpu {
+            vendor_id: Some(q(90)),
+            device_id: Some(q(90)),
+            driver: Some(q(90)),
+        })
+        .collect();
+    if let Some(w) = rec.worst.as_mut() {
+        w.size_class = Some(q(500));
+    }
+    let up = Upload::from_record(&rec, RID, IID);
+    let fields = upload_fields(&up).expect("fits");
+    let n = fields[DETAIL_FIELD]["stringValue"]
+        .as_str()
+        .unwrap()
+        .chars()
+        .count();
+    assert!(n > 2000, "the strings did reach their limits: {n}");
+    assert!(n <= 3200, "the largest detail is {n} characters");
+    // Over the limit is an error, not a send.
+    let mut big = up.clone();
+    big.cause = "x".repeat(limits::DETAIL);
+    assert!(upload_fields(&big).unwrap_err().contains("more than 6000"));
 }
 
 #[test]
@@ -343,7 +369,7 @@ fn test_the_commit_creates_only_and_asks_for_the_server_time() {
         "demo-spawn-at",
         RECORDS_COLLECTION,
         RID,
-        &serde_json::json!({"a": 1}),
+        document_fields(&serde_json::json!({"a": 1})),
     );
     let w = &b["writes"][0];
     assert_eq!(
@@ -402,13 +428,8 @@ fn test_the_rules_fixture_is_what_this_build_sends() {
         env!("CARGO_MANIFEST_DIR"),
         "/../../firebase/tests/upload_fields.json"
     );
-    let up = serde_json::to_value(Upload::from_record(
-        &record("google-chrome", vec![]),
-        RID,
-        IID,
-    ))
-    .unwrap();
-    let fields = to_firestore_fields(up.as_object().unwrap());
+    let up = Upload::from_record(&record("google-chrome", vec![]), RID, IID);
+    let fields = upload_fields(&up).unwrap();
     let want = format!("{}\n", serde_json::to_string_pretty(&fields).unwrap());
     if std::env::var_os("SPAWN_AT_WRITE_FIXTURES").is_some() {
         std::fs::write(path, &want).unwrap();

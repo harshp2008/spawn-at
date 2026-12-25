@@ -1010,6 +1010,11 @@ export default class SpawnAtExtension extends Extension {
             writeResult: (key, obj) => cap().writeResult(key, obj),
             shellVersion: () => this._try(() => cap().shellVersion(), null),
             log: (tag, extra, window) => this.logTime(tag, extra, window),
+            // `after-paint` is a Clutter.Stage signal (stage view, frame); seen by
+            // introspection of Mutter 18 on GNOME 50.1 (flash-firebase-01).
+            stage: () => global.stage,
+            wallMs: () => Date.now(),
+            monitorScale: w => this._try(() => global.display.get_monitor_scale(w.get_monitor()), null),
         };
     }
 

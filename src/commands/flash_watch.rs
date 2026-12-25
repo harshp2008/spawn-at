@@ -26,8 +26,10 @@ Each time spawn-at places a window, it records on this computer only:
     spawn-at version, and the size and corner you asked for;
   - what the check found: a flash or not, how much of the window changed
     and when, or why it could not tell;
+  - how long the window took to appear, how often GNOME Shell drew the
+    screen during the check, and the scale of the window's monitor;
   - the computer at that moment: load, CPU and memory pressure, free
-    memory and free swap;
+    memory and free swap, and how much memory GNOME Shell used;
   - the computer itself: CPU model and count, RAM, swap, graphics chips
     and their drivers, kernel, system name, GNOME version, session type.
 
@@ -62,8 +64,10 @@ Each record sent holds:
     other program is sent as \"other\");
   - what the check found, the size and corner you asked for, and how
     long the check took in GNOME Shell;
+  - how long the window took to appear, how often GNOME Shell drew the
+    screen during the check, and the scale of the window's monitor;
   - the computer at that moment: load, CPU and memory pressure, free
-    memory and free swap;
+    memory and free swap, and how much memory GNOME Shell used;
   - the computer itself: CPU model and count, RAM, swap, graphics chip
     numbers and drivers, kernel, system name, GNOME version, session type;
   - the kind of any error (for example capture-reveal), not its text.

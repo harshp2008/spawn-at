@@ -87,16 +87,20 @@ function readText(path) {
 
 /**
  * The computer's state at the reveal, as the kernel prints it (the CLI parses it): the load
- * average, CPU and memory pressure, and four lines of /proc/meminfo. No process or user data.
+ * average, CPU and memory pressure, four lines of /proc/meminfo, and the `VmRSS` and `VmSwap`
+ * lines of the Shell's own /proc/self/status (this code runs inside GNOME Shell). No other
+ * process data, nothing about the user.
  */
 export function readMoment() {
     const mem = readText('/proc/meminfo');
     const keep = ['MemTotal', 'MemAvailable', 'SwapTotal', 'SwapFree'];
+    const self = readText('/proc/self/status');
     return {
         loadavg: readText('/proc/loadavg'),
         pressure_cpu: readText('/proc/pressure/cpu'),
         pressure_memory: readText('/proc/pressure/memory'),
         meminfo: mem === null ? null : mem.split('\n').filter(l => keep.some(k => l.startsWith(`${k}:`))).join('\n'),
+        shell_status: self === null ? null : self.split('\n').filter(l => l.startsWith('VmRSS:') || l.startsWith('VmSwap:')).join('\n'),
     };
 }
 

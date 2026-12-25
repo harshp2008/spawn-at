@@ -15,7 +15,7 @@
 //! ([`FIREBASE_PROJECT_ID`], `None` until the owner creates it) or a Firestore emulator on this
 //! computer's loopback address with a `demo-` project ([`endpoint_from`]).
 
-use crate::flash_watch::{Cost, Gpu, Machine, Moment, Record, Worst};
+use crate::flash_watch::{Cost, Gpu, Machine, Moment, Record, StageTiming, Worst};
 use serde::{Deserialize, Serialize};
 
 /// The Firestore project of the spawn-at developers. `None` means this build cannot send: the
@@ -35,6 +35,31 @@ pub const RECORDS_COLLECTION: &str = "flash_records";
 pub const DELETIONS_COLLECTION: &str = "deletion_requests";
 /// The field the server fills with its own time (`REQUEST_TIME`); the rules check it.
 pub const RECEIVED_FIELD: &str = "received";
+
+/// The [`Upload`] keys stored as Firestore fields of their own: the ones worth filtering on in
+/// the console, each checked by the rules. Every other key goes, as compact JSON, into the one
+/// string field [`DETAIL_FIELD`]. Firestore rules may evaluate at most 1000 expressions per
+/// request, and a check for every field went over it twice in the emulator (flash-firebase-01);
+/// with the detail as one string, a new diagnostic number needs no change to the rules.
+pub const ENVELOPE: &[&str] = &[
+    "upload_schema",
+    "record_id",
+    "install_id",
+    "record_schema",
+    "hour_unix_ms",
+    "app",
+    "spawn_at_version",
+    "backend",
+    "verdict",
+    "reason",
+    "window_kind",
+    "shell_version",
+    "extension_protocol",
+    "first_frame_flash",
+    "cause_guess",
+];
+/// The string field holding the rest of the upload.
+pub const DETAIL_FIELD: &str = "detail";
 
 /// Most uploads waiting in the outbox; the oldest are dropped first.
 pub const MAX_OUTBOX: usize = 200;
@@ -60,6 +85,10 @@ pub mod limits {
     pub const ERROR_KINDS: usize = 327;
     /// One graphics device, `vendor device driver`.
     pub const GPU: usize = 80;
+    /// The detail string. The largest possible detail (every string at its limit and made of
+    /// `"`, which JSON doubles; 4 devices; 8 error kinds) is 3,124 characters
+    /// (`test_the_largest_upload_fits_the_detail_limit`).
+    pub const DETAIL: usize = 6000;
     pub const HEX_ID: usize = 32;
 }
 
@@ -368,6 +397,11 @@ pub struct Upload {
     pub cost: Cost,
     /// [`error_kinds`] joined with `,` (one string, for the rules' expression limit).
     pub error_kinds: String,
+    /// GNOME Shell's stage paints during the watch (frame timing around the reveal).
+    pub stage: Option<StageTiming>,
+    /// From the start of the spawn command to the reveal, in ms.
+    pub hidden_ms: Option<u64>,
+    pub monitor_scale: Option<f64>,
 }
 
 impl Upload {
@@ -409,6 +443,9 @@ impl Upload {
             cause_guess: r.cause.guess,
             cost: r.cost.clone(),
             error_kinds: error_kinds(&r.errors).join(","),
+            stage: r.stage.clone(),
+            hidden_ms: r.hidden_ms,
+            monitor_scale: r.monitor_scale,
         }
     }
 }
@@ -454,6 +491,43 @@ pub fn to_firestore_fields(o: &serde_json::Map<String, serde_json::Value>) -> se
     )
 }
 
+/// The Firestore fields of a JSON object (an empty map for anything else).
+pub fn document_fields(doc: &serde_json::Value) -> serde_json::Value {
+    match doc {
+        serde_json::Value::Object(o) => to_firestore_fields(o),
+        _ => serde_json::json!({}),
+    }
+}
+
+/// The upload's fields as stored: the [`ENVELOPE`] keys as Firestore fields of their own, and
+/// every other key in one [`DETAIL_FIELD`] string (compact JSON, object keys in order). Errors
+/// when the detail is longer than [`limits::DETAIL`] (it cannot be: every string in it is
+/// clipped; the check keeps it that way).
+pub fn upload_fields(up: &Upload) -> Result<serde_json::Value, String> {
+    let v = serde_json::to_value(up).map_err(|e| e.to_string())?;
+    let serde_json::Value::Object(mut all) = v else {
+        return Err("an upload is not an object".to_string());
+    };
+    let mut env = serde_json::Map::new();
+    for k in ENVELOPE {
+        let val = all
+            .remove(*k)
+            .ok_or_else(|| format!("upload has no field {k}"))?;
+        env.insert((*k).to_string(), val);
+    }
+    let detail =
+        serde_json::to_string(&serde_json::Value::Object(all)).map_err(|e| e.to_string())?;
+    if detail.chars().count() > limits::DETAIL {
+        return Err(format!(
+            "upload detail is {} characters, more than {}",
+            detail.chars().count(),
+            limits::DETAIL
+        ));
+    }
+    env.insert(DETAIL_FIELD.to_string(), serde_json::Value::String(detail));
+    Ok(to_firestore_fields(&env))
+}
+
 /// The `documents:commit` address of `ep`, with `?key=` when it has an API key.
 pub fn commit_url(ep: &Endpoint) -> String {
     let mut url = format!(
@@ -474,12 +548,8 @@ pub fn commit_body(
     project_id: &str,
     collection: &str,
     doc_id: &str,
-    doc: &serde_json::Value,
+    fields: serde_json::Value,
 ) -> serde_json::Value {
-    let fields = match doc {
-        serde_json::Value::Object(o) => to_firestore_fields(o),
-        _ => serde_json::json!({}),
-    };
     serde_json::json!({
         "writes": [{
             "update": {
