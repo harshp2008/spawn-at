@@ -218,7 +218,7 @@ After step 2 and before anything is unpacked, `update` looks for a `SHA256SUMS` 
 | publishes none (every release up to 0.2.4) | a warning, `Release <tag> publishes no SHA256SUMS; the download is not verified.`, and the upgrade goes on |
 
 `install.sh` does the same (see [Install](/spawn-at/install/)). The release workflow writes the file
-from the next release on.
+from 0.2.5 on.
 
 What this does and does not tell you: the list comes from the same release as the archive, so a
 match shows that the archive arrived as the workflow built it. It does not protect against someone

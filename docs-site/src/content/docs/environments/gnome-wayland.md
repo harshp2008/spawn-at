@@ -16,6 +16,9 @@ What the extension does for a `spawn` is described in [Concepts](/spawn-at/conce
 target first, hides the new window, resizes it, waits for the app to answer, moves it, reveals it,
 and keeps correcting late resizes for a short time.
 
+0.2.5 fixes two ways this could crash GNOME Shell. After upgrading to it, log out and back in. See
+the [0.2.5 release notes](/spawn-at/release-notes/0-2-5/).
+
 ## What was tested
 
 - **GNOME Shell 46, Wayland.** The ready-wait, the cloak and placement were measured on one machine

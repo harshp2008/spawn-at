@@ -114,7 +114,7 @@ sequenceDiagram
 Three details do most of the work:
 
 - **Registered before launch.** The extension already knows what to do when the window appears, so there's no race between the window existing and us finding out about it.
-- **It waits for the app, not just the compositor.** Resizing a frame doesn't mean the app has drawn into it. On GNOME 46 Wayland the extension waits until the app has answered the size request (default cap 250 ms, hard limit 1500 ms) before revealing. XWayland and X11 windows, and the legacy GNOME 42-44 extension, still use the old rule: a 30 ms quiet period, 120 ms minimum, 1500 ms hard cap.
+- **It waits for the app, not just the compositor.** Resizing a frame doesn't mean the app has drawn into it. On GNOME 46 Wayland the extension waits until the app has answered the size request (default cap 250 ms, hard limit 1500 ms) before revealing. XWayland and X11 windows, and the legacy GNOME 42-44 extension, use the old rule: a 30 ms quiet period, 120 ms minimum, 1500 ms hard cap. On GNOME 45 and later an XWayland or X11 window that is given a size then also waits until its picture has that size, for at most 250 ms.
 - **A window never stays invisible.** Registrations expire after 15 seconds (1.2s for wildcard matches), unmatched windows are revealed immediately, and errors during placement restore opacity. If something goes wrong you get a normally placed window, not a ghost.
 
 <details>
@@ -137,13 +137,13 @@ Wayland is the worst case: no client-side placement, no global window API, and t
 
 ## How well it works
 
-Measured on one machine (GNOME 46, Wayland, one monitor, the project's own test window, not real apps), same login, runs alternating between the old rule and the new one:
+Measured on one machine (GNOME 46, Wayland, one monitor, the project's own test window, not real apps), same login, runs alternating between the old rule and the new one. The build was a debug build of 2026-10-13, before v0.2.0 ([experiment 6.23](https://harshp2008.github.io/spawn-at/experiments/6-23-post-reinstall-live-check/); no single commit was recorded). The numbers were not measured again on v0.2.5:
 
 - **Far fewer flashes in our measurements on GNOME 46 Wayland.** Under heavy CPU load (22 busy threads), the old rule flashed in 26 of 40 runs and the ready-wait in 0 of 40, judged by wire time. Idle, neither flashed in 20 runs.
 - **Wire time is the optimistic bound.** A "flash" here means the window was revealed before the app's first commit at its final size, read from the Wayland protocol. It says nothing about what a compositor frame actually showed.
 - **No screen capture was done.** Nobody measured pixels on screen.
 - **Cost:** under load the window is hidden longer. The median was 45.3 ms (old rule) against 66.8 ms (new) in one measurement and 48.9 against 56.2 ms in a second one, so it varies between runs; idle there is no difference. In the second measurement 1 of 40 idle runs with the new rule hit the 250 ms cap (the app answered late); the cause is unknown.
-- **XWayland, X11 and GNOME 42-44 still use the old rule**, and flash. Only the test window has been tried there, not real X11 apps.
+- **XWayland, X11 and GNOME 42-44 use the old rule**, and flash. Since v0.2.5 an XWayland or X11 window that is given a size also waits for its picture to reach that size; see [Support](#support).
 - **An app already at its minimum size** (so it cannot answer a resize) makes the ready-wait run for the full `wait.cap_ms` (about +230 ms in our test). The same goes for an app that never answers (a hung one).
 
 The numbers and method are on the [Findings](https://harshp2008.github.io/spawn-at/findings/) page of the documentation site (the measurements are in [docs/TEST_LOG.md](docs/TEST_LOG.md) sections 6.23 and 6.30).
@@ -176,13 +176,13 @@ A value on the command line beats the file, and the file beats the default; `sho
 
 ## Support
 
-**Status of v0.2.4.** Only one configuration has been tested: GNOME Shell 46 on Wayland, on one machine with one monitor. GNOME Shell 50.1 on Wayland was run once for the 0.2.4 work and 9 of its 36 required cases failed, so it counts as partly tested (see the table). Sway is experimental and was run only against a private headless Sway 1.9 with the project's test window. X11 and the legacy GNOME 42-44 extension have not been thoroughly tested, and everything marked untested below may not work. Prebuilt binaries are published for Linux x86_64 only; Windows and macOS builds are compile-checked in CI and have never been run. Not verified anywhere: GNOME versions other than 46 (50.1 only partly, see the table), real Sway sessions and Sway versions other than 1.9, X11 or XWayland with real applications, more than two outputs and output scales other than 1 and 2 (on Sway), and removal at system scope. The behaviours that may surprise you are listed under [Known limits](https://harshp2008.github.io/spawn-at/known-limits/). Bug reports are welcome: [issues](https://github.com/harshp2008/spawn-at/issues).
+**Status of v0.2.5.** v0.2.5 fixes two GNOME Shell crashes (see the [release notes](docs/release-notes/0.2.5.md)); after upgrading on Wayland, log out and back in. The environment results below were measured before v0.2.5 and each names its version or commit. Only one configuration has been tested: GNOME Shell 46 on Wayland, on one machine with one monitor. GNOME Shell 50.1 on Wayland was run once for the 0.2.4 work and 9 of its 36 required cases failed, so it counts as partly tested (see the table). Sway is experimental and was run only against a private headless Sway 1.9 with the project's test window. X11 and the legacy GNOME 42-44 extension have not been thoroughly tested, and everything marked untested below may not work. Prebuilt binaries are published for Linux x86_64 only; Windows and macOS builds are compile-checked in CI and have never been run. Not verified anywhere: GNOME versions other than 46 (50.1 only partly, see the table), real Sway sessions and Sway versions other than 1.9, X11 or XWayland with real applications, more than two outputs and output scales other than 1 and 2 (on Sway), and removal at system scope. The behaviours that may surprise you are listed under [Known limits](https://harshp2008.github.io/spawn-at/known-limits/). Bug reports are welcome: [issues](https://github.com/harshp2008/spawn-at/issues).
 
 | Environment | Status |
 | :--- | :--- |
-| GNOME 46, Wayland session | **Tested** |
+| GNOME 46, Wayland session | **Tested** (with builds before v0.2.5; the tagged v0.2.5 has not been run in a live session) |
 | GNOME 46, X11 session | Partly tested (the test fixture only, no real apps) |
-| XWayland windows (X11 apps on a Wayland session) | Test window only, no real apps. Uses the old rule, so it flashes more. v0.2.4 can crash GNOME Shell 50.1 (you are logged out) when an X11 window closes while spawn-at still hides it; seen in a private GNOME Shell on a busy laptop in 33 of 40 runs, 0 of 198 when idle. Fixed on this branch, not released yet (see CHANGELOG, Unreleased) |
+| XWayland windows (X11 apps on a Wayland session) | Not run with real apps on a live session. Uses the old rule, so it flashes more; since v0.2.5 a window given a size also waits for its picture to reach that size (private GNOME Shell 46.0, CLI of `main` `0984e11`: old-size frames from 10 to 20 of 20 runs to 0 or 1 for three GTK apps at the larger sizes). v0.2.4 and earlier can crash GNOME Shell 50.1 (you are logged out) when an X11 window closes while spawn-at still hides it. Fixed in v0.2.5: in a private GNOME Shell 50.1 on a busy laptop, a test window that closes at once crashed the Shell in 33 of 40 runs with the older extension (`b6dd398`) and in 0 of 40 with the fix (`7fa5464`, the same extension files as v0.2.5); 0 of 198 with the older one when idle. Not run on a live session |
 | GNOME 42, 43, 44 (the legacy extension) | **Untested**: never run on a real GNOME 42-44, it may not work at all |
 | GNOME 50 (run on 50.1, Ubuntu 26.04), Wayland session | **Partly tested, with failures.** One run of the `release-gate` cases on a clean build (`c2437c7`, one monitor, the test window only): of 36 required cases 16 passed, 9 failed, 4 were skipped and 7 await a human verdict. All 9 failures are "request below the minimum size" cases: a window asked to be 300x200 with a 300x200 minimum came out 300x300. The 4 skipped cloak cases are limited to Shell 42-48 by their spec. So 50.1 is **not** listed as tested. The maintainer also did a full install and one login on 50.1 and ran the stale-arm checks with a real app on 2026-10-21; those were not part of this run |
 | GNOME 45, 47, 48, 49 and 51+ | Untested (the extension's metadata lists 45 to 50, but only 46 has been run in earnest) |
@@ -195,7 +195,7 @@ A value on the command line beats the file, and the file beats the default; `sho
 
 On a GNOME version or session that is untested or only partly tested (the table above) the installer prints a notice saying what was and was not run, before it installs anything, and asks you to confirm; in a headless or non-interactive run it prints the notice and goes on. Apps that refuse a requested size can still end up larger than you asked for, but they're positioned using their final size, so anchors land correctly.
 
-**X11/XWayland: investigated, no reliable signal.** We looked for a way to tell when an X11 client has painted at its new size and tried several signals on the test window. Most were not usable. The only leads are narrow: the X sync counter works as an experimental signal for GTK4-style clients only, and an `LD_PRELOAD` shim made one GTK4 test client map at the target size on one machine, with security and compatibility costs. No screen-capture measurement of what is visible has been made. **None of this ships:** XWayland and X11 windows keep the old 30 ms rule and can still flash. Every number, what was tried and the caveats are in the [experiment records](https://harshp2008.github.io/spawn-at/experiments/) 6.23 to 6.35 and [docs/DESIGN_READY_WAIT.md](docs/DESIGN_READY_WAIT.md) sections 12 to 15.
+**X11/XWayland: investigated, no reliable signal.** We looked for a way to tell when an X11 client has painted at its new size and tried several signals on the test window. Most were not usable. The only leads are narrow: the X sync counter works as an experimental signal for GTK4-style clients only, and an `LD_PRELOAD` shim made one GTK4 test client map at the target size on one machine, with security and compatibility costs. No screen-capture measurement of what is visible has been made. **None of those signals ships.** Since v0.2.5 an XWayland or X11 window that is given a size also waits until its picture has that size (up to 250 ms more); it cannot see a blank picture, so these windows can still flash. Every number, what was tried and the caveats are in the [experiment records](https://harshp2008.github.io/spawn-at/experiments/) 6.23 to 6.35 and [docs/DESIGN_READY_WAIT.md](docs/DESIGN_READY_WAIT.md) sections 12 to 15.
 
 ## Sway (experimental)
 
@@ -228,7 +228,7 @@ Tested: a private headless Sway 1.9 and the repo's own test window, with `script
 
 ```bash
 # Pin a version
-curl -fsSL https://raw.githubusercontent.com/harshp2008/spawn-at/main/install.sh | bash -s -- --version v0.2.4
+curl -fsSL https://raw.githubusercontent.com/harshp2008/spawn-at/main/install.sh | bash -s -- --version v0.2.5
 
 # Newest release including pre-releases
 curl -fsSL https://raw.githubusercontent.com/harshp2008/spawn-at/main/install.sh | bash -s -- --prerelease

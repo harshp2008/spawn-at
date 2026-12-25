@@ -15,7 +15,7 @@ Every release also has a page of plain-language notes. They are in the
 
 | Version | Date | Release notes |
 | :--- | :--- | :--- |
-| Unreleased | | Not released yet: CLI and updater fixes (#52, #53, #54, #61, #62, #91, #92), the X11 texture gate and the window-record leak fix in the extension, and release notes and page dates on this site; see the changelog in the repository |
+| 0.2.5 | 2026-12-26 | [Notes](/spawn-at/release-notes/0-2-5/): fixes two GNOME Shell crashes (a window that closes while hidden, and closing a focused GTK4 window on XWayland); CLI and updater fixes (#52, #53, #54, #61, #62, #91, #92), the X11 texture gate and the window-record leak fix in the extension; log out and back in after upgrading; see the changelog in the repository |
 | 0.2.4 | 2026-10-21 | [Notes](/spawn-at/release-notes/0-2-4/): A headless update that changes the extension on Wayland now notifies once and leaves a marker that `spawn` reads (#87); the install notice is driven by a list of tested environments and GNOME 50.1 is listed as partly tested; `-V` on a dev build shows the crate version; a clear message when a menu has no terminal; a plain note for the first-install `enable` exit 2; the release workflow checks the tag against every crate version and has a dry run (#88); see the changelog in the repository |
 | 0.2.3 | 2026-10-21 | [Notes](/spawn-at/release-notes/0-2-3/): A spawn that no window claims no longer misplaces the next window of the app (#84, #85); needs the new CLI and the protocol-7 extension; see the changelog in the repository |
 | 0.2.2 | 2026-10-21 | [Notes](/spawn-at/release-notes/0-2-2/): GNOME Shell 49 and 50 listed in the extension metadata, clearer extension diagnostics and placement log line (#82); see the changelog in the repository |
@@ -34,5 +34,5 @@ contains a `-` is published as a pre-release.
 ## Sources
 
 - `CHANGELOG.md` (the headings and dates above)
-- `docs/release-notes/0.2.0-beta.1.md` to `docs/release-notes/0.2.0-beta.6.md`, `docs/release-notes/0.2.0.md`, `docs/release-notes/0.2.1.md` to `docs/release-notes/0.2.4.md`
+- `docs/release-notes/0.2.0-beta.1.md` to `docs/release-notes/0.2.0-beta.6.md`, `docs/release-notes/0.2.0.md`, `docs/release-notes/0.2.1.md` to `docs/release-notes/0.2.5.md`
 - `.github/workflows/release.yml` (pre-release rule), the contributor rules ("Versions and releases")
