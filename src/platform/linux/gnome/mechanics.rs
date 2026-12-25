@@ -83,6 +83,13 @@ pub enum Instruction {
     },
     SetPositionAnchored(PlacementPayload),
     Uncloak,
+    /// `Uncloak` with the opt-in flash watch key: `{"Uncloak":{"flash_watch":"<key>"}}`. The
+    /// extension (protocol 8) watches the window after the reveal; an older one drops the field
+    /// and reveals as for a plain `Uncloak` (`wake` stays true in both).
+    #[serde(rename = "Uncloak", skip_deserializing)]
+    UncloakWatched {
+        flash_watch: String,
+    },
     DestroySnapshot,
 }
 
@@ -229,7 +236,12 @@ pub fn build_instructions_for_entry(entry: &Entry) -> Vec<Instruction> {
         instructions.push(Instruction::SetPositionAnchored(payload));
     }
 
-    instructions.push(Instruction::Uncloak);
+    instructions.push(match &entry.flash_watch {
+        Some(key) => Instruction::UncloakWatched {
+            flash_watch: key.clone(),
+        },
+        None => Instruction::Uncloak,
+    });
 
     instructions
 }
@@ -245,6 +257,7 @@ mod tests {
             key: "test-resize-only".to_string(),
             app_hint: "org.gnome.Calculator".to_string(),
             wait: Default::default(),
+            flash_watch: None,
             placement: PlacementParams {
                 size: Some((500, 400)),
                 ..Default::default()
@@ -267,6 +280,7 @@ mod tests {
             key: "test-pos-only".to_string(),
             app_hint: "org.gnome.Calculator".to_string(),
             wait: Default::default(),
+            flash_watch: None,
             placement: PlacementParams {
                 pos: Some((100, 200)),
                 area: Some(Area::Workarea),
@@ -308,6 +322,7 @@ mod tests {
             key: "test-anchor-only".to_string(),
             app_hint: "org.gnome.Calculator".to_string(),
             wait: Default::default(),
+            flash_watch: None,
             placement: PlacementParams {
                 anchor: Some(Anchor::Center),
                 area: Some(Area::Workarea),
@@ -347,6 +362,7 @@ mod tests {
             key: "test-anchor-offset".to_string(),
             app_hint: "org.gnome.Calculator".to_string(),
             wait: Default::default(),
+            flash_watch: None,
             placement: PlacementParams {
                 anchor: Some(Anchor::TopRight),
                 offset: Some((15, -10)),
@@ -387,6 +403,7 @@ mod tests {
             key: "test-cursor-no-pivot".to_string(),
             app_hint: "org.gnome.Calculator".to_string(),
             wait: Default::default(),
+            flash_watch: None,
             placement: PlacementParams {
                 anchor: Some(Anchor::Cursor),
                 cursor_pos: Some((500, 300)),
@@ -428,6 +445,7 @@ mod tests {
             key: "test-token-123".to_string(),
             app_hint: "org.gnome.TextEditor".to_string(),
             wait: Default::default(),
+            flash_watch: None,
             placement: PlacementParams {
                 size: Some((800, 600)),
                 anchor: Some(Anchor::TopRight),
@@ -615,6 +633,7 @@ mod tests {
                 ..Default::default()
             },
             wait,
+            flash_watch: None,
         }
     }
 

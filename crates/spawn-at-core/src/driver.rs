@@ -75,6 +75,12 @@ pub struct Entry {
     /// is not serialised.
     #[serde(default, skip_serializing_if = "WaitOverride::is_default")]
     pub wait: WaitOverride,
+    /// The opt-in flash watch key for this window (`spawn-at flash-watch on`); `None`, the
+    /// default, watches nothing and is not serialised.
+    // The GNOME driver puts it on the `Uncloak` step (extension protocol 8); the other drivers
+    // ignore it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub flash_watch: Option<String>,
 }
 
 /// The windows one spawn asks the compositor driver to place, passed to [`Driver::arm`].

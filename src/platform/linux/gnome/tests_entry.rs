@@ -109,6 +109,7 @@ fn entry(key: &str, app_hint: &str) -> Entry {
         app_hint: app_hint.into(),
         placement: PlacementParams::default(),
         wait: WaitOverride::default(),
+        flash_watch: None,
     }
 }
 

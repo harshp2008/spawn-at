@@ -737,6 +737,41 @@ pub enum ConfigCommands {
     Reset,
 }
 
+/// Arguments of `spawn-at flash-watch`.
+#[derive(Args, Debug, Clone, PartialEq, Eq, Default)]
+pub struct FlashWatchArgs {
+    #[command(subcommand)]
+    pub action: Option<FlashWatchCommands>,
+}
+
+/// The subcommands of `spawn-at flash-watch`; none means `status`.
+#[derive(Subcommand, Debug, Clone, PartialEq, Eq)]
+pub enum FlashWatchCommands {
+    /// Say whether the watch is on, what it records, where, and how many records there are
+    Status,
+    /// Turn the watch on, after printing exactly what it records
+    On,
+    /// Turn the watch off (the records stay unless --delete is given)
+    Off {
+        /// Also delete everything recorded
+        #[arg(long)]
+        delete: bool,
+    },
+    /// Show the records, oldest first
+    List {
+        /// Print the records as JSON lines, exactly as stored
+        #[arg(long)]
+        json: bool,
+        /// Show only the newest N records (0 for all)
+        #[arg(long, default_value_t = 20, value_name = "N")]
+        last: usize,
+    },
+    /// Count flashes, clean spawns and spawns that could not be judged, per program
+    Summary,
+    /// Delete everything recorded and keep the on or off choice
+    Delete,
+}
+
 /// Arguments of `spawn-at config`.
 #[derive(Args, Debug, Clone, PartialEq, Eq, Default)]
 pub struct ConfigArgs {

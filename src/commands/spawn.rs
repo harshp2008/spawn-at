@@ -118,10 +118,30 @@ pub async fn run_spawn(
 ) -> Result<(), DriverError> {
     let store = crate::platform::linux::config_store::LinuxConfigStore::from_env();
     let loaded = spawn_at_core::settings::load(&store);
-    run_spawn_with(driver, spawn_args, no_wait, loaded).await
+    let watch = crate::flash_watch::FlashWatchDir::from_env();
+    run_spawn_with_watch(driver, spawn_args, no_wait, loaded, watch.as_ref()).await
 }
 
-/// [`run_spawn`] with the settings already read (`Loaded::default()` is "no config file").
+/// [`run_spawn_with_watch`] with no flash watch folder: what every test of the spawn flow uses,
+/// so no test reads or writes the real `~/.local/state/spawn-at/flash-watch`.
+#[cfg(test)]
+pub async fn run_spawn_with(
+    driver: &(dyn CompositorBackend + Sync),
+    spawn_args: SpawnArgs,
+    no_wait: bool,
+    loaded: spawn_at_core::settings::Loaded,
+) -> Result<(), DriverError> {
+    run_spawn_with_watch(driver, spawn_args, no_wait, loaded, None).await
+}
+
+/// [`run_spawn`] with the settings already read (`Loaded::default()` is "no config file") and the
+/// flash watch folder to use (`None`: no watch).
+///
+/// Flash watch: when `watch` holds a consent for the current notice and the backend reveals the
+/// window itself (`reveal_control`, the GNOME extension), the results of earlier spawns are
+/// joined into records first, then this window gets a watch key on its `Uncloak` step and a
+/// `pending/<key>.json` once the command has started. Nothing about the watch is printed and a
+/// file error never fails the spawn.
 ///
 /// Errors (`DriverError::Execution` unless noted): an empty command; invalid arguments;
 /// `--area screen` without the helper it needs; the command could not be started (the armed
@@ -135,11 +155,12 @@ pub async fn run_spawn(
 /// With `json`, exactly one `SpawnOutputJson` line goes to stdout, except when `arm` failed and
 /// `no_wait` is set: then nothing is printed. The child's own stdout and stderr go to
 /// `/dev/null` in that case (see [`configure_child_process`]).
-pub async fn run_spawn_with(
+pub async fn run_spawn_with_watch(
     driver: &(dyn CompositorBackend + Sync),
     spawn_args: SpawnArgs,
     no_wait: bool,
     loaded: spawn_at_core::settings::Loaded,
+    watch: Option<&crate::flash_watch::FlashWatchDir>,
 ) -> Result<(), DriverError> {
     for warning in &loaded.warnings {
         crate::diagnostics::render_warning(warning);
@@ -341,6 +362,16 @@ pub async fn run_spawn_with(
     }
     let wait: WaitOverride = spawn_at_core::settings::wait_override(&wait_flags, &file);
 
+    // Opt-in flash watch (see the doc comment above): off unless the user said yes.
+    let flash = watch
+        .filter(|_| driver.capabilities().reveal_control)
+        .filter(|w| w.is_on())
+        .map(|w| {
+            let now = crate::flash_watch::now_ms();
+            w.collect(now, &crate::flash_watch::gather_machine);
+            (w, crate::flash_watch::new_key(), now)
+        });
+
     // One batch with one entry. Fixed values: id 1, reveal together, exclusive focus, normal
     // urgency, 15000 ms deadline (not the `window_timeout_ms` setting, which only bounds the
     // waits below).
@@ -351,6 +382,7 @@ pub async fn run_spawn_with(
             app_hint: app_hint.clone(),
             placement: params.clone(),
             wait,
+            flash_watch: flash.as_ref().map(|(_, key, _)| key.clone()),
         }],
         reveal: Reveal::Together,
         focus: FocusIntent::Exclusive,
@@ -409,6 +441,23 @@ pub async fn run_spawn_with(
             ));
         }
     };
+
+    // The command started: record what the flash watch will need to join with the result. Only
+    // the command's file name is kept, never its path or arguments.
+    if let Some((w, key, now)) = &flash {
+        let _ = w.write_pending(&spawn_at_core::flash_watch::SpawnContext {
+            key: key.clone(),
+            unix_ms: *now,
+            app: crate::flash_watch::app_name(&spawn_args.command),
+            spawn_at_version: crate::flash_watch::spawn_at_version(),
+            backend: driver.name().to_string(),
+            requested_size: params.size,
+            // The spelling the user types (`top-right`), from clap.
+            anchor: spawn_args.geometry.anchor.and_then(|a| {
+                clap::ValueEnum::to_possible_value(&a).map(|v| v.get_name().to_string())
+            }),
+        });
+    }
 
     // Arm failed, `--json`, waiting allowed: print the placeholder line (id null, geometry 0,
     // source "poll") right away. No wait follows, because the block below needs an armed backend.
