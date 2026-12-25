@@ -53,7 +53,9 @@ For the person using spawn-at, it means such apps would only appear later.
 - We also used our own test window that stays empty for a set time. With a 4000 ms limit, a window that
   draws after 2 or 4 seconds was never seen bad. One that draws after 8 seconds was, in 10 of 10 runs.
 - spawn-at shows any hidden window after 6 seconds, whatever the limit. So 10,000 ms really tests about
-  6 seconds.
+  6 seconds. Correction (2026-12-26, from [6.56](/spawn-at/experiments/6-56-x11-longhold-crash/)): that
+  is true for what the screen shows. The placement still waits the full limit and then moves the window,
+  and that is when the crash came.
 
 ## Slow laptop check
 
@@ -66,6 +68,9 @@ runs with the helper. It reached the 250 ms limit every time. Chrome already run
 In the last step the private test Shell stopped, on a window that never draws, with the 10,000 ms
 limit. It logged the same lines as the crash on GNOME 46 in 6.52. The real desktop was not affected.
 The test copy had the helper wait added. Whether the released extension can hit this is not known.
+
+Update (2026-12-26): the private Shell crash was explained in [6.56](/spawn-at/experiments/6-56-x11-longhold-crash/)
+(a window that closed during the wait was still moved; Mutter then aborts).
 
 ## The load correction
 

@@ -142,6 +142,7 @@ export default defineConfig({
             'experiments/6-52-x11-helper-round-2',
             'experiments/6-53-x11-helper-gnome-50',
             'experiments/6-55-x11-marker',
+            'experiments/6-56-x11-longhold-crash',
             'experiments/p8-sway-flicker-not-run',
           ],
         },
