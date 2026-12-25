@@ -54,9 +54,26 @@ branch must be rebased onto it.
   id; an owner query found the 3 records of that id. In everything stored: 0 hits for the watch
   key, the private program name, the user name, the host name, `/home` and `/opt`.
 
+- Extra diagnostic fields (commit `53e6e23`). The extension times GNOME Shell's stage paints
+  (Clutter.Stage `after-paint`) during the watch and keeps a summary: paints, first paint,
+  longest and median gap, gaps over 50 ms. It also keeps the reveal's wall time (so the CLI
+  works out `hidden_ms`, spawn start to reveal), the window's monitor scale, and the Shell's
+  own memory (`VmRSS`, `VmSwap`). Records are schema 2; a schema-1 line still parses. A flash
+  with a stage gap over 100 ms says so in its cause text. READ: `after-paint` exists on
+  Clutter.Stage in Mutter 18 (gjs introspection, GNOME 50.1); not yet seen firing in a live
+  Shell.
+- Uploads changed to an envelope: 15 fields the rules check one by one, plus one `detail`
+  string with the rest as compact JSON (B3). MEASURED: rules tests 12 of 12 pass
+  (`data/rules-test-3.txt`); end-to-end 14 steps as expected again (`data/e2e-2.txt`); the
+  stored detail of the fixture record is 1,218 characters and holds the stage summary, the
+  monitor scale and the Shell memory. The largest possible detail is 3,124 characters
+  (`test_the_largest_upload_fits_the_detail_limit`); the rules allow 6000.
+- Tests after `53e6e23` (MEASURED, 26 Dec ~02:30 IST): `cargo fmt --check` clean; workspace
+  clippy with the verify features clean; spawn-at 553 unit + 49 integration; spawn-at-core
+  94 + 2 + 2; xtask 147 + 2; `node --test tests/*.js` 362 of 362.
+
 ### To do
 
-- Extra diagnostic fields in the extension.
 - Docs: privacy page, guide page, setup steps for the owner, TEST_LOG, INDEX, KNOWLEDGE,
   CHANGELOG, README.
 
@@ -75,6 +92,11 @@ branch must be rebased onto it.
   `allow create: if true`. The first rerun after the mutation check (7 of 12 failed) is kept in
   `data/rules-test-0-during-reload.txt`; it does not test the committed rules. Work-around: run
   the rules tests with `firebase emulators:exec`, which starts a fresh emulator each time.
+- B3, fixed in `53e6e23`. Adding the new diagnostics (a stage map of 6 checked numbers, 2
+  memory numbers, 2 top-level numbers) took the per-field rules over the 1000-expression limit
+  again: 7 of 13 rules tests failed, every good upload refused (MEASURED,
+  `data/rules-test-2.txt`). Removing `hasOnly` from every map check did not bring it under
+  (MEASURED, one run, not kept as a file). Fix: the envelope (choice C9).
 
 ## Choices (each with its undo)
 
@@ -94,9 +116,27 @@ branch must be rebased onto it.
   not sent; error texts are cut to their kind (`capture-reveal`). Undo: `Upload::from_record`.
 - C6. Each graphics device is one string `vendor device driver`, and the error kinds one string
   joined with commas, to stay under the 1000-expression rules limit (B1). Undo: the rules would
-  need another way to stay under the limit.
+  need another way to stay under the limit. Correction (26 Dec, later the same run): since C9
+  these strings sit inside the detail and the rules no longer check them; the shapes stay.
 - C7. Numbers in the upload are checked for their type only, not their range (B1). A NaN time
   is accepted; it holds no data. Undo: add range checks and drop other checks to make room.
+  Correction (26 Dec, later the same run): superseded by C9; the numbers now sit inside the
+  detail, which the rules do not open.
 - C8. The endpoint is either the project compiled into the build (`FIREBASE_PROJECT_ID`, `None`
   in this branch) or an emulator on a loopback address with a `demo-` project. The environment
   cannot point the binary at any other server. Undo: `endpoint_from`.
+- C9. Uploads are an envelope plus one `detail` string (B3). The rules check the 15 envelope
+  fields (ids, hour, app, version, backend, verdict, reason, window kind, GNOME version,
+  protocol, first-frame flash, cause guess) and only the type and length (at most 6000) of the
+  detail. The cost: the rules no longer check each field inside the detail, so a hand-made
+  request can put any text of up to 6000 characters there. It still cannot read anything, cannot
+  change a stored record, and cannot go over the free quota's size. Our own build sends only
+  what `Upload` holds, which `send show` prints. The gain: new diagnostic numbers need no rule
+  change, and the rules stay far under the limit. Firestore cannot filter on fields inside the
+  detail; an export (or reading the detail in a script) can. Undo: `upload_fields` sends the
+  plain `Upload` again, and the rules go back to per-field checks (the version in `93b9df4` /
+  `674fa8a`), with fewer fields.
+- C10. The stage paints kept per watch are capped at 400 (a 1.5 s watch at 240 Hz is 360); the
+  rest are counted as dropped. A slow gap is over 50 ms (3 frames at 60 Hz); the cause text names
+  a gap over 100 ms. Both thresholds are judgements, not measurements. Undo: `MAX_STAGE_PAINTS`,
+  `SLOW_GAP_MS` in `flash_watch.js`, `STALL_NOTE_MS` in core `flash_watch.rs`.
