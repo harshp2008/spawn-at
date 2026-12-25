@@ -1,0 +1,66 @@
+== B-calc: n 40, blank 15, old size 0, never good in 300 ms 0
+   first real frame after the reveal: median 0.0 p90 42.8 max 53.8  (this is the least any rule can wait)
+   2nd/rd repaint      15/40 blank, wait median    0.0 p90   45.6, at cap 0
+   3nd/rd repaint      10/40 blank, wait median   33.1 p90   62.2, at cap 0
+   quiet  10 ms        15/40 blank, wait median    7.8 p90    9.8, at cap 0
+   quiet  20 ms        15/40 blank, wait median   17.8 p90   19.8, at cap 0
+   quiet  40 ms         5/40 blank, wait median   39.8 p90   75.6, at cap 0
+   fixed  20 ms        15/40 blank, wait median   20.0 p90   20.0, at cap 0
+   fixed  60 ms         0/40 blank, wait median   60.0 p90   60.0, at cap 0
+   fixed 120 ms         0/40 blank, wait median  120.0 p90  120.0, at cap 0
+   shortest fixed wait with at most 2 blank runs: 47 ms
+== B-chrome-cold: n 40, blank 29, old size 0, never good in 300 ms 3
+   first real frame after the reveal: median 114.5 p90 228.0 max 299.9  (this is the least any rule can wait)
+   2nd/rd repaint      29/40 blank, wait median    0.0 p90   57.1, at cap 0
+   3nd/rd repaint      22/40 blank, wait median  133.8 p90  250.0, at cap 6
+   quiet  10 ms        29/40 blank, wait median    5.3 p90    9.4, at cap 0
+   quiet  20 ms        29/40 blank, wait median   15.3 p90   19.4, at cap 0
+   quiet  40 ms        29/40 blank, wait median   37.5 p90   39.5, at cap 0
+   fixed  20 ms        29/40 blank, wait median   20.0 p90   20.0, at cap 0
+   fixed  60 ms        29/40 blank, wait median   60.0 p90   60.0, at cap 0
+   fixed 120 ms        18/40 blank, wait median  120.0 p90  120.0, at cap 0
+   shortest fixed wait with at most 2 blank runs: none up to 400 ms
+== B-chrome-warm: n 40, blank 19, old size 0, never good in 300 ms 0
+   first real frame after the reveal: median 0.0 p90 37.0 max 54.0  (this is the least any rule can wait)
+   2nd/rd repaint      19/40 blank, wait median    0.2 p90   35.8, at cap 0
+   3nd/rd repaint      16/40 blank, wait median   23.9 p90   38.5, at cap 0
+   quiet  10 ms        19/40 blank, wait median    6.3 p90    9.6, at cap 0
+   quiet  20 ms        18/40 blank, wait median   16.3 p90   20.5, at cap 0
+   quiet  40 ms         7/40 blank, wait median  234.1 p90  250.0, at cap 17
+   fixed  20 ms        18/40 blank, wait median   20.0 p90   20.0, at cap 0
+   fixed  60 ms         0/40 blank, wait median   60.0 p90   60.0, at cap 0
+   fixed 120 ms         0/40 blank, wait median  120.0 p90  120.0, at cap 0
+   shortest fixed wait with at most 2 blank runs: 40 ms
+== B-editor-reset: n 40, blank 19, old size 0, never good in 300 ms 0
+   first real frame after the reveal: median 0.0 p90 51.6 max 67.8  (this is the least any rule can wait)
+   2nd/rd repaint      19/40 blank, wait median    0.1 p90   50.9, at cap 0
+   3nd/rd repaint      13/40 blank, wait median   38.0 p90   54.5, at cap 0
+   quiet  10 ms        19/40 blank, wait median    6.4 p90    9.7, at cap 0
+   quiet  20 ms        19/40 blank, wait median   17.4 p90   19.8, at cap 0
+   quiet  40 ms        12/40 blank, wait median   39.7 p90   74.3, at cap 0
+   fixed  20 ms        19/40 blank, wait median   20.0 p90   20.0, at cap 0
+   fixed  60 ms         1/40 blank, wait median   60.0 p90   60.0, at cap 0
+   fixed 120 ms         0/40 blank, wait median  120.0 p90  120.0, at cap 0
+   shortest fixed wait with at most 2 blank runs: 55 ms
+== B-editor-warm: n 40, blank 4, old size 0, never good in 300 ms 0
+   first real frame after the reveal: median 0.0 p90 0.0 max 85.3  (this is the least any rule can wait)
+   2nd/rd repaint       4/40 blank, wait median   49.6 p90  181.1, at cap 3
+   3nd/rd repaint       2/40 blank, wait median   63.3 p90  207.4, at cap 3
+   quiet  10 ms         4/40 blank, wait median    2.4 p90    8.8, at cap 0
+   quiet  20 ms         4/40 blank, wait median   12.4 p90   18.8, at cap 0
+   quiet  40 ms         4/40 blank, wait median   32.9 p90   69.7, at cap 0
+   fixed  20 ms         4/40 blank, wait median   20.0 p90   20.0, at cap 0
+   fixed  60 ms         2/40 blank, wait median   60.0 p90   60.0, at cap 0
+   fixed 120 ms         0/40 blank, wait median  120.0 p90  120.0, at cap 0
+   shortest fixed wait with at most 2 blank runs: 57 ms
+== B-qt5: n 40, blank 24, old size 0, never good in 300 ms 0
+   first real frame after the reveal: median 14.1 p90 44.1 max 61.4  (this is the least any rule can wait)
+   2nd/rd repaint      20/40 blank, wait median    5.2 p90   35.1, at cap 1
+   3nd/rd repaint       7/40 blank, wait median   30.4 p90   56.2, at cap 1
+   quiet  10 ms        23/40 blank, wait median    5.4 p90    9.7, at cap 0
+   quiet  20 ms        19/40 blank, wait median   18.2 p90   42.6, at cap 0
+   quiet  40 ms         5/40 blank, wait median   78.0 p90  106.7, at cap 0
+   fixed  20 ms        14/40 blank, wait median   20.0 p90   20.0, at cap 0
+   fixed  60 ms         1/40 blank, wait median   60.0 p90   60.0, at cap 0
+   fixed 120 ms         0/40 blank, wait median  120.0 p90  120.0, at cap 0
+   shortest fixed wait with at most 2 blank runs: 55 ms

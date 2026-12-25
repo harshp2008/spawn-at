@@ -387,6 +387,33 @@ A and B cost up to G on an app that never answers (a min-bound app already at it
 **Not done / partial.** The user stopped the run at about 19:3x; the 22-thread v2 phase had completed by then. No phase was rerun. Real apps were not run at 22 threads, Chrome was not claimed, and `term1` at 11 threads has one run with no events. No fix was implemented.
 
 
+### 6.49 Blank frames on X11 after the texture gate (2026-12-20)
+
+A blank frame is a new window shown at the right size with nothing drawn in it. This entry stands here and not at the end so that it does not conflict with open pull requests. Evidence: `docs/evidence/x11-blank-frame-01/`. Models Claude Opus 5.5 (runs) and Claude Sonnet 5.5 (write-up), branch `docs/x11-blank-frame-record`, based on `main` `9aa9458`. No product code changed.
+
+**What was tried.** A throwaway change that reads a thin column of the window's pixels and keeps the window hidden until it sees something that is not black. Private headless GNOME Shell 46.0 and Xwayland, 40 runs for each app and build.
+
+**Results (MEASURED).** Runs with a blank frame, out of 40:
+
+| App | main | with the pixel check | extra wait, median |
+| :-- | --: | --: | --: |
+| Text editor, saved size deleted | 19 | 1 | 41 ms |
+| Text editor, one already open | 4 | 0 | 36 ms |
+| Calculator | 15 | 0 | 28 ms |
+| Qt Assistant | 24 | 0 | 21 ms |
+| Chrome, first start | 29 | 7 | 202 ms |
+| Chrome, already running | 19 | 0 | 25 ms |
+
+Correction (2026-12-21): the two Chrome rows are not reliable. A keyring password dialog dimmed the private screen in these runs. Measured again with the dialog prevented in 6.50 (`x11-blank-frame-02`): 24 and 30 of 40 blank on main. The editor-reset and calculator frames counted here are the app's old picture in a corner, not fully see-through frames. 6.50 also disagrees on Qt (13 against 24 of 40) and the warm editor (8 against 4).
+
+**Not shipped.** The success rule was written before the runs and the check failed all five parts. It allowed at most 2 of 40 blank runs, under 20 ms extra, and no new old sizes, wrong sizes or cap hits. Reading pixels also stops the Shell while it runs: over 100 ms in 12 of 237 runs, over 500 ms in 2 (561 and 959 ms).
+
+**Ruled out.** Counting repaints, waiting for repaints to stop, and `get_image`. A fixed 60 ms wait was only replayed on the data, not run.
+
+**The run was stopped.** At 00:13 on 2026-12-21 the live Shell's journal had 4 new `[spawn-at] Window is oversized` lines from 23:21. The private Shell had done nothing since 18:03. No more runs were made. The owner then said the 4 lines came neither from this run nor from the orchestrating session, and to treat them as unrelated.
+
+**Scope (what this does not show).** Real GNOME-on-Xorg, a real screen, other GNOME versions and other apps were not tried.
+
 ### 6.13 H4: does the cloak starve the app of frame callbacks? (2026-10-12, no extension change)
 
 H4: the app applies our resize only when it gets a `wl_surface.frame` callback; the compositor does not paint a cloaked (opacity 0) actor, so callbacks stop, and the app resizes only after the reveal. Labels: CONFIRMED = measured here; SOURCE = read from mutter 46.2 source through WebFetch (a small model summarised the files, so the quotes are indirect); HYPOTHESIS = not tested.

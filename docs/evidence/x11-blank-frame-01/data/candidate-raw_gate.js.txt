@@ -1,0 +1,136 @@
+// EXPERIMENT, throwaway (X11-BLANK-FRAME-01). Not product code.
+//
+// After the texture gate: hold the cloak until a thin column of the window's raw texture has a pixel
+// that is not black and not transparent, or until the 250 ms of the gate are used up.
+//
+// WindowActor.get_image() is not usable: it paints an X11 window with the cloak's opacity 0 (always
+// black) and can return NULL, on which GJS aborts. ShapedTexture.get_image() returns NULL for every
+// window with a frame or a shape. Shell.Screenshot.composite_to_stream() copies the raw texture plane
+// (no opacity, no mask), and reports a failure as a JS exception.
+import Gio from 'gi://Gio';
+import Shell from 'gi://Shell';
+
+const FALLBACK_POLL_MS = 32; // only if no repaint signal comes
+const COLUMN_W = 4;
+const DARK = 8; // a channel at or below this counts as black
+
+// The column: 4 px wide, in the middle of the window, from 15 % to 95 % of its height, so a title bar
+// alone does not count as content. null when it does not lie fully inside the texture.
+function column(window, actor) {
+    const plane = actor.get_texture?.()?.get_texture?.()?.get_plane?.(0);
+    if (!plane)
+        return null;
+    const fr = window.get_frame_rect(), bf = window.get_buffer_rect();
+    const x = fr.x - bf.x + Math.floor(fr.width / 2);
+    const y = fr.y - bf.y + Math.floor(fr.height * 0.15);
+    const h = Math.floor(fr.height * 0.8);
+    if (x < 0 || y < 0 || h < 1 || x + COLUMN_W > plane.get_width() || y + h > plane.get_height())
+        return null;
+    return { plane, x, y, h };
+}
+
+function hasPaint(pb) {
+    const px = pb.get_pixels(), stride = pb.get_rowstride();
+    for (let y = 0; y < pb.get_height(); y++) {
+        const i = y * stride;
+        if (px[i] > DARK || px[i + 1] > DARK || px[i + 2] > DARK)
+            return true;
+    }
+    return false;
+}
+
+export function waitForContent(ext, window, actor, budgetMs) {
+    return new Promise(resolve => {
+        const startedAt = ext.nowMs();
+        let finished = false, busy = false, again = false;
+        let timer = 0, soon = 0, capTimer = 0, sig = 0;
+        let samples = 0, sync = 0, worstSync = 0, worstRound = 0;
+
+        const finish = reason => {
+            if (finished)
+                return;
+            finished = true;
+            for (const t of [timer, soon, capTimer])
+                ext._removeTimer(t);
+            if (sig) {
+                try { actor.disconnect(sig); } catch (_e) { /* actor gone */ }
+            }
+            ext.logTime('X11_CONTENT_RESOLVED',
+                `reason=${reason} waited_ms=${(ext.nowMs() - startedAt).toFixed(1)} budget=${budgetMs.toFixed(0)} ` +
+                `samples=${samples} sync_ms=${sync.toFixed(2)} worst_sync_ms=${worstSync.toFixed(2)} ` +
+                `worst_round_ms=${worstRound.toFixed(2)}`, window);
+            resolve(reason);
+        };
+
+        const fail = e => {
+            ext.logTime('X11_CONTENT_ERROR', String(e).slice(0, 160), window);
+            finish('error');
+        };
+
+        const check = () => {
+            if (finished)
+                return;
+            if (busy) {
+                again = true;
+                return;
+            }
+            if (ext._disabled || ext._closedWindows.has(window)) {
+                finish('gone');
+                return;
+            }
+            const t0 = ext.nowMs();
+            try {
+                const c = column(window, actor);
+                if (!c) {
+                    finish('unreadable');
+                    return;
+                }
+                const stream = Gio.MemoryOutputStream.new_resizable();
+                busy = true;
+                Shell.Screenshot.composite_to_stream(c.plane, c.x, c.y, COLUMN_W, c.h, 1, null, 0, 0, 1, stream,
+                    (_src, res) => {
+                        busy = false;
+                        if (finished)
+                            return;
+                        try {
+                            const pb = Shell.Screenshot.composite_to_stream_finish(res);
+                            worstRound = Math.max(worstRound, ext.nowMs() - t0);
+                            if (hasPaint(pb)) {
+                                finish('painted');
+                                return;
+                            }
+                        } catch (e) {
+                            fail(e);
+                            return;
+                        }
+                        if (again) {
+                            again = false;
+                            check();
+                        }
+                    });
+            } catch (e) {
+                fail(e);
+                return;
+            }
+            const ms = ext.nowMs() - t0;
+            samples++;
+            sync += ms;
+            worstSync = Math.max(worstSync, ms);
+        };
+
+        const poll = () => {
+            timer = 0;
+            check();
+            if (!finished)
+                timer = ext._addTimer(FALLBACK_POLL_MS, poll);
+        };
+
+        capTimer = ext._addTimer(Math.max(1, budgetMs), () => { capTimer = 0; finish('cap'); });
+        // A repaint: look in the next main-loop turn, never inside the signal.
+        sig = actor.connect('damaged', () => {
+            if (!finished && !soon)
+                soon = ext._addTimer(1, () => { soon = 0; check(); });
+        });
+        poll();
+    });
+}
