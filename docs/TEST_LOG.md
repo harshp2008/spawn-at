@@ -1995,3 +1995,15 @@ The private Shell stayed up with no crash line in its log. "Declares one window"
 **Release workflow dry run (MEASURED).** Run 51576889925, `workflow_dispatch` at `ee271ab` with tag input `v0.2.4`: success, the publish step was skipped, the release list and the tags on GitHub were the same before and after.
 
 **Not run.** The real Win11Clip; the legacy extension; X11 and XWayland clients; other GNOME versions; a real login session; a real upgrade from a release that has `SHA256SUMS` (none exists yet).
+
+### 6.58 Preparing 0.2.5 with the crash fix; not released (2026-12-26)
+
+Branch `spawn-at-release-crashfix` (draft pull request #117), worktree only; nothing was installed and no GNOME Shell was started. Started 04:23 IST. Laptop: Intel Core Ultra 7 155H, 22 threads, 22 GiB, Ubuntu 24.04.5, GNOME Shell 46.0, rustc 1.98.1, node 24.24.0. Model Claude Sonnet 5.6. Output in `docs/evidence/release-0-2-5/`. Numbers 6.55 to 6.57 are used on other branches.
+
+**State.** 0.2.5 is not released. The session's permission check refused the command that would have merged #114 into `main`. No tag was made and nothing was published.
+
+**Tests (MEASURED, `fab3d23`).** 1411 Rust tests passed, 0 failed, 5 ignored; 305 of 305 node tests; `fmt`, `clippy` and `docs-site` clean. Against the extension of `main` `b6dd398`, 9 of the node tests fail (8 new, 1 changed).
+
+**Release rehearsal (MEASURED).** `HEAD` copied to a throwaway repository and tagged `v0.2.5` there: 559 `spawn-at` tests passed, the release build prints `spawn-at 0.2.5`, and `install.sh` with a stand-in `curl` verified the checksum of the built archive. Dry run of `release.yml`, run 51861812388: success, publish step skipped.
+
+**Not run.** The published files of 0.2.5 (none exist); the crash itself (the counts are from `x11-blank-frame-07`, pull request #115); an install, upgrade or log-out; other GNOME versions; Xorg; the legacy extension.

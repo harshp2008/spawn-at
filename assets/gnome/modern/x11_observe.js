@@ -247,8 +247,13 @@ export class X11Observer {
             return;
         w.ended = true;
         const h = this._host;
-        for (const { cid } of w.ids)
-            h.safeDisconnect(w.actor, cid);
+        // On 'unmanaged' Mutter has already destroyed the actor, and its handlers with it; a
+        // disconnect would only print "already disposed" (3 such lines per closed window, GNOME 50.1,
+        // x11-blank-frame-07).
+        if (reason !== 'unmanaged') {
+            for (const { cid } of w.ids)
+                h.safeDisconnect(w.actor, cid);
+        }
         w.ids = [];
         h.safeDisconnect(window, w.unmanagedId);
         h.removeTimer(w.tailTimer);

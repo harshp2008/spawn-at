@@ -101,7 +101,8 @@ export class CommitLatch {
                 this._helper.removeTimer(quietTimer);
                 this._helper.removeTimer(idleTimer);
                 this._helper.removeTimer(capTimer);
-                if (actor)
+                // A closed window's actor is destroyed and its handlers went with it.
+                if (actor && !this._helper.isWindowGone?.(window))
                     this._helper.safeDisconnect(actor, actorSigId);
                 this._helper.safeDisconnect(window, windowSigId);
 
@@ -217,6 +218,11 @@ export class CommitLatch {
             const check = () => {
                 if (finished)
                     return;
+                // Closed while gated: stop without reading the destroyed actor's texture.
+                if (helper.isWindowGone?.(window)) {
+                    finish('window-closed', { texture: null, buffer: null });
+                    return;
+                }
                 const seen = look();
                 if (seen.matched === null)
                     finish('unreadable', seen);
@@ -247,6 +253,10 @@ export class CommitLatch {
             pollTimer = helper.addTimer(X11_GATE_POLL_MS, poll);
             capTimer = helper.addTimer(capMs, () => {
                 capTimer = 0;
+                if (helper.isWindowGone?.(window)) {
+                    finish('window-closed', { texture: null, buffer: null });
+                    return;
+                }
                 const seen = look();
                 finish(seen.matched ? 'texture-matched' : 'cap', seen);
             });

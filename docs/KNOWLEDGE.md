@@ -65,6 +65,10 @@ How to use it: read the table of contents, then only the section you need. An en
 - `spawn-at update` picks the release asset named for its own target triple (`SPAWN_AT_TARGET`, `src/update.rs:607`). Source: `CHANGELOG.md`, "[0.2.0-beta.4] Changed".
 - The update channel `all` is a deprecated alias of `beta` (`src/update.rs:125`).
 - `spawn-at install` skips the log-out question when the deployed extension is byte-identical, active, and older than the running shell. The log-out is always the last action. Source: `CHANGELOG.md`, "[0.2.0-beta.3] Added / Fixed".
+- A tag release can be rehearsed with no tag in the repo: `git archive HEAD` into a temp repo, tag it there, run the `release.yml` steps, then `install.sh --version` with a stand-in `curl` and an unknown extra flag, so `spawn-at install` stops at argument parsing. `docs/evidence/release-0-2-5/`, 2026-12-26.
+- `v*` tags cannot be deleted or moved (ruleset "protect release tags"), so a bad release is rolled back with `gh release edit v<old> --latest`, which `install.sh` and `update` follow for the stable channel. `main` needs a pull request with `check`, `check-other-os` and `docs` green. READ (`gh api repos/.../rulesets`), not tried. 2026-12-26.
+- The closed-window crash counts (33 of 40, `x11-blank-frame-07`) are from `main` `b6dd398`, not from a release: the 0.2.4 tag ran only idle (0 of 30), and that it crashes too is read from its code. `docs/evidence/release-0-2-5/`, 2026-12-26.
+- Before merging a "records" branch, check it for code: `git diff --stat origin/main...<branch> -- . ':!docs' ':!docs-site'`. #111 is labelled docs only and also carries `wait.x11_settle_ms`. 2026-12-26.
 
 ## GNOME and Wayland behavior
 

@@ -1,0 +1,42 @@
+     Running unittests src/lib.rs (target/debug/deps/spawn_at_verify-645f89024028bfd0)
+test result: ok. 355 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.73s
+     Running unittests src/bin/fixture.rs (target/debug/deps/fixture-80d04bb38589d0bd)
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/main.rs (target/debug/deps/spawn_at_verify-3533f7292745bb2d)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/action_trace_test.rs (target/debug/deps/action_trace_test-88ff79c34cda2135)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/catalog_golden_test.rs (target/debug/deps/catalog_golden_test-39d64b49306c74f9)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+     Running tests/category_library_test.rs (target/debug/deps/category_library_test-17023f219787fe0d)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+     Running tests/cli_exit_codes_test.rs (target/debug/deps/cli_exit_codes_test-38c93dea66e8e918)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/fixture_test.rs (target/debug/deps/fixture_test-0a7cbe29ed23e4b9)
+test result: ok. 4 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/flash_test.rs (target/debug/deps/flash_test-9c718b4a9f6c0e9c)
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests/oracle_cross_check.rs (target/debug/deps/oracle_cross_check-23da8ab2369d001b)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/panic_hook_test.rs (target/debug/deps/panic_hook_test-4d04f91b9914fcca)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/preflight_tools_test.rs (target/debug/deps/preflight_tools_test-0d07abb81d6b6fe1)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.33s
+     Running tests/render_test.rs (target/debug/deps/render_test-ea1bf03ff76d31d0)
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.53s
+     Running tests/run_signal_test.rs (target/debug/deps/run_signal_test-f725374b107379d8)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.59s
+     Running tests/run_sway_guard_test.rs (target/debug/deps/run_sway_guard_test-b79bcc99d2cda53b)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.29s
+     Running tests/suite_wiring_test.rs (target/debug/deps/suite_wiring_test-d86c58c773a0b58d)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running tests/trace_analyser_test.rs (target/debug/deps/trace_analyser_test-897fcd826fdad6b3)
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+     Running tests/trace_state_test.rs (target/debug/deps/trace_state_test-33d77a29fd982cad)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/trace_window_scope_test.rs (target/debug/deps/trace_window_scope_test-870e653a7d6cdc32)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/tui_test.rs (target/debug/deps/tui_test-feba067a6b268461)
+test result: ok. 145 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 11.47s
+   Doc-tests spawn_at_verify
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

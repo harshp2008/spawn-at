@@ -85,6 +85,15 @@ var FocusPulse = class FocusPulse {
         return list;
     }
 
+    // After a wait: stop when the extension was disabled or the window closed meanwhile. Both
+    // checks are made only if the helper has them; the focus calls that follow must not run on a
+    // window Mutter no longer manages.
+    _stopped(window) {
+        if (this._helper.isDisabled && this._helper.isDisabled())
+            return true;
+        return Boolean(this._helper.isWindowGone && this._helper.isWindowGone(window));
+    }
+
     async execute(ctx) {
         const { window, actor } = ctx;
         const winId = window.get_id ? window.get_id() : -1;
@@ -101,7 +110,7 @@ var FocusPulse = class FocusPulse {
         this._helper.logTime('FOCUS_PULSE_DEFOCUSED', `windowId=${winId}`, window);
 
         const resized = await this._waitForSizeChangedOrTimeout(window, PULSE_LEAVE_IDLE_MS);
-        if (this._helper.isDisabled && this._helper.isDisabled())
+        if (this._stopped(window))
             return;
 
         if (!resized) {
@@ -118,7 +127,7 @@ var FocusPulse = class FocusPulse {
 
         this._helper.logTime('FOCUS_PULSE_FULL_EXECUTION_START', `windowId=${winId}`, window);
         await this._commitLatch.waitForSizeQuiet(window, 0, WAKE_QUIET_MS, WAKE_CEILING_MS);
-        if (this._helper.isDisabled && this._helper.isDisabled())
+        if (this._stopped(window))
             return;
         this._helper.cloak(actor);
 
