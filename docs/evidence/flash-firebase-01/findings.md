@@ -1,6 +1,6 @@
 # FLASH-FIREBASE-01 findings
 
-**Status:** done; open for the owner (no Firebase project yet). **Run date:** 2026-12-26, 01:44 to about 03:10 IST. Old laptop
+**Status:** done; open for the owner (no Firebase project yet). **Run date:** 2026-12-26, 01:44 to about 02:57 IST. Old laptop
 (`harsh-patel-asus-vivobook`, specs in `README.md`).
 
 ## The question
@@ -222,8 +222,8 @@ branch must be rebased onto it.
   still parse either way).
 - Whole run: close draft PR #116 and delete the branch `feat/flash-firebase`; nothing was merged,
   installed or deployed.
-- The emulator sandbox `/tmp/w11c-sandbox.nnA2H8` is removed at the end of the run (size in the
-  report).
+- The emulator sandbox `/tmp/w11c-sandbox.nnA2H8` (544 MB: Java 25, firebase-tools, the emulator)
+  was removed at the end of the run after `findmnt` showed no mounts in it.
 
 ## Corrections
 
