@@ -38,9 +38,21 @@ end of this file.
 - `spawn-at-core::flash_watch` (records, /proc parsing, cause guess, summary; 16 Rust tests) and
   the shared result fixtures with a node contract test. Commit `643e1c1`.
 
-### To do
+- CLI: `src/flash_watch.rs` (folder, consent, pending, collect, machine facts; 14 tests),
+  `src/commands/flash_watch.rs` (on/off/status/list/summary/delete and the install question;
+  7 tests), the spawn hook. Commit `aa0d58d`. `cargo test -p spawn-at`: 531 unit tests passed,
+  plus 7 integration binaries (10, 7, 1, 19, 3, 8, 1), 0 failed (MEASURED, 25 Dec ~23:30 IST).
+  Node, at `3b782f8`: 356 of 356 passed.
 
-- CLI: the files (`src/flash_watch.rs`), the spawn hook, `spawn-at flash-watch` commands.
+### To do (next session; the usage limit cut this one)
+
+- Run clippy (`--workspace --all-targets` with the verify features) and the verify tests; not
+  run after `aa0d58d`.
+- Rig run in a private headless Shell with the real CLI and extension: clean, late white, small
+  patch, black, animated test windows; watch on and off.
+- Cost: Shell CPU and RSS per spawn, watch on against off (set the QUIET file first).
+- The NOTICE text should then name the measured cost.
+- Sending options write-up (TV box over the tailnet, public endpoint, manual report file).
 - The question at `spawn-at install`.
 - Rig tests in a private Shell: clean, late white, small patch, black, animated windows.
 - Cost: CPU, memory and delay, watch on against off.
