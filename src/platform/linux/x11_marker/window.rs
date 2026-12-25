@@ -14,7 +14,6 @@ use std::os::fd::{AsRawFd, RawFd};
 use std::sync::mpsc::{Receiver, TryRecvError};
 use x11rb::connection::Connection;
 use x11rb::errors::ReplyOrIdError;
-use x11rb::protocol::composite::ConnectionExt as _;
 use x11rb::protocol::damage::{self, ConnectionExt as _};
 use x11rb::protocol::xfixes::ConnectionExt as _;
 use x11rb::protocol::xproto::*;
@@ -96,7 +95,6 @@ impl Server {
         // The server refuses requests of these extensions before their version was asked for.
         conn.xfixes_query_version(5, 0)?.reply()?;
         conn.damage_query_version(1, 1)?.reply()?;
-        conn.composite_query_version(0, 4)?.reply()?;
         if conn.setup().image_byte_order != ImageOrder::LSB_FIRST {
             return Err("the X server stores pixels in the other byte order".into());
         }
@@ -734,11 +732,11 @@ impl Watcher {
                 }
             }
         }
-        let pixmap = conn.generate_id()?;
-        conn.composite_name_window_pixmap(w.top, pixmap)?;
-        let read = self.server.read(pixmap, w.depth, at, size, size);
-        conn.free_pixmap(pixmap)?;
-        let (px, _) = read?;
+        // From the window, not from its named pixmap. A 24-bit program window in a 32-bit frame has a
+        // picture of its own, which the server copies into the frame when it next has nothing to do.
+        // Only that copy damages the frame. Reading the frame window makes the server copy first, so
+        // the event with the time of the drawing is here before the pixels are.
+        let (px, _) = self.server.read(w.top, w.depth, at, size, size)?;
         while let Some(event) = conn.poll_for_event()? {
             self.queue.push_back(event);
         }
