@@ -23,6 +23,18 @@ fn record(app: &str, errors: Vec<String>) -> Record {
         cpu_threads: Some(8),
         ram_kb: Some(7_405_760),
         kernel: Some("7.0.0-56-generic".to_string()),
+        gpus: vec![
+            Gpu {
+                vendor_id: Some("0x8086".to_string()),
+                device_id: Some("0x9b41".to_string()),
+                driver: Some("i915".to_string()),
+            },
+            Gpu {
+                vendor_id: Some("0x10de".to_string()),
+                device_id: Some("0x1d13".to_string()),
+                driver: Some("nvidia".to_string()),
+            },
+        ],
         ..Default::default()
     };
     let mut rec = merge(&ctx, Some(&r), &machine);
@@ -53,20 +65,23 @@ fn rules_list(name: &str) -> Vec<String> {
     v
 }
 
-/// The number in `function <name>() { return <n>; }`.
-fn rules_number(name: &str) -> usize {
-    let pat = format!("function {name}() {{ return ");
-    let start = RULES
-        .find(&pat)
-        .unwrap_or_else(|| panic!("rules define {name}"))
-        + pat.len();
-    RULES[start..]
-        .split(';')
-        .next()
-        .unwrap()
-        .trim()
-        .parse()
-        .unwrap()
+/// Every `<path>.size() <= <n>` of the rules, as (the path's last name, n), sorted. `d.app`
+/// gives `app`, `m.cpu_model` gives `cpu_model`, `l[0]` gives `l[0]`.
+fn rules_limits() -> Vec<(String, usize)> {
+    let mut out = Vec::new();
+    let parts: Vec<&str> = RULES.split(".size() <= ").collect();
+    for w in parts.windows(2) {
+        let path = w[0]
+            .rsplit(|c: char| c.is_whitespace() || c == '(')
+            .next()
+            .unwrap();
+        let name = path.rsplit('.').next().unwrap().to_string();
+        let n: String = w[1].chars().take_while(|c| c.is_ascii_digit()).collect();
+        out.push((name, n.parse().unwrap()));
+    }
+    out.sort();
+    out.dedup();
+    out
 }
 
 #[test]
@@ -84,13 +99,6 @@ fn test_the_rules_check_every_field_and_limit() {
     assert_eq!(rules_list("bboxKeys"), keys_of(&worst["bbox"]));
     assert_eq!(rules_list("momentKeys"), keys_of(&up["moment"]));
     assert_eq!(rules_list("machineKeys"), keys_of(&up["machine"]));
-    let gpu = serde_json::to_value(Gpu {
-        vendor_id: None,
-        device_id: None,
-        driver: None,
-    })
-    .unwrap();
-    assert_eq!(rules_list("gpuKeys"), keys_of(&gpu));
     assert_eq!(rules_list("costKeys"), keys_of(&up["cost"]));
     let del = serde_json::to_value(DeletionRequest {
         upload_schema: UPLOAD_SCHEMA,
@@ -103,17 +111,44 @@ fn test_the_rules_check_every_field_and_limit() {
     dk.sort();
     assert_eq!(rules_list("deletionKeys"), dk);
 
-    assert_eq!(rules_number("limitVersion"), limits::VERSION);
-    assert_eq!(rules_number("limitShort"), limits::SHORT);
-    assert_eq!(rules_number("limitCpuModel"), limits::CPU_MODEL);
-    assert_eq!(rules_number("limitKernel"), limits::KERNEL);
-    assert_eq!(rules_number("limitOs"), limits::OS);
-    assert_eq!(rules_number("limitDesktop"), limits::DESKTOP);
-    assert_eq!(rules_number("limitCause"), limits::CAUSE);
-    assert_eq!(rules_number("limitErrorKind"), limits::ERROR_KIND);
-    assert_eq!(rules_number("maxGpus"), MAX_GPUS);
-    assert_eq!(rules_number("maxErrorKinds"), MAX_ERROR_KINDS);
-    assert_eq!(rules_number("uploadSchema"), UPLOAD_SCHEMA as usize);
+    // Each string field and the limit Upload::from_record clips it to. A string field missing
+    // here would have no size check in the rules.
+    let mut want: Vec<(String, usize)> = [
+        ("app", limits::SHORT),
+        ("spawn_at_version", limits::VERSION),
+        ("backend", limits::SHORT),
+        ("reason", limits::SHORT),
+        ("window_kind", limits::SHORT),
+        ("shell_version", limits::SHORT),
+        ("anchor", limits::SHORT),
+        ("cause", limits::CAUSE),
+        ("error_kinds", limits::ERROR_KINDS),
+        ("size_class", limits::SHORT),
+        ("cpu_model", limits::CPU_MODEL),
+        ("kernel", limits::KERNEL),
+        ("os", limits::OS),
+        ("session_type", limits::SHORT),
+        ("desktop", limits::DESKTOP),
+        ("l[0]", limits::GPU),
+        ("l[1]", limits::GPU),
+        ("l[2]", limits::GPU),
+        ("l[3]", limits::GPU),
+        ("l", MAX_GPUS),
+    ]
+    .iter()
+    .map(|(k, n)| (k.to_string(), *n))
+    .collect();
+    want.sort();
+    assert_eq!(rules_limits(), want);
+    assert_eq!(
+        limits::ERROR_KINDS,
+        MAX_ERROR_KINDS * limits::ERROR_KIND + MAX_ERROR_KINDS - 1,
+        "8 kinds at their longest, joined, fit"
+    );
+    assert!(RULES.contains(&format!("d.upload_schema == {UPLOAD_SCHEMA}")));
+    assert!(RULES.contains(&format!(
+        "request.resource.data.upload_schema == {UPLOAD_SCHEMA}"
+    )));
     assert!(RULES.contains(&format!("match /{RECORDS_COLLECTION}/")));
     assert!(RULES.contains(&format!("match /{DELETIONS_COLLECTION}/")));
 }
@@ -136,7 +171,11 @@ fn test_an_upload_leaves_out_the_key_the_exact_time_and_error_text() {
     assert!(!text.contains("alice"), "{text}");
     assert!(!text.contains("fw-"), "{text}");
     assert_eq!(up.hour_unix_ms, 1_766_682_000_000);
-    assert_eq!(up.error_kinds, vec!["capture-reveal", "moment"]);
+    assert_eq!(up.error_kinds, "capture-reveal,moment");
+    assert_eq!(
+        up.machine.gpus,
+        vec!["0x8086 0x9b41 i915", "0x10de 0x1d13 nvidia"]
+    );
     assert_eq!(up.record_id, RID);
     assert_eq!(up.install_id, IID);
     assert_eq!((up.frame_w, up.frame_h), (Some(120), Some(100)));
@@ -185,11 +224,23 @@ fn test_long_strings_are_clipped_to_the_rules_limits() {
     assert_eq!(up.spawn_at_version.chars().count(), limits::VERSION);
     assert_eq!(up.cause, "c".repeat(300), "control characters dropped");
     assert_eq!(up.machine.gpus.len(), MAX_GPUS);
-    assert_eq!(
-        up.machine.gpus[0].driver.as_ref().unwrap().len(),
-        limits::SHORT
-    );
-    assert_eq!(up.error_kinds, vec!["x".repeat(limits::ERROR_KIND)]);
+    assert_eq!(up.machine.gpus[0].chars().count(), limits::GPU);
+    assert!(up.machine.gpus[0].starts_with("0x0 ? ddd"));
+    assert_eq!(up.error_kinds, "x".repeat(limits::ERROR_KIND));
+    // Eight kinds at the longest still fit the rules' limit.
+    let errs: Vec<String> = (0..8).map(|i| format!("{i}{}:t", "k".repeat(60))).collect();
+    let up = Upload::from_record(&record("firefox", errs), RID, IID);
+    assert_eq!(up.error_kinds.chars().count(), limits::ERROR_KINDS);
+}
+
+#[test]
+fn test_a_gpu_is_one_string_with_a_mark_for_missing_parts() {
+    let g = Gpu {
+        vendor_id: Some("0x1002".to_string()),
+        device_id: None,
+        driver: Some("amd gpu".to_string()),
+    };
+    assert_eq!(gpu_text(&g), "0x1002 ? amd_gpu");
 }
 
 #[test]
@@ -339,4 +390,29 @@ fn test_backoff_doubles_from_a_minute_to_six_hours() {
     assert!(!should_start(0, &s, 5000), "nothing waits");
     assert!(!should_start(3, &s, 999), "backoff not over");
     assert!(should_start(3, &s, 1000));
+}
+
+/// `firebase/tests/upload_fields.json`: the Firestore fields of the upload for the flash fixture.
+/// firebase/tests/rules_test.mjs posts it (with fresh ids and hour) to the emulator, so the rules
+/// are tested with exactly what this build sends. Rewrite it with
+/// `SPAWN_AT_WRITE_FIXTURES=1 cargo test -p spawn-at-core flash_send`.
+#[test]
+fn test_the_rules_fixture_is_what_this_build_sends() {
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../firebase/tests/upload_fields.json"
+    );
+    let up = serde_json::to_value(Upload::from_record(
+        &record("google-chrome", vec![]),
+        RID,
+        IID,
+    ))
+    .unwrap();
+    let fields = to_firestore_fields(up.as_object().unwrap());
+    let want = format!("{}\n", serde_json::to_string_pretty(&fields).unwrap());
+    if std::env::var_os("SPAWN_AT_WRITE_FIXTURES").is_some() {
+        std::fs::write(path, &want).unwrap();
+    }
+    let have = std::fs::read_to_string(path).expect("fixture exists");
+    assert_eq!(have, want, "rewrite with SPAWN_AT_WRITE_FIXTURES=1");
 }

@@ -56,6 +56,10 @@ pub mod limits {
     pub const DESKTOP: usize = 40;
     pub const CAUSE: usize = 400;
     pub const ERROR_KIND: usize = 40;
+    /// The error kinds joined with `,`: 8 kinds of 40 and 7 commas.
+    pub const ERROR_KINDS: usize = 327;
+    /// One graphics device, `vendor device driver`.
+    pub const GPU: usize = 80;
     pub const HEX_ID: usize = 32;
 }
 
@@ -278,6 +282,23 @@ pub fn to_hour(unix_ms: u64) -> u64 {
     unix_ms - unix_ms % 3_600_000
 }
 
+/// One graphics device as sent: `vendor device driver` (`0x8086 0x9b41 i915`), `?` for a part
+/// the computer did not give. One string, not a map, because the rules may evaluate at most
+/// 1000 expressions per request and a map of three checked fields per device went over it
+/// (flash-firebase-01).
+pub fn gpu_text(g: &Gpu) -> String {
+    let part = |v: &Option<String>| v.as_deref().unwrap_or("?").replace(' ', "_");
+    clip(
+        &format!(
+            "{} {} {}",
+            part(&g.vendor_id),
+            part(&g.device_id),
+            part(&g.driver)
+        ),
+        limits::GPU,
+    )
+}
+
 /// The computer's facts as sent: strings clipped, at most [`MAX_GPUS`] devices.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct UploadMachine {
@@ -285,7 +306,7 @@ pub struct UploadMachine {
     pub cpu_threads: Option<u32>,
     pub ram_kb: Option<u64>,
     pub swap_kb: Option<u64>,
-    pub gpus: Vec<Gpu>,
+    pub gpus: Vec<String>,
     pub kernel: Option<String>,
     pub os: Option<String>,
     pub session_type: Option<String>,
@@ -300,16 +321,7 @@ impl UploadMachine {
             cpu_threads: m.cpu_threads,
             ram_kb: m.ram_kb,
             swap_kb: m.swap_kb,
-            gpus: m
-                .gpus
-                .iter()
-                .take(MAX_GPUS)
-                .map(|g| Gpu {
-                    vendor_id: s(&g.vendor_id),
-                    device_id: s(&g.device_id),
-                    driver: s(&g.driver),
-                })
-                .collect(),
+            gpus: m.gpus.iter().take(MAX_GPUS).map(gpu_text).collect(),
             kernel: clip_opt(&m.kernel, limits::KERNEL),
             os: clip_opt(&m.os, limits::OS),
             session_type: s(&m.session_type),
@@ -354,7 +366,8 @@ pub struct Upload {
     pub cause: String,
     pub cause_guess: bool,
     pub cost: Cost,
-    pub error_kinds: Vec<String>,
+    /// [`error_kinds`] joined with `,` (one string, for the rules' expression limit).
+    pub error_kinds: String,
 }
 
 impl Upload {
@@ -395,7 +408,7 @@ impl Upload {
             cause: clip(&r.cause.text, limits::CAUSE),
             cause_guess: r.cause.guess,
             cost: r.cost.clone(),
-            error_kinds: error_kinds(&r.errors),
+            error_kinds: error_kinds(&r.errors).join(","),
         }
     }
 }

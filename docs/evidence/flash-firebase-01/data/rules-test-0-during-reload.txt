@@ -1,0 +1,190 @@
+2026-12-26T02:00:34+05:30
+emulator: cloud-firestore-emulator-v1.23.0.jar, firebase-tools 16.0.1, OpenJDK 25.0.5.1, project demo-spawn-at, 127.0.0.1:8080
+TAP version 13
+# Subtest: a good upload is stored with the server time
+not ok 1 - a good upload is stored with the server time
+  ---
+  type: 'test'
+  location: '/home/harsh/Documents/GITHUB PROJECTS/spawn-at-flash-firebase-wt/firebase/tests/rules_test.mjs:65:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"error":{"code":403,"message":"\nfalse for 'create' @ L129, false for 'create' @ L143","status":"PERMISSION_DENIED"}}
+    
+    403 !== 200
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 200
+  actual: 403
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/harsh/Documents/GITHUB%20PROJECTS/spawn-at-flash-firebase-wt/firebase/tests/rules_test.mjs:68:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: the same record sent twice is stored once and the retry is refused
+not ok 2 - the same record sent twice is stored once and the retry is refused
+  ---
+  type: 'test'
+  location: '/home/harsh/Documents/GITHUB PROJECTS/spawn-at-flash-firebase-wt/firebase/tests/rules_test.mjs:75:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    403 !== 200
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 200
+  actual: 403
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/harsh/Documents/GITHUB%20PROJECTS/spawn-at-flash-firebase-wt/firebase/tests/rules_test.mjs:77:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: nobody can read, list, change or delete records
+not ok 3 - nobody can read, list, change or delete records
+  ---
+  type: 'test'
+  location: '/home/harsh/Documents/GITHUB PROJECTS/spawn-at-flash-firebase-wt/firebase/tests/rules_test.mjs:84:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    403 !== 200
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 200
+  actual: 403
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/harsh/Documents/GITHUB%20PROJECTS/spawn-at-flash-firebase-wt/firebase/tests/rules_test.mjs:86:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: an extra field or a missing field is refused
+ok 4 - an extra field or a missing field is refused
+  ---
+  type: 'test'
+  ...
+# Subtest: a string over its limit is refused
+not ok 5 - a string over its limit is refused
+  ---
+  type: 'test'
+  location: '/home/harsh/Documents/GITHUB PROJECTS/spawn-at-flash-firebase-wt/firebase/tests/rules_test.mjs:114:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    403 !== 200
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 200
+  actual: 403
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/harsh/Documents/GITHUB%20PROJECTS/spawn-at-flash-firebase-wt/firebase/tests/rules_test.mjs:127:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: wrong types and values are refused
+not ok 6 - wrong types and values are refused
+  ---
+  type: 'test'
+  location: '/home/harsh/Documents/GITHUB PROJECTS/spawn-at-flash-firebase-wt/firebase/tests/rules_test.mjs:130:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    403 !== 200
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 200
+  actual: 403
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/harsh/Documents/GITHUB%20PROJECTS/spawn-at-flash-firebase-wt/firebase/tests/rules_test.mjs:153:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: the document id must be the record id
+ok 7 - the document id must be the record id
+  ---
+  type: 'test'
+  ...
+# Subtest: the hour must be whole, not in the future and at most 90 days old
+not ok 8 - the hour must be whole, not in the future and at most 90 days old
+  ---
+  type: 'test'
+  location: '/home/harsh/Documents/GITHUB PROJECTS/spawn-at-flash-firebase-wt/firebase/tests/rules_test.mjs:161:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    403 !== 200
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 200
+  actual: 403
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/harsh/Documents/GITHUB%20PROJECTS/spawn-at-flash-firebase-wt/firebase/tests/rules_test.mjs:173:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: received must be the server time, not a time the client chose
+ok 9 - received must be the server time, not a time the client chose
+  ---
+  type: 'test'
+  ...
+# Subtest: at most 4 graphics devices of 80 characters, error kinds at most 327
+not ok 10 - at most 4 graphics devices of 80 characters, error kinds at most 327
+  ---
+  type: 'test'
+  location: '/home/harsh/Documents/GITHUB PROJECTS/spawn-at-flash-firebase-wt/firebase/tests/rules_test.mjs:184:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"error":{"code":403,"message":"\nfalse for 'create' @ L129, false for 'create' @ L143","status":"PERMISSION_DENIED"}}
+    
+    403 !== 200
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 200
+  actual: 403
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/harsh/Documents/GITHUB%20PROJECTS/spawn-at-flash-firebase-wt/firebase/tests/rules_test.mjs:208:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: a deletion request is stored once per install id
+ok 11 - a deletion request is stored once per install id
+  ---
+  type: 'test'
+  ...
+# Subtest: any other collection is refused
+ok 12 - any other collection is refused
+  ---
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 5
+# fail 7
+# cancelled 0
+# skipped 0
+# todo 0
