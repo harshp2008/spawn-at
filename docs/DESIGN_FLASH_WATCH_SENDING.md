@@ -7,7 +7,7 @@ options so the owner can choose. Written 2026-12-25 in run `flash-diagnostics-01
 
 One line of `~/.local/state/spawn-at/flash-watch/records.jsonl` per spawn. A line is about
 1.5 KB. It holds no screenshot, window content, title, app id, path, user name or host name (see
-the [flash watch page](../docs-site/src/content/docs/flash-watch.md)). It does hold the CPU model,
+the guide's Flash watch page, `docs-site/src/content/docs/flash-watch.md`). It does hold the CPU model,
 RAM, graphics chip numbers, kernel and system version and the program's file name. Together these
 can narrow down a machine, so they still need the user's yes before anything leaves the machine.
 
@@ -31,4 +31,4 @@ C should wait until there are users outside the tailnet who want to help, and un
 privacy policy. Any option that sends must raise `NOTICE_VERSION` in
 `crates/spawn-at-core/src/flash_watch.rs` and ask again, because the notice says nothing is sent.
 
-NEEDS_HARSH: pick one, or none.
+Owner decision needed: pick one, or none.

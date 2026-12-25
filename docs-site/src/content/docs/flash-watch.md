@@ -99,5 +99,5 @@ memory was 1 MB lower in one run and 19 MB higher in the other; no longer leak t
 ## Sending records
 
 Nothing is sent, and no command sends anything. The options for sharing records later are written
-up in [`docs/DESIGN_FLASH_WATCH_SENDING.md`](https://github.com/harshp2008/spawn-at/blob/main/docs/DESIGN_FLASH_WATCH_SENDING.md).
+up in [Design: flash sending](/spawn-at/project/design-flash-watch-sending/).
 No decision has been made.

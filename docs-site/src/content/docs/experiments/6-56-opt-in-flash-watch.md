@@ -71,7 +71,7 @@ one laptop, under a load of 7 to 11, with our own test windows; no real app and 
   private Shell and our own test windows.
 - The legacy extension (GNOME 42 to 44): it has no watch.
 - Other GNOME versions than 50.1.
-- Sending records anywhere: not decided ([options](https://github.com/harshp2008/spawn-at/blob/main/docs/DESIGN_FLASH_WATCH_SENDING.md)).
+- Sending records anywhere: not decided ([options](/spawn-at/project/design-flash-watch-sending/)).
 
 ## Corrections
 
