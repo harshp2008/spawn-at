@@ -146,3 +146,60 @@ test('cloak: batch error finally block guarantees uncloak', () => {
     assert.equal(actor.opacity, 255);
     assert.equal(cm.cloakedActors.size, 0);
 });
+
+// x11-blank-frame-07: a window that closed while cloaked left its destroyed actor in the cloaked
+// set, and the after-update listener and the 6000 ms watchdog then set opacity on it ("already
+// disposed" criticals in GNOME Shell 50.1). The 'destroy' handler must drop it first.
+test('cloak: an actor destroyed while cloaked is forgotten and never touched again', () => {
+    const cleared = [];
+    const timers = { setTimeout: () => 42, clearTimeout: id => cleared.push(id) };
+    const stage = new MockStage();
+    const cm = new CloakManager(stage, timers);
+    const actor = new MockActor();
+
+    cm.cloak(actor);
+    assert.equal(actor._listeners.get('destroy')?.size, 1);
+    for (const cb of [...actor._listeners.get('destroy')])
+        cb();
+    // from here any read or write of opacity is a touch of a disposed object
+    const touched = [];
+    Object.defineProperty(actor, 'opacity', {
+        get: () => { touched.push('get'); return 0; },
+        set: () => { touched.push('set'); },
+    });
+    actor._destroyed = true;
+    stage.emitAfterUpdate();
+
+    assert.deepEqual(cleared, [42]);
+    assert.equal(cm.cloakedActors.size, 0);
+    assert.equal(cm.watchdogs.size, 0);
+    assert.equal(cm.stageListenerId, null);
+    assert.deepEqual(touched, []);
+});
+
+test('cloak: forget() destroys the snapshot clone and needs nothing from the actor', () => {
+    const stage = new MockStage();
+    const cm = new CloakManager(stage);
+    let cloneDestroyed = false;
+    // an actor every property read of which throws, like a disposed GJS wrapper
+    const actor = new Proxy({}, { get: () => { throw new Error('disposed'); } });
+    cm.snapshots.set(actor, { destroy: () => { cloneDestroyed = true; } });
+    cm.cloakedActors.add(actor);
+
+    cm.forget(actor);
+
+    assert.equal(cloneDestroyed, true);
+    assert.equal(cm.snapshots.size, 0);
+    assert.equal(cm.cloakedActors.size, 0);
+});
+
+test('cloak: uncloak disconnects the destroy handler', () => {
+    const stage = new MockStage();
+    const cm = new CloakManager(stage);
+    const actor = new MockActor();
+
+    cm.cloak(actor);
+    cm.uncloak(actor);
+    assert.equal(actor._listeners.get('destroy')?.size ?? 0, 0);
+    assert.equal(actor._spawnAtDestroyId, undefined);
+});

@@ -34,7 +34,8 @@ var CommitLatch = class CommitLatch {
                 this._helper.removeTimer(quietTimer);
                 this._helper.removeTimer(idleTimer);
                 this._helper.removeTimer(capTimer);
-                if (actor)
+                // A closed window's actor is destroyed and its handlers went with it.
+                if (actor && !this._helper.isWindowGone?.(window))
                     this._helper.safeDisconnect(actor, actorSigId);
                 this._helper.safeDisconnect(window, windowSigId);
 
