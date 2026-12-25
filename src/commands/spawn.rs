@@ -1,6 +1,6 @@
 //! The handler of `spawn-at spawn`: places the window of a new application before it is shown.
 //!
-//! The order in `run_spawn_with` is: read the boundary rectangle and fill `PlacementParams` from
+//! The order in `run_spawn_with_watch` is: read the boundary rectangle and fill `PlacementParams` from
 //! the flags; build one `Batch` entry keyed by a fresh startup key; record the ids of the windows
 //! that exist now; `arm` the backend; start the command with the environment `arm` returned;
 //! call `post_spawn`; then, unless `no_wait`, wait for the window (a backend claim signal first,
@@ -110,7 +110,7 @@ fn format_launch_key(pid: u32, ms: u64) -> String {
 
 /// Runs `spawn-at spawn` with the settings from the user's config file. A file that is missing,
 /// unreadable or malformed never fails the spawn: the defaults apply and a warning is printed.
-/// For the errors and output see [`run_spawn_with`].
+/// For the errors and output see [`run_spawn_with_watch`].
 pub async fn run_spawn(
     driver: &(dyn CompositorBackend + Sync),
     spawn_args: SpawnArgs,

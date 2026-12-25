@@ -83,3 +83,12 @@ None.
 - `docs/evidence/flash-diagnostics-01/data/`: the records of each rig run, the spawn times and
   the Shell CPU and memory per spawn.
 - [TEST_LOG 6.56](https://github.com/harshp2008/spawn-at/blob/main/docs/TEST_LOG.md).
+
+## Sources
+
+- `docs/TEST_LOG.md`, section 6.56
+- `docs/evidence/flash-diagnostics-01/findings.md`
+- `assets/gnome/modern/flash_watch.js`, `flash_compare.js`, `flash_capture.js` (the watch, the
+  per-pixel test, the Shell calls)
+- `crates/spawn-at-core/src/flash_watch.rs` (the records and the cause guess),
+  `src/flash_watch.rs`, `src/commands/flash_watch.rs` (the files and the command)

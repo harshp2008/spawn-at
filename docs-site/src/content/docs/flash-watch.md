@@ -101,3 +101,12 @@ memory was 1 MB lower in one run and 19 MB higher in the other; no longer leak t
 Nothing is sent, and no command sends anything. The options for sharing records later are written
 up in [Design: flash sending](/spawn-at/project/design-flash-watch-sending/).
 No decision has been made.
+
+## Sources
+
+- `src/commands/flash_watch.rs` (the commands, the notice text and the install question)
+- `src/flash_watch.rs` (the folder, its modes, the pending files and the computer facts)
+- `crates/spawn-at-core/src/flash_watch.rs` (the record format, the 1000-record cap, the cause guess)
+- `assets/gnome/modern/flash_watch.js` (the timing limits, `WATCH`) and
+  `assets/gnome/modern/flash_compare.js` (the per-pixel rule, `RULE`)
+- `docs/evidence/flash-diagnostics-01/findings.md` (the measured cost)
