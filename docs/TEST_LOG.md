@@ -1928,6 +1928,24 @@ The 170 are the runs whose `paint_source` is `wire` (the other 10 paint no windo
 - Not verified: the exit codes and the two "after" load figures quoted by the owner (see above); the cause of any single legacy flash; that the legacy rule is what 0.1.0 did.
 - Effect on 6.36: its open point (what a strict-flash run shows once the cursor surface is excluded) is answered for this pair of runs: legacy flashes remain, the default has none. The earlier run of 6.36 (6 of 28 specs failed 5 of 5) is a different run and is not compared here.
 
+### 6.55 The X11 marker: why it leaked, six cycles of fixes, and the built version (2026-12-23 to 25)
+
+Number 6.54 is taken on `main`. Machine: **OLD-LAPTOP** (as in 6.53), private headless GNOME Shell 50.1, XWayland 24.1.10 and, for leak tests, 23.2.6. Evidence: `docs/evidence/x11-blank-frame-06/`. Record: `docs/experiments/2026-12-23-x11-marker-03.md`. All counts MEASURED.
+
+**Idea.** Paint 45 patches of 4x4 pixels into the hidden window. When the program has painted over them, it has drawn, also if it drew black or clear. 6.52 dropped this because the marker got on screen in 7 of 120 runs.
+
+**Why it leaked.** XWayland 23.2.6 keeps spare copies of a window and does not update one after a program shows its own buffer; a copy that held the marker was sent later (2 of 80 runs, nothing injected; 0 of 20 on 24.1.10). And at the time limit the window was shown without a check that the marker was out.
+
+**Cycles.** 2: 2 leaks in 240 runs. 3: 0 in 320, but 3 of 40 editor runs had a bad first frame. 4: 0 in 320, failed the rule (Chrome first start 5 of 40 bad, clear kitty at the limit in 16 of 40, Chrome running +48 ms). 5: programs repaint left-over patches when asked with an Expose event, 38 of 44 runs against 27 of 44. 6: 0 in 320, 0 by eye, passed.
+
+**Full matrix, cycle 6.** 2600 runs, 12 setups. Runs with an empty frame in the nine setups that can be judged: main 211 of 400, grid helper 10, marker 0, marker as faint ink 0, whole-window marker 0. Time limit reached: main 8, grid helper 131, markers 0. Added with Chrome running: marker 5.2 ms, ink 6.3 ms, whole window 20.1 ms (limit 20, so it fails), grid helper 33.4 ms.
+
+**Built version** (`wait.x11_marker`, off by default, branch `feat/x11-marker-gate`, commit cd41899 before its rebase). 1040 runs against main, highest load 2.47: empty frames 206 of 400 on main, 1 of 400 with the marker (Qt 6). Time limit reached 8 and 0. Wrong final sizes 100 and 100. Added 14.3 ms (text editor, one open) and 11.9 ms (Chrome running); 183 ms for Chrome's first start. Marker on screen: 0 of 320 (test build with a visible marker, 160 runs on each XWayland). It passes the rule.
+
+**Not fixed.** A drawing made at the old size just before the resize counts as drawn: Qt 6 black for one frame in 1 of 40 runs, Qt 5 with its old layout for one frame in 2 of 38.
+
+Not run: a live session, Xorg, other GNOME versions, other computers, a loaded computer, a check by eye of the built version.
+
 ### 6.53 The X11 content helper on GNOME 50: baseline, longer caps, one core, and a third crash (2026-12-23)
 
 Machine: **OLD-LAPTOP** (ASUS VivoBook X521FL, i7-10510U, Intel UHD, 7.1 GiB, Ubuntu 26.04.1, GNOME Shell 50.1, mutter 50.1, XWayland 24.1.10). Private headless Shell. Evidence: `docs/evidence/x11-blank-frame-05/`. Do not pool these numbers with 6.52, which ran on the main laptop on GNOME 46. All counts MEASURED.
