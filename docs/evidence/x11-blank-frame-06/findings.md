@@ -1,6 +1,6 @@
-# X11 blank frame 06: the marker works after six cycles
+# X11 blank frame 06: the marker works after six cycles, with one gap left
 
-Run 2026-12-23 23:17 to 2026-12-25 (end time in the record). **Machine: OLD-LAPTOP** (ASUS VivoBook X521FL, i7-10510U, 7.1 GiB, Ubuntu
+Run 2026-12-23 23:17 to 2026-12-25 (end time in the record), in two sessions. **Machine: OLD-LAPTOP** (ASUS VivoBook X521FL, i7-10510U, 7.1 GiB, Ubuntu
 26.04.1, GNOME Shell 50.1, XWayland 24.1.10; for leak tests also XWayland 23.2.6, the version of the 21 Dec runs). Private headless Shell only.
 Experiment branch `exp/x11-marker-03`, product branch `feat/x11-marker-gate`. Step by step story:
 `docs/experiments/2026-12-23-x11-marker-03.md`.
@@ -9,22 +9,27 @@ Labels: MEASURED (we ran it; a file is named), READ (from code), GUESS (not test
 
 ## In short
 
+Versions: main `b6dd398` (after v0.2.4, not released) and the built version `7eaf862` (branch `feat/x11-marker-gate`, setting on, not released).
+All pictures are compositor frame captures, not the real screen. A later version may change every number.
+
 - **The marker works.** `spawn-at` paints something of its own into a hidden X11 window. When the program has painted over it, the program has drawn,
   also when it drew plain black or clear.
-- On 21 Dec the marker got on screen in 7 of 120 runs. We found out why, fixed it, and saw it in 0 of 320 runs of the same kind, on both
+- On 21 Dec the marker got on screen in 7 of 120 runs. We found out why, fixed it, and saw it in 0 of 400 runs of the fixed build, on both
   versions of XWayland.
-- It is now built into the product, off by default (`wait.x11_marker`). The built version passes round 2's rule: runs with an empty
-  frame went from 206 of 400 to 1 of 400.
-- The price: windows appear later, because `spawn-at` waits for the program. 12 ms for Chrome when it is running already, 183 ms for its first start.
-- One gap is left, seen with Qt only: a drawing made at the old size just before the resize counts as drawn (section 5).
+- It is built into the product, off by default (`wait.x11_marker`). With the fixed build no run had an empty, black or see-through frame:
+  0 of 400 against 205 of 400 on main (the empty test), and 0 in the black and clear programs too (the per-pixel test).
+- **Not zero flicker.** A stricter per-pixel test, added on 25 Dec, found that Qt can still show one picture laid out for another window size:
+  Qt 5 in 50 of 160 runs, Qt 6 in 34 of 160 (fault G, section 5). The old empty test passed all of them.
+- The price: windows appear later, because `spawn-at` waits for the program. 16 ms for Chrome when it is running already, 186 ms for its first start.
 
 ## 1. Words used here
 
 - **Marker**: 45 patches of 4x4 pixels painted into the hidden window. As **noise** (strong random colours) in tests, so that it can be found in
   captured frames. As **ink** (at most 1 of 255 away from the empty window per colour) in the product, so that nobody could see a trace of it.
 - **Leak**: a frame on screen that holds the marker.
-- **Seen bad**: a shown frame with at least 10% of the window see-through, black or desktop background. It cannot judge programs that
+- **Seen bad** (the empty test): a shown frame with at least 10% of the window see-through, black or desktop background. It cannot judge programs that
   really draw black or clear.
+- **Per-pixel test**: a shown frame that differs from the settled window, whatever the colour or size. Method and proof: `docs/FLASH_DETECTION.md`.
 - **Setup**: one program in one state, for example "Chrome, already running". There are 12, with 40 runs each (calculator 80).
 
 ## 2. Why it leaked on 21 Dec, and what else was wrong
@@ -37,7 +42,8 @@ Labels: MEASURED (we ran it; a file is named), READ (from code), GUESS (not test
 | D | A half-empty first picture counted as finished | Such a window must be quiet for 100 ms, or be drawn 3 times | 4 |
 | E | Six black dots stayed in a finished Qt 5 window: we had put "empty" back where the program did not draw again | Ask the program to repaint those places (an Expose event) | 5 |
 | Ink | A pixel whose marker value was the same as before counted as painted over, about 1 in 8 | Such pixels are left out. Found by a unit test | 6 |
-| F | A drawing made at the old size counts as drawn (Qt) | **Not fixed**, section 5 | product |
+| F | The time of the drawing was reported too early, so a picture from before it was shown (Qt 6 black for one frame) | One X event per drawing (ef1ee7b); read the frame window, not its pixmap (7eaf862) | 7 |
+| G | A drawing made at another size just before the resize counts as drawn: Qt shows one picture laid out for another size | **Not fixed**, section 5 | product |
 
 A is MEASURED for this laptop with XWayland 23.2.6 (2 leaks in 80 runs, 0 in 20 on 24.1.10; `data/c1-spare-buffer-*.csv`,
 `data/c1-editor-23.2.6-rounds383-385.csv`, `data/c1-leak-V385-run8-timeline.txt`). That it also explains the 21 Dec leaks is a GUESS: same version, same
@@ -98,19 +104,44 @@ same nights as the prototype (`data/c6-full-matrix-rounds501-514.csv`).
 - Marker on screen, test build with noise: 0 of 160 on XWayland 24.1.10 and 0 of 160 on 23.2.6 (`data/prod-leak-test-rounds631-634.csv`,
   `data/leaks-per-run.csv`). In every run the search also found three patches planted on purpose.
 - The built version added 10 ms more than the prototype with a text editor open (+14.3 against -0.4 ms). Not looked into; two different nights.
-- The product branch was put on top of a newer main (b6dd398) after this. The extension and helper files did not change. @@SMOKE@@
+- The product branch was put on top of a newer main (b6dd398) after this. The extension and helper files did not change. A smoke test on top of it showed fault F again (1 of 4 Qt 6 runs), which led to cycle 7.
 
-## 5. The gap that is left: fault F
+## 4b. The fixed build (cycle 7)
 
-In 1 of 40 Qt 6 runs the window showed its title bar with a black inside for one frame, 15 ms, and in 2 of 38 Qt 5 runs its old, wider layout for one frame
-(`visual/prod-qt-first-frames.png`, `data/prod-first-frame-against-last.txt`). Main does this too, and more: 14 of 40 and 15 of 31.
+MEASURED: `data/c7-fixed-build-rounds711-724.csv`, `data/c7-fixed-build-old-test-*.txt`, `data/c7-fixed-build-times-rounds711-724.txt`,
+`data/c7-verdict-quiet.txt`. 30 rounds, 11:59 to 16:32 on 25 Dec, isolation OK 30 times, highest load 3.7. Same rule as above.
 
-- MEASURED: in these runs the helper had its answer 0.5 to 11 ms after the resize.
-- READ (`x11_marker/patches.rs`): a patch that already holds a drawing is left alone and counts as drawn. So a program that has drawn at its old size just
-  before the resize is taken for finished.
-- GUESS: in the Qt 6 run the window was emptied again by the resize after the helper had looked. No log shows this.
+| Rule | Main | Fixed build | |
+| :-- | :-- | :-- | :-- |
+| Bad runs per setup (empty test), limit 2 of 40 | up to 40 of 40, 205 of 400 in all | 0 in every setup; Qt 0 of 160 each | pass |
+| Old-size frames, wrong place or size of the first frame | 0 | 0 of 1280 | pass |
+| Wrong final sizes | 100 of 520 | 100 of 520, the same setups | pass |
+| Time limit reached | 8 of 520 | 0 of 520 | pass |
+| Added delay, text editor with one open | - | +10.9 ms | pass |
+| Added delay, Chrome already running | - | +15.9 ms (11.9 ms before cycle 7) | pass |
+
+- All 1160 marker runs ended with "drawn". Marker on screen: 0 of 400 (visible test build, 240 on XWayland 24.1.10, 160 on 23.2.6). The search found
+  the planted marker in 398 of 400 runs; 2 Qt runs had no noise logged.
+- So the fixed build passes round 2's rule. **But that rule uses the empty test, which cannot see fault G.** The per-pixel test can; its table per app is
+  in `docs/FLASH_DETECTION.md`, section "What the checks say".
+
+## 5. The gap that is left: fault G
+
+Fault F (a picture from before the drawing was shown, Qt 6 black for one frame in 2 of 44 runs of the first build) is fixed: 0 black or empty frames in
+400 Qt runs of the fixed build. My first explanation of it (10:36 on 25 Dec, "a drawing at the old size counts as drawn") was wrong for that black frame;
+the two causes are in the record (11:11 and 11:31).
+
+That first explanation turned out to be right for a different, smaller fault, found on 25 Dec by the per-pixel test and called **fault G**:
+
+- MEASURED (`data/c7-per-pixel-test-fixed-build.csv`, pictures checked by eye in 7 runs): with the fixed build Qt 5 showed one or two frames laid out for
+  another window size in 50 of 160 runs, Qt 6 one frame in 34 of 160. Panels were 2 to 30 px away from their final place and text was wrapped
+  differently, up to 8.4% of the window. Then the right picture came. The first build (cd41899) had it too: Qt 5 20 of 40, Qt 6 10 of 40
+  (`data/c7-per-pixel-test-build-before-fix-rounds611-634.txt`).
+- READ (`x11_marker/patches.rs`): a patch that already holds a drawing is left alone and counts as drawn. So a program that has drawn at another size
+  just before the resize is taken for finished.
+- Main has the same and worse: Qt 5 25 of 40 and Qt 6 37 of 40 runs differ from the settled window (most of them black or empty).
 - Proposed, not built: put ink also into patches that hold a drawing, so that only a new drawing counts. The old pixels are known, so it can be
-  taken out as before. It needs a new measurement of all setups, because a window that does not draw again would wait longer.
+  taken out as before. It needs a new measurement of all setups with the per-pixel test, because a window that does not draw again would wait longer.
 
 ## 6. The whole-window marker
 
@@ -122,19 +153,22 @@ product uses patches.
 
 - Round 2 (6.52, `x11-blank-frame-04`) dropped the marker as a dead end. It was not: the leak had two causes outside the idea itself, and both can be fixed.
 - This run first said that 48 runs of the whole window had been made on the first try; it was 24.
+- 2026-12-25: the first session wrote at 10:29 that the built version "passes the rule" and that the gap was "a drawing at the old size". The build
+  had fault F (2 of 44 Qt 6 runs black for one frame); fixed in cycle 7. "Passes the rule" is true for the fixed build, but only for the empty test.
+- 2026-12-25: the second session first wrote 1040 marker runs and 0 of 320 test-build runs for the fixed build. The right counts are 1160 and 0 of 400.
+- 2026-12-25: "0 bad" by the empty test does not mean "no flash". It cannot see an old layout, a white page or a patch under 10% (0 of 435 planted flashes found).
 - Cycle 4's ink arm counted some untouched pixels as painted over (the ink fault above). Its numbers are kept and marked in the record.
 
 ## 8. Not run
 
-- A live GNOME session, a real Xorg session, any other GNOME version, any other computer. Several monitors, scaling, a loaded computer.
-- The built version was not checked by eye. The check by eye was made on the prototype with the same rules (24 of 24 planted leaks found, 0 in 959 other pictures).
+- A live GNOME session, the real screen (no capture hardware), a real Xorg session, any other GNOME version, any other computer. Several monitors, scaling.
+- The built version was checked by eye only where the per-pixel test flagged it (7 Qt runs, and one run each of VS Code, Chrome, kitty, the editors and the calculator). The full check by eye was made on the prototype with the same rules (24 of 24 planted leaks found, 0 in 959 other pictures).
 - Runs above load 4 that were not repeated: N311/N312 1, U313/U314 6, E331/E332 6 (that test was not valid anyway), and 2 of the viewer test.
   No run of the cycle 6 matrix or of the built version was above 4.
-@@REDO@@
 - What happens when the `spawn-at` process is killed while the marker is in the window. From the code: the window is shown at 2000 ms and may keep ink until the program paints there.
 
 ## 9. Not sure
 
-- Whether other programs draw at the old size as Qt does.
+- Whether other programs draw at another size as Qt does. Of the 12 setups only Qt did, in these runs.
 - How the added time feels in daily use: 60 to 180 ms for programs that main shows empty.
 - Whether 23.2.6 is the only XWayland version with fault A. Only 23.2.6 and 24.1.10 were tried.

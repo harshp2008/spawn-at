@@ -91,3 +91,9 @@ prodink       qt6           runs 120 first frame at another place 0, another siz
 load taken from {'run': 240}
 m741.csv prodink qt5 runs 120 max load 1.18 runs over 4: 0
 m741.csv prodink qt6 runs 120 max load 1.21 runs over 4: 0
+prodnoise  chrome-cold   runs 40 reasons {'drawn': 40} rules {'first': 31, 'second': 9} seeds 40 frames 260 leaked 0 planted found 40
+prodnoise  chrome-warm   runs 40 reasons {'drawn': 40} rules {'first': 28, 'second': 12} seeds 40 frames 515 leaked 0 planted found 40
+prodnoise  editor-reset  runs 40 reasons {'drawn': 40} rules {'second': 40} seeds 40 frames 1584 leaked 0 planted found 40
+prodnoise  editor-warm   runs 40 reasons {'drawn': 40} rules {'second': 40} seeds 40 frames 1591 leaked 0 planted found 40
+prodink    qt5           runs 120 reasons {'drawn': 120} rules {'second': 120} seeds 0 frames 0 leaked 0 planted found 0
+prodink    qt6           runs 120 reasons {'drawn': 120} rules {'second': 120} seeds 0 frames 0 leaked 0 planted found 0

@@ -116,7 +116,10 @@ Sections 6.50 and 6.51 of the log have no record here yet.
 | :--- | :--- | :--- | :--- |
 | [6.52](/spawn-at/experiments/6-52-x11-helper-round-2/) | Can a helper that also reads window edges stop the X11 blank window? | main | Fewer blank runs, pass rule not met; stopped by two Shell crashes |
 | [6.53](/spawn-at/experiments/6-53-x11-helper-gnome-50/) | Does the helper behave the same on GNOME 50, and do longer limits help? | OLD-LAPTOP | Far fewer bad frames on ordinary apps, none at 1000 ms or more; no help for black or clear apps; a third Shell crash |
-| [6.55](/spawn-at/experiments/6-55-x11-marker/) | Can a marker painted into the hidden window tell when a program has drawn? | OLD-LAPTOP | Yes; passed the rule. Built as a setting, off by default. A small gap with Qt is left |
+| [6.55](/spawn-at/experiments/6-55-x11-marker/) | Can a marker painted into the hidden window tell when a program has drawn? | OLD-LAPTOP | Yes for empty frames: 0 in 1160 runs, passed the rule. Built as a setting, off by default, not released. Not zero flicker: Qt can show one frame of another size (Qt 5 50 of 160, Qt 6 34 of 160) |
+
+How the flash checks of 6.52 to 6.55 work, what they cannot see, and how we proved they catch flashes:
+[How we look for flashes](/spawn-at/project/flash-detection/).
 
 ## Proposed and not run
 

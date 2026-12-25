@@ -137,13 +137,13 @@ Wayland is the worst case: no client-side placement, no global window API, and t
 
 ## How well it works
 
-Measured on one machine (GNOME 46, Wayland, one monitor, the project's own test window, not real apps), same login, runs alternating between the old rule and the new one:
+Measured on one machine (GNOME 46, Wayland, one monitor, the project's own test window, not real apps) with a development build on top of commit `acccca8` (14 Oct 2026, the v0.2.0-beta series), same login, runs alternating between the old rule and the new one. A later version may change these numbers:
 
 - **Far fewer flashes in our measurements on GNOME 46 Wayland.** Under heavy CPU load (22 busy threads), the old rule flashed in 26 of 40 runs and the ready-wait in 0 of 40, judged by wire time. Idle, neither flashed in 20 runs.
 - **Wire time is the optimistic bound.** A "flash" here means the window was revealed before the app's first commit at its final size, read from the Wayland protocol. It says nothing about what a compositor frame actually showed.
-- **No screen capture was done.** Nobody measured pixels on screen.
+- **No screen capture was done for these Wayland numbers.** Nobody measured pixels on screen.
 - **Cost:** under load the window is hidden longer. The median was 45.3 ms (old rule) against 66.8 ms (new) in one measurement and 48.9 against 56.2 ms in a second one, so it varies between runs; idle there is no difference. In the second measurement 1 of 40 idle runs with the new rule hit the 250 ms cap (the app answered late); the cause is unknown.
-- **XWayland, X11 and GNOME 42-44 still use the old rule**, and flash. Only the test window has been tried there, not real X11 apps.
+- **XWayland, X11 and GNOME 42-44 still use the old rule** in v0.2.4 and on `main`, and flash. For XWayland there are now numbers with real apps, see [X11/XWayland](#x11xwayland-measured-flashes-and-an-experimental-fix) below.
 - **An app already at its minimum size** (so it cannot answer a resize) makes the ready-wait run for the full `wait.cap_ms` (about +230 ms in our test). The same goes for an app that never answers (a hung one).
 
 The numbers and method are on the [Findings](https://harshp2008.github.io/spawn-at/findings/) page of the documentation site (the measurements are in [docs/TEST_LOG.md](docs/TEST_LOG.md) sections 6.23 and 6.30).
@@ -184,20 +184,26 @@ A value on the command line beats the file, and the file beats the default; `sho
 | :--- | :--- |
 | GNOME 46, Wayland session | **Tested** |
 | GNOME 46, X11 session | Partly tested (the test fixture only, no real apps) |
-| XWayland windows (X11 apps on a Wayland session) | Test window only, no real apps. Uses the old rule, so it flashes more |
+| XWayland windows (X11 apps on a Wayland session) | Uses the old rule, so it flashes: with real apps in a private GNOME Shell 50.1, Chrome's first start flashed in 40 of 40 runs (main `b6dd398`, 25 Dec 2026). An experimental fix is on a branch, see [below](#x11xwayland-measured-flashes-and-an-experimental-fix) |
 | GNOME 42, 43, 44 (the legacy extension) | **Untested**: never run on a real GNOME 42-44, it may not work at all |
 | GNOME 50 (run on 50.1, Ubuntu 26.04), Wayland session | **Partly tested, with failures.** One run of the `release-gate` cases on a clean build (`c2437c7`, one monitor, the test window only): of 36 required cases 16 passed, 9 failed, 4 were skipped and 7 await a human verdict. All 9 failures are "request below the minimum size" cases: a window asked to be 300x200 with a 300x200 minimum came out 300x300. The 4 skipped cloak cases are limited to Shell 42-48 by their spec. So 50.1 is **not** listed as tested. The maintainer also did a full install and one login on 50.1 and ran the stale-arm checks with a real app on 2026-10-21; those were not part of this run |
 | GNOME 45, 47, 48, 49 and 51+ | Untested (the extension's metadata lists 45 to 50, but only 46 has been run in earnest) |
 | Multi-monitor, fractional scaling | Untested |
 | Real GTK apps | A few runs each, Wayland only: gnome-text-editor and nautilus (GTK4), gnome-terminal, zenity and firefox (snap), which we believe are GTK3 (the toolkit version was not checked). Firefox flashed in 6 of 6 runs under the old rule ([experiment 6.12](https://harshp2008.github.io/spawn-at/experiments/6-12-why-revealed-at-pre-resize-size/)). Chrome was never matched |
-| Qt and Electron apps | Untested |
+| Qt and Electron apps | Wayland: untested. XWayland: Qt 5, Qt 6 and VS Code measured in a private GNOME Shell only, see [below](#x11xwayland-measured-flashes-and-an-experimental-fix) |
 | Other X11 desktops | Experimental native driver, untested. No cloaking, so you'll see the flash. |
 | Sway (**experimental**, opt-in with `SPAWN_AT_BACKEND=sway`, see [below](#sway-experimental)) | Run only against a private headless Sway 1.9 with the test window: no real Sway session, no real apps, and a window can flash once |
 | Hyprland, KDE, macOS, Windows | Not implemented |
 
 On a GNOME version or session that is untested or only partly tested (the table above) the installer prints a notice saying what was and was not run, before it installs anything, and asks you to confirm; in a headless or non-interactive run it prints the notice and goes on. Apps that refuse a requested size can still end up larger than you asked for, but they're positioned using their final size, so anchors land correctly.
 
-**X11/XWayland: investigated, no reliable signal.** We looked for a way to tell when an X11 client has painted at its new size and tried several signals on the test window. Most were not usable. The only leads are narrow: the X sync counter works as an experimental signal for GTK4-style clients only, and an `LD_PRELOAD` shim made one GTK4 test client map at the target size on one machine, with security and compatibility costs. No screen-capture measurement of what is visible has been made. **None of this ships:** XWayland and X11 windows keep the old 30 ms rule and can still flash. A later idea, a marker painted into the hidden window, passed its test rule in a private headless Shell; it is built as an experimental setting on a branch, off by default, and not merged (record 6.55, `docs/evidence/x11-blank-frame-06/`). Every number, what was tried and the caveats are in the [experiment records](https://harshp2008.github.io/spawn-at/experiments/) 6.23 to 6.35 and [docs/DESIGN_READY_WAIT.md](docs/DESIGN_READY_WAIT.md) sections 12 to 15.
+### X11/XWayland: measured flashes, and an experimental fix
+
+Measured with in-compositor capture (GNOME's own picture of each window, frame by frame) in a private headless GNOME Shell 50.1 on one laptop, XWayland 24.1.10, 25 Dec 2026. Not in a live session and not on the real screen; a re-test on the real screen is planned. A later version may change every number here.
+
+- **The released X11 rule flashes.** With `main` at `b6dd398` (the same X11 behaviour as v0.2.4: the old 30 ms rule), real X11 apps showed an empty, black, half-drawn or old picture in most runs: Chrome first start 40 of 40, Chrome already running 30 of 40, VS Code 39 of 40, Qt 6 37 of 40, image viewer 21 of 40, text editor with one window open 17 of 40, calculator 31 of 80. So zero flicker on X11 does **not** hold for any released version.
+- **An experimental fix, not released:** a faint marker painted into the hidden window, so spawn-at can tell when the app has really drawn (setting `wait.x11_marker`, commit `7eaf862` on the branch `feat/x11-marker-gate`, off by default, not merged). With it: no empty, black or see-through frame in 1160 runs; Chrome (first start and running), the text editor, the image viewer and black or clear terminals showed no flash apart from focus colour changes checked by eye. **Not fixed:** Qt showed one frame laid out for another window size in 50 of 160 (Qt 5) and 34 of 160 (Qt 6) runs. Windows appear later: about 11 to 26 ms for most apps, 186 ms for Chrome's first start.
+- How the checks work, what they cannot see and how we proved they catch flashes: [How we look for flashes](https://harshp2008.github.io/spawn-at/project/flash-detection/) ([docs/FLASH_DETECTION.md](docs/FLASH_DETECTION.md)). The marker itself: experiment record [6.55](https://harshp2008.github.io/spawn-at/experiments/6-55-x11-marker/). Earlier X11 attempts that did not work (the X sync counter, an `LD_PRELOAD` shim, a pixel helper): records 6.23 to 6.35 and 6.52 to 6.53, and [docs/DESIGN_READY_WAIT.md](docs/DESIGN_READY_WAIT.md) sections 12 to 15.
 
 ## Sway (experimental)
 

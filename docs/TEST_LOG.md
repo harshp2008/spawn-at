@@ -1928,9 +1928,9 @@ The 170 are the runs whose `paint_source` is `wire` (the other 10 paint no windo
 - Not verified: the exit codes and the two "after" load figures quoted by the owner (see above); the cause of any single legacy flash; that the legacy rule is what 0.1.0 did.
 - Effect on 6.36: its open point (what a strict-flash run shows once the cursor surface is excluded) is answered for this pair of runs: legacy flashes remain, the default has none. The earlier run of 6.36 (6 of 28 specs failed 5 of 5) is a different run and is not compared here.
 
-### 6.55 The X11 marker: why it leaked, six cycles of fixes, and the built version (2026-12-23 to 25)
+### 6.55 The X11 marker: why it leaked, seven cycles of fixes, the built version, and a stricter flash test (2026-12-23 to 25)
 
-Number 6.54 is taken on `main`. Machine: **OLD-LAPTOP** (as in 6.53), private headless GNOME Shell 50.1, XWayland 24.1.10 and, for leak tests, 23.2.6. Evidence: `docs/evidence/x11-blank-frame-06/`. Record: `docs/experiments/2026-12-23-x11-marker-03.md`. All counts MEASURED.
+Number 6.54 is taken on `main`. Machine: **OLD-LAPTOP** (as in 6.53), private headless GNOME Shell 50.1, XWayland 24.1.10 and, for leak tests, 23.2.6. Evidence: `docs/evidence/x11-blank-frame-06/`. Record: `docs/experiments/2026-12-23-x11-marker-03.md`. All counts MEASURED, with in-compositor capture (not the real screen). Versions: main `b6dd398` (after v0.2.4) and the built version, branch `feat/x11-marker-gate`. A later version may change these numbers.
 
 **Idea.** Paint 45 patches of 4x4 pixels into the hidden window. When the program has painted over them, it has drawn, also if it drew black or clear. 6.52 dropped this because the marker got on screen in 7 of 120 runs.
 
@@ -1940,11 +1940,15 @@ Number 6.54 is taken on `main`. Machine: **OLD-LAPTOP** (as in 6.53), private he
 
 **Full matrix, cycle 6.** 2600 runs, 12 setups. Runs with an empty frame in the nine setups that can be judged: main 211 of 400, grid helper 10, marker 0, marker as faint ink 0, whole-window marker 0. Time limit reached: main 8, grid helper 131, markers 0. Added with Chrome running: marker 5.2 ms, ink 6.3 ms, whole window 20.1 ms (limit 20, so it fails), grid helper 33.4 ms.
 
-**Built version** (`wait.x11_marker`, off by default, branch `feat/x11-marker-gate`, commit cd41899 before its rebase). 1040 runs against main, highest load 2.47: empty frames 206 of 400 on main, 1 of 400 with the marker (Qt 6). Time limit reached 8 and 0. Wrong final sizes 100 and 100. Added 14.3 ms (text editor, one open) and 11.9 ms (Chrome running); 183 ms for Chrome's first start. Marker on screen: 0 of 320 (test build with a visible marker, 160 runs on each XWayland). It passes the rule.
+**First built version** (`wait.x11_marker`, off by default, commit cd41899). 1040 runs against main, highest load 2.47: empty frames 206 of 400 on main, 1 of 400 with the marker. It had fault F: the time of the drawing was reported too early, so Qt 6 was black inside for one frame in 2 of 44 runs.
 
-**Not fixed.** A drawing made at the old size just before the resize counts as drawn: Qt 6 black for one frame in 1 of 40 runs, Qt 5 with its old layout for one frame in 2 of 38.
+**Cycle 7, fault F.** Two causes, both measured in traces: X sends one damage event and then stays silent until answered, so a drawing in that gap had no time (fixed in ef1ee7b: one event per drawing); and the frame's pixmap still held the picture from before X's copy of the program's window into its frame (fixed in 7eaf862: read the frame window). Frame read too early: 151 of 160 runs before, 0 of 60 after.
 
-Not run: a live session, Xorg, other GNOME versions, other computers, a loaded computer, a check by eye of the built version.
+**Fixed build** (7eaf862), rounds 711 to 746, 1280 runs plus 400 extra Qt and test-build runs, highest load 3.7. Empty test: main 205 of 400, built 0 of 400, Qt 0 of 320 more. Marker on screen 0 of 400 (visible test build). All 1160 marker runs ended with "drawn". Time limit 8 and 0. Wrong final sizes 100 and 100. Added: text editor with one open +10.9 ms, Chrome running +15.9 ms, Chrome first start +186.1 ms. It passes round 2's rule.
+
+**A stricter flash test** (`docs/FLASH_DETECTION.md`). Every shown frame is compared pixel by pixel with the settled window. Planted flashes (white, old layout, 5%, 1%, 8x8 patch): found 585 of 585; the empty test found 0 of 435. Clean runs: largest difference 0 of 255 in 529 runs. With it, the built version still shows one frame laid out for another window size with Qt: Qt 5 50 of 160 runs, Qt 6 34 of 160 (fault G, not fixed). VS Code 9 of 40, Chrome running 1 of 40 and calculator 1 of 80 are focus colour changes, checked by eye. Chrome first start, the text editor, the image viewer and the black and clear programs: 0. Main: Chrome first start 40 of 40, Chrome running 30 of 40, VS Code 39 of 40, kitty 40 of 40.
+
+Not run: a live session, the real screen, Xorg, other GNOME versions, other computers, a full check by eye of the built version.
 
 ### 6.53 The X11 content helper on GNOME 50: baseline, longer caps, one core, and a third crash (2026-12-23)
 
