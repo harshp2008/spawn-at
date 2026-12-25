@@ -96,6 +96,7 @@ check and has no record here.
 | ID | Experiment | Verdict |
 | :--- | :--- | :--- |
 | [6.56](/spawn-at/experiments/6-56-opt-in-flash-watch/) | An opt-in flash watch that runs during normal use | In a private Shell: 9 of 9 late test windows found, 3 of 3 steady ones clean, dark and animated ones not judged; about 0.065 s of Shell CPU per spawn |
+| [6.57](/spawn-at/experiments/6-57-flash-records-to-firebase/) | Sending flash watch records to Firebase, opt-in | Against the emulator: records sent, reads refused, deletion by install id, nothing private stored; no real project yet |
 
 ## Proposed and not run
 

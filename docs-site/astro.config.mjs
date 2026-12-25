@@ -143,6 +143,7 @@ export default defineConfig({
             'experiments/6-42-window-state-leak',
             'experiments/6-54-release-build-and-popup-rerun',
             'experiments/6-56-opt-in-flash-watch',
+            'experiments/6-57-flash-records-to-firebase',
             'experiments/p8-sway-flicker-not-run',
           ],
         },

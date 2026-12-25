@@ -33,6 +33,7 @@ How to use it: read the table of contents, then only the section you need. An en
 - `/proc` process ancestry lives once, in `src/platform/linux/process_tree.rs`.
 - `spawn-at-verify` has `spawn-at-core` only as a dev-dependency (`crates/spawn-at-verify/Cargo.toml`) and treats the binary as a black box. Its display and log probing is GNOME and Linux tooling.
 - The opt-in flash watch is in five places: the per-pixel test and watch in `assets/gnome/modern/flash_compare.js` and `flash_watch.js` (pure, node-tested), the Shell calls in `flash_capture.js`, the record formats and cause guess in `crates/spawn-at-core/src/flash_watch.rs`, the folder and machine facts in `src/flash_watch.rs`, the command in `src/commands/flash_watch.rs`. The key rides on `Uncloak` (`Instruction::UncloakWatched`); extension protocol 8. 2026-12-25.
+- Opt-in sending of flash records: what is sent and the Firestore encoding in `crates/spawn-at-core/src/flash_send.rs` (`Upload`, `ENVELOPE`, `upload_fields`), the outbox, lock, backoff and `forget` in `src/flash_send.rs`, the commands in `src/commands/flash_watch.rs`, the rules in `firebase/firestore.rules`. A build can send only to `FIREBASE_PROJECT_ID` (`None` until the owner creates the project, `firebase/README.md`) or a loopback emulator with a `demo-` project. 2026-12-26.
 - More: `docs/CODE_LAYOUT.md` for the layout, `docs/DESIGN_PLATFORMS.md` section 5 for feasibility per target.
 
 ### Documentation site
@@ -207,9 +208,14 @@ Measured with Chrome 153 and Linux fallback fonts, 2026-10-19 to 2026-10-21.
 
 - On Linux `current_exe()` follows the running file: after another process renames it you get the new name, after a replace `<path> (deleted)`. In 0.2.4 an overlapping second update wrote to `spawn-at.old (deleted)`; `install_target` strips the mark. `docs/evidence/cli-updater-batch-01/`, 2026-12-24.
 - The GNOME driver ignores `Batch.focus` (`FocusIntent`); only Sway and X11 read it, so a `spawn` focus option would need extension work (why `spawn --focus` is deprecated, #54). Read, 2026-12-24.
+- Firestore rules tests: `cd firebase && firebase emulators:exec --only firestore --project demo-spawn-at 'node --test tests/rules_test.mjs'`. firebase-tools 16 needs Java 25 or newer (it refuses 21). `SPAWN_AT_WRITE_FIXTURES=1 cargo test -p spawn-at-core flash_send` rewrites `firebase/tests/upload_fields.json`. `docs/evidence/flash-firebase-01/`, 2026-12-26.
 - A test that runs `update` must set `DBUS_SESSION_BUS_ADDRESS` to a dead path: the log-out notice goes over the session bus (`tests/update_cli_test.rs`). 2026-12-24.
 - A new `CompositorBackend` method with a default must also be forwarded by `LinuxBackend` (`src/platform/linux/mod.rs`), or the default runs in the real CLI (as `opens_one_window` would). 2026-12-24.
 - The extension never matches windows by title; only the CLI's "reused window" check does, and it needs class, app id or an exact title (`find_reused_window`). The claim wait is followed by a second wait of the same length, cut to 200 ms only when the app's desktop entry has `SingleMainWindow` or `X-GNOME-SingleWindow` (#92). 2026-12-24.
+
+- Firestore rules may evaluate at most 1000 expressions per request, counted over every field check, not per function. Per-field checks of the flash upload went over it twice (B1, B3 in `docs/evidence/flash-firebase-01/findings.md`); the fix is an envelope of 15 checked fields plus one `detail` string. A refusal for this reads "maximum of 1000 expressions to evaluate has been reached" with HTTP 403. 2026-12-26.
+- A retry of a Firestore create with `currentDocument.exists=false` for a document already stored gets HTTP 409 `ALREADY_EXISTS` (emulator v1.23.0); the sender counts it as sent. 2026-12-26.
+- The docs site check refuses any built page that names a host on its `THIRD_PARTY` list (Google API and CDN hosts; `crates/xtask/src/docs_html.rs`), including rustdoc pages that print a public constant's value; `FIRESTORE_URL` is private for that reason. 2026-12-26.
 
 ## Dead ends
 
@@ -220,10 +226,12 @@ Measured with Chrome 153 and Linux fallback fonts, 2026-10-19 to 2026-10-21.
 - The XWayland flash rate of the old rule on the test window depends on the login: 1 of 10 (`TEST_LOG.md` 6.17), 9 of 10 and 10 of 10 (6.18). The log's explanation is a hypothesis, and it says to treat XWayland as flashing. **Do not quote 1 of 10 alone.**
 
 - A flash watch that ends 500 ms after the reveal: it missed 2 of 6 test windows that changed about 500 ms after the reveal (judged clean). The minimum is 1000 ms (`WATCH.minMs`, `flash_watch.js`); 6 of 6 caught then. `docs/evidence/flash-diagnostics-01/`, 2026-12-25.
+- Trusting the Firestore emulator's rules hot reload: after a few quick saves it printed "Rules updated" but kept refusing even `allow create: if true` (B2). Use `emulators:exec`, a fresh emulator per run. 2026-12-26.
+- Removing `hasOnly` from every map check of the per-field flash rules did not bring them under the 1000-expression limit (one emulator run, 2026-12-26).
 
 ## Open questions
 
-- How flash watch records should reach the owner (manual file, the TV box over the tailnet, or a public endpoint) is not decided; nothing is sent. `docs/DESIGN_FLASH_WATCH_SENDING.md`, 2026-12-25.
+- How flash watch records should reach the owner: decided 2026-12-26, Firebase (Firestore, Spark plan), built on `feat/flash-firebase` (draft PR #116). Open: the project does not exist yet, so nothing is sent; the stage timing (`after-paint`) has not been seen in a live Shell. `docs/DESIGN_FLASH_WATCH_SENDING.md`.
 - Whether `composite_to_stream` honours a scale below 1 is unverified: Shell CPU per watched spawn fell from about 95 to 65 ms above an unwatched one when 1/s was passed, but the picture sizes were not logged. 2026-12-25.
 
 - Is a one-frame flash on Sway visible on a real session? It was not measured. Source: `docs/DESIGN_SWAY.md`, "12. Implementation status".

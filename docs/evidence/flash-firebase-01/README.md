@@ -1,7 +1,8 @@
 # FLASH-FIREBASE-01: send flash watch records to Firebase, if the user says yes
 
 Read `findings.md` first. It has the running Done / To do / Bugs lists, every choice with its undo,
-what was not run, and the steps the owner must take to create the Firebase project.
+what was not run, and what the owner must decide. The owner's steps to create the Firebase project are in
+`firebase/README.md`.
 
 | Item | Value |
 | :-- | :-- |
@@ -15,11 +16,22 @@ what was not run, and the steps the owner must take to create the Firebase proje
 | Load at start | 0.67 (1 min), 11 `claude` processes, 1.5 GiB of RAM free for use, 6.2 GiB of swap in use |
 
 Nothing was sent to a real Firebase project or any other real endpoint. Every send went to the
-local Firestore emulator, on 127.0.0.1, with a `demo-` project id (the emulator refuses to reach
-Google for those). Nothing was installed over this machine's spawn-at binary or extension, and
+local Firestore emulator, on 127.0.0.1, with a `demo-` project id (READ, Firebase emulator docs, not
+checked again in this run: a `demo-` project has no real resources, so the emulator does not reach
+Google for it). Nothing was installed over this machine's spawn-at binary or extension, and
 the live GNOME session was not used.
 
 | File | What it holds |
 | :-- | :-- |
 | `findings.md` | the story of the run: what was built, what was tested, choices, bugs, not run, owner steps |
-| `data/` | raw output of the emulator runs and the test counts (listed in `findings.md`) |
+| `data/rules-test-0-during-reload.txt` | a rules run against a stale hot-reloaded emulator (B2); does not test the committed rules |
+| `data/rules-test-1.txt` | rules tests after the B1 fix: 12 of 12 |
+| `data/rules-test-2.txt` | rules tests with a check per field plus the new diagnostics: 7 of 13 fail (B3) |
+| `data/rules-test-3.txt` | rules tests with the envelope: 12 of 12 |
+| `data/rules-test-final.txt` | rules tests at `65ef006`: 12 of 12 |
+| `data/e2e-1.txt`, `data/e2e-2.txt`, `data/e2e-final.txt` | the 14-step end-to-end run (CLI against the emulator) with the CLI of `96162d3`, of `53e6e23` before it was committed, and of `65ef006` |
+| `data/queue-cost.txt` | the spawn-path timing: 20 runs with sending on, 20 off, in microseconds |
+| `data/tests-final.txt` | fmt, clippy, every test binary and the node tests at `65ef006` |
+
+The end-to-end and timing scripts were throwaway (`scratch/`, not committed); each output file
+prints its steps.
