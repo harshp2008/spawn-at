@@ -40,11 +40,22 @@ branch must be rebased onto it.
   `data/rules-test-1.txt`. A retry of a record already stored gets HTTP 409 `ALREADY_EXISTS`
   (MEASURED, same file), so the sender counts a 409 as "already there".
 
+- CLI (commit `96162d3`): `spawn-at flash-watch send on|off|status|now|show` and
+  `flash-watch forget`; the outbox (one file per record, exactly the JSON that is sent); the
+  sender with its lock and backoff; the background start from `spawn`; `NOTICE_VERSION` 2; the
+  second install question (asked only by a build that has a project). `cargo test -p spawn-at`:
+  553 unit tests and 49 in 7 integration binaries, 0 failed (MEASURED, 26 Dec ~02:12 IST).
+- End-to-end, the debug binary against a fresh emulator, 14 steps (MEASURED, `data/e2e-1.txt`):
+  a record made before sending was on stayed local; 2 records sent, the private program sent as
+  `other`; a client read refused (HTTP 403); a record edited by hand to break the rules refused
+  and dropped (1 refused, still 2 stored); with no server the record waited and a 1-minute
+  backoff started; a background run inside the backoff sent nothing, and after it one record
+  went (3 stored); `forget` stored one deletion request for the old install id and removed the
+  id; an owner query found the 3 records of that id. In everything stored: 0 hits for the watch
+  key, the private program name, the user name, the host name, `/home` and `/opt`.
+
 ### To do
 
-- CLI: outbox (one file per record), the sender, the background start from `spawn`, commands.
-- Notice version 2 and the install question for sending.
-- End-to-end run of the real binary against the emulator.
 - Extra diagnostic fields in the extension.
 - Docs: privacy page, guide page, setup steps for the owner, TEST_LOG, INDEX, KNOWLEDGE,
   CHANGELOG, README.
