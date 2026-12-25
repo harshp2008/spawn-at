@@ -658,6 +658,22 @@ mod tests {
     }
 
     #[test]
+    fn test_flash_watch_key_is_carried_on_the_uncloak_step_only() {
+        // The shape validator.js reads (`args.flash_watch` on `Uncloak`); without a key the bytes
+        // stay the plain `"Uncloak"` string an older extension expects.
+        let mut entry = resize_entry(Default::default());
+        entry.flash_watch = Some("fw-42-1766680000000".to_string());
+        let json = serde_json::to_string(&build_instructions_for_entry(&entry)).unwrap();
+        assert_eq!(
+            json,
+            r#"["Cloak",{"SetSize":{"w":500,"h":400}},{"WaitForCommit":{"timeout_ms":300}},{"Uncloak":{"flash_watch":"fw-42-1766680000000"}}]"#
+        );
+        entry.flash_watch = None;
+        let plain = serde_json::to_string(&build_instructions_for_entry(&entry)).unwrap();
+        assert!(plain.ends_with(r#","Uncloak"]"#), "{plain}");
+    }
+
+    #[test]
     fn test_wait_override_is_carried_in_the_wait_instruction_only() {
         let (wait, problems) = WaitOverride::from_raw(Some("legacy"), Some("200"));
         assert!(problems.is_empty());

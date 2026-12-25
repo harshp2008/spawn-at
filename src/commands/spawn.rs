@@ -951,6 +951,111 @@ mod tests {
         }
     }
 
+    /// [`BatchRecorder`] that says it reveals windows itself (`reveal_control`), as the GNOME
+    /// driver does: the only kind of backend the flash watch runs on.
+    struct RevealRecorder(BatchRecorder);
+
+    #[async_trait::async_trait]
+    impl Driver for RevealRecorder {
+        async fn arm(&self, batch: Batch) -> Result<Armed, DriverError> {
+            self.0.arm(batch).await
+        }
+    }
+
+    #[async_trait::async_trait]
+    impl CompositorBackend for RevealRecorder {
+        fn name(&self) -> &'static str {
+            "RevealRecorder"
+        }
+        fn capabilities(&self) -> crate::platform::capability::Capabilities {
+            crate::platform::capability::Capabilities {
+                reveal_control: true,
+                ..self.0.capabilities()
+            }
+        }
+        fn resolve_id(&self, command: &[String], explicit_class: Option<&str>) -> String {
+            self.0.resolve_id(command, explicit_class)
+        }
+        fn supports_claim_wait(&self) -> bool {
+            true
+        }
+        async fn prepare_claim_wait(
+            &self,
+            target_id: &str,
+        ) -> Result<Option<Box<dyn ClaimSubscription>>, DriverError> {
+            self.0.prepare_claim_wait(target_id).await
+        }
+        async fn get_workareas(&self) -> Result<Vec<Rect>, DriverError> {
+            self.0.get_workareas().await
+        }
+        async fn get_windows(&self) -> Result<Vec<WindowMetadata>, DriverError> {
+            self.0.get_windows().await
+        }
+    }
+
+    /// Spawns `true` at 400x300 with `watch` and returns the entry's flash watch key. `reveal`
+    /// picks [`RevealRecorder`] (true) or the plain [`BatchRecorder`] (false).
+    async fn flash_key_of_spawn(
+        watch: Option<&crate::flash_watch::FlashWatchDir>,
+        reveal: bool,
+    ) -> Option<String> {
+        let batches = Arc::new(Mutex::new(Vec::new()));
+        let rec = BatchRecorder {
+            inner: OrderingMockBackend {
+                calls: Arc::new(Mutex::new(Vec::new())),
+            },
+            batches: batches.clone(),
+        };
+        let args = SpawnArgs {
+            geometry: crate::cli::args::GeometryArgs {
+                size: Some(vec!["400".into(), "300".into()]),
+                ..Default::default()
+            },
+            command: vec!["/usr/bin/true".into(), "--secret-arg".into()],
+            ..Default::default()
+        };
+        let res = if reveal {
+            let b = RevealRecorder(rec);
+            run_spawn_with_watch(&b, args, false, Default::default(), watch).await
+        } else {
+            run_spawn_with_watch(&rec, args, false, Default::default(), watch).await
+        };
+        assert!(res.is_ok(), "{res:?}");
+        let b = batches.lock().unwrap();
+        b[0].entries[0].flash_watch.clone()
+    }
+
+    #[tokio::test]
+    async fn test_flash_watch_key_and_pending_only_when_on_and_the_backend_reveals() {
+        let root = std::env::temp_dir().join(format!("spawn-at-fwspawn-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let dir = crate::flash_watch::FlashWatchDir {
+            root: root.join("flash-watch"),
+        };
+        // No folder, or a folder with no yes: no key, nothing written.
+        assert_eq!(flash_key_of_spawn(None, true).await, None);
+        assert_eq!(flash_key_of_spawn(Some(&dir), true).await, None);
+        assert!(
+            !dir.root.exists(),
+            "a spawn with the watch off creates no folder"
+        );
+
+        dir.turn_on().unwrap();
+        // On, but a backend that does not reveal windows itself (Sway, X11): no key.
+        assert_eq!(flash_key_of_spawn(Some(&dir), false).await, None);
+
+        let key = flash_key_of_spawn(Some(&dir), true).await.expect("a key");
+        assert!(key.starts_with("fw-"), "{key}");
+        let pending = std::fs::read_to_string(dir.root.join("pending").join(format!("{key}.json")))
+            .expect("the pending file of the spawn");
+        let ctx: spawn_at_core::flash_watch::SpawnContext = serde_json::from_str(&pending).unwrap();
+        assert_eq!(ctx.app, "true", "only the file name of the command");
+        assert!(!pending.contains("secret-arg") && !pending.contains("/usr/bin"));
+        assert_eq!(ctx.backend, "RevealRecorder");
+        assert_eq!(ctx.requested_size, Some((400, 300)));
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
     /// Runs `run_spawn` for a 400x300 window with the given hidden wait flags and returns the
     /// batch that reached `arm` and the warnings printed on the way.
     async fn arm_with_wait_flags(
