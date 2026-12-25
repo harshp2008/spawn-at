@@ -156,6 +156,7 @@ The numbers and method are on the [Findings](https://harshp2008.github.io/spawn-
 | :--- | :--- | :--- | :--- |
 | `wait.cap_ms` | not sent (the extension's own default: 250 ms from this release, 150 ms before) | whole milliseconds, 1 to 1500 | The longest the extension waits for an app to answer a size request before it shows the window anyway. |
 | `wait.strategy` | `auto` | `auto`, `legacy`, `ready-wait` | Which rule waits for the resized window. `auto` lets the extension choose; `legacy` is the original 30 ms quiet rule; `ready-wait` is the newer wait on GNOME Wayland. |
+| `wait.x11_settle_ms` | 0 (off) | whole milliseconds, 0 to 500 | After 0.2.4, not in a release yet. A fixed extra wait for XWayland and X11 windows that `spawn` resizes, so the app has drawn before the window is shown. Native Wayland windows never wait; `wait.strategy legacy` turns it off too. |
 | `spawn.window_timeout_ms` | 2000 | whole milliseconds, 200 to 60000 | How long `spawn` waits for the new window to appear before it warns that it did not (applies to the extension's claim and again to the fallback poll). |
 
 ```sh
@@ -173,6 +174,7 @@ A value on the command line beats the file, and the file beats the default; `sho
 - Windows that still appear at the wrong size or jump just after they appear: raise `wait.cap_ms` (try 400). A longer cap costs nothing when the app answers in time; it only delays the window for an app that never answers. An app that is already at its minimum size is such an app: it costs the full cap on every spawn.
 - `WARNING: ... did not appear within 2s` for a heavy app (a browser or an Electron app starting cold): raise `spawn.window_timeout_ms` (try 8000).
 - To compare with the pre-0.2 behaviour: `spawn-at config set wait.strategy legacy`.
+- XWayland or X11 windows that flash black or see-through when they appear: `spawn-at config set wait.x11_settle_ms 60`. Each such window then appears 60 ms later. `spawn-at config unset wait.x11_settle_ms` turns it off.
 
 ## Support
 

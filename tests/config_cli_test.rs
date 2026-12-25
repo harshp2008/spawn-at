@@ -55,7 +55,12 @@ fn test_bare_config_is_show_and_writes_nothing() {
     assert!(o.status.success(), "{}", err(&o));
     assert_eq!(out(&o), out(&h.run(&["show"])));
     let text = out(&o);
-    for key in ["wait.cap_ms", "wait.strategy", "spawn.window_timeout_ms"] {
+    for key in [
+        "wait.cap_ms",
+        "wait.strategy",
+        "wait.x11_settle_ms",
+        "spawn.window_timeout_ms",
+    ] {
         assert!(text.contains(key), "{text}");
     }
     assert!(text.contains("250") && text.contains("2000"), "{text}");

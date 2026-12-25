@@ -23,7 +23,7 @@ import GObject from 'gi://GObject';
 
 import { DBusManager } from './dbus.js';
 import { CloakManager } from './cloak.js';
-import { CommitLatch, readyReason, X11_GATE_CAP_MS } from './commit.js';
+import { CommitLatch, readyReason, X11_GATE_CAP_MS, X11_SETTLE_MS } from './commit.js';
 import { FocusPulse } from './pulse.js';
 import { computeAnchoredPosition } from './anchor.js';
 import { SessionLogger } from './logger.js';
@@ -847,6 +847,8 @@ export default class SpawnAtExtension extends Extension {
     // An X11 or XWayland window with a size request then also passes the texture gate
     // (CommitLatch.waitForTexture): the frame rect is already final here, so the reveal waits for
     // the surface texture to reach the buffer rect size. The strategy line above is not changed by it.
+    // After the gate it waits `x11_settle_ms` more (CommitLatch.waitForX11Settle, default
+    // X11_SETTLE_MS, which is 0); native Wayland windows and `legacy` never reach this wait.
     //
     // A developer override rides in `args` of this one instruction (`strategy`, `cap_ms`, validator.js)
     // and so applies to this spawn only; nothing is stored on the extension. `legacy` sends even a
@@ -901,6 +903,8 @@ export default class SpawnAtExtension extends Extension {
 
         if (useGate && !this._disabled)
             ctx.gate = await this._commitLatch.waitForTexture(window, ctx.actor, { capMs: args.cap_ms ?? X11_GATE_CAP_MS });
+        if (useGate && !this._disabled)
+            await this._commitLatch.waitForX11Settle(window, args.x11_settle_ms ?? X11_SETTLE_MS);
     }
 
     // The size of the actor's surface texture for the texture gate (`{width, height}` or `{error}`).
@@ -914,7 +918,9 @@ export default class SpawnAtExtension extends Extension {
     // effect on this window; `ignored` (last, free text) names fields the validator dropped.
     _logWaitOverride(window, args, useMachine, hasRequest, useGate) {
         const ignored = args.ignored ?? [];
-        if (args.strategy === undefined && args.cap_ms === undefined && ignored.length === 0)
+        // `x11_settle_ms=N` is printed only when the field was sent, so other lines keep their shape.
+        const hasSettle = args.x11_settle_ms !== undefined;
+        if (args.strategy === undefined && args.cap_ms === undefined && !hasSettle && ignored.length === 0)
             return;
 
         const unused = [];
@@ -922,9 +928,12 @@ export default class SpawnAtExtension extends Extension {
             unused.push(`strategy(ready-wait:${hasRequest ? 'not-native-wayland' : 'no-size-request'})`);
         if (args.cap_ms !== undefined && !useMachine && !useGate)
             unused.push('cap_ms(legacy-has-no-cap)');
+        if (hasSettle && !useGate)
+            unused.push('x11_settle_ms(no-texture-gate)');
 
         this.logTime('READY_WAIT_OVERRIDE',
             `strategy=${args.strategy ?? 'none'} cap_ms=${args.cap_ms ?? 'none'} ` +
+            (hasSettle ? `x11_settle_ms=${args.x11_settle_ms} ` : '') +
             `unused=${unused.length > 0 ? unused.join(';') : 'none'} ` +
             `ignored=${ignored.length > 0 ? ignored.join(';') : 'none'}`,
             window);

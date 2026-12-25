@@ -36,6 +36,7 @@ so any other table in the file would have been lost on the next update check (fi
 | :--- | :--- | :--- | :--- |
 | `wait.cap_ms` | none set (the extension's default applies) | 1 to 1500 | in the existing `cap_ms` field of `WaitForCommit` when set by file or flag |
 | `wait.strategy` | `auto` | `auto`, `legacy`, `ready-wait` | in the existing `strategy` field when set and not `auto` |
+| `wait.x11_settle_ms` (added later, X11-BLANK-FRAME-02) | 0, off (the extension's `X11_SETTLE_MS`) | 0 to 500 | in a new optional `x11_settle_ms` field of `WaitForCommit` when set in the file (no flag); 0 is sent as 0 |
 | `spawn.window_timeout_ms` | 2000 | 200 to 60000 | no (CLI-side) |
 
 Defaults do not change behaviour (CONFIRMED by test): with no file and no flags the arming

@@ -1,0 +1,12 @@
+trace-A2-calc.jsonl {('resized after request', 'answered'): 20}
+trace-A2-chrome-cold.jsonl {('resized after request', 'answered'): 20}
+trace-A2-chrome-warm.jsonl {('resized after request', 'answered'): 20, ('no resize after request', 'no answer'): 1}
+trace-A2-editor-reset.jsonl {('resized after request', 'answered'): 20}
+trace-A2-editor-warm.jsonl {('no resize after request', 'answered'): 10, ('resized after request', 'answered'): 10, ('no resize after request', 'no answer'): 1}
+trace-A2-qt5.jsonl {('resized after request', 'answered'): 33, ('no resize after request', 'no answer'): 7}
+trace-A3-calc.jsonl {('resized after request', 'answered'): 20}
+trace-A3-chrome-cold.jsonl {('resized after request', 'answered'): 20}
+trace-A3-chrome-warm.jsonl {('resized after request', 'answered'): 20, ('no resize after request', 'no answer'): 1}
+trace-A3-editor-reset.jsonl {('resized after request', 'answered'): 20}
+trace-A3-editor-warm.jsonl {('no resize after request', 'answered'): 10, ('resized after request', 'answered'): 10, ('no resize after request', 'no answer'): 1}
+trace-A3-qt5.jsonl {('resized after request', 'answered'): 33, ('no resize after request', 'no answer'): 7}
