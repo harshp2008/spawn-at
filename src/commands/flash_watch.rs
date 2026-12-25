@@ -31,7 +31,8 @@ Each time spawn-at places a window, it records on this computer only:
   - the computer at that moment: load, CPU and memory pressure, free
     memory and free swap, and how much memory GNOME Shell used;
   - the computer itself: CPU model and count, RAM, swap, graphics chips
-    and their drivers, kernel, system name, GNOME version, session type.
+    and their drivers (with the nvidia driver version), kernel, system
+    name, GNOME version, session type.
 
 It never records: screenshots, what is in a window, window titles, the
 command's arguments or paths, your name or your files. The check looks at
@@ -69,7 +70,8 @@ Each record sent holds:
   - the computer at that moment: load, CPU and memory pressure, free
     memory and free swap, and how much memory GNOME Shell used;
   - the computer itself: CPU model and count, RAM, swap, graphics chip
-    numbers and drivers, kernel, system name, GNOME version, session type;
+    numbers and drivers (with the nvidia driver version), kernel, system
+    name, GNOME version, session type;
   - the kind of any error (for example capture-reveal), not its text.
 
 It never sends: screenshots, what is in a window, window titles, app ids,

@@ -312,20 +312,23 @@ pub fn to_hour(unix_ms: u64) -> u64 {
 }
 
 /// One graphics device as sent: `vendor device driver` (`0x8086 0x9b41 i915`), `?` for a part
-/// the computer did not give. One string, not a map, because the rules may evaluate at most
-/// 1000 expressions per request and a map of three checked fields per device went over it
-/// (flash-firebase-01).
+/// the computer did not give, and the driver's own version after it when it has one
+/// (`0x10de 0x1d13 nvidia 580.196.07`). One string, not a map: a map of three checked fields
+/// per device went over the rules' 1000-expression limit (flash-firebase-01, B1), and the
+/// shape was kept when the devices moved into the detail.
 pub fn gpu_text(g: &Gpu) -> String {
     let part = |v: &Option<String>| v.as_deref().unwrap_or("?").replace(' ', "_");
-    clip(
-        &format!(
-            "{} {} {}",
-            part(&g.vendor_id),
-            part(&g.device_id),
-            part(&g.driver)
-        ),
-        limits::GPU,
-    )
+    let mut s = format!(
+        "{} {} {}",
+        part(&g.vendor_id),
+        part(&g.device_id),
+        part(&g.driver)
+    );
+    // A fourth part only when the driver has a version of its own (nvidia).
+    if g.driver_version.is_some() {
+        s = format!("{s} {}", part(&g.driver_version));
+    }
+    clip(&s, limits::GPU)
 }
 
 /// The computer's facts as sent: strings clipped, at most [`MAX_GPUS`] devices.

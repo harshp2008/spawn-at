@@ -28,11 +28,13 @@ fn record(app: &str, errors: Vec<String>) -> Record {
                 vendor_id: Some("0x8086".to_string()),
                 device_id: Some("0x9b41".to_string()),
                 driver: Some("i915".to_string()),
+                driver_version: None,
             },
             Gpu {
                 vendor_id: Some("0x10de".to_string()),
                 device_id: Some("0x1d13".to_string()),
                 driver: Some("nvidia".to_string()),
+                driver_version: Some("580.196.07".to_string()),
             },
         ],
         ..Default::default()
@@ -160,7 +162,7 @@ fn test_an_upload_leaves_out_the_key_the_exact_time_and_error_text() {
     assert_eq!(up.error_kinds, "capture-reveal,moment");
     assert_eq!(
         up.machine.gpus,
-        vec!["0x8086 0x9b41 i915", "0x10de 0x1d13 nvidia"]
+        vec!["0x8086 0x9b41 i915", "0x10de 0x1d13 nvidia 580.196.07"]
     );
     assert_eq!(up.record_id, RID);
     assert_eq!(up.install_id, IID);
@@ -199,6 +201,7 @@ fn test_long_strings_are_clipped_to_the_rules_limits() {
             vendor_id: Some(format!("0x{i}")),
             device_id: None,
             driver: Some("d".repeat(90)),
+            driver_version: None,
         })
         .collect();
     let up = Upload::from_record(&rec, RID, IID);
@@ -239,6 +242,7 @@ fn test_the_largest_upload_fits_the_detail_limit() {
             vendor_id: Some(q(90)),
             device_id: Some(q(90)),
             driver: Some(q(90)),
+            driver_version: Some(q(90)),
         })
         .collect();
     if let Some(w) = rec.worst.as_mut() {
@@ -265,8 +269,16 @@ fn test_a_gpu_is_one_string_with_a_mark_for_missing_parts() {
         vendor_id: Some("0x1002".to_string()),
         device_id: None,
         driver: Some("amd gpu".to_string()),
+        driver_version: None,
     };
     assert_eq!(gpu_text(&g), "0x1002 ? amd_gpu");
+    let nv = Gpu {
+        vendor_id: Some("0x10de".to_string()),
+        device_id: Some("0x1d13".to_string()),
+        driver: Some("nvidia".to_string()),
+        driver_version: Some("580.196.07".to_string()),
+    };
+    assert_eq!(gpu_text(&nv), "0x10de 0x1d13 nvidia 580.196.07");
 }
 
 #[test]

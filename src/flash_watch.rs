@@ -425,10 +425,18 @@ pub fn gather_machine_at(root: &Path, session: Option<String>, desktop: Option<S
             let driver = fs::read_link(dev.join("driver"))
                 .ok()
                 .and_then(|l| l.file_name().map(|n| n.to_string_lossy().into_owned()));
+            // Only out-of-tree drivers such as nvidia have /sys/module/<driver>/version; an
+            // in-tree one (i915, amdgpu) goes with the kernel version.
+            let driver_version = driver.as_deref().and_then(|d| {
+                read(&format!("sys/module/{d}/version"))
+                    .map(|s| s.trim().to_string())
+                    .filter(|s| !s.is_empty())
+            });
             gpus.push(Gpu {
                 vendor_id: txt("vendor"),
                 device_id: txt("device"),
                 driver,
+                driver_version,
             });
         }
     }

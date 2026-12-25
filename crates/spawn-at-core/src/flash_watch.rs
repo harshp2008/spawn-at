@@ -227,6 +227,9 @@ pub struct Gpu {
     pub device_id: Option<String>,
     /// The kernel driver, for example `i915`, `amdgpu`, `nvidia`.
     pub driver: Option<String>,
+    /// `/sys/module/<driver>/version`, which only out-of-tree drivers have (nvidia: `580.196.07`).
+    #[serde(default)]
+    pub driver_version: Option<String>,
 }
 
 /// The computer's fixed facts, read at each record.
