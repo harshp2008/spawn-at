@@ -50,6 +50,7 @@ fn batch_with(params: PlacementParams, app_hint: &str, focus: FocusIntent) -> Ba
             app_hint: app_hint.into(),
             placement: params,
             wait: Default::default(),
+            flash_watch: None,
         }],
         reveal: Reveal::Together,
         focus,

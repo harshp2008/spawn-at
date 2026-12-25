@@ -20,6 +20,7 @@ mod cli;
 mod commands;
 mod config;
 mod diagnostics;
+mod flash_watch;
 mod platform;
 mod prompts;
 mod session;
@@ -79,6 +80,15 @@ async fn main() {
     // `config` needs no compositor, no driver and no update notice.
     if let Commands::Config(config_args) = cli.command {
         if let Err(e) = commands::run_config(config_args) {
+            crate::diagnostics::render_error(&e);
+            std::process::exit(1);
+        }
+        return;
+    }
+
+    // `flash-watch` only reads and writes its own folder: no compositor, no update notice.
+    if let Commands::FlashWatch(args) = cli.command {
+        if let Err(e) = commands::flash_watch::run_flash_watch(args) {
             crate::diagnostics::render_error(&e);
             std::process::exit(1);
         }
@@ -366,6 +376,13 @@ async fn main() {
                 ));
             }
 
+            // The opt-in flash watch: asked in the same interactive runs as the update
+            // questions, only where the GNOME extension reveals windows, and only when no
+            // choice is stored. A headless install (and so `update`) never asks or changes it.
+            if interactive_update && driver.capabilities().reveal_control {
+                commands::flash_watch::ask_at_install(crate::flash_watch::FlashWatchDir::from_env());
+            }
+
             // The binary this run installed; with the binary step skipped, the installed copy
             // if there is one (`spawn-at update` runs this from a temp dir it then deletes),
             // else the one running now.
@@ -492,7 +509,7 @@ async fn main() {
                 std::process::exit(1);
             }
         }
-        Commands::Update(_) | Commands::Config(_) => unreachable!(),
+        Commands::Update(_) | Commands::Config(_) | Commands::FlashWatch(_) => unreachable!(),
     }
 
     if !suppress_update_notice {

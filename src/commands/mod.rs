@@ -9,6 +9,7 @@
 //! parses arguments (that is `cli`) or exits the process (that is `main`).
 
 pub mod config;
+pub mod flash_watch;
 pub mod focus;
 pub mod lifecycle;
 pub mod query;

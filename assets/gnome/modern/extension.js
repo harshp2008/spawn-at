@@ -29,6 +29,7 @@ import { computeAnchoredPosition } from './anchor.js';
 import { SessionLogger } from './logger.js';
 import { validateInstructions } from './validator.js';
 import { X11Observer, readTextureSize } from './x11_observe.js';
+import { FlashWatch } from './flash_watch.js';
 
 const ARM_EXPIRY_MS = 15000;
 const WILDCARD_EXPIRY_MS = 1200;
@@ -84,6 +85,17 @@ export default class SpawnAtExtension extends Extension {
         this._x11Observer = new X11Observer(this._x11ObserveHost());
         this._focusPulse = new FocusPulse(this, this._commitLatch);
 
+        // Opt-in flash watch (flash_watch.js). It does nothing until a spawn carries a watch key.
+        // The Shell calls live in flash_capture.js, imported here and not at the top so that
+        // node, which has no gi://Shell, can still load this file; a failed import leaves every
+        // watch "cannot judge" with the error named.
+        this._flashCapture = null;
+        this._flashCaptureError = null;
+        this._flashWatch = new FlashWatch(this._flashWatchHost());
+        this._flashCaptureLoad = import('./flash_capture.js')
+            .then(m => { if (!this._disabled) this._flashCapture = m; })
+            .catch(e => { this._flashCaptureError = String(e?.message ?? e).slice(0, 80); });
+
         // Dummy focus actor
         try {
             this._dummy = new Clutter.Actor({ reactive: false, can_focus: true, opacity: 0 });
@@ -123,6 +135,10 @@ export default class SpawnAtExtension extends Extension {
 
         // End the observe-only X11 watches (disconnects their signal handlers)
         this._x11Observer?.stopAll();
+
+        // End running flash watches without a result (disconnects their handlers)
+        this._flashWatch?.stopAll();
+        this._flashCapture = null;
 
         // Disarm reactive anchors
         for (const window of [...this._anchors.keys()])
@@ -962,6 +978,41 @@ export default class SpawnAtExtension extends Extension {
         };
     }
 
+    // What the flash watch (flash_watch.js) needs from the shell. The picture, shrink, moment and
+    // result calls go to flash_capture.js; until that import has finished they throw, and the
+    // watch records the error instead of a picture.
+    _flashWatchHost() {
+        const cap = () => {
+            if (!this._flashCapture)
+                throw new Error(`capture module not loaded${this._flashCaptureError ? `: ${this._flashCaptureError}` : ''}`);
+            return this._flashCapture;
+        };
+        return {
+            nowMs: () => this.nowMs(),
+            addTimer: (ms, cb) => this._addTimer(ms, cb),
+            removeTimer: id => this._removeTimer(id),
+            idle: cb => {
+                const id = GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
+                    this._timerIds.delete(id);
+                    cb();
+                    return GLib.SOURCE_REMOVE;
+                });
+                this._timerIds.add(id);
+                return id;
+            },
+            removeIdle: id => this._removeTimer(id),
+            connect: (t, s, cb) => this._tryConnect(t, s, cb),
+            disconnect: (t, id) => this._safeDisconnect(t, id),
+            capture: (w, a) => cap().capture(w, a),
+            shrink: (h, s) => cap().shrink(h, s),
+            dropHandle: h => this._flashCapture?.dropHandle(h),
+            readMoment: () => cap().readMoment(),
+            writeResult: (key, obj) => cap().writeResult(key, obj),
+            shellVersion: () => this._try(() => cap().shellVersion(), null),
+            log: (tag, extra, window) => this.logTime(tag, extra, window),
+        };
+    }
+
     // 'NativeWayland', 'XWayland', 'X11' or 'unknown' (no get_client_type). Same rule as the
     // protocol label in logger.js: an X11 client under a Wayland compositor is XWayland.
     _windowKind(window) {
@@ -1016,6 +1067,8 @@ export default class SpawnAtExtension extends Extension {
 
     async _stepUncloak(ctx, args) {
         const wantWake = args.wake !== false;
+        // The validator keeps `flash_watch` only when it is a valid key; _reveal starts the watch.
+        ctx.flashWatchKey = args.flash_watch ?? null;
         this.logTime('UNCLOAK_4A', `delay=0ms (skipped)`, ctx.window);
         this._cloak(ctx.actor);
 
@@ -1190,6 +1243,12 @@ export default class SpawnAtExtension extends Extension {
             window);
 
         this._x11Observer?.reveal(window);
+
+        // In the reveal's own tick, so the first picture is the one the next stage paint shows.
+        if (ctx.flashWatchKey) {
+            this._try(() => this._flashWatch?.start(window, actor, ctx.flashWatchKey,
+                { kind: this._windowKind(window), protocol: this.ProtocolVersion }));
+        }
 
         if (ctx.anchorPayload)
             this._armAnchor(window, ctx.anchorPayload);
@@ -1580,8 +1639,11 @@ export default class SpawnAtExtension extends Extension {
 
     // 6 adds the ResizeOutcome signal (emitted before SpawnClaimed for native Wayland windows).
     // 7 adds ArmSpawnEntry and DisarmEntry, so a CLI that gave up can withdraw its own arm.
+    // 8 adds the opt-in flash watch: `Uncloak` may carry `flash_watch: "<key>"`, and the result
+    // is written to $XDG_STATE_HOME/spawn-at/flash-watch/results/<key>.json (flash_watch.js).
+    // An older extension drops the field and watches nothing.
     get ProtocolVersion() {
-        return 7;
+        return 8;
     }
 
     DisarmSpawn(target_id) {

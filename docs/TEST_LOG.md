@@ -1995,3 +1995,29 @@ The private Shell stayed up with no crash line in its log. "Declares one window"
 **Release workflow dry run (MEASURED).** Run 51576889925, `workflow_dispatch` at `ee271ab` with tag input `v0.2.4`: success, the publish step was skipped, the release list and the tags on GitHub were the same before and after.
 
 **Not run.** The real Win11Clip; the legacy extension; X11 and XWayland clients; other GNOME versions; a real login session; a real upgrade from a release that has `SHA256SUMS` (none exists yet).
+
+### 6.56 An opt-in flash watch that runs during normal use (2026-12-25)
+
+Branch `feat/flash-diagnostics` (draft pull request #113), worktree only; nothing was installed and the live desktop was not used. Base `main` at `b6dd398`. Started 21:49 IST, ended about 23:55 IST. Laptop: harsh-patel-asus-vivobook, Intel Core i7-10510U (8 threads), 7.1 GiB RAM, 7.5 GiB swap, Intel UHD (i915) and NVIDIA MX250 (nvidia), Ubuntu 26.04.1, kernel 7.0.0-56, GNOME Shell 50.1, rustc 1.99.1, node 22.22.1, gjs 1.88.0. Model Claude Opus 5.5. Output in `docs/evidence/flash-diagnostics-01/`.
+
+**What was built.** `spawn-at flash-watch on|off|status|list|summary|delete`, off by default, and one question at `install` (default no). With a yes, the GNOME extension (protocol 8) copies the window's picture at the reveal and on each redraw for 1000 to 1500 ms, compares the copies pixel by pixel in Shell memory (a pixel differs by more than 24 of 255 in a channel; at least one 4x4 block), drops them, and writes the numbers. The CLI joins them with the computer's facts into `~/.local/state/spawn-at/flash-watch/records.jsonl`. The per-pixel rule is copied from the 25 Dec `strict.py`; PRs #111 and #112 are not merged, so this branch does not depend on them.
+
+**Private headless GNOME Shell 50.1, our own GTK4 test windows at 900x640, the real CLI and extension (MEASURED, `data/rig-func*-records.jsonl`).** Load 7 to 11 (other runs on the laptop).
+
+| Window | 500 ms minimum (`rig-func2`) | 1000 ms minimum (`rig-func3`) | 1000 ms, Shell shrinks (`rig-func4`) |
+| :-- | :-- | :-- | :-- |
+| Draws its picture at once | 3 of 3 clean | 3 of 3 clean | 3 of 3 clean |
+| White for 150 ms, then the picture | 3 of 3 flash | 2 of 3 flash, 1 clean | 3 of 3 flash |
+| White for 600 ms, then the picture | 2 of 3 flash, 1 clean | 3 of 3 flash | 3 of 3 flash |
+| A 30x30 grey patch for 600 ms | 2 of 3 flash (0.2 %), 1 clean | 3 of 3 flash | 3 of 3 flash |
+| All black | 3 of 3 cannot judge (dark) | 3 of 3 cannot judge | 3 of 3 cannot judge |
+| A square that moves every 16 ms | 3 of 3 cannot judge (still changing) | 3 of 3 cannot judge | 3 of 3 cannot judge |
+| Watch off (2 spawns) | 0 records | 0 records | 0 records |
+
+The 3 clean results at 500 ms for 600 ms windows were real misses: the change came after the watch had ended. The 150 ms window that was clean in `rig-func3` redrew once after the reveal with the same picture (3 captures, 1 redraw), so its white frame was still hidden by the cloak (reasoned from the record, not seen). No record held a title, the app id, a path or a user name (searched). The folder was 0700 and the files 0600.
+
+**Cost, watch on against off, alternating blocks of 6 spawns, 12 spawns each (MEASURED, `data/cost*-shell.tsv`).** Shell CPU per spawn (including the 2.5 s after it), medians: 215 ms on, 120 ms off before the change; 180 ms on, 115 ms off after asking the Shell for the shrunk picture. Main-thread time of the watch per window: 7 to 68 ms (18 windows). `spawn` median 25 to 35 ms longer with the watch on, inside the spread. Shell RSS after 24 spawns was 1 MB lower and 19 MB higher than at the start (two runs); no leak test was run.
+
+**Tests (MEASURED).** `cargo fmt --check` and workspace `clippy -D warnings` clean. `spawn-at` 582, `spawn-at-core` 80, `xtask` 149, `spawn-at-verify` (`tui,fixture`) 639 passed and 5 ignored; Node 358 of 358. In 6 full Node runs on this branch, 2 had one failure each: once `late_resize_test.js`, once a test whose name was not kept. That file alone failed 1 of 6 times on `main` (`b6dd398`) and 0 of 6 times on this branch, so it already failed now and then before this branch, under load.
+
+**Not run.** A real GNOME session and real apps; XWayland windows; the legacy extension (GNOME 42 to 44 has no watch); other GNOME versions; a real graphics card in the test Shell; a laptop without other load; a run long enough to test the 1000-record cap with real use.

@@ -1,6 +1,6 @@
 //! The handler of `spawn-at spawn`: places the window of a new application before it is shown.
 //!
-//! The order in `run_spawn_with` is: read the boundary rectangle and fill `PlacementParams` from
+//! The order in `run_spawn_with_watch` is: read the boundary rectangle and fill `PlacementParams` from
 //! the flags; build one `Batch` entry keyed by a fresh startup key; record the ids of the windows
 //! that exist now; `arm` the backend; start the command with the environment `arm` returned;
 //! call `post_spawn`; then, unless `no_wait`, wait for the window (a backend claim signal first,
@@ -110,7 +110,7 @@ fn format_launch_key(pid: u32, ms: u64) -> String {
 
 /// Runs `spawn-at spawn` with the settings from the user's config file. A file that is missing,
 /// unreadable or malformed never fails the spawn: the defaults apply and a warning is printed.
-/// For the errors and output see [`run_spawn_with`].
+/// For the errors and output see [`run_spawn_with_watch`].
 pub async fn run_spawn(
     driver: &(dyn CompositorBackend + Sync),
     spawn_args: SpawnArgs,
@@ -118,10 +118,30 @@ pub async fn run_spawn(
 ) -> Result<(), DriverError> {
     let store = crate::platform::linux::config_store::LinuxConfigStore::from_env();
     let loaded = spawn_at_core::settings::load(&store);
-    run_spawn_with(driver, spawn_args, no_wait, loaded).await
+    let watch = crate::flash_watch::FlashWatchDir::from_env();
+    run_spawn_with_watch(driver, spawn_args, no_wait, loaded, watch.as_ref()).await
 }
 
-/// [`run_spawn`] with the settings already read (`Loaded::default()` is "no config file").
+/// [`run_spawn_with_watch`] with no flash watch folder: what every test of the spawn flow uses,
+/// so no test reads or writes the real `~/.local/state/spawn-at/flash-watch`.
+#[cfg(test)]
+pub async fn run_spawn_with(
+    driver: &(dyn CompositorBackend + Sync),
+    spawn_args: SpawnArgs,
+    no_wait: bool,
+    loaded: spawn_at_core::settings::Loaded,
+) -> Result<(), DriverError> {
+    run_spawn_with_watch(driver, spawn_args, no_wait, loaded, None).await
+}
+
+/// [`run_spawn`] with the settings already read (`Loaded::default()` is "no config file") and the
+/// flash watch folder to use (`None`: no watch).
+///
+/// Flash watch: when `watch` holds a consent for the current notice and the backend reveals the
+/// window itself (`reveal_control`, the GNOME extension), the results of earlier spawns are
+/// joined into records first, then this window gets a watch key on its `Uncloak` step and a
+/// `pending/<key>.json` once the command has started. Nothing about the watch is printed and a
+/// file error never fails the spawn.
 ///
 /// Errors (`DriverError::Execution` unless noted): an empty command; invalid arguments;
 /// `--area screen` without the helper it needs; the command could not be started (the armed
@@ -135,11 +155,12 @@ pub async fn run_spawn(
 /// With `json`, exactly one `SpawnOutputJson` line goes to stdout, except when `arm` failed and
 /// `no_wait` is set: then nothing is printed. The child's own stdout and stderr go to
 /// `/dev/null` in that case (see [`configure_child_process`]).
-pub async fn run_spawn_with(
+pub async fn run_spawn_with_watch(
     driver: &(dyn CompositorBackend + Sync),
     spawn_args: SpawnArgs,
     no_wait: bool,
     loaded: spawn_at_core::settings::Loaded,
+    watch: Option<&crate::flash_watch::FlashWatchDir>,
 ) -> Result<(), DriverError> {
     for warning in &loaded.warnings {
         crate::diagnostics::render_warning(warning);
@@ -341,6 +362,16 @@ pub async fn run_spawn_with(
     }
     let wait: WaitOverride = spawn_at_core::settings::wait_override(&wait_flags, &file);
 
+    // Opt-in flash watch (see the doc comment above): off unless the user said yes.
+    let flash = watch
+        .filter(|_| driver.capabilities().reveal_control)
+        .filter(|w| w.is_on())
+        .map(|w| {
+            let now = crate::flash_watch::now_ms();
+            w.collect(now, &crate::flash_watch::gather_machine);
+            (w, crate::flash_watch::new_key(), now)
+        });
+
     // One batch with one entry. Fixed values: id 1, reveal together, exclusive focus, normal
     // urgency, 15000 ms deadline (not the `window_timeout_ms` setting, which only bounds the
     // waits below).
@@ -351,6 +382,7 @@ pub async fn run_spawn_with(
             app_hint: app_hint.clone(),
             placement: params.clone(),
             wait,
+            flash_watch: flash.as_ref().map(|(_, key, _)| key.clone()),
         }],
         reveal: Reveal::Together,
         focus: FocusIntent::Exclusive,
@@ -409,6 +441,23 @@ pub async fn run_spawn_with(
             ));
         }
     };
+
+    // The command started: record what the flash watch will need to join with the result. Only
+    // the command's file name is kept, never its path or arguments.
+    if let Some((w, key, now)) = &flash {
+        let _ = w.write_pending(&spawn_at_core::flash_watch::SpawnContext {
+            key: key.clone(),
+            unix_ms: *now,
+            app: crate::flash_watch::app_name(&spawn_args.command),
+            spawn_at_version: crate::flash_watch::spawn_at_version(),
+            backend: driver.name().to_string(),
+            requested_size: params.size,
+            // The spelling the user types (`top-right`), from clap.
+            anchor: spawn_args.geometry.anchor.and_then(|a| {
+                clap::ValueEnum::to_possible_value(&a).map(|v| v.get_name().to_string())
+            }),
+        });
+    }
 
     // Arm failed, `--json`, waiting allowed: print the placeholder line (id null, geometry 0,
     // source "poll") right away. No wait follows, because the block below needs an armed backend.
@@ -900,6 +949,111 @@ mod tests {
         async fn get_windows(&self) -> Result<Vec<WindowMetadata>, DriverError> {
             self.inner.get_windows().await
         }
+    }
+
+    /// [`BatchRecorder`] that says it reveals windows itself (`reveal_control`), as the GNOME
+    /// driver does: the only kind of backend the flash watch runs on.
+    struct RevealRecorder(BatchRecorder);
+
+    #[async_trait::async_trait]
+    impl Driver for RevealRecorder {
+        async fn arm(&self, batch: Batch) -> Result<Armed, DriverError> {
+            self.0.arm(batch).await
+        }
+    }
+
+    #[async_trait::async_trait]
+    impl CompositorBackend for RevealRecorder {
+        fn name(&self) -> &'static str {
+            "RevealRecorder"
+        }
+        fn capabilities(&self) -> crate::platform::capability::Capabilities {
+            crate::platform::capability::Capabilities {
+                reveal_control: true,
+                ..self.0.capabilities()
+            }
+        }
+        fn resolve_id(&self, command: &[String], explicit_class: Option<&str>) -> String {
+            self.0.resolve_id(command, explicit_class)
+        }
+        fn supports_claim_wait(&self) -> bool {
+            true
+        }
+        async fn prepare_claim_wait(
+            &self,
+            target_id: &str,
+        ) -> Result<Option<Box<dyn ClaimSubscription>>, DriverError> {
+            self.0.prepare_claim_wait(target_id).await
+        }
+        async fn get_workareas(&self) -> Result<Vec<Rect>, DriverError> {
+            self.0.get_workareas().await
+        }
+        async fn get_windows(&self) -> Result<Vec<WindowMetadata>, DriverError> {
+            self.0.get_windows().await
+        }
+    }
+
+    /// Spawns `true` at 400x300 with `watch` and returns the entry's flash watch key. `reveal`
+    /// picks [`RevealRecorder`] (true) or the plain [`BatchRecorder`] (false).
+    async fn flash_key_of_spawn(
+        watch: Option<&crate::flash_watch::FlashWatchDir>,
+        reveal: bool,
+    ) -> Option<String> {
+        let batches = Arc::new(Mutex::new(Vec::new()));
+        let rec = BatchRecorder {
+            inner: OrderingMockBackend {
+                calls: Arc::new(Mutex::new(Vec::new())),
+            },
+            batches: batches.clone(),
+        };
+        let args = SpawnArgs {
+            geometry: crate::cli::args::GeometryArgs {
+                size: Some(vec!["400".into(), "300".into()]),
+                ..Default::default()
+            },
+            command: vec!["/usr/bin/true".into(), "--secret-arg".into()],
+            ..Default::default()
+        };
+        let res = if reveal {
+            let b = RevealRecorder(rec);
+            run_spawn_with_watch(&b, args, false, Default::default(), watch).await
+        } else {
+            run_spawn_with_watch(&rec, args, false, Default::default(), watch).await
+        };
+        assert!(res.is_ok(), "{res:?}");
+        let b = batches.lock().unwrap();
+        b[0].entries[0].flash_watch.clone()
+    }
+
+    #[tokio::test]
+    async fn test_flash_watch_key_and_pending_only_when_on_and_the_backend_reveals() {
+        let root = std::env::temp_dir().join(format!("spawn-at-fwspawn-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let dir = crate::flash_watch::FlashWatchDir {
+            root: root.join("flash-watch"),
+        };
+        // No folder, or a folder with no yes: no key, nothing written.
+        assert_eq!(flash_key_of_spawn(None, true).await, None);
+        assert_eq!(flash_key_of_spawn(Some(&dir), true).await, None);
+        assert!(
+            !dir.root.exists(),
+            "a spawn with the watch off creates no folder"
+        );
+
+        dir.turn_on().unwrap();
+        // On, but a backend that does not reveal windows itself (Sway, X11): no key.
+        assert_eq!(flash_key_of_spawn(Some(&dir), false).await, None);
+
+        let key = flash_key_of_spawn(Some(&dir), true).await.expect("a key");
+        assert!(key.starts_with("fw-"), "{key}");
+        let pending = std::fs::read_to_string(dir.root.join("pending").join(format!("{key}.json")))
+            .expect("the pending file of the spawn");
+        let ctx: spawn_at_core::flash_watch::SpawnContext = serde_json::from_str(&pending).unwrap();
+        assert_eq!(ctx.app, "true", "only the file name of the command");
+        assert!(!pending.contains("secret-arg") && !pending.contains("/usr/bin"));
+        assert_eq!(ctx.backend, "RevealRecorder");
+        assert_eq!(ctx.requested_size, Some((400, 300)));
+        let _ = std::fs::remove_dir_all(&root);
     }
 
     /// Runs `run_spawn` for a 400x300 window with the given hidden wait flags and returns the

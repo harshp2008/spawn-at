@@ -1,0 +1,8 @@
+program                   flash  clean judged  unknown no result
+fd-anim                       0      0      0        3         0
+fd-black                      0      0      0        3         0
+fd-clean                      0      3      3        0         0
+fd-late                       5      1      6        0         0
+fd-patch                      3      0      3        0         0
+all                           8      4     12        6         0
+flash and clean are counted only where the check could judge the window; 'unknown' could not be judged (see 'spawn-at flash-watch list').

@@ -1,0 +1,36 @@
+2026-12-25 18:06:15 UTC  fd-clean             clean
+    known: nothing changed: every picture after the reveal matched the settled window
+2026-12-25 18:06:23 UTC  fd-late              clean
+    known: nothing changed: every picture after the reveal matched the settled window
+2026-12-25 18:06:28 UTC  fd-late              flash 100.0% of the window (large) at 1 ms
+    GUESS: the app drew its finished picture only after spawn-at showed the window; the computer was busy (load 10.99 on 8 CPUs, memory pressure 0.6%)
+2026-12-25 18:06:34 UTC  fd-patch             flash 0.2% of the window (tiny) at 1 ms
+    GUESS: part of the window was redrawn after it was shown; the computer was busy (load 11.08 on 8 CPUs, memory pressure 0.9%)
+2026-12-25 18:06:40 UTC  fd-black             cannot_judge (dark-or-clear)
+    known: the window stayed dark or see-through, so a dark app and an empty window look alike
+2026-12-25 18:06:45 UTC  fd-anim              cannot_judge (still-changing)
+    known: the window kept redrawing until the watch ended (an animation or a video)
+2026-12-25 18:06:51 UTC  fd-clean             clean
+    known: nothing changed: every picture after the reveal matched the settled window
+2026-12-25 18:06:56 UTC  fd-late              flash 100.0% of the window (large) at 1 ms
+    GUESS: the app drew its finished picture only after spawn-at showed the window; the computer was busy (load 11.97 on 8 CPUs, memory pressure 1.0%)
+2026-12-25 18:07:01 UTC  fd-late              flash 100.0% of the window (large) at 1 ms
+    GUESS: the app drew its finished picture only after spawn-at showed the window; the computer was busy (load 12.05 on 8 CPUs, memory pressure 0.6%)
+2026-12-25 18:07:06 UTC  fd-patch             flash 0.2% of the window (tiny) at 5 ms
+    GUESS: part of the window was redrawn after it was shown; the computer was busy (load 11.97 on 8 CPUs, memory pressure 0.3%)
+2026-12-25 18:07:12 UTC  fd-black             cannot_judge (dark-or-clear)
+    known: the window stayed dark or see-through, so a dark app and an empty window look alike
+2026-12-25 18:07:17 UTC  fd-anim              cannot_judge (still-changing)
+    known: the window kept redrawing until the watch ended (an animation or a video)
+2026-12-25 18:07:22 UTC  fd-clean             clean
+    known: nothing changed: every picture after the reveal matched the settled window
+2026-12-25 18:07:27 UTC  fd-late              flash 100.0% of the window (large) at 1 ms
+    GUESS: the app drew its finished picture only after spawn-at showed the window; the computer was busy (load 11.48 on 8 CPUs, memory pressure 0.4%)
+2026-12-25 18:07:33 UTC  fd-late              flash 100.0% of the window (large) at 1 ms
+    GUESS: the app drew its finished picture only after spawn-at showed the window; the computer was busy (load 11.36 on 8 CPUs, memory pressure 0.3%)
+2026-12-25 18:07:38 UTC  fd-patch             flash 0.2% of the window (tiny) at 1 ms
+    GUESS: part of the window was redrawn after it was shown; the computer was busy (load 11.41 on 8 CPUs, memory pressure 0.2%)
+2026-12-25 18:07:43 UTC  fd-black             cannot_judge (dark-or-clear)
+    known: the window stayed dark or see-through, so a dark app and an empty window look alike
+2026-12-25 18:07:49 UTC  fd-anim              cannot_judge (still-changing)
+    known: the window kept redrawing until the watch ended (an animation or a video)

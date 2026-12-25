@@ -9,7 +9,7 @@ What is in the repository now. The file list below is generated from the tracked
 | Member | Role | Notes |
 | :--- | :--- | :--- |
 | `.` (package `spawn-at`) | The CLI and the installer. Binary `spawn-at`. | The only default member (`default-members = ["."]` in `Cargo.toml`), so plain `cargo build` / `cargo test` cover only this package. |
-| `crates/spawn-at-core` | Pure logic with no I/O: geometry, driver trait and batch types, ready-wait state machine, settings, wait override, resize report. | Modules in `src/lib.rs`: `driver`, `geometry`, `ready_wait`, `resize_report`, `settings`, `wait_override`. |
+| `crates/spawn-at-core` | Pure logic with no I/O: geometry, driver trait and batch types, ready-wait state machine, settings, wait override, resize report, flash watch records. | Modules in `src/lib.rs`: `driver`, `flash_watch`, `geometry`, `ready_wait`, `resize_report`, `settings`, `wait_override`. |
 | `crates/spawn-at-verify` | Developer-only verification harness (binary `spawn-at-verify`, plus the `fixture` test-window binary). Never in the release tarball. | Features `fixture` and `tui`; name it with `-p spawn-at-verify --features tui,fixture`. |
 | `crates/xtask` | Repository tooling (`cargo xtask ...`): comment-only check, doc coverage, `burn-cpu`, the documentation-site commands (`docs-site`, `docs-cli-reference`, `docs-mirror`, `docs-dates`, `docs-check-src`, `docs-check-html`) and the release checks of `release.yml` (`check-release-version`, `release-notes`). | No dependencies. |
 
@@ -20,7 +20,7 @@ Outside the crates: `assets/gnome/{modern,legacy}/` (the GNOME Shell extensions,
 - **Embedded extension files.** `src/platform/linux/gnome/deploy.rs` embeds `assets/gnome/modern/*` and `assets/gnome/legacy/*` with `include_str!("../../../../assets/gnome/...")`. Moving that file changes the relative path. The test `test_embedded_extension_files_match_disk` in `gnome/tests.rs` asserts that the embedded lists match the directories exactly.
 - **Cargo targets of `spawn-at-verify`** are declared in its `Cargo.toml`: `[[bin]]` `spawn-at-verify` (`src/main.rs`) and `fixture` (`src/bin/fixture.rs`, `required-features = ["fixture"]`), and `[[test]]` entries `fixture_test` (needs `fixture`), `oracle_cross_check`, `trace_analyser_test`, `trace_state_test`, `tui_test` (needs `tui`) and `render_test` (needs `tui`). Other files under `tests/` are found by Cargo's default discovery.
 - **Release packaging.** `install.sh` downloads the release tarball and needs `spawn-at` in it; `.github/workflows/release.yml` builds `target/release/spawn-at` from the repository root. `scripts/smoke-live.sh` hard-codes `target/debug/spawn-at` and `target/debug/spawn-at-verify`.
-- **Shared golden data.** `verify/golden/placement.json` is read by `crates/spawn-at-core/tests/golden_placement.rs`, `crates/spawn-at-verify/src/oracle/tests/vectors.rs` and `tests/golden_anchor_test.js`. `crates/spawn-at-verify/tests/fixtures/` holds recorded runs with a `SHA256SUMS`, and `crates/spawn-at-verify/tests/golden/` holds five `drawer_*.txt` terminal snapshots.
+- **Shared golden data.** `verify/golden/placement.json` is read by `crates/spawn-at-core/tests/golden_placement.rs`, `crates/spawn-at-verify/src/oracle/tests/vectors.rs` and `tests/golden_anchor_test.js`. `crates/spawn-at-verify/tests/fixtures/` holds recorded runs with a `SHA256SUMS`, and `crates/spawn-at-verify/tests/golden/` holds five `drawer_*.txt` terminal snapshots. `tests/fixtures/flash_watch/result_*.json` are made by the real `flash_watch.js` (`make_fixtures.mjs`), checked by `tests/flash_watch_contract_test.js` and read by `crates/spawn-at-core/src/flash_watch/tests.rs` and `src/commands/flash_watch/tests.rs`.
 - **Library surface.** `spawn-at-core` re-exports `Armed`, `Batch`, `Driver`, `DriverError`, `Entry`, `FocusIntent`, `Reveal`, `Urgency` and a list of geometry items (see `src/lib.rs`). `spawn-at-verify`'s `src/lib.rs` declares `backend`, `cli`, `display`, `ext_logging`, `loadavg`, `loader`, `log_source`, `no_config`, `oracle`, `preflight`, `probe`, `process`, `report`, `runner`, `schema`, `trace`, `tracker`, and `tui` (only with the `tui` feature).
 
 ## Files
@@ -34,6 +34,8 @@ Outside the crates: `assets/gnome/{modern,legacy}/` (the GNOME Shell extensions,
 | `src/cli/mod.rs` | Command Line Interface Definitions |
 | `src/cli/tests.rs` | no module header |
 | `src/commands/config.rs` | `spawn-at config`: show, get, set, unset, path and reset for the user's settings. |
+| `src/commands/flash_watch.rs` | `spawn-at flash-watch`: the opt-in local flash watch. |
+| `src/commands/flash_watch/tests.rs` | no module header |
 | `src/commands/focus.rs` | Window Focus Command Handlers |
 | `src/commands/lifecycle.rs` | Window Lifecycle State Command Handlers |
 | `src/commands/mod.rs` | Command Handlers |
@@ -42,6 +44,8 @@ Outside the crates: `assets/gnome/{modern,legacy}/` (the GNOME Shell extensions,
 | `src/commands/transform.rs` | Window Transformation Command Handler |
 | `src/config.rs` | Configuration Manager |
 | `src/diagnostics.rs` | Centralized Diagnostics Layer |
+| `src/flash_watch.rs` | The files of the opt-in flash watch, and the computer facts it records. |
+| `src/flash_watch/tests.rs` | no module header |
 | `src/main.rs` | spawn-at: Modular Zero-Flicker Window Placement Engine |
 | `src/platform/capability.rs` | What a backend can do, and narrow views of the backend trait. |
 | `src/platform/escalate.rs` | Platform Privilege Escalation |
@@ -99,6 +103,8 @@ Outside the crates: `assets/gnome/{modern,legacy}/` (the GNOME Shell extensions,
 | File | Module doc (first `//!` line of the file) |
 | :--- | :--- |
 | `crates/spawn-at-core/src/driver.rs` | Declarative Compositor Driver Abstraction |
+| `crates/spawn-at-core/src/flash_watch.rs` | The opt-in flash watch: records, parsing and the cause guess |
+| `crates/spawn-at-core/src/flash_watch/tests.rs` | no module header |
 | `crates/spawn-at-core/src/geometry.rs` | Pure Mathematical Geometry Engine |
 | `crates/spawn-at-core/src/lib.rs` | spawn-at-core |
 | `crates/spawn-at-core/src/ready_wait.rs` | Ready-wait state machine |
@@ -288,6 +294,9 @@ Outside the crates: `assets/gnome/{modern,legacy}/` (the GNOME Shell extensions,
 | `assets/gnome/modern/cloak.js` | spawn-at — actor opacity cloaking and snapshot management. |
 | `assets/gnome/modern/commit.js` | spawn-at — Mutter commit & frame presentation detection. |
 | `assets/gnome/modern/dbus.js` | spawn-at — D-Bus interface definition and session export. |
+| `assets/gnome/modern/flash_capture.js` | spawn-at — the Shell side of the flash watch: picture, shrink, system moment, result file. |
+| `assets/gnome/modern/flash_compare.js` | spawn-at — the per-pixel flash test of the opt-in flash watch (flash_watch.js). |
+| `assets/gnome/modern/flash_watch.js` | spawn-at — the opt-in flash watch: did the window change after spawn-at showed it? |
 | `assets/gnome/modern/extension.js` | spawn-at — precise window spawning, sizing, positioning and orchestration for GNOME Shell (Wayland / X11). |
 | `assets/gnome/modern/logger.js` | spawn-at — persistent session logging and enriched telemetry. |
 | `assets/gnome/modern/pulse.js` | spawn-at — VTE / terminal cursor heartbeat and focus pulse tracking. |
@@ -303,6 +312,10 @@ Outside the crates: `assets/gnome/{modern,legacy}/` (the GNOME Shell extensions,
 | `tests/cloak_test.js` | no module header |
 | `tests/dispatcher_test.js` | no module header |
 | `tests/extension_test.js` | no module header |
+| `tests/flash_compare_test.js` | no module header |
+| `tests/flash_watch_contract_test.js` | no module header |
+| `tests/flash_watch_test.js` | no module header |
+| `tests/flash_watch_wiring_test.js` | no module header |
 | `tests/gi_loader.js` | Node.js ESM custom loader to stub `gi://` and `resource:///` imports for unit/integration testing. |
 | `tests/golden_anchor_test.js` | no module header |
 | `tests/late_resize_test.js` | no module header |

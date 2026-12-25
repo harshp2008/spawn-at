@@ -91,6 +91,12 @@ check and has no record here.
 | :--- | :--- | :--- |
 | [6.54](/spawn-at/experiments/6-54-release-build-and-popup-rerun/) | The updater fixes in a release build, and a popup run twice | Tests pass in a release build; a single-window popup rerun takes 2.2 s, was 4.1 s |
 
+## Flash watch in real use
+
+| ID | Experiment | Verdict |
+| :--- | :--- | :--- |
+| [6.56](/spawn-at/experiments/6-56-opt-in-flash-watch/) | An opt-in flash watch that runs during normal use | In a private Shell: 9 of 9 late test windows found, 3 of 3 steady ones clean, dark and animated ones not judged; about 0.065 s of Shell CPU per spawn |
+
 ## Proposed and not run
 
 | ID | Experiment | State |

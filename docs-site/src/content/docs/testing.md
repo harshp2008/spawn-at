@@ -59,23 +59,24 @@ This is the one table of counts. Other pages point here.
 
 | Target | Run | Ignored | Command that prints the count |
 | :-- | --: | --: | :-- |
-| `spawn-at` | 559 | 0 | `cargo test --locked -p spawn-at -- --list` |
-| `spawn-at-core` | 64 | 0 | `cargo test --locked -p spawn-at-core -- --list` |
+| `spawn-at` | 582 | 0 | `cargo test --locked -p spawn-at -- --list` |
+| `spawn-at-core` | 80 | 0 | `cargo test --locked -p spawn-at-core -- --list` |
 | `xtask` | 149 | 0 | `cargo test --locked -p xtask -- --list` |
 | `spawn-at-verify`, no features | 448 | 0 | `cargo test --locked -p spawn-at-verify -- --list` |
 | `spawn-at-verify`, `tui` | 613 | 1 | `cargo test --locked -p spawn-at-verify --features tui -- --list` |
 | `spawn-at-verify`, `tui,fixture` (what CI runs) | 639 | 5 | `cargo test --locked -p spawn-at-verify --features tui,fixture -- --list` |
-| Node, 15 `*_test.js` files | 286 | 0 | `node --test tests/<file>`, once per file |
+| Node, 19 `*_test.js` files | 351 | 0 | `node --test tests/<file>`, once per file |
 | Node, the two install-script tests | 6 | 0 | CI only |
 
-Rust total with `tui,fixture`: 1411 run and 5 ignored (559 + 64 + 149 + 639). With the 286 Node tests
-that run locally: 1697. With the 6 install-script tests, which only CI runs: 1703.
+Rust total with `tui,fixture`: 1450 run and 5 ignored (582 + 80 + 149 + 639). With the 351 Node tests
+that run locally: 1801. With the 6 install-script tests, which only CI runs: 1807.
 
-All rows were counted on 2026-12-24 on the branch `fix/cli-updater-batch`, which starts from `main` at
-`9aa9458`. Each Rust row was produced by the command in its last column (`--list`, then
+All rows were counted on 2026-12-25 on the branch `feat/flash-diagnostics`, which starts from `main`
+at `b6dd398`. Each Rust row was produced by the command in its last column (`--list`, then
 `grep -c ': test$'`, and `--list --ignored` for the ignored column). Each Node file was run once with
-`node --test tests/<file>`, and `node --test tests/*.js` printed `tests 293`, `pass 293`, `fail 0`,
-which is the 286 local tests, the 6 install-script tests and the one `gi_loader.js` loads as a test.
+`node --test tests/<file>`, and `node --test tests/*.js` printed `tests 358`, `pass 358`, `fail 0`,
+which is the 351 local tests, the 6 install-script tests and the one `gi_loader.js` loads as a test.
+The flash watch added 23 `spawn-at` tests, 16 `spawn-at-core` tests and 65 Node tests in 4 files.
 
 To get a Rust count, pipe the command through `grep -c ': test$'`. That is the number of tests
 listed, ignored ones included. Add `--ignored` after `--list` to count only the ignored tests. Run is

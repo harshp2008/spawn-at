@@ -32,6 +32,7 @@ How to use it: read the table of contents, then only the section you need. An en
 - Extension protocol numbers 4 and 5 are known only to `HelperNeed::min_protocol` (`src/platform/capability.rs:54`) and the GNOME driver's own constants.
 - `/proc` process ancestry lives once, in `src/platform/linux/process_tree.rs`.
 - `spawn-at-verify` has `spawn-at-core` only as a dev-dependency (`crates/spawn-at-verify/Cargo.toml`) and treats the binary as a black box. Its display and log probing is GNOME and Linux tooling.
+- The opt-in flash watch is in five places: the per-pixel test and watch in `assets/gnome/modern/flash_compare.js` and `flash_watch.js` (pure, node-tested), the Shell calls in `flash_capture.js`, the record formats and cause guess in `crates/spawn-at-core/src/flash_watch.rs`, the folder and machine facts in `src/flash_watch.rs`, the command in `src/commands/flash_watch.rs`. The key rides on `Uncloak` (`Instruction::UncloakWatched`); extension protocol 8. 2026-12-25.
 - More: `docs/CODE_LAYOUT.md` for the layout, `docs/DESIGN_PLATFORMS.md` section 5 for feasibility per target.
 
 ### Documentation site
@@ -95,6 +96,7 @@ How to use it: read the table of contents, then only the section you need. An en
 
 - Every per-window store in the extension must be removed on the window's `unmanaged`, or the closed `Meta.Window` stays alive until the Shell exits. `_windowStates` had no removal until `fix/window-state-leak` (`_forgetWindow`, both copies); `_getState` must not store a record for a window whose `unmanaged` has already fired (`_closedWindows`, a `WeakSet`). The record has to last for the window's whole life, because `dispatched` stops a second placement on a later map. Targeting (`_findWindow`) never reads it. Tested in `tests/window_state_leak_test.js`; loaded in the owner's live Shell since 2026-12-18, memory effect not measured. Recorded 2026-12-17, updated 2026-12-20.
 - The journal line `meta_window_set_stack_position_no_sync: assertion 'window->stack_position >= 0' failed` is chronic on the owner's machine: 3 to 112 times in each of the 5 boots from 2026-12-10 to 2026-12-20, with and without the leak fix. Compare with earlier boots (`journalctl -b -1 _COMM=gnome-shell`) before treating it as caused by a change. Evidence: `docs/evidence/window-state-leak-02/data/live-state.txt`. Recorded 2026-12-20.
+- An extension can read a shown window's pixels without crashing Shell 50.1: `actor.paint_to_content(null)` → `get_texture()` → `Shell.Screenshot.composite_to_stream(tex, x, y, w, h, scale, null, 0, 0, 1, stream)` (a GdkPixbuf; it also writes a PNG into the stream). A clip rectangle on `paint_to_content` gave a wrong 28x188 texture; crop in `composite_to_stream` instead. Never `Clutter.Stage.read_pixels` (GJS aborted the Shell earlier). `assets/gnome/modern/flash_capture.js`; `docs/evidence/flash-diagnostics-01/data/spike-capture.jsonl`. 2026-12-25.
 
 ## Testing and fixtures
 
@@ -147,7 +149,8 @@ How to use it: read the table of contents, then only the section you need. An en
 - `pgrep -x gnome-shell | head -1` is the live Shell only while the private Shell has a higher pid; check the recorded pid in `/proc/<pid>/stat` (field 22) and `comm` instead. Recorded 2026-10-30.
 - The Java Swing app needs `scratch/xflash02/swing/SwingApp.class` under the worktree that runs the cell; a fresh worktree gives 20 `no_window` runs with no error. The Shell prints the extension's own log lines at CRITICAL level, so a stop rule that greps `CRITICAL` must skip lines containing `[spawn-at-time]`. Recorded 2026-10-30.
 - The probe counts `bad_tex` only for frames before the first good one, so a window that never reaches a good texture reports 0. Compare `final_tex` with the `bufferRect` of `UNCLOAK_4D_REVEAL` in the extension log to find it. Passive cells have no pixel columns. Recorded 2026-10-30.
-- `node --test tests/*.js` counts `tests/gi_loader.js` as one test: 293 = 286 in 15 `*_test.js` files + 6 install-script tests (two files) + 1. Recorded 2026-12-24.
+- `node --test tests/*.js` counts `tests/gi_loader.js` as one test: 358 = 351 in 19 `*_test.js` files + 6 install-script tests (two files) + 1. Recorded 2026-12-24, recounted 2026-12-25 (`feat/flash-diagnostics`).
+- In the private Shell, a `gjs` GTK4 test client must be spawned with `-c <its app id>` (e.g. `org.example.FdLate`): the command name alone does not match, the extension logs `REJECT_UNMATCHED` and the window is neither placed nor watched. `SPAWN_AT_DEBUG=1` in the Shell's environment writes the extension's log to `$XDG_STATE_HOME/spawn-at/session.log`. 2026-12-25, `docs/evidence/flash-diagnostics-01/`.
 - `release.yml` tests a tag checkout, where `SPAWN_AT_VERSION` is set and `update` behaves differently. To test that without a tag in the repo: `git archive HEAD` into a new temp repo, tag it `v<crate version>`, run `cargo test` there (1411 pass, debug and `--release`, 2026-12-24).
 - A private `gnome-shell --headless --no-x11` under `env -i` + `dbus-run-session`, with `assets/gnome/modern` copied into a sandbox `HOME`, is enough to run the real CLI against the real extension with `gjs` GTK4 clients. A scripted GApplication primary must call `line.done()` or the second process never exits (GLib 2.80). 2026-12-24, `docs/evidence/cli-updater-batch-02/`.
 
@@ -167,6 +170,7 @@ How to use it: read the table of contents, then only the section you need. An en
 - `run_spawn_with` is one function of about 560 lines (`src/commands/spawn.rs:92-651`, 2026-10-23). Splitting it was a prerequisite for a second ready-signal model. Source: `docs/DESIGN_PLATFORMS.md`, "8. Findings worth remembering".
 - Sway `--no-wait` **still waits for the placement**, because the pipeline awaits `post_spawn` in every mode, and `post_spawn` waits a fixed 5 s. Only the first entry of a batch is placed (the X11 driver does the same). Source: `docs/DESIGN_SWAY.md`, "12. Implementation status".
 - `escalate.rs` has macOS and Windows branches that **have never been run**. They are compiled: CI `check-other-os` runs `cargo check --locked --workspace` for `x86_64-pc-windows-gnu`, `x86_64-apple-darwin` and `aarch64-apple-darwin`.
+- `tests/late_resize_test.js` ("a second resize during the extra frame wait ...") fails now and then under load: 1 of 6 runs on `main` `b6dd398` at load 8 to 11. Rerun before blaming a change. 2026-12-25.
 - xtask tests that write a script and then run it must not run in parallel: a child forked while the script is still open for writing gives "Text file busy" (os error 26) on exec. `docs_cli.rs` serializes them with `SCRIPT_LOCK` (2026-10-16).
 
 ### rustdoc
@@ -215,7 +219,12 @@ Measured with Chrome 153 and Linux fallback fonts, 2026-10-19 to 2026-10-21.
 - The GLib-CRITICAL that `ccc84dd` says a plain `DESKTOP_STARTUP_ID` caused in GTK3 apps was not reproduced. In a private headless Shell, eog and mousepad (GTK3), on X11 and on Wayland, printed the same stderr with the pre-`ccc84dd` nanosecond id, a plain `spawn-at-<pid>-<ms>`, `_TIME0`, the long `_TIME<ms>` id and no id: eog nothing, mousepad two `g_strjoinv` CRITICALs in every case, also with no id (not caused by the id). So the `_TIME` part is kept only as a harmless token, not because a missing one is known to break anything. Recorded 2026-10-29.
 - The XWayland flash rate of the old rule on the test window depends on the login: 1 of 10 (`TEST_LOG.md` 6.17), 9 of 10 and 10 of 10 (6.18). The log's explanation is a hypothesis, and it says to treat XWayland as flashing. **Do not quote 1 of 10 alone.**
 
+- A flash watch that ends 500 ms after the reveal: it missed 2 of 6 test windows that changed about 500 ms after the reveal (judged clean). The minimum is 1000 ms (`WATCH.minMs`, `flash_watch.js`); 6 of 6 caught then. `docs/evidence/flash-diagnostics-01/`, 2026-12-25.
+
 ## Open questions
+
+- How flash watch records should reach the owner (manual file, the TV box over the tailnet, or a public endpoint) is not decided; nothing is sent. `docs/DESIGN_FLASH_WATCH_SENDING.md`, 2026-12-25.
+- Whether `composite_to_stream` honours a scale below 1 is unverified: Shell CPU per watched spawn fell from about 95 to 65 ms above an unwatched one when 1/s was passed, but the picture sizes were not logged. 2026-12-25.
 
 - Is a one-frame flash on Sway visible on a real session? It was not measured. Source: `docs/DESIGN_SWAY.md`, "12. Implementation status".
 - Real Sway sessions, XWayland, other Sway versions, i3, Windows and macOS runs are all unverified. Source: `docs/TEST_PLAN.md`, "7.3 Not verified".

@@ -6,6 +6,11 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Opt-in flash watch (`spawn-at flash-watch`).** It is off by default. `spawn-at install` asks once, in a terminal on GNOME 45 to 50, and the default answer is no. When it is on, the GNOME extension checks each window spawn-at places for about 1 to 1.5 seconds after it is shown, and notes whether it changed (a "flash"). Each spawn adds one line to `~/.local/state/spawn-at/flash-watch/records.jsonl`. The line holds the time, the program's file name, the spawn-at version, what the check found, the load and memory pressure at that moment, and the computer's CPU, RAM, swap, graphics drivers, kernel, system and GNOME version. Screenshots, window contents, window titles, command arguments and paths are never recorded, and nothing is sent anywhere. `spawn-at flash-watch status|on|off|list|summary|delete` shows, turns on or off, and deletes the records. In a test session it cost GNOME Shell about 0.07 s of CPU time per window. Dark, see-through and animated windows are reported as "could not be judged", never as flashes.
+- The GNOME extension reports protocol 8 (was 7). After updating, log out and back in so the new extension runs; an older extension ignores the watch, and those spawns are recorded as "no result".
+
 ### Changed
 
 - **`spawn --focus`, `--no-focus` and `--defocus` are deprecated (#54).** They were parsed and never read, so they never changed anything. They are no longer listed by `spawn --help`, and using one now prints a warning on stderr; the command runs as before. A later release will remove them. On `transform`, `maximize`, `minimize` and `restore` they are unchanged.

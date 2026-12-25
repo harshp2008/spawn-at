@@ -67,6 +67,8 @@ pub enum Commands {
     Uninstall(UninstallArgs),
     /// Show or change spawn-at settings (wait cap, wait strategy, window timeout)
     Config(ConfigArgs),
+    /// Opt-in local flash watch: on, off, status, list, summary, delete (off by default)
+    FlashWatch(FlashWatchArgs),
     /// Check for or install available updates
     Update(crate::update::UpdateArgs),
     /// Spawn an application at a specific target screen geometry
