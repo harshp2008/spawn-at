@@ -15,6 +15,9 @@
 //!    Foreign pixels outside the final window's box (grown by `margin`) mean the window was shown
 //!    somewhere else: `misplaced`. Foreign pixels inside it, over `content_share` of the box, mean
 //!    it showed other content, such as a black or white frame: `content`. Either is a flash.
+//!    Exception: a frame with only `content` that matches the final window scaled about its
+//!    centre (0.70 to 1.00) and faded in over "before" is the desktop's open animation at the
+//!    right place, labelled `opening` and not counted as a flash (`allow_opening`).
 //! 5. Screen frames that no clean phone frame saw are listed; a clean verdict with any of them in
 //!    the judged range is marked incomplete, since a flash could have been in a missing frame.
 
@@ -44,6 +47,8 @@ pub struct Options {
     pub margin: f64,
     /// How many frames from the start are searched for the markers.
     pub calibration_frames: usize,
+    /// Do not count the desktop's open animation (grow and fade in at the final place) as a flash.
+    pub allow_opening: bool,
 }
 
 impl Default for Options {
@@ -55,6 +60,7 @@ impl Default for Options {
             content_share: 0.05,
             margin: 0.02,
             calibration_frames: 12,
+            allow_opening: true,
         }
     }
 }
@@ -254,8 +260,11 @@ pub struct ScreenFrame {
     pub misplaced: f64,
     /// Foreign pixels inside the box, as a share of the box.
     pub content: f64,
-    /// `misplaced`, `content`, both or neither.
+    /// `misplaced`, `content`, both, `opening`, or none.
     pub kinds: Vec<String>,
+    /// For `opening`: the fitted scale and fade.
+    #[serde(default)]
+    pub opening: Option<[f64; 2]>,
 }
 
 /// The analysis of one clip.
@@ -271,6 +280,9 @@ pub struct Verdict {
     pub kinds: Vec<String>,
     /// Counters of the screen frames that flashed.
     pub flash_counters: Vec<u32>,
+    /// Counters of the screen frames taken as the open animation, not a flash.
+    #[serde(default)]
+    pub opening_counters: Vec<u32>,
     /// Phone frames in the clip, and how they read.
     pub phone_frames: usize,
     /// Phone frames that read one screen frame cleanly.
@@ -326,6 +338,85 @@ fn erode(mask: &[bool], w: usize, h: usize) -> Vec<bool> {
     out
 }
 
+/// How well a frame is explained as the desktop's open animation: the final window scaled about
+/// the centre of its box `win` (inclusive stage pixels) and faded in over `before`. Tries scales
+/// 0.70 to 1.00 in steps of 0.01; for each, the fade `alpha` (0 to 1) is the least-squares fit over
+/// the pixels the scaled window covers. Returns the best (scale, alpha, share), where share is the
+/// part of the box that the model still misses by more than `t` (after a 3x3 erosion), out of the
+/// box's area. Pixels are compared inside `grown` (the box with its margin).
+fn opening_fit(
+    frame: &[u8],
+    before: &[u8],
+    fin: &[u8],
+    (sw, sh): (usize, usize),
+    win: (usize, usize, usize, usize),
+    grown: (usize, usize, usize, usize),
+    t: u8,
+) -> (f64, f64, f64) {
+    let (x0, y0, x1, y1) = win;
+    let (gx0, gy0, gx1, gy1) = grown;
+    let (cx, cy) = ((x0 + x1) as f64 / 2.0, (y0 + y1) as f64 / 2.0);
+    let box_px = ((x1 - x0 + 1) * (y1 - y0 + 1)) as f64;
+    let px = |img: &[u8], i: usize| {
+        [
+            img[i * 3] as f64,
+            img[i * 3 + 1] as f64,
+            img[i * 3 + 2] as f64,
+        ]
+    };
+    let mut best = (1.0, 1.0, f64::INFINITY);
+    for step in 0..=30 {
+        let s = 0.70 + step as f64 * 0.01;
+        // Where each grown-box pixel reads the final window from, if the scaled window covers it.
+        let source = |x: usize, y: usize| {
+            let (u, v) = (
+                (cx + (x as f64 - cx) / s).round(),
+                (cy + (y as f64 - cy) / s).round(),
+            );
+            (u >= x0 as f64 && u <= x1 as f64 && v >= y0 as f64 && v <= y1 as f64)
+                .then(|| v as usize * sw + u as usize)
+        };
+        let (mut num, mut den) = (0.0, 0.0);
+        for y in gy0..=gy1 {
+            for x in gx0..=gx1 {
+                if let Some(j) = source(x, y) {
+                    let i = y * sw + x;
+                    let (f, b, w) = (px(frame, i), px(before, i), px(fin, j));
+                    for c in 0..3 {
+                        num += (f[c] - b[c]) * (w[c] - b[c]);
+                        den += (w[c] - b[c]).powi(2);
+                    }
+                }
+            }
+        }
+        let alpha = if den > 0.0 {
+            (num / den).clamp(0.0, 1.0)
+        } else {
+            0.0
+        };
+        let mut miss = vec![false; sw * sh];
+        for y in gy0..=gy1 {
+            for x in gx0..=gx1 {
+                let i = y * sw + x;
+                let (f, b) = (px(frame, i), px(before, i));
+                let pred = match source(x, y) {
+                    Some(j) => {
+                        let w = px(fin, j);
+                        [0, 1, 2].map(|c| b[c] + alpha * (w[c] - b[c]))
+                    }
+                    None => b,
+                };
+                miss[i] = (0..3).any(|c| (f[c] - pred[c]).abs() > t as f64);
+            }
+        }
+        let share = erode(&miss, sw, sh).iter().filter(|m| **m).count() as f64 / box_px;
+        if share < best.2 {
+            best = (s, alpha, share);
+        }
+    }
+    best
+}
+
 /// Reads all frames and judges the clip. `launch_counter` is the overlay frame during which the
 /// launch command started (from the overlay's `frames.tsv`); without it, the first screen frame
 /// of the clip is taken as "before". With `proof_dir`, proof images and a per-frame table are
@@ -344,6 +435,7 @@ pub fn analyse(
         complete: false,
         kinds: Vec::new(),
         flash_counters: Vec::new(),
+        opening_counters: Vec::new(),
         phone_frames: 0,
         clean_frames: 0,
         torn_frames: 0,
@@ -571,7 +663,24 @@ pub fn analyse(
         if content > opts.content_share {
             kinds.push("content".to_string());
         }
-        if !kinds.is_empty() {
+        let mut opening = None;
+        if opts.allow_opening && kinds == ["content"] {
+            let fit = opening_fit(
+                &g.stage,
+                &before.stage,
+                &fin.stage,
+                (sw, sh),
+                (x0, y0, x1, y1),
+                (bx0, by0, bx1, by1),
+                t,
+            );
+            if fit.2 <= opts.content_share {
+                opening = Some([fit.0, fit.1]);
+                kinds = vec!["opening".to_string()];
+                v.opening_counters.push(g.counter);
+            }
+        }
+        if kinds.iter().any(|k| k != "opening") {
             v.flash_counters.push(g.counter);
             for k in &kinds {
                 if !v.kinds.contains(k) {
@@ -586,6 +695,7 @@ pub fn analyse(
             misplaced,
             content,
             kinds,
+            opening,
         });
     }
 
@@ -596,6 +706,12 @@ pub fn analyse(
         .collect();
     v.missing_count = missing.len();
     v.missing_counters = missing.into_iter().take(50).collect();
+    if !v.opening_counters.is_empty() {
+        v.reasons.push(format!(
+            "{} screen frames looked like the open animation at the final place (not counted)",
+            v.opening_counters.len()
+        ));
+    }
     if v.flash_counters.is_empty() {
         v.verdict = "clean".into();
         v.complete = v.missing_count == 0;

@@ -27,6 +27,9 @@ pub enum Scenario {
     WhiteBlank,
     /// No window ever appears.
     NoWindow,
+    /// For `flash_frames` screen frames it grows from 85% about its centre and fades in over the
+    /// background, as a desktop open animation does; this is not a flash.
+    Opening,
 }
 
 /// Everything about one synthetic clip.
@@ -233,6 +236,21 @@ pub fn synth_clip(spec: &SynthSpec) -> SynthClip {
                 Scenario::BlackBlank if flashing => {
                     flash_counters.push(counter);
                     img.fill_rect(w.x as i64, w.y as i64, w.w as i64, w.h as i64, [0, 0, 0]);
+                }
+                Scenario::Opening if flashing => {
+                    let p = (i - first_show + 1) as f64 / (spec.flash_frames + 1) as f64;
+                    let s = 0.85 + 0.15 * p;
+                    let grown = Rect {
+                        x: w.x + w.w * (1.0 - s) / 2.0,
+                        y: w.y + w.h * (1.0 - s) / 2.0,
+                        w: w.w * s,
+                        h: w.h * s,
+                    };
+                    let mut full = img.clone();
+                    draw_window(&mut full, grown);
+                    for (o, n) in img.data.iter_mut().zip(&full.data) {
+                        *o = (*o as f64 * (1.0 - p) + *n as f64 * p).round() as u8;
+                    }
                 }
                 Scenario::WhiteBlank if flashing => {
                     flash_counters.push(counter);

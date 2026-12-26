@@ -30,6 +30,7 @@ enum ScenarioArg {
     BlackBlank,
     WhiteBlank,
     NoWindow,
+    Opening,
 }
 
 #[derive(Subcommand, Debug)]
@@ -281,6 +282,7 @@ fn main() -> ExitCode {
                 ScenarioArg::BlackBlank => Scenario::BlackBlank,
                 ScenarioArg::WhiteBlank => Scenario::WhiteBlank,
                 ScenarioArg::NoWindow => Scenario::NoWindow,
+                ScenarioArg::Opening => Scenario::Opening,
             };
             let spec = SynthSpec {
                 phone_per_screen,

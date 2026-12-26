@@ -200,3 +200,38 @@ fn proof_files_are_written_for_a_flash() {
     assert_eq!(back.flash_counters, v.flash_counters);
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn an_open_animation_at_the_final_place_is_not_a_flash() {
+    // 5 screen frames of growing from 85% and fading in (1/6 to 5/6), then the settled window.
+    // The 1/6 and 5/6 frames differ from the background or the final window by about 24 levels,
+    // under the threshold of 40, so only the middle 3 are flagged at all.
+    let s = SynthSpec {
+        flash_frames: 5,
+        shown_frames: 9,
+        ..spec(Scenario::Opening)
+    };
+    let (clip, v) = run(&s);
+    assert_eq!(v.verdict, "clean", "{v:#?}");
+    assert_eq!(v.opening_counters.len(), 3, "{v:#?}");
+    assert!(clip.flash_counters.is_empty());
+    let opening = v.opening_counters.clone();
+    // With the exception switched off, the same frames are content flashes.
+    let mut src = MemoryFrames::new(clip.frames.clone());
+    let off = Options {
+        allow_opening: false,
+        ..Options::default()
+    };
+    let v = analyse(
+        &mut src,
+        &Layout::new(960, 540),
+        Some(clip.launch_counter),
+        None,
+        &off,
+        None,
+    )
+    .unwrap();
+    assert_eq!(v.verdict, "flash", "{v:#?}");
+    assert_eq!(v.kinds, vec!["content"]);
+    assert_eq!(v.flash_counters, opening);
+}

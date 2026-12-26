@@ -109,7 +109,7 @@ the policy check.
 | `tests/trace_analyser_test.rs` | 21 | 21 | 21 |
 | `tests/trace_state_test.rs` | 6 | 6 | 6 |
 | `tests/trace_window_scope_test.rs` | 6 | 6 | 6 |
-| `tests/truth_analyse_test.rs` | 9 | 9 | 9 |
+| `tests/truth_analyse_test.rs` | 10 | 10 | 10 |
 | `tests/truth_e2e_test.rs` (needs `ffmpeg`) | 0 (and 2 ignored) | 0 (and 2 ignored) | 0 (and 2 ignored) |
 | `tests/truth_session_test.rs` | 3 | 3 | 3 |
 | `tests/tui_test.rs` | - | 145 (and 1 ignored) | 145 (and 1 ignored) |
