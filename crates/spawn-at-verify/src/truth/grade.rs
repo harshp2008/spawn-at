@@ -54,6 +54,9 @@ pub struct Pair {
     pub truth: String,
     /// For a clean truth: whether every screen frame was seen.
     pub truth_complete: bool,
+    /// For a flash truth: its kinds (`misplaced`, `content`).
+    #[serde(default)]
+    pub truth_kinds: Vec<String>,
     /// The matched flash watch record, if any.
     pub watch_key: Option<String>,
     /// Its verdict.
@@ -75,6 +78,9 @@ pub struct AppGrade {
     pub false_positive: usize,
     /// The truth said flash, the watch clean.
     pub miss: usize,
+    /// Of `miss`: the truth saw only a misplaced window. The watch compares pictures of the
+    /// window itself, not where it is on screen, so it cannot see these.
+    pub miss_misplaced_only: usize,
     /// Both said clean.
     pub true_clean: usize,
     /// Of `true_clean` and `false_positive`: truth clean but incomplete (frames missing).
@@ -130,6 +136,7 @@ pub fn pair_up(
             app: r.app.clone(),
             truth: truth_v,
             truth_complete: t.is_some_and(|v| v.complete),
+            truth_kinds: t.map(|v| v.kinds.clone()).unwrap_or_default(),
             watch_key: rec.as_ref().map(|w| w.key.clone()),
             watch: watch_v,
             outcome: outcome.to_string(),
@@ -156,7 +163,12 @@ pub fn grade(pairs: &[Pair]) -> Vec<AppGrade> {
         match p.outcome.as_str() {
             "true_flash" => g.true_flash += 1,
             "false_positive" => g.false_positive += 1,
-            "miss" => g.miss += 1,
+            "miss" => {
+                g.miss += 1;
+                if p.truth_kinds == ["misplaced"] {
+                    g.miss_misplaced_only += 1;
+                }
+            }
             "true_clean" => g.true_clean += 1,
             "no_watch" => g.no_watch += 1,
             _ => g.no_truth += 1,
@@ -171,19 +183,20 @@ pub fn grade(pairs: &[Pair]) -> Vec<AppGrade> {
     out
 }
 
-/// The grading table in Markdown, with counts as "N of M".
+/// The grading table in Markdown: one row per app, each count out of the row's runs.
 pub fn markdown(grades: &[AppGrade]) -> String {
     let mut s = String::from(
-        "| App | Runs | Flash, both | Watch flash, truth clean | Truth flash, watch clean | Clean, both | Clean but incomplete truth | No truth | No watch answer |\n| :-- | --: | --: | --: | --: | --: | --: | --: | --: |\n",
+        "| App | Runs | Flash, both | Watch flash, truth clean | Truth flash, watch clean | Of those, only misplaced | Clean, both | Clean but incomplete truth | No truth | No watch answer |\n| :-- | --: | --: | --: | --: | --: | --: | --: | --: | --: |\n",
     );
     for g in grades {
         s.push_str(&format!(
-            "| {} | {} | {} | {} | {} | {} | {} | {} | {} |\n",
+            "| {} | {} | {} | {} | {} | {} | {} | {} | {} | {} |\n",
             g.app,
             g.runs,
             g.true_flash,
             g.false_positive,
             g.miss,
+            g.miss_misplaced_only,
             g.true_clean,
             g.clean_incomplete,
             g.no_truth,
@@ -318,7 +331,17 @@ mod tests {
             ["fw-1", "fw-2", "fw-3"]
         );
         assert_eq!(l[0].kinds, vec!["misplaced"]);
-        assert!(markdown(&g).contains("| calc | 2 | 1 | 0 | 0 | 1 | 0 | 0 | 0 |"));
+        assert!(markdown(&g).contains("| calc | 2 | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |"));
+    }
+
+    #[test]
+    fn a_miss_of_a_misplaced_only_flash_is_counted_apart() {
+        // The helper gives every flash truth the kind `misplaced`.
+        let runs = vec![run("a1", "calc", 1_000)];
+        let truth: HashMap<String, Verdict> = [("a1".to_string(), verdict("flash", true))].into();
+        let recs = read_watch_records(r#"{"key":"k","unix_ms":1500,"verdict":"clean"}"#);
+        let g = grade(&pair_up(&runs, &truth, &recs, 5_000));
+        assert_eq!((g[0].miss, g[0].miss_misplaced_only), (1, 1));
     }
 
     #[test]

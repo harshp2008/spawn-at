@@ -88,7 +88,7 @@ the policy check.
 
 | Binary | No features | `tui` | `tui,fixture` |
 | :-- | --: | --: | --: |
-| Unit tests (`src/lib.rs`) | 378 | 384 | 384 |
+| Unit tests (`src/lib.rs`) | 379 | 385 | 385 |
 | Fixture binary (`src/bin/fixture.rs`) | - | - | 22 |
 | `src/main.rs` | 0 | 0 | 0 |
 | `src/bin/truth-rig.rs` | 0 | 0 | 0 |
@@ -114,8 +114,8 @@ the policy check.
 | `tests/truth_session_test.rs` | 3 | 3 | 3 |
 | `tests/tui_test.rs` | - | 145 (and 1 ignored) | 145 (and 1 ignored) |
 
-The 384 unit tests of the library, counted with `tui`, by area: `runner` 142, `oracle` 43, `schema`
-47, `truth` 29, `report` 21, `trace` 19, `preflight` 13, `cli` 11, `tracker` 10, `backend` 8, `ext_logging` 8,
+The 385 unit tests of the library, counted with `tui`, by area: `runner` 142, `oracle` 43, `schema`
+47, `truth` 30, `report` 21, `trace` 19, `preflight` 13, `cli` 11, `tracker` 10, `backend` 8, `ext_logging` 8,
 `loader` 7, `tui` 6, `probe` 5, `display` 4, `loadavg` 4, `log_source` 3, `no_config` 2 and `process` 2.
 Without `tui` the library has 6 fewer (the 5 of `tui::app` and the 1 of `tui::logging`).
 

@@ -63,17 +63,17 @@ This is the one table of counts. Other pages point here.
 | `spawn-at` | 559 | 0 | `cargo test --locked -p spawn-at -- --list` |
 | `spawn-at-core` | 64 | 0 | `cargo test --locked -p spawn-at-core -- --list` |
 | `xtask` | 149 | 0 | `cargo test --locked -p xtask -- --list` |
-| `spawn-at-verify`, no features | 490 | 2 | `cargo test --locked -p spawn-at-verify -- --list` |
-| `spawn-at-verify`, `tui` | 655 | 3 | `cargo test --locked -p spawn-at-verify --features tui -- --list` |
-| `spawn-at-verify`, `tui,fixture` (what CI runs) | 681 | 7 | `cargo test --locked -p spawn-at-verify --features tui,fixture -- --list` |
+| `spawn-at-verify`, no features | 491 | 2 | `cargo test --locked -p spawn-at-verify -- --list` |
+| `spawn-at-verify`, `tui` | 656 | 3 | `cargo test --locked -p spawn-at-verify --features tui -- --list` |
+| `spawn-at-verify`, `tui,fixture` (what CI runs) | 682 | 7 | `cargo test --locked -p spawn-at-verify --features tui,fixture -- --list` |
 | Node, 15 `*_test.js` files | 286 | 0 | `node --test tests/<file>`, once per file |
 | Node, the two install-script tests | 6 | 0 | CI only |
 
-Rust total with `tui,fixture`: 1453 run and 7 ignored (559 + 64 + 149 + 681). With the 286 Node tests
-that run locally: 1739. With the 6 install-script tests, which only CI runs: 1745.
+Rust total with `tui,fixture`: 1454 run and 7 ignored (559 + 64 + 149 + 682). With the 286 Node tests
+that run locally: 1740. With the 6 install-script tests, which only CI runs: 1746.
 
 The three `spawn-at-verify` rows were counted again on 2026-12-26 on the branch
-`feat/flash-truth-rig` (42 more run and 2 more ignored: the flash truth rig). On the same day and
+`feat/flash-truth-rig` (43 more run and 2 more ignored: the flash truth rig). On the same day and
 branch, `cargo test --locked -p spawn-at -p spawn-at-core -p xtask` passed 772 (559 + 64 + 149) and
 `node --test tests/*.js` printed `tests 293`, `pass 293`, `fail 0`, as below. The other rows were
 counted on 2026-12-24 on the branch `fix/cli-updater-batch`, which starts from `main` at
