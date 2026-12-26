@@ -47,11 +47,18 @@ const POLL_BUSY_MS: i32 = 4;
 /// (Chromium sends its old frame once more after a resize), wait this long for a new drawing; then
 /// that picture counts, as the program has nothing else to show.
 const STALE_MS: f64 = 150.0;
-/// A window that held a drawing when the marker went in counts as drawn only after the program
-/// has drawn nothing for this long ...
-const RESIZED_QUIET_MS: f64 = 30.0;
+/// A window whose program declares no opaque region counts as drawn only after the program has
+/// drawn nothing large for this long after covering the marker (Qt draws its dock panels for the
+/// old layout first, then again 6 to 22 ms later) ...
+const QUIET_MS: f64 = 25.0;
 /// ... or this long after the marker was covered, for programs that never stop drawing.
-const RESIZED_MAX_MS: f64 = 100.0;
+const QUIET_MAX_MS: f64 = 100.0;
+/// A drawing smaller than this share of the window (a caret, a spinner, our own patches) does not
+/// break the quiet.
+const LARGE_SHARE: f64 = 0.02;
+/// A 32-bit window whose picture does not fit its declared opaque region (Chromium's old frame cut
+/// down to the new size) is waited for at most this long after the marker was covered.
+const SHAPE_MAX_MS: f64 = 300.0;
 
 type Res<T> = Result<T, ReplyOrIdError>;
 type Patches = [Patch; PATCHES];
@@ -84,6 +91,7 @@ struct Server {
     root: Window,
     strips: Vec<Strip>,
     frame_extents: Atom,
+    opaque_region: Atom,
 }
 
 struct Strip {
@@ -111,6 +119,10 @@ impl Server {
             .intern_atom(false, b"_GTK_FRAME_EXTENTS")?
             .reply()?
             .atom;
+        let opaque_region = conn
+            .intern_atom(false, b"_NET_WM_OPAQUE_REGION")?
+            .reply()?
+            .atom;
         let mut strips = Vec::new();
         for depth in [24, 32] {
             let ids = (
@@ -136,7 +148,38 @@ impl Server {
             root,
             strips,
             frame_extents,
+            opaque_region,
         })
+    }
+
+    /// The pixels at up to [`PATCHES`] points of `from`, in one image request.
+    fn pixels(&self, from: Drawable, depth: u8, points: &[(u16, u16)]) -> Res<Vec<u32>> {
+        let strip = self.strip(depth).ok_or(ReplyOrIdError::IdsExhausted)?;
+        let points = &points[..points.len().min(PATCHES)];
+        for (k, &(x, y)) in points.iter().enumerate() {
+            let (sx, sy, dx) = (x as i16, y as i16, k as i16);
+            self.conn
+                .copy_area(from, strip.pixmap, strip.gc_in, sx, sy, dx, 0, 1, 1)?;
+        }
+        let n = points.len() as u16;
+        let image = self
+            .conn
+            .get_image(
+                ImageFormat::Z_PIXMAP,
+                strip.pixmap,
+                0,
+                0,
+                n.max(1),
+                1,
+                u32::MAX,
+            )?
+            .reply()?;
+        let (px, _) = image.data.as_chunks::<4>();
+        Ok(px
+            .iter()
+            .take(points.len())
+            .map(|p| u32::from_le_bytes(*p))
+            .collect())
     }
 
     fn strip(&self, depth: u8) -> Option<&Strip> {
@@ -288,6 +331,72 @@ fn same_picture(a: &[u8], b: &[u8], depth: u8) -> bool {
     a.iter().zip(b).all(|(p, q)| p[..3] == q[..3])
 }
 
+/// What a program's `_NET_WM_OPAQUE_REGION` (x, y, width, height per rectangle, in the program's
+/// window) says about a picture of `size`.
+#[derive(Debug, PartialEq)]
+enum Declared {
+    /// No region, or a plain rectangle: nothing to compare with.
+    Nothing,
+    /// The region does not fit in the window: it was made for another size.
+    OtherSize,
+    /// Corners of the region's bounding box that no rectangle covers (rounded corners): a picture
+    /// laid out for this size is see-through there.
+    Corners(Vec<(u16, u16)>),
+}
+
+fn declared(region: &[u32], size: (u16, u16)) -> Declared {
+    let rects: Vec<[u32; 4]> = region
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .copied()
+        .filter(|r| r[2] > 0 && r[3] > 0)
+        .collect();
+    if rects.is_empty() {
+        return Declared::Nothing;
+    }
+    let x0 = rects.iter().map(|r| r[0]).min().unwrap_or(0);
+    let y0 = rects.iter().map(|r| r[1]).min().unwrap_or(0);
+    let x1 = rects
+        .iter()
+        .map(|r| r[0].saturating_add(r[2]))
+        .max()
+        .unwrap_or(0);
+    let y1 = rects
+        .iter()
+        .map(|r| r[1].saturating_add(r[3]))
+        .max()
+        .unwrap_or(0);
+    if x1 > u32::from(size.0) || y1 > u32::from(size.1) {
+        return Declared::OtherSize;
+    }
+    let inside = |x: u32, y: u32| {
+        rects
+            .iter()
+            .any(|r| x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3])
+    };
+    let corners: Vec<(u16, u16)> = [(x0, y0), (x1 - 1, y0), (x0, y1 - 1), (x1 - 1, y1 - 1)]
+        .into_iter()
+        .filter(|&(x, y)| !inside(x, y))
+        .map(|(x, y)| (x as u16, y as u16))
+        .collect();
+    if corners.is_empty() {
+        Declared::Nothing
+    } else {
+        Declared::Corners(corners)
+    }
+}
+
+/// Does a picture fit the program's declared shape? It does not when a corner the region leaves
+/// out is fully opaque: that is content from a larger layout, cut down to this size.
+fn fits_shape(declared: &Declared, corner_pixels: &[u32]) -> Option<bool> {
+    match declared {
+        Declared::Nothing => None,
+        Declared::OtherSize => Some(false),
+        Declared::Corners(_) => Some(corner_pixels.iter().all(|px| px >> 24 != 0xff)),
+    }
+}
+
 fn to_strip(patches: &Patches) -> Vec<u8> {
     let mut data = Vec::with_capacity(PATCHES * PIXELS * 4);
     for row in 0..usize::from(SIDE) {
@@ -389,9 +498,12 @@ struct Hidden {
     /// When the marker was covered by exactly that picture and put in again: the next drawing is
     /// awaited for [`STALE_MS`] from here, once per size.
     stale: Option<f64>,
-    /// When the marker of a window that held a drawing was first found covered; from then on the
-    /// program must be quiet for [`RESIZED_QUIET_MS`], at most [`RESIZED_MAX_MS`].
+    /// When the marker was first found covered. From then on the picture must fit the program's
+    /// declared shape (at most [`SHAPE_MAX_MS`]), or, without one, the program must be quiet for
+    /// [`QUIET_MS`] (at most [`QUIET_MAX_MS`]).
     covered: Option<f64>,
+    /// Local time of the last drawing over at least [`LARGE_SHARE`] of the window.
+    drew_large: f64,
 }
 
 impl Hidden {
@@ -400,13 +512,30 @@ impl Hidden {
         self.stale.is_some_and(|t| now - t >= STALE_MS)
     }
 
-    /// A window that held a drawing at another size had its marker covered, but the program drew
-    /// again less than [`RESIZED_QUIET_MS`] ago, and [`RESIZED_MAX_MS`] have not passed yet: Qt's
-    /// first picture after a resize can still have its panels where the old size had them.
+    /// The marker is covered, but the program drew a large part again less than [`QUIET_MS`] ago,
+    /// and [`QUIET_MAX_MS`] have not passed yet: Qt's first picture after a resize can still have
+    /// its panels where the old layout had them.
     fn still_drawing(&self, now: f64) -> bool {
-        self.before.is_some()
-            && self.covered.is_some_and(|t| now - t < RESIZED_MAX_MS)
-            && now - self.noticed < RESIZED_QUIET_MS
+        self.covered.is_some_and(|t| now - t < QUIET_MAX_MS) && now - self.drew_large < QUIET_MS
+    }
+
+    /// The marker is covered by a picture that does not fit the declared shape, and
+    /// [`SHAPE_MAX_MS`] have not passed yet.
+    fn shape_pending(&self, now: f64) -> bool {
+        self.covered.is_some_and(|t| now - t < SHAPE_MAX_MS)
+    }
+
+    /// Does this drawing (in the top-level's coordinates) cover a large part of the program's window?
+    fn is_large(&self, area: &Rectangle) -> bool {
+        let t = &self.target;
+        let (ax0, ay0) = (i32::from(area.x), i32::from(area.y));
+        let (ax1, ay1) = (ax0 + i32::from(area.width), ay0 + i32::from(area.height));
+        let (tx0, ty0) = (i32::from(t.at.0), i32::from(t.at.1));
+        let (tx1, ty1) = (tx0 + i32::from(t.size.0), ty0 + i32::from(t.size.1));
+        let w = (ax1.min(tx1) - ax0.max(tx0)).max(0);
+        let h = (ay1.min(ty1) - ay0.max(ty0)).max(0);
+        let whole = f64::from(t.size.0) * f64::from(t.size.1);
+        whole > 0.0 && f64::from(w) * f64::from(h) >= LARGE_SHARE * whole
     }
 
     /// Some patches drawn, the others left alone for [`STUCK_MS`], and asks left.
@@ -590,6 +719,7 @@ impl Watcher {
             before: None,
             stale: None,
             covered: None,
+            drew_large: t,
         }))
     }
 
@@ -793,9 +923,24 @@ impl Watcher {
             w.stale = Some(now());
             return Ok(());
         }
-        if covered && marked && w.before.is_some() {
+        if covered && marked {
+            // Covered is not yet finished: the first drawing can be laid out for the size the
+            // program had before the resize (zero-flash-06: VS Code's old frame cut down, Qt's dock
+            // panels at their old places).
             w.covered.get_or_insert(now());
-            if w.still_drawing(now()) && !w.overdue(now()) {
+            let fits = self.fits_shape(w)?;
+            let wait = match fits {
+                Some(false) => w.shape_pending(now()),
+                Some(true) => false,
+                None => w.still_drawing(now()),
+            };
+            #[cfg(feature = "visible-marker")]
+            eprintln!(
+                "x11-marker trace xid={:#x} at={:.1} covered fits_shape={fits:?} wait={wait}",
+                w.target.id,
+                now()
+            );
+            if wait && !w.overdue(now()) {
                 return Ok(());
             }
         }
@@ -810,6 +955,33 @@ impl Watcher {
         w.ready = Some(now());
         self.tell(w, if ready { State::Ready } else { State::GaveUp });
         self.kick(w)
+    }
+
+    /// Does the program's picture fit the opaque region it declared for its window? `None` when the
+    /// program's window is not 32-bit (no see-through corners) or declares no region with corners.
+    fn fits_shape(&self, w: &Hidden) -> Res<Option<bool>> {
+        let conn = &self.server.conn;
+        let g = conn.get_geometry(w.name)?.reply()?;
+        if g.depth != 32 {
+            return Ok(None);
+        }
+        let reply = conn
+            .get_property(
+                false,
+                w.name,
+                self.server.opaque_region,
+                AtomEnum::CARDINAL,
+                0,
+                1024,
+            )?
+            .reply()?;
+        let region: Vec<u32> = reply.value32().map(|v| v.collect()).unwrap_or_default();
+        let declared = declared(&region, (g.width, g.height));
+        let corners = match &declared {
+            Declared::Corners(c) => self.server.pixels(w.name, 32, c)?,
+            _ => Vec::new(),
+        };
+        Ok(fits_shape(&declared, &corners))
     }
 
     /// Is the program's picture now exactly the one the window held when the marker went in? Only
@@ -922,6 +1094,9 @@ impl Watcher {
                 Event::DamageNotify(e) if e.damage == w.damage => {
                     w.noticed = now();
                     w.drawn.note(server_time(e.timestamp, w.noticed));
+                    if w.is_large(&e.area) {
+                        w.drew_large = w.noticed;
+                    }
                     #[cfg(feature = "visible-marker")]
                     eprintln!(
                         "x11-marker trace xid={:#x} at={:.1} damage {}x{}+{}+{}",
@@ -1057,24 +1232,83 @@ mod tests {
             before: None,
             stale: None,
             covered: None,
+            drew_large: t,
         }
     }
 
-    /// A window that held a drawing when marked waits until the program drew nothing for 30 ms,
-    /// and never longer than 100 ms after the marker was covered. A window that was empty when
-    /// marked does not wait at all.
+    /// Without a declared shape a covered window waits until nothing large was drawn for 25 ms,
+    /// and never longer than 100 ms after the marker was covered. Qt's second drawing came 6 to
+    /// 22 ms after its first in the trace runs of zero-flash-06 (k921, T931).
     #[test]
-    fn a_resized_drawn_window_waits_for_quiet_but_not_for_ever() {
+    fn a_covered_window_waits_for_quiet_but_not_for_ever() {
         let mut w = hidden_at(1000.0);
+        w.drew_large = 1010.0;
+        assert!(
+            !w.still_drawing(1020.0),
+            "not covered yet: the marker decides"
+        );
         w.covered = Some(1000.0);
-        w.noticed = 1010.0;
-        assert!(!w.still_drawing(1020.0), "empty when marked: no wait");
-        w.before = Some(vec![0; 4]);
         assert!(w.still_drawing(1020.0), "drew 10 ms ago");
-        assert!(!w.still_drawing(1040.0), "quiet for 30 ms");
-        w.noticed = 1095.0;
+        assert!(!w.still_drawing(1035.0), "quiet for 25 ms");
+        w.drew_large = 1095.0;
         assert!(w.still_drawing(1099.0));
         assert!(!w.still_drawing(1100.0), "100 ms after it was covered");
+    }
+
+    /// Our own 4x4 patches, a caret or a spinner must not keep a window waiting; a dock panel
+    /// redrawn by Qt (305x378 in a 700x463 window) must. Drawings on the frame outside the
+    /// program's window (Mutter's title bar) do not count.
+    #[test]
+    fn only_large_drawings_inside_the_program_window_break_the_quiet() {
+        let mut w = hidden_at(0.0);
+        w.target = Target {
+            id: 7,
+            at: (25, 62),
+            size: (700, 463),
+            depth: 24,
+        };
+        let r = |x, y, width, height| Rectangle {
+            x,
+            y,
+            width,
+            height,
+        };
+        assert!(!w.is_large(&r(81, 120, 4, 4)));
+        assert!(w.is_large(&r(25, 124, 305, 378)));
+        assert!(!w.is_large(&r(0, 0, 750, 62)), "title bar of the frame");
+        assert!(w.is_large(&r(0, 0, 750, 550)), "the whole frame");
+    }
+
+    /// VS Code at 800x560 inside its 832x602 window: three rectangles leave out 8 px rounded
+    /// corners. A plain rectangle says nothing; a region larger than the window was made for
+    /// another size (VS Code's region still at 1216x810 in a 832x602 window).
+    #[test]
+    fn the_declared_region_names_its_rounded_corners() {
+        let code = [24, 10, 784, 8, 16, 18, 800, 544, 24, 562, 784, 8];
+        assert_eq!(
+            declared(&code, (832, 602)),
+            Declared::Corners(vec![(16, 10), (815, 10), (16, 569), (815, 569)])
+        );
+        assert_eq!(
+            declared(&[16, 10, 1200, 800], (832, 602)),
+            Declared::OtherSize
+        );
+        assert_eq!(declared(&[0, 0, 832, 602], (832, 602)), Declared::Nothing);
+        assert_eq!(declared(&[], (832, 602)), Declared::Nothing);
+        assert_eq!(declared(&[5, 5, 0, 9], (832, 602)), Declared::Nothing);
+    }
+
+    /// The old 1200x800 frame cut down to 800x560 has content (alpha 255) at the new right and
+    /// bottom corners; the right frame is see-through there (shadow, alpha below 255).
+    #[test]
+    fn an_opaque_corner_means_a_picture_from_a_larger_layout() {
+        let corners = Declared::Corners(vec![(16, 10), (815, 10), (16, 569), (815, 569)]);
+        let cut_down = [0x0000_0000, 0xff1f_1f1f, 0xff1f_1f1f, 0xff1f_1f1f];
+        assert_eq!(fits_shape(&corners, &cut_down), Some(false));
+        let right = [0x0000_0000, 0x2000_0000, 0x1500_0000, 0x0000_0000];
+        assert_eq!(fits_shape(&corners, &right), Some(true));
+        assert_eq!(fits_shape(&Declared::OtherSize, &[]), Some(false));
+        assert_eq!(fits_shape(&Declared::Nothing, &[]), None);
     }
 
     #[test]
