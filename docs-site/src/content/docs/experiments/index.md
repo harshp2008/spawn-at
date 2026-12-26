@@ -75,6 +75,7 @@ The question was how to tell that an X11 client has painted at its new size. The
 | [6.33](/spawn-at/experiments/6-33-sync-counter-moves-on-repaint/) | Does the sync counter move on repaint | Usable as an experimental signal for GTK4 only |
 | [6.34](/spawn-at/experiments/6-34-self-sent-sync-request/) | Self-sent sync request | Counter A never moved; stopped |
 | [6.35](/spawn-at/experiments/6-35-ld-preload-geometry-shim/) | `LD_PRELOAD` geometry shim | Good on one toolkit; not recommended to ship |
+| [6.60](/spawn-at/experiments/6-60-x11-marker-zero-flash/) | The X11 marker: no frame laid out for another size (2026-12-26) | 25 of 480 to 0 of 480 idle, 33 of 160 to 1 of 160 busy; Qt windows about 45 ms later; draft PR |
 
 Section 6.30 of the log, "Regression after the removal of the X11 experiments", is a regression
 check and has no record here.
