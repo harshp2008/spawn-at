@@ -29,6 +29,7 @@ pub mod runner;
 pub mod schema;
 pub mod trace;
 pub mod tracker;
+pub mod truth;
 
 #[cfg(feature = "tui")]
 pub mod tui;
