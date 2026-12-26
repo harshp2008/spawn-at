@@ -530,6 +530,29 @@ pub fn run_plan(
     Ok(all)
 }
 
+/// Asks the app to write `probe.json` (every camera's video capabilities; it opens no camera and
+/// changes no setting) and returns its text.
+pub fn app_probe(adb: &Adb) -> Result<String, String> {
+    let component = format!("{APP_PACKAGE}/.MainActivity");
+    let path = APP_RUNS_DIR.trim_end_matches("/runs").to_string() + "/probe.json";
+    let before = adb.cat(&path);
+    adb.run(&[
+        "shell",
+        "am",
+        "start",
+        "-n",
+        &component,
+        "-a",
+        "dev.harshp.flashtruth.PROBE",
+    ])?;
+    // The app rewrites the file at start and on PROBE; wait up to 5 s for a fresh one.
+    poll(Duration::from_secs(5), || {
+        adb.cat(&path).filter(|t| before.as_ref() != Some(t))
+    })
+    .or_else(|| adb.cat(&path))
+    .ok_or_else(|| format!("no {path} on the phone; is the app installed and the camera allowed?"))
+}
+
 /// Reads `runs.jsonl`.
 pub fn read_runs(path: &Path) -> Result<Vec<RunRecord>, String> {
     let text = std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;

@@ -1,0 +1,280 @@
+//! Synthetic phone clips: what a phone on a tripod would film while the overlay runs and a window
+//! opens, with or without a flash. They stand in for the phone until the tripod is set up, and they
+//! are the analysis's test cases: each clip knows its own truth.
+//!
+//! A clip is built from screen frames (the overlay of [`render`] plus a window) seen through a
+//! perspective map onto the phone's picture, with sensor noise. The phone takes `phone_per_screen`
+//! pictures per screen frame; options add pictures exposed across two screen frames (`blend`) and
+//! pictures whose top half shows one screen frame and bottom half the next (`tear_every`).
+
+use super::code::FrameCode;
+use super::homography::Homography;
+use super::image::RgbImage;
+use super::layout::{Layout, Rect};
+use super::render::render;
+
+/// How the window under test behaves.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Scenario {
+    /// It appears at its final place with its final content.
+    Clean,
+    /// For `flash_frames` screen frames it is drawn at another place (the top-left of the stage),
+    /// then at its final place.
+    Misplaced,
+    /// For `flash_frames` screen frames its final rectangle is black, then it has its content.
+    BlackBlank,
+    /// For `flash_frames` screen frames its final rectangle is white.
+    WhiteBlank,
+    /// No window ever appears.
+    NoWindow,
+}
+
+/// Everything about one synthetic clip.
+#[derive(Debug, Clone)]
+pub struct SynthSpec {
+    /// Screen size (the overlay layout).
+    pub screen: (u32, u32),
+    /// Refresh rate written into the frame code.
+    pub hz: u8,
+    /// Phone pictures per screen frame (240 fps on 60 Hz is 4).
+    pub phone_per_screen: usize,
+    /// Phone picture size.
+    pub phone: (usize, usize),
+    /// Counter of the first screen frame.
+    pub first_counter: u32,
+    /// Screen frames before the launch.
+    pub before_frames: usize,
+    /// Screen frames from the launch until the window first shows.
+    pub appear_after: usize,
+    /// Screen frames from the first show to the end of the clip.
+    pub shown_frames: usize,
+    /// The window's final rectangle, in screen pixels.
+    pub window: Rect,
+    /// What the window does.
+    pub scenario: Scenario,
+    /// How many screen frames the flash lasts.
+    pub flash_frames: usize,
+    /// Insert one blended picture at every screen-frame change.
+    pub blend: bool,
+    /// Every n-th picture is torn (top half one frame, bottom half the next).
+    pub tear_every: Option<usize>,
+    /// Uniform noise amplitude per channel.
+    pub noise: u8,
+    /// Seed of the noise.
+    pub seed: u64,
+}
+
+impl SynthSpec {
+    /// A 960x540 screen at 60 Hz filmed at 4 pictures per screen frame by a 1280x720 phone, a
+    /// 400x260 window in the middle of the stage, noise 6, clean.
+    pub fn small(scenario: Scenario) -> SynthSpec {
+        SynthSpec {
+            screen: (960, 540),
+            hz: 60,
+            phone_per_screen: 4,
+            phone: (1280, 720),
+            first_counter: 5_000,
+            before_frames: 4,
+            appear_after: 2,
+            shown_frames: 7,
+            window: Rect {
+                x: 280.0,
+                y: 140.0,
+                w: 400.0,
+                h: 260.0,
+            },
+            scenario,
+            flash_frames: 1,
+            blend: false,
+            tear_every: None,
+            noise: 6,
+            seed: 7,
+        }
+    }
+}
+
+/// A clip and its truth.
+#[derive(Debug, Clone)]
+pub struct SynthClip {
+    /// Phone pictures in order.
+    pub frames: Vec<RgbImage>,
+    /// Frame counter of the screen frame during which the launch happened.
+    pub launch_counter: u32,
+    /// Counters of the screen frames that show a flash.
+    pub flash_counters: Vec<u32>,
+    /// The map from screen pixels to phone pixels used.
+    pub screen_to_phone: Homography,
+}
+
+/// The window's normal look: a dark header bar, a light body and a green block of content.
+pub fn draw_window(img: &mut RgbImage, r: Rect) {
+    let (x, y, w, h) = (r.x as i64, r.y as i64, r.w as i64, r.h as i64);
+    img.fill_rect(x, y, w, h, [0xEC, 0xEE, 0xF0]);
+    img.fill_rect(x, y, w, (h / 10).max(4), [0x2B, 0x30, 0x36]);
+    img.fill_rect(x + w / 8, y + h / 4, w / 3, h / 2, [0x04, 0x78, 0x57]);
+}
+
+/// A tilted, slightly keystoned view: the screen fills about 80% of the phone picture.
+pub fn tripod_view(screen: (u32, u32), phone: (usize, usize)) -> Homography {
+    let (sw, sh) = (screen.0 as f64, screen.1 as f64);
+    let (pw, ph) = (phone.0 as f64, phone.1 as f64);
+    Homography::fit(
+        &[(0.0, 0.0), (sw, 0.0), (sw, sh), (0.0, sh)],
+        &[
+            (0.11 * pw, 0.12 * ph),
+            (0.90 * pw, 0.09 * ph),
+            (0.92 * pw, 0.90 * ph),
+            (0.09 * pw, 0.88 * ph),
+        ],
+    )
+    .expect("the tripod view's corners are not degenerate")
+}
+
+struct Noise(u64);
+
+impl Noise {
+    fn next(&mut self) -> u64 {
+        // xorshift64
+        self.0 ^= self.0 << 13;
+        self.0 ^= self.0 >> 7;
+        self.0 ^= self.0 << 17;
+        self.0
+    }
+}
+
+/// The phone: where it looks, its picture size and its sensor noise.
+struct Camera {
+    phone_to_screen: Homography,
+    size: (usize, usize),
+    noise: u8,
+    rng: Noise,
+}
+
+/// How one picture mixes screen frames.
+enum Exposure<'a> {
+    /// One screen frame.
+    Single,
+    /// Exposed across a change: this share of `next` is in every pixel.
+    Blend(&'a RgbImage, f32),
+    /// Rolling shutter across a change: screen rows below `cut` come from `next`.
+    Torn(&'a RgbImage, f64),
+}
+
+impl Camera {
+    /// What the phone sees of one screen picture.
+    fn photograph(&mut self, first: &RgbImage, exposure: Exposure) -> RgbImage {
+        let (pw, ph) = self.size;
+        let mut out = RgbImage::filled(pw, ph, [0, 0, 0]);
+        for py in 0..ph {
+            for px in 0..pw {
+                // Layout coordinates put a pixel's left edge at its index; `sample` puts its
+                // centre there, hence the half pixel.
+                let (ex, ey) = self.phone_to_screen.apply((px as f64, py as f64));
+                let (sx, sy) = (ex - 0.5, ey - 0.5);
+                let room = [(38 + py * 24 / ph) as f32, 34.0, 30.0];
+                let mut rgb = match first.sample(sx, sy) {
+                    None => room,
+                    Some(a) => match exposure {
+                        Exposure::Torn(b, cut) if sy >= cut => b.sample(sx, sy).unwrap_or(a),
+                        Exposure::Blend(b, mix) => {
+                            let bb = b.sample(sx, sy).unwrap_or(a);
+                            [0, 1, 2].map(|c| a[c] * (1.0 - mix) + bb[c] * mix)
+                        }
+                        _ => a,
+                    },
+                };
+                if self.noise > 0 {
+                    let span = 2 * self.noise as u64 + 1;
+                    for v in rgb.iter_mut() {
+                        *v += (self.rng.next() % span) as f32 - self.noise as f32;
+                    }
+                }
+                out.set(px, py, rgb.map(|v| v.round().clamp(0.0, 255.0) as u8));
+            }
+        }
+        out
+    }
+}
+
+/// Builds the clip.
+pub fn synth_clip(spec: &SynthSpec) -> SynthClip {
+    let layout = Layout::new(spec.screen.0, spec.screen.1);
+    let view = tripod_view(spec.screen, spec.phone);
+    let inverse = view.inverse().expect("the tripod view is invertible");
+    let total = spec.before_frames + spec.appear_after + spec.shown_frames;
+    let launch_index = spec.before_frames;
+    let first_show = launch_index + spec.appear_after;
+    let mut flash_counters = Vec::new();
+    let screens: Vec<RgbImage> = (0..total)
+        .map(|i| {
+            let counter = spec.first_counter + i as u32;
+            let mut img = render(
+                &layout,
+                FrameCode {
+                    counter,
+                    hz: spec.hz,
+                },
+            );
+            if spec.scenario == Scenario::NoWindow || i < first_show {
+                return img;
+            }
+            let flashing = i < first_show + spec.flash_frames;
+            let w = spec.window;
+            match spec.scenario {
+                Scenario::Misplaced if flashing => {
+                    flash_counters.push(counter);
+                    let other = Rect {
+                        x: layout.stage.x + 20.0,
+                        y: layout.stage.y + 10.0,
+                        ..w
+                    };
+                    draw_window(&mut img, other);
+                }
+                Scenario::BlackBlank if flashing => {
+                    flash_counters.push(counter);
+                    img.fill_rect(w.x as i64, w.y as i64, w.w as i64, w.h as i64, [0, 0, 0]);
+                }
+                Scenario::WhiteBlank if flashing => {
+                    flash_counters.push(counter);
+                    img.fill_rect(
+                        w.x as i64,
+                        w.y as i64,
+                        w.w as i64,
+                        w.h as i64,
+                        [255, 255, 255],
+                    );
+                }
+                _ => draw_window(&mut img, w),
+            }
+            img
+        })
+        .collect();
+    let mut camera = Camera {
+        phone_to_screen: inverse,
+        size: spec.phone,
+        noise: spec.noise,
+        rng: Noise(spec.seed.max(1)),
+    };
+    let mut frames = Vec::new();
+    let mut shot = 0usize;
+    for (i, screen) in screens.iter().enumerate() {
+        for k in 0..spec.phone_per_screen {
+            shot += 1;
+            let last_of_frame = k + 1 == spec.phone_per_screen;
+            let exposure = match screens.get(i + 1) {
+                Some(next) if spec.tear_every.is_some_and(|n| shot.is_multiple_of(n)) => {
+                    Exposure::Torn(next, spec.screen.1 as f64 / 2.0)
+                }
+                Some(next) if spec.blend && last_of_frame => Exposure::Blend(next, 0.5),
+                _ => Exposure::Single,
+            };
+            frames.push(camera.photograph(screen, exposure));
+        }
+    }
+    SynthClip {
+        frames,
+        launch_counter: spec.first_counter + launch_index as u32,
+        flash_counters,
+        screen_to_phone: view,
+    }
+}

@@ -10,9 +10,11 @@ use super::image::RgbImage;
 use super::layout::{Layout, Rect};
 use super::markers::marker_is_black;
 
-/// Colour of the stage and the bands: a dark slate grey, so that a window (light or dark) stands
-/// out and the markers' white quiet zones are clearly brighter.
-pub const BACKGROUND: [u8; 3] = [0x1E, 0x23, 0x28];
+/// Colour of the stage and the bands: a mid slate grey (luma about 100), so that a black blank
+/// frame (about 100 levels darker), a white one (about 155 brighter) and ordinary light or dark
+/// windows all differ from it by more than the analysis threshold of 40. A dark stage would hide
+/// black blank frames.
+pub const BACKGROUND: [u8; 3] = [0x5C, 0x66, 0x70];
 /// Black cells.
 pub const BLACK: [u8; 3] = [0, 0, 0];
 /// White cells and quiet zones.
