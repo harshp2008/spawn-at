@@ -43,8 +43,21 @@ by at most 1 of 255 per colour, so you could not see it even if a trace of it st
   text editor and the calculator, 12 ms for Chrome when it is running already, 183 ms for its first start.
 - Measured in a private test session on GNOME 50.1 only, not in a normal desktop session: runs that showed an empty
   frame went from 206 of 400 to 1 of 400 over nine setups. The one that was left was a Qt 6 program.
-- Known gap: when a program draws at its old size just before the resize, that drawing counts. Qt 5 showed its old
-  layout for one frame in 2 of 38 runs.
+- Known gap, now closed on an idle laptop (work in progress on the branch `spawn-at-zero-flash`, record 6.60):
+  a program's first drawing after the resize can still be laid out for the old size, even when the window was
+  empty. Qt redraws its dock panels later, and VS Code sends its old frame cut down. The marker now also waits
+  until the picture fits the window's declared shape (Chromium and Electron: rounded corners that are see-through),
+  or, for windows that declare no shape (Qt, Xt), until the program has stopped drawing for 40 ms. On an idle
+  laptop, frames laid out for another size went from 25 of 480 runs (Qt 5 5 of 40, Qt 6 17 of 40, VS Code 3 of
+  40) to 0 of 480, over 12 apps with 40 runs each. The price: Qt windows appear about 45 to 49 ms later, eog 19 ms,
+  VS Code 10 ms, Chrome 6 to 8 ms, the others 0 to 6 ms. An earlier measurement on this page said Qt 5 showed its
+  old layout in 2 of 38 runs; record 6.55 later found 50 of 160 for Qt 5 and 34 of 160 for Qt 6, and the base of
+  this run 5 of 40 and 17 of 40.
+- What the test still counts: programs that change their own content just after their first picture. Qt
+  Assistant moved one row of its contents tree in 1 of 40 runs, and the calculator drew its caret and focus ring in
+  2 of 80. These are not frames for another size.
+- Chrome's first start: its content appears at the same moment with the marker as without it. The time the window
+  waits is Chrome drawing its first frame. What the marker removes is the empty window that was shown at about 49 ms.
 
 ## 2. The native X11 driver
 

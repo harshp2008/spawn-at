@@ -20,11 +20,23 @@ Paint something of our own into the hidden window. When it is gone, the program 
 1. The CLI starts a helper thread with its own X connection (`src/platform/linux/x11_marker/`) and puts its bus name into the
    field `x11_marker` of `WaitForCommit`. Without the field the extension does what it always did.
 2. After the resize the extension sends `X11MarkerArm(helper, xid, w, h)` (`assets/gnome/modern/marker.js`).
-3. The helper paints 45 patches of 4x4 pixels, only into pixels that are still empty, under a server grab. A patch
-   that already holds a drawing is left alone and counts as drawn.
-4. It reads the patches again after each change (XDamage). The window is ready when all patches are painted over. If some
+3. The helper paints 45 patches of 4x4 pixels under a server grab. Since zero-flash-06 it also marks patches that already
+   hold a drawing (step 1, commit 24b9c75): only a drawing made after the marker counts. Before, such a patch was left
+   alone and counted as drawn (fault G).
+4. It reads the patches again after each change (XDamage). The marker is covered when all patches are painted over. If some
    are left, it asks the program to repaint just those (an Expose event, at most 3 times). A window of which only a part
    is drawn has to be quiet for 100 ms, or be drawn 3 times, before that counts as finished.
+   A covered marker is not yet a finished picture (zero-flash-06):
+   - Step 2 (61b2f94): if the window held a drawing when marked and the program covers the marker with exactly that old
+     picture again (Chromium sends its old frame once more after a resize), the helper marks again and waits up to 150 ms
+     (`STALE_MS`) for a new drawing.
+   - Steps 4 to 6 (effc464, 80bec81, ba1bcc7): a 32-bit window whose `_NET_WM_OPAQUE_REGION` leaves out rounded corners
+     (Chromium, Electron) must be see-through at those corners. An opaque corner means content laid out for a larger
+     size, cut down. A region larger than the window was made for another size. Either is waited for at most 300 ms
+     (`SHAPE_MAX_MS`). A 32-bit window with no such shape (Chrome's first start: no region; GTK 4.22: a plain rectangle)
+     gets no extra wait. A window that is not 32-bit (Qt, Xt, SDL) must have drawn nothing over 2% or more of it
+     (`LARGE_SHARE`) for 40 ms (`QUIET_MS`), counted from when the helper saw the cover, at most 100 ms
+     (`QUIET_MAX_MS`) after it.
 5. It takes out what is left, checks that nothing is, and calls `X11MarkerReport` with the time of the drawing.
 6. The extension shows the window with a picture that XWayland sent after that drawing, never an older one
    (`cleanPicture`: the second picture after it, or the first when the window had been quiet before).
@@ -84,6 +96,10 @@ experiment branch.
 | Ask for a repaint instead of only putting the old pixels back | Six black dots stayed in a finished Qt 5 window |
 | Do not show at the time limit without cleaning first | Round 2 did, with the marker still in the window |
 | A pixel whose marker value equals the old value proves nothing | About 1 ink pixel in 8. Found by a unit test, not by a run |
+| Mark patches that already hold a drawing too | A drawing from before the resize counted as drawn (fault G) |
+| A covered marker can still hide a picture for the old size | 26 of 30 traced runs had an empty window when marked, and still showed the old layout: the program's first drawing was made for the size it believed it had (zero-flash-06, run k921) |
+| Do not wait for the sync counter | Mutter 50 sends no `_NET_WM_SYNC_REQUEST` for spawn-at's resize: the counter stayed 0 in 50 of 50 traced runs |
+| The opaque region switching size does not mean the next drawing is right | VS Code switched its region 54 ms before it drew the old layout once more (zero-flash-06, run T932 run 17) |
 
 ## Measured
 
@@ -156,11 +172,16 @@ runs: median 6.61, highest 10.75, on 8 threads. `spawn.window_timeout_ms` was 10
 | The helper dies or never answers | After 150 ms the texture gate decides, as without the setting. If it dies later, the window is shown at 2000 ms. A trace of ink may stay until the program paints there |
 | The window closes while hidden | The wait ends (`gone`) and the batch leaves the window alone |
 | The window is smaller than the patches need, or cannot be read | `unsupported`: the texture gate decides |
-| Fault G: the program drew at another size just before the resize | That drawing counts as drawn, because a patch that already holds a drawing is left alone. Qt 5 showed a picture laid out for another size in 50 of 160 runs, Qt 6 in 34 of 160, for one or two frames. Not fixed. Proposed: also put ink into patches that hold a drawing already, so that only a new drawing counts, then measure again with the per-pixel test |
+| Fault G: the program shows a picture laid out for another size | Fixed for idle runs in zero-flash-06 (steps 1 to 6 above). Before (base `d167a03`, idle, 40 runs per app, in-compositor capture on the old laptop): Qt 5 5 of 40, Qt 6 17 of 40, VS Code 3 of 40. With `ba1bcc7`: 0 of 40 each, 0 of 480 over 12 apps. Cost (median): Qt +45 to +49 ms, eog +19, VS Code +10, Chrome running +8, the rest 0 to +6. Busy laptop: see the record. (Before this run: Qt 5 50 of 160, Qt 6 34 of 160 for `7eaf862`.) |
+| A correct Chrome window held by the shape rule (bug 6) | 1 of 80 Chrome-running runs waited 218 ms after Chrome's drawing; its frames were fine. Not traced yet |
+| The helper's answer reaches the Shell after 150 ms (bug 5) | The texture gate decides, and an empty frame can show. 2 of 30 runs at load 7 to 16 with the private Shell at nice 19; 0 of 600 under the fixed busy load of 6.55 |
+| Programs that change their own content after the first picture | Not a spawn-at frame, but the per-pixel test counts it: Qt Assistant's contents tree row (Qt 5, 1 of 40 with `ba1bcc7`, 11 of 40 before) and the calculator's caret and focus ring (2 of 80) |
 | Fault F (fixed): the time of the drawing was reported too early | Two causes, both fixed: one event per drawing (ef1ee7b) and reading the frame window (7eaf862). Before: Qt 6 black for one frame in 2 of 44 runs; after: 0 black or empty frames in 400 Qt runs |
 | Several `spawn-at` at once | Every signal names one bus name; the others ignore it |
 
 ## How to undo it
 
 Setting: `spawn-at config unset wait.x11_marker`. Code: revert the commits of the branch `feat/x11-marker-gate`; nothing
-else depends on them.
+else depends on them. The zero-flash-06 steps can be undone one at a time, newest first: `ba1bcc7`, `80bec81`,
+`effc464`, `732e3f2`, `61b2f94`, `24b9c75` (branch `spawn-at-zero-flash`). Each touches only
+`src/platform/linux/x11_marker/`.

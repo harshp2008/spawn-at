@@ -1995,3 +1995,53 @@ The private Shell stayed up with no crash line in its log. "Declares one window"
 **Release workflow dry run (MEASURED).** Run 51576889925, `workflow_dispatch` at `ee271ab` with tag input `v0.2.4`: success, the publish step was skipped, the release list and the tags on GitHub were the same before and after.
 
 **Not run.** The real Win11Clip; the legacy extension; X11 and XWayland clients; other GNOME versions; a real login session; a real upgrade from a release that has `SHA256SUMS` (none exists yet).
+
+### 6.60 The X11 marker: no frame laid out for another size, idle and busy (2026-12-26)
+
+Branch `spawn-at-zero-flash` (draft pull request #120, stacked on #112), worktree only; nothing was installed and the
+real extension was not touched. OLD-LAPTOP: ASUS VivoBook X521FL, Intel Core i7-10510U (4 cores, 8 threads), 7 GiB,
+Ubuntu 26.04.1, kernel 7.0.0-56, GNOME Shell 50.1, Xwayland 24.1.10, rustc 1.99.1. 07:49 to 16:35 IST. Record:
+`docs/experiments/2026-12-26-zero-flash-06.md`; evidence: `docs/evidence/zero-flash-01/`. Numbers 6.55 to 6.59 belong
+to runs on other branches.
+
+**How it was measured.** In-compositor capture: a private headless GNOME Shell 50.1 at 1920x1080 saved every frame it
+showed; this is not the real screen. The real X11 apps ran only inside that private Shell. A run is flagged when the
+per-pixel test of 6.57 (`orig` and `v3`, which agreed in every cell) finds a shown frame that differs from the settled
+one. Base: `d167a03`. Fix: `ba1bcc7` (steps 1, 2, 4, 5 and 6 of the record).
+
+**What was wrong (MEASURED, traced test builds).** The first drawing after a resize was often laid out for the old size
+even in an empty window (26 of 30 traced runs were empty when marked). Qt redraws its dock panels later; VS Code sends
+its old frame cut down after switching its opaque region; Mutter 50.1 never sent `_NET_WM_SYNC_REQUEST` (counter 0 in
+50 of 50 runs).
+
+**Idle, 40 runs per app (MEASURED).**
+
+| App | base | fix |
+| :-- | --: | --: |
+| Qt 5 | 16 of 40 (5 layout, 11 tree row) | 1 of 40 (tree row) |
+| Qt 6 | 17 of 40 (layout) | 0 of 40 |
+| VS Code | 3 of 40 | 0 of 40 |
+| Chrome first start, Chrome running, editor reset, editor running, calculator, eog, ffplay, kitty, xterm | 0 of 40 each | 0 of 40 each |
+
+Frames laid out for another size: 25 of 480 to 0 of 480. "Tree row" is Qt Assistant moving one row of its own contents
+tree. The calculator over 80 runs: base 1, fix 2, all three its caret and focus ring. Native Wayland (marker not used):
+1 of 30, a calculator size flash on its first start.
+
+**Busy, the fixed load of 6.55, 20 runs per app (MEASURED).** Base: Qt 5 14 of 20, Qt 6 16 of 20, VS Code 2 of 20,
+Chrome running 1 of 20 (an empty frame: the helper's answer came after 150 ms), the other 4 apps 0. Fix: Qt 5 1 of 20
+(tree row), all others 0 of 20. Total 33 of 160 to 1 of 160.
+
+**Cost (MEASURED, median time from the resize order to the show).** Idle: Qt 5 47.0 to 96.3 ms, Qt 6 49.2 to 94.3 ms,
+eog +19, VS Code +10, Chrome running +8, Chrome first start +6, the others 0 to +6. Busy: Qt 5 72.1 to 146.1 ms, Qt 6
+84.8 to 166.2 ms, eog +27; the others within -33 to +7. Chrome's first-start wait is Chrome itself: its content came at
+the same time with and without the marker (from the 6.55 cells).
+
+**Leak check (MEASURED).** A test build of `ba1bcc7` with a visible marker (strong noise instead of ink), 12 apps, 10
+runs each: no marker patch was found in any of 1,880 shown frames (0 of 120 runs), and the search found a planted
+copy of the run's own marker in 120 of 120 runs. The per-pixel test flagged 0 of these 120 runs.
+
+**Tests.** At `ba1bcc7`: spawn-at 584, spawn-at-core 65, xtask 149 (798), spawn-at-verify 639 passed and 5 ignored,
+node 306 of 306; `cargo fmt --check` and the CI clippy command clean.
+
+**Not run.** A live session; the real screen; other GNOME versions; X11 sessions; other Qt or Electron apps; the step 6
+idle rounds were not interleaved with the base (same afternoon, same rig).

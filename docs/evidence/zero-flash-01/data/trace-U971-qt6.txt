@@ -1,0 +1,163 @@
+== U971-qt6 0 qt6-assistant|x11|idle|small
+    0.0 helper watching held_drawing=false old_picture=false covered=None
+    3.0 helper damage 750x550+0+0
+    3.1 helper damage 696x459+27+64
+   16.2 helper damage 25x463+0+62
+   16.2 helper damage 750x62+0+0
+   16.3 helper damage 25x463+725+62
+   16.3 helper damage 750x25+0+525
+   20.0 helper damage 700x463+25+62
+   22.6 helper covered fits_shape=None wait=true
+   26.6 helper damage 700x463+25+62
+   27.5 helper covered fits_shape=None wait=true
+   28.5 helper damage 700x401+25+124
+   29.1 helper covered fits_shape=None wait=true
+   33.0 helper damage 700x401+25+124
+   33.8 helper covered fits_shape=None wait=true
+   35.9 helper damage 700x401+25+124
+   36.8 helper covered fits_shape=None wait=true
+   37.1 helper damage 305x378+25+124
+   37.5 helper covered fits_shape=None wait=true
+   42.0 helper covered fits_shape=None wait=true
+   46.7 helper covered fits_shape=None wait=true
+   51.2 helper covered fits_shape=None wait=true
+   55.7 helper covered fits_shape=None wait=true
+   60.4 helper covered fits_shape=None wait=true
+   65.0 helper covered fits_shape=None wait=false
+   65.0 helper ready held_drawing=false old_picture=false covered=Some(43.0)
+   65.3 helper damage 1x1+0+0
+   65.3 helper damage 750x550+0+0
+   89.4 probe frame 1517 shown, ok 
+  101.3 probe frame 1518 shown, ok settled
+== U971-qt6 1 qt6-assistant|x11|idle|large
+    0.0 helper watching held_drawing=false old_picture=false covered=None
+    0.1 helper damage 750x550+0+0
+    3.8 helper damage 750x62+0+0
+    3.9 helper damage 25x463+0+62
+    3.9 helper damage 25x463+725+62
+    3.9 helper damage 750x25+0+525
+   27.2 helper damage 1150x62+0+0
+   27.2 helper damage 25x463+0+62
+   27.2 helper damage 425x463+725+62
+   27.2 helper damage 750x550+0+0
+   27.3 helper damage 1096x719+27+64
+   27.3 helper damage 1100x723+25+62
+   27.3 helper damage 1150x285+0+525
+   27.3 helper damage 700x463+25+62
+   28.8 helper damage 700x463+25+62
+   37.9 helper damage 1150x62+0+0
+   37.9 helper damage 25x723+0+62
+   37.9 helper damage 25x723+1125+62
+   38.0 helper damage 1150x25+0+785
+   42.2 helper damage 1100x723+25+62
+   56.5 helper covered fits_shape=None wait=true
+   56.5 helper damage 1100x661+25+124
+   66.3 helper covered fits_shape=None wait=true
+   66.4 helper damage 1100x661+25+124
+   75.9 helper covered fits_shape=None wait=true
+   76.6 helper damage 1100x661+25+124
+   76.6 helper damage 305x638+25+124
+   84.3 helper covered fits_shape=None wait=true
+   95.8 helper covered fits_shape=None wait=true
+  107.4 helper covered fits_shape=None wait=false
+  107.5 helper ready held_drawing=true old_picture=false covered=Some(51.0)
+  107.7 helper damage 1150x810+0+0
+  107.7 helper damage 1x1+0+0
+  116.7 probe frame 1525 shown, ok 
+  133.3 probe frame 1526 shown, ok settled
+== U971-qt6 2 qt6-assistant|x11|idle|large
+    0.0 helper watching held_drawing=false old_picture=false covered=None
+    1.9 helper damage 1150x810+0+0
+    2.0 helper damage 1096x719+27+64
+    7.0 helper damage 1150x62+0+0
+    7.1 helper damage 1150x25+0+785
+    7.1 helper damage 25x723+0+62
+    7.1 helper damage 25x723+1125+62
+   16.1 helper damage 1100x723+25+62
+   19.6 helper covered fits_shape=None wait=true
+   22.1 helper damage 1100x723+25+62
+   23.3 helper covered fits_shape=None wait=true
+   35.8 helper covered fits_shape=None wait=true
+   37.2 helper damage 1100x661+25+124
+   38.3 helper covered fits_shape=None wait=true
+   41.4 helper damage 1100x661+25+124
+   42.9 helper covered fits_shape=None wait=true
+   46.2 helper damage 1100x661+25+124
+   47.7 helper covered fits_shape=None wait=true
+   48.4 helper damage 305x638+25+124
+   48.8 helper covered fits_shape=None wait=true
+   53.5 helper covered fits_shape=None wait=true
+   58.3 helper covered fits_shape=None wait=true
+   63.0 helper covered fits_shape=None wait=true
+   67.4 helper covered fits_shape=None wait=true
+   72.0 helper covered fits_shape=None wait=true
+   76.6 helper covered fits_shape=None wait=false
+   76.6 helper ready held_drawing=false old_picture=false covered=Some(57.0)
+   76.8 helper damage 1150x810+0+0
+   76.8 helper damage 1x1+0+0
+   92.1 probe frame 1533 shown, ok settled
+== U971-qt6 3 qt6-assistant|x11|idle|small
+    0.0 helper watching held_drawing=false old_picture=false covered=None
+    2.6 helper damage 750x550+0+0
+    2.7 helper damage 696x459+27+64
+    6.5 helper damage 750x62+0+0
+    6.6 helper damage 25x463+0+62
+    6.6 helper damage 25x463+725+62
+    6.6 helper damage 750x25+0+525
+   13.2 helper damage 700x463+25+62
+   15.2 helper covered fits_shape=None wait=true
+   18.0 helper damage 700x463+25+62
+   18.9 helper covered fits_shape=None wait=true
+   23.4 helper covered fits_shape=None wait=true
+   25.0 helper damage 700x401+25+124
+   25.8 helper covered fits_shape=None wait=true
+   39.1 helper covered fits_shape=None wait=true
+   40.9 helper damage 700x401+25+124
+   41.8 helper covered fits_shape=None wait=true
+   45.7 helper damage 700x401+25+124
+   46.7 helper covered fits_shape=None wait=true
+   50.1 helper damage 700x401+25+124
+   50.9 helper covered fits_shape=None wait=true
+   51.3 helper damage 305x378+25+124
+   51.9 helper covered fits_shape=None wait=true
+   56.6 helper covered fits_shape=None wait=true
+   61.2 helper covered fits_shape=None wait=true
+   65.8 helper covered fits_shape=None wait=true
+   70.7 helper covered fits_shape=None wait=true
+   75.5 helper covered fits_shape=None wait=true
+   80.3 helper covered fits_shape=None wait=false
+   80.3 helper ready held_drawing=false old_picture=false covered=Some(65.0)
+   80.5 helper damage 1x1+0+0
+   80.5 helper damage 750x550+0+0
+   94.1 probe frame 1542 shown, ok 
+  110.7 probe frame 1543 shown, ok settled
+== U971-qt6 4 qt6-assistant|x11|idle|small
+    0.0 helper watching held_drawing=false old_picture=false covered=None
+    2.2 helper damage 696x459+27+64
+    2.2 helper damage 750x550+0+0
+    4.3 helper damage 25x463+0+62
+    4.3 helper damage 750x62+0+0
+    4.4 helper damage 25x463+725+62
+    4.4 helper damage 750x25+0+525
+   12.2 helper damage 700x463+25+62
+   14.3 helper covered fits_shape=None wait=true
+   18.1 helper damage 700x463+25+62
+   18.9 helper covered fits_shape=None wait=true
+   21.6 helper damage 700x401+25+124
+   22.5 helper covered fits_shape=None wait=true
+   25.7 helper damage 700x401+25+124
+   26.4 helper covered fits_shape=None wait=true
+   28.9 helper damage 700x401+25+124
+   29.8 helper covered fits_shape=None wait=true
+   30.1 helper damage 305x378+25+124
+   30.6 helper covered fits_shape=None wait=true
+   35.1 helper covered fits_shape=None wait=true
+   39.8 helper covered fits_shape=None wait=true
+   44.2 helper covered fits_shape=None wait=true
+   48.6 helper covered fits_shape=None wait=true
+   53.0 helper covered fits_shape=None wait=true
+   57.5 helper covered fits_shape=None wait=false
+   57.5 helper ready held_drawing=false old_picture=false covered=Some(43.0)
+   57.6 helper damage 1x1+0+0
+   57.6 helper damage 750x550+0+0
+   72.8 probe frame 1549 shown, ok settled

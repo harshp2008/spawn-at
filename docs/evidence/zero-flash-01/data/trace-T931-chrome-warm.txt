@@ -1,0 +1,108 @@
+== T931-chrome-warm 0 google-chrome-warm|x11|idle|large
+    0.0 helper watching held_drawing=false old_picture=false covered=None
+   19.4 helper props region_bbox=(22, 19, 923, 1003) counter=0 size=(945, 1028)
+   20.2 helper damage 945x1028+0+0
+   27.5 helper damage 945x844+0+0
+   27.6 helper damage 299x844+945+0
+   54.5 helper props region_bbox=(22, 19, 1222, 819) counter=0 size=(1244, 844)
+   84.2 helper damage 1244x844+0+0
+   84.9 helper ready held_drawing=false old_picture=false covered=None
+   85.5 helper damage 1x1+0+0
+   95.4 probe frame 181 shown, ok 
+  114.1 probe frame 182 shown, ok 
+  128.4 probe frame 183 shown, ok 
+  145.2 probe frame 184 shown, ok 
+  161.8 probe frame 185 shown, ok 
+  178.3 probe frame 186 shown, ok 
+  195.0 probe frame 187 shown, ok 
+  212.0 probe frame 188 shown, ok 
+  228.1 probe frame 189 shown, ok 
+  244.9 probe frame 190 shown, ok 
+  262.3 probe frame 191 shown, ok settled
+== T931-chrome-warm 1 google-chrome-warm|x11|idle|small
+    0.0 helper watching held_drawing=false old_picture=false covered=None
+    7.9 helper props region_bbox=(22, 19, 923, 1003) counter=0 size=(945, 1028)
+    8.0 helper damage 945x1028+0+0
+    8.1 helper damage 744x588+0+0
+   59.3 helper props region_bbox=(22, 19, 722, 563) counter=0 size=(744, 588)
+  107.2 helper damage 744x588+0+0
+  108.3 helper ready held_drawing=false old_picture=false covered=None
+  110.6 helper damage 1x1+0+0
+  110.7 helper damage 744x588+0+0
+  128.1 probe frame 198 shown, ok 
+  142.1 probe frame 199 shown, ok 
+  159.5 probe frame 200 shown, ok 
+  181.6 probe frame 201 shown, ok 
+  201.1 probe frame 202 shown, ok 
+  214.7 probe frame 203 shown, ok 
+  245.6 probe frame 204 shown, ok 
+  262.3 probe frame 205 shown, ok 
+  279.0 probe frame 206 shown, ok 
+  296.2 probe frame 207 shown, ok settled
+== T931-chrome-warm 2 google-chrome-warm|x11|idle|small
+    0.0 helper watching held_drawing=false old_picture=false covered=None
+    0.4 helper props region_bbox=(22, 19, 923, 1003) counter=0 size=(945, 1028)
+    0.5 helper damage 945x1028+0+0
+   15.6 helper damage 744x588+0+0
+   29.0 helper props region_bbox=(22, 19, 722, 563) counter=0 size=(744, 588)
+   45.9 helper damage 744x588+0+0
+   46.0 helper damage 744x588+0+0
+   46.7 helper ready held_drawing=false old_picture=false covered=None
+   47.3 helper damage 1x1+0+0
+   47.3 helper damage 744x588+0+0
+   64.5 probe frame 213 shown, ok 
+   81.1 probe frame 214 shown, ok 
+  102.5 probe frame 215 shown, ok 
+  124.7 probe frame 216 shown, ok 
+  141.3 probe frame 217 shown, ok 
+  159.1 probe frame 218 shown, ok 
+  181.9 probe frame 219 shown, ok 
+  198.7 probe frame 220 shown, ok 
+  215.4 probe frame 221 shown, ok 
+  238.2 probe frame 222 shown, ok 
+  257.5 probe frame 223 shown, ok settled
+== T931-chrome-warm 3 google-chrome-warm|x11|idle|large
+    0.0 helper watching held_drawing=false old_picture=false covered=None
+   23.0 helper props region_bbox=(22, 19, 1222, 819) counter=0 size=(1244, 844)
+   23.2 helper damage 1244x844+0+0
+   30.8 helper damage 1244x844+0+0
+   45.0 helper damage 1244x844+0+0
+   46.0 helper ready held_drawing=false old_picture=false covered=None
+   47.1 helper damage 1x1+0+0
+   47.2 helper damage 1244x844+0+0
+   52.6 helper damage 1x1+0+0
+   56.5 helper damage 1244x844+0+0
+   56.6 helper damage 1244x844+0+0
+   57.4 helper damage 1x1+0+0
+   57.5 helper damage 1244x844+0+0
+   68.2 probe frame 230 shown, ok 
+   84.5 probe frame 231 shown, ok 
+  101.5 probe frame 232 shown, ok 
+  118.1 probe frame 233 shown, ok 
+  135.8 probe frame 234 shown, ok 
+  151.4 probe frame 235 shown, ok 
+  168.2 probe frame 236 shown, ok 
+  184.5 probe frame 237 shown, ok 
+  201.2 probe frame 238 shown, ok 
+  217.8 probe frame 239 shown, ok 
+  236.5 probe frame 240 shown, ok settled
+== T931-chrome-warm 4 google-chrome-warm|x11|idle|large
+    0.0 helper watching held_drawing=false old_picture=false covered=None
+   21.6 helper props region_bbox=(22, 19, 923, 1003) counter=0 size=(945, 1028)
+   21.8 helper damage 945x1028+0+0
+   26.6 helper damage 945x844+0+0
+   27.2 helper damage 299x844+945+0
+   42.1 helper props region_bbox=(22, 19, 1222, 819) counter=0 size=(1244, 844)
+   73.6 helper damage 1244x844+0+0
+   77.0 helper ready held_drawing=false old_picture=false covered=None
+   77.9 helper damage 1x1+0+0
+   78.0 helper damage 1244x844+0+0
+   95.8 probe frame 247 shown, ok 
+  149.2 probe frame 248 shown, ok 
+  175.7 probe frame 249 shown, ok 
+  214.1 probe frame 250 shown, ok 
+  229.4 probe frame 251 shown, ok 
+  247.2 probe frame 252 shown, ok 
+  262.9 probe frame 253 shown, ok 
+  279.8 probe frame 254 shown, ok 
+  305.5 probe frame 255 shown, ok settled

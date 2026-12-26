@@ -1,0 +1,69 @@
+== T931-code 0 code|x11|idle|small
+    0.0 helper watching held_drawing=false old_picture=false covered=None
+   14.4 helper props region_bbox=(16, 10, 1216, 810) counter=0 size=(1232, 842)
+   14.5 helper damage 1232x842+0+0
+   18.8 helper damage 832x602+0+0
+   90.2 helper props region_bbox=(16, 10, 816, 570) counter=0 size=(832, 602)
+  119.7 helper damage 832x602+0+0
+  121.1 helper ready held_drawing=false old_picture=false covered=None
+  121.8 helper damage 800x560+16+10
+  126.2 helper damage 1x1+0+0
+  126.3 helper damage 832x602+0+0
+  127.1 helper damage 1x1+0+0
+  127.2 helper damage 832x602+0+0
+  132.2 helper damage 1x1+0+0
+  132.3 helper damage 832x602+0+0
+  148.7 probe frame 82 shown, ok 
+  201.0 probe frame 83 shown, ok 
+  213.1 probe frame 84 shown, ok 
+  293.4 probe frame 85 shown, ok settled
+== T931-code 1 code|x11|idle|small
+    0.0 helper watching held_drawing=false old_picture=false covered=None
+    8.2 helper props region_bbox=(16, 10, 1216, 810) counter=0 size=(832, 602)
+    8.3 helper damage 832x602+0+0
+   48.8 helper props region_bbox=(16, 10, 816, 570) counter=0 size=(832, 602)
+   73.2 helper damage 832x602+0+0
+   73.9 helper ready held_drawing=false old_picture=false covered=None
+   75.2 helper damage 1x1+0+0
+   75.3 helper damage 832x602+0+0
+   85.2 probe frame 92 shown, ok 
+   99.3 probe frame 93 shown, ok 
+  128.1 probe frame 94 shown, ok 
+  197.2 probe frame 95 shown, ok settled
+== T931-code 2 code|x11|idle|large
+    0.0 helper watching held_drawing=false old_picture=false covered=None
+   11.1 helper props region_bbox=(16, 10, 1216, 810) counter=0 size=(1232, 842)
+   11.2 helper damage 1232x842+0+0
+  120.1 helper damage 1232x842+0+0
+  120.8 helper ready held_drawing=false old_picture=false covered=None
+  121.9 helper damage 1232x842+0+0
+  121.9 helper damage 1x1+0+0
+  135.2 probe frame 100 shown, ok 
+  151.8 probe frame 101 shown, ok 
+  193.3 probe frame 102 shown, ok settled
+== T931-code 3 code|x11|idle|small
+    0.0 helper watching held_drawing=false old_picture=false covered=None
+    2.1 helper props region_bbox=(16, 10, 1216, 810) counter=0 size=(1232, 842)
+    2.3 helper damage 1232x842+0+0
+   19.4 helper damage 832x602+0+0
+   45.2 helper props region_bbox=(16, 10, 816, 570) counter=0 size=(832, 602)
+   67.5 helper damage 832x602+0+0
+   68.8 helper ready held_drawing=false old_picture=false covered=None
+   69.8 helper damage 1x1+0+0
+   69.9 helper damage 832x602+0+0
+   81.4 probe frame 108 shown, ok 
+   98.9 probe frame 109 shown, ok 
+  133.6 probe frame 110 shown, ok 
+  180.0 probe frame 111 shown, ok settled
+== T931-code 4 code|x11|idle|large
+    0.0 helper watching held_drawing=false old_picture=false covered=None
+   12.7 helper props region_bbox=(16, 10, 1216, 810) counter=0 size=(1232, 842)
+   12.9 helper damage 1232x842+0+0
+  135.7 helper damage 1232x842+0+0
+  136.5 helper ready held_drawing=false old_picture=false covered=None
+  138.6 helper damage 1x1+0+0
+  138.7 helper damage 1232x842+0+0
+  148.8 probe frame 116 shown, ok 
+  165.3 probe frame 117 shown, ok 
+  201.5 probe frame 118 shown, ok 
+  219.4 probe frame 119 shown, ok settled

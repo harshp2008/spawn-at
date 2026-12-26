@@ -1,0 +1,294 @@
+== U971-chrome-cold 0 google-chrome|x11|idle|small
+    0.0 helper watching held_drawing=false old_picture=false covered=None
+    0.1 helper damage 945x1028+0+0
+   15.3 helper damage 744x588+0+0
+  332.2 helper damage 744x588+0+0
+  334.0 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  334.1 helper covered fits_shape=None wait=true
+  339.1 helper covered fits_shape=None wait=true
+  339.1 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  341.2 helper damage 744x588+0+0
+  342.7 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  342.8 helper covered fits_shape=None wait=true
+  347.4 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  347.5 helper covered fits_shape=None wait=true
+  348.9 helper damage 744x588+0+0
+  350.8 helper covered fits_shape=None wait=true
+  350.8 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  355.3 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  355.4 helper covered fits_shape=None wait=true
+  359.9 helper covered fits_shape=None wait=true
+  359.9 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  364.6 helper covered fits_shape=None wait=true
+  364.6 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  369.2 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  369.3 helper covered fits_shape=None wait=true
+  373.8 helper covered fits_shape=None wait=true
+  373.8 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  378.6 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  378.7 helper covered fits_shape=None wait=false
+  378.7 helper ready held_drawing=false old_picture=false covered=Some(45.0)
+  379.8 helper damage 1x1+0+0
+  379.8 helper damage 744x588+0+0
+  388.1 probe frame 1594 shown, ok 
+  404.5 probe frame 1595 shown, ok settled
+== U971-chrome-cold 1 google-chrome|x11|idle|small
+    0.0 helper watching held_drawing=false old_picture=false covered=None
+    0.1 helper damage 945x1028+0+0
+   16.7 helper damage 744x588+0+0
+  202.6 helper damage 744x588+0+0
+  204.4 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  204.5 helper covered fits_shape=None wait=true
+  209.2 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  209.3 helper covered fits_shape=None wait=true
+  214.1 helper damage 744x588+0+0
+  215.9 helper covered fits_shape=None wait=true
+  215.9 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  219.8 helper damage 744x588+0+0
+  220.7 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  220.8 helper covered fits_shape=None wait=true
+  222.0 helper damage 744x588+0+0
+  223.1 helper covered fits_shape=None wait=true
+  223.1 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  227.7 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  227.8 helper covered fits_shape=None wait=true
+  232.5 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  232.6 helper covered fits_shape=None wait=true
+  237.5 helper covered fits_shape=None wait=true
+  237.5 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  238.0 helper damage 744x588+0+0
+  239.3 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  239.4 helper covered fits_shape=None wait=true
+  244.2 helper covered fits_shape=None wait=true
+  244.2 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  248.7 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  248.8 helper covered fits_shape=None wait=true
+  253.2 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  253.3 helper covered fits_shape=None wait=true
+  256.9 helper damage 744x588+0+0
+  257.5 helper covered fits_shape=None wait=true
+  257.5 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  261.9 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  262.0 helper covered fits_shape=None wait=true
+  266.4 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  266.5 helper covered fits_shape=None wait=true
+  271.0 helper covered fits_shape=None wait=true
+  271.0 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  275.5 helper covered fits_shape=None wait=true
+  275.5 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  276.1 helper damage 744x588+0+0
+  277.2 helper covered fits_shape=None wait=true
+  277.2 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  282.0 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  282.1 helper covered fits_shape=None wait=true
+  286.6 helper covered fits_shape=None wait=true
+  286.6 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  291.3 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  291.4 helper covered fits_shape=None wait=true
+  294.6 helper damage 744x588+0+0
+  295.4 helper covered fits_shape=None wait=true
+  295.4 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  299.9 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  300.0 helper covered fits_shape=None wait=true
+  304.5 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  304.6 helper covered fits_shape=None wait=false
+  304.6 helper ready held_drawing=false old_picture=false covered=Some(100.0)
+  304.9 helper damage 1x1+0+0
+  304.9 helper damage 744x588+0+0
+  322.0 probe frame 1609 shown, ok settled
+== U971-chrome-cold 2 google-chrome|x11|idle|small
+    0.0 helper watching held_drawing=false old_picture=false covered=None
+    3.3 helper damage 744x588+0+0
+  196.9 helper damage 744x588+0+0
+  200.0 helper covered fits_shape=None wait=true
+  200.0 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  205.1 helper covered fits_shape=None wait=true
+  205.1 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  207.0 helper damage 744x588+0+0
+  211.1 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  211.2 helper covered fits_shape=None wait=true
+  213.6 helper damage 744x588+0+0
+  214.7 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  214.8 helper covered fits_shape=None wait=true
+  216.5 helper damage 744x588+0+0
+  217.3 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  217.4 helper covered fits_shape=None wait=true
+  219.3 helper damage 744x588+0+0
+  220.2 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  220.3 helper covered fits_shape=None wait=true
+  225.2 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  225.3 helper covered fits_shape=None wait=true
+  229.8 helper covered fits_shape=None wait=true
+  229.8 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  234.6 helper covered fits_shape=None wait=true
+  234.6 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  239.6 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  239.7 helper covered fits_shape=None wait=true
+  243.8 helper damage 744x588+0+0
+  244.4 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  244.5 helper covered fits_shape=None wait=true
+  249.2 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  249.3 helper covered fits_shape=None wait=true
+  252.0 helper damage 744x588+0+0
+  252.7 helper covered fits_shape=None wait=true
+  252.7 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  257.6 helper covered fits_shape=None wait=true
+  257.6 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  262.2 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  262.3 helper covered fits_shape=None wait=true
+  266.9 helper covered fits_shape=None wait=true
+  266.9 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  269.0 helper damage 744x588+0+0
+  269.9 helper covered fits_shape=None wait=true
+  269.9 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  274.6 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  274.7 helper covered fits_shape=None wait=true
+  279.4 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  279.5 helper covered fits_shape=None wait=true
+  284.2 helper covered fits_shape=None wait=true
+  284.2 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  289.2 helper covered fits_shape=None wait=true
+  289.2 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  290.0 helper damage 744x588+0+0
+  290.9 helper covered fits_shape=None wait=true
+  290.9 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  295.9 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  296.0 helper covered fits_shape=None wait=true
+  300.9 helper covered fits_shape=None wait=false
+  300.9 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  301.0 helper ready held_drawing=false old_picture=false covered=Some(101.0)
+  301.3 helper damage 1x1+0+0
+  301.3 helper damage 744x588+0+0
+  316.2 probe frame 1622 shown, ok 
+  332.7 probe frame 1623 shown, ok settled
+== U971-chrome-cold 3 google-chrome|x11|idle|large
+    0.0 helper watching held_drawing=false old_picture=false covered=None
+    2.1 helper damage 1244x844+0+0
+  194.1 helper damage 1244x844+0+0
+  197.1 helper shape size=1244x844 region=[] declared=Nothing corner_px=[] inner_px=[]
+  197.2 helper covered fits_shape=None wait=true
+  201.8 helper shape size=1244x844 region=[] declared=Nothing corner_px=[] inner_px=[]
+  201.9 helper covered fits_shape=None wait=true
+  206.8 helper shape size=1244x844 region=[] declared=Nothing corner_px=[] inner_px=[]
+  206.9 helper covered fits_shape=None wait=true
+  207.8 helper damage 1244x844+0+0
+  210.6 helper shape size=1244x844 region=[] declared=Nothing corner_px=[] inner_px=[]
+  210.7 helper covered fits_shape=None wait=true
+  216.8 helper shape size=1244x844 region=[] declared=Nothing corner_px=[] inner_px=[]
+  216.9 helper covered fits_shape=None wait=true
+  219.4 helper damage 1244x844+0+0
+  219.5 helper damage 1244x844+0+0
+  221.0 helper covered fits_shape=None wait=true
+  221.0 helper shape size=1244x844 region=[] declared=Nothing corner_px=[] inner_px=[]
+  225.1 helper damage 1244x844+0+0
+  225.8 helper covered fits_shape=None wait=true
+  225.8 helper shape size=1244x844 region=[] declared=Nothing corner_px=[] inner_px=[]
+  230.4 helper shape size=1244x844 region=[] declared=Nothing corner_px=[] inner_px=[]
+  230.5 helper covered fits_shape=None wait=true
+  235.0 helper covered fits_shape=None wait=true
+  235.0 helper shape size=1244x844 region=[] declared=Nothing corner_px=[] inner_px=[]
+  235.2 helper damage 1244x844+0+0
+  236.8 helper covered fits_shape=None wait=true
+  236.8 helper shape size=1244x844 region=[] declared=Nothing corner_px=[] inner_px=[]
+  241.5 helper shape size=1244x844 region=[] declared=Nothing corner_px=[] inner_px=[]
+  241.6 helper covered fits_shape=None wait=true
+  246.0 helper covered fits_shape=None wait=true
+  246.0 helper shape size=1244x844 region=[] declared=Nothing corner_px=[] inner_px=[]
+  249.2 helper damage 1244x844+0+0
+  250.2 helper covered fits_shape=None wait=true
+  250.2 helper shape size=1244x844 region=[] declared=Nothing corner_px=[] inner_px=[]
+  254.7 helper shape size=1244x844 region=[] declared=Nothing corner_px=[] inner_px=[]
+  254.8 helper covered fits_shape=None wait=true
+  259.6 helper shape size=1244x844 region=[] declared=Nothing corner_px=[] inner_px=[]
+  259.7 helper covered fits_shape=None wait=true
+  264.7 helper shape size=1244x844 region=[] declared=Nothing corner_px=[] inner_px=[]
+  264.8 helper covered fits_shape=None wait=true
+  266.8 helper damage 1244x844+0+0
+  268.0 helper covered fits_shape=None wait=true
+  268.0 helper shape size=1244x844 region=[] declared=Nothing corner_px=[] inner_px=[]
+  272.9 helper covered fits_shape=None wait=true
+  272.9 helper shape size=1244x844 region=[] declared=Nothing corner_px=[] inner_px=[]
+  277.5 helper shape size=1244x844 region=[] declared=Nothing corner_px=[] inner_px=[]
+  277.6 helper covered fits_shape=None wait=true
+  282.2 helper shape size=1244x844 region=[] declared=Nothing corner_px=[] inner_px=[]
+  282.3 helper covered fits_shape=None wait=true
+  286.9 helper shape size=1244x844 region=[] declared=Nothing corner_px=[] inner_px=[]
+  287.0 helper covered fits_shape=None wait=true
+  287.1 helper damage 1244x844+0+0
+  288.5 helper shape size=1244x844 region=[] declared=Nothing corner_px=[] inner_px=[]
+  288.6 helper covered fits_shape=None wait=true
+  293.6 helper shape size=1244x844 region=[] declared=Nothing corner_px=[] inner_px=[]
+  293.7 helper covered fits_shape=None wait=true
+  298.4 helper shape size=1244x844 region=[] declared=Nothing corner_px=[] inner_px=[]
+  298.5 helper covered fits_shape=None wait=false
+  298.5 helper ready held_drawing=false old_picture=false covered=Some(102.0)
+  298.6 helper damage 1x1+0+0
+  298.7 helper damage 1244x844+0+0
+  314.4 probe frame 1637 shown, ok 
+  330.8 probe frame 1638 shown, ok settled
+== U971-chrome-cold 4 google-chrome|x11|idle|small
+    0.0 helper watching held_drawing=false old_picture=false covered=None
+    0.1 helper damage 945x1028+0+0
+    9.2 helper damage 744x588+0+0
+  192.8 helper damage 744x588+0+0
+  195.1 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  195.2 helper covered fits_shape=None wait=true
+  199.9 helper covered fits_shape=None wait=true
+  199.9 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  200.4 helper damage 744x588+0+0
+  202.2 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  202.3 helper covered fits_shape=None wait=true
+  203.4 helper damage 744x588+0+0
+  204.2 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  204.3 helper covered fits_shape=None wait=true
+  208.9 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  209.0 helper covered fits_shape=None wait=true
+  213.5 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  213.6 helper covered fits_shape=None wait=true
+  215.1 helper damage 744x588+0+0
+  215.8 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  215.9 helper covered fits_shape=None wait=true
+  220.8 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  220.9 helper covered fits_shape=None wait=true
+  225.5 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  225.6 helper covered fits_shape=None wait=true
+  228.3 helper damage 744x588+0+0
+  228.9 helper covered fits_shape=None wait=true
+  228.9 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  233.5 helper covered fits_shape=None wait=true
+  233.5 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  238.1 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  238.2 helper covered fits_shape=None wait=true
+  242.8 helper covered fits_shape=None wait=true
+  242.8 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  247.3 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  247.4 helper covered fits_shape=None wait=true
+  251.0 helper damage 744x588+0+0
+  252.1 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  252.2 helper covered fits_shape=None wait=true
+  256.9 helper covered fits_shape=None wait=true
+  256.9 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  261.7 helper covered fits_shape=None wait=true
+  261.7 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  264.2 helper damage 744x588+0+0
+  264.8 helper covered fits_shape=None wait=true
+  264.8 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  269.3 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  269.4 helper covered fits_shape=None wait=true
+  274.0 helper covered fits_shape=None wait=true
+  274.0 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  278.8 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  278.9 helper covered fits_shape=None wait=true
+  280.6 helper damage 744x588+0+0
+  281.3 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  281.4 helper covered fits_shape=None wait=true
+  286.2 helper covered fits_shape=None wait=true
+  286.2 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  291.0 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  291.1 helper covered fits_shape=None wait=true
+  295.6 helper covered fits_shape=None wait=false
+  295.6 helper ready held_drawing=false old_picture=false covered=Some(101.0)
+  295.6 helper shape size=744x588 region=[] declared=Nothing corner_px=[] inner_px=[]
+  295.8 helper damage 1x1+0+0
+  295.9 helper damage 744x588+0+0
+  312.4 probe frame 1652 shown, ok settled

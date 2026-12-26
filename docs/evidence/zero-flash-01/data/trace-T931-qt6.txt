@@ -1,0 +1,108 @@
+== T931-qt6 0 qt6-assistant|x11|idle|small
+    0.0 helper watching held_drawing=false old_picture=false covered=None
+    7.7 helper props region_bbox=(4294967295, 4294967295, 0, 0) counter=0 size=(750, 550)
+    7.8 helper damage 696x459+27+64
+    7.8 helper damage 750x550+0+0
+   18.5 helper damage 750x62+0+0
+   18.6 helper damage 25x463+0+62
+   18.6 helper damage 25x463+725+62
+   18.7 helper damage 750x25+0+525
+   21.7 helper ready held_drawing=false old_picture=false covered=None
+   22.0 helper damage 700x463+25+62
+   25.7 helper damage 1x1+0+0
+   25.7 helper damage 700x463+25+62
+   25.7 helper damage 750x550+0+0
+   26.2 helper damage 305x378+25+124
+   26.7 helper damage 305x378+25+124
+   27.0 helper damage 1x1+0+0
+   27.1 helper damage 750x550+0+0
+   35.7 helper damage 1x1+0+0
+   35.8 helper damage 750x550+0+0
+   44.6 helper damage 1x1+0+0
+   44.6 helper damage 750x550+0+0
+   73.5 probe frame 6 shown, ok 
+   80.9 probe frame 7 shown, ok settled
+== T931-qt6 1 qt6-assistant|x11|idle|large
+    0.0 helper watching held_drawing=false old_picture=false covered=None
+   22.7 helper props region_bbox=(4294967295, 4294967295, 0, 0) counter=0 size=(1150, 810)
+   23.0 helper damage 1150x62+0+0
+   23.0 helper damage 1150x810+0+0
+   23.1 helper damage 25x723+0+62
+   23.2 helper damage 1150x25+0+785
+   23.2 helper damage 25x723+1125+62
+   23.3 helper damage 700x463+25+62
+   23.4 helper damage 1096x719+27+64
+   34.5 helper damage 1100x723+25+62
+   46.0 helper damage 1100x661+25+124
+   57.5 helper damage 1100x661+25+124
+   57.6 helper damage 1100x661+25+124
+   69.4 helper damage 305x638+25+124
+  104.9 helper ready held_drawing=true old_picture=false covered=Some(60.0)
+  105.6 helper damage 1150x810+0+0
+  105.6 helper damage 1x1+0+0
+  110.9 probe frame 15 shown, ok 
+  127.5 probe frame 16 shown, ok 
+  144.3 probe frame 17 shown, ok settled
+== T931-qt6 2 qt6-assistant|x11|idle|large
+    0.0 helper watching held_drawing=false old_picture=false covered=None
+   13.9 helper props region_bbox=(4294967295, 4294967295, 0, 0) counter=0 size=(1150, 810)
+   14.0 helper damage 1150x810+0+0
+   14.1 helper damage 1096x719+27+64
+   15.1 helper damage 1150x62+0+0
+   15.2 helper damage 25x723+0+62
+   15.3 helper damage 1150x25+0+785
+   15.3 helper damage 25x723+1125+62
+   27.6 helper damage 1100x723+25+62
+   27.7 helper damage 1100x723+25+62
+   28.6 helper ready held_drawing=false old_picture=false covered=None
+   29.1 helper damage 1150x810+0+0
+   29.1 helper damage 1x1+0+0
+   44.9 helper damage 1x1+0+0
+   45.2 helper damage 1150x810+0+0
+   49.5 helper damage 1100x661+25+124
+   51.6 helper damage 1100x661+25+124
+   66.4 probe frame 23 shown, FLASH pixel
+   82.9 probe frame 24 shown, ok 
+  360.6 probe frame 25 shown, ok settled
+== T931-qt6 3 qt6-assistant|x11|idle|small
+    0.0 helper watching held_drawing=false old_picture=false covered=None
+    6.5 helper props region_bbox=(4294967295, 4294967295, 0, 0) counter=0 size=(750, 550)
+    6.6 helper damage 750x550+0+0
+    6.7 helper damage 696x459+27+64
+   12.9 helper damage 750x62+0+0
+   13.0 helper damage 25x463+0+62
+   13.0 helper damage 25x463+725+62
+   13.1 helper damage 750x25+0+525
+   18.8 helper damage 700x463+25+62
+   19.4 helper ready held_drawing=false old_picture=false covered=None
+   20.3 helper damage 1x1+0+0
+   20.4 helper damage 750x550+0+0
+   25.8 helper damage 700x463+25+62
+   25.9 helper damage 1x1+0+0
+   25.9 helper damage 750x550+0+0
+   31.1 helper damage 1x1+0+0
+   31.2 helper damage 750x550+0+0
+   34.1 helper damage 700x463+25+62
+   44.4 helper damage 1x1+0+0
+   44.4 helper damage 750x550+0+0
+   63.6 probe frame 31 shown, ok 
+   81.0 probe frame 32 shown, ok settled
+== T931-qt6 4 qt6-assistant|x11|idle|small
+    0.0 helper watching held_drawing=false old_picture=false covered=None
+    4.2 helper props region_bbox=(4294967295, 4294967295, 0, 0) counter=0 size=(750, 550)
+    4.3 helper damage 750x550+0+0
+    4.4 helper damage 696x459+27+64
+    9.3 helper damage 700x463+25+62
+    9.9 helper ready held_drawing=false old_picture=false covered=None
+   10.3 helper damage 1x1+0+0
+   10.4 helper damage 750x550+0+0
+   16.2 helper damage 700x463+25+62
+   16.3 helper damage 1x1+0+0
+   16.3 helper damage 750x550+0+0
+   20.6 helper damage 700x401+25+124
+   24.6 helper damage 700x401+25+124
+   25.1 helper damage 1x1+0+0
+   25.2 helper damage 750x550+0+0
+   28.4 helper damage 700x401+25+124
+   29.0 helper damage 305x378+25+124
+   47.3 probe frame 37 shown, ok settled
