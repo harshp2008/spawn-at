@@ -47,7 +47,7 @@ How to use it: read the table of contents, then only the section you need. An en
 - Page dates: `cargo xtask docs-dates` writes `docs-site/src/generated/page-dates.json` (not committed) and `docs-site/src/components/PageDates.astro` prints it. Starlight's `lastUpdated` finds nothing for a page git ignores, so mirrored and CLI reference pages take their dates from their source files. In a shallow clone `git log` gives the newest commit as the date of every file, to Starlight too, so no dates are shown there, and `docs.yml` needs `fetch-depth: 0`. Source: `crates/xtask/src/docs_dates.rs`. 2026-12-20.
 - A unit test in `xtask` that starts a process must hold `process_lock()` (`crates/xtask/src/main.rs`), or a `docs_cli` test that runs a freshly written script can fail with "Text file busy". Seen once, then 30 of 30 runs passed with the lock. 2026-12-20.
 - The mirror also links `6.NN` mentions (outside headings, code and links) to the pages in `experiments/`. On 2026-10-21 it made 130 links and left 5 mentions unlinked: `6.25` four times (only `6.25a/b/c` have pages) and `6.30` (no page).
-- A mirrored file must pass the page rules too: no home path, no owner's name, no bare `<tag>` outside backticks (the HTML drops it), no dash glued to a word. `is_mirrored` in `docs_check.rs`.
+- A mirrored file must pass the page rules too: no home path, no owner's name (also inside an id such as an Android app id), no bare `<tag>` outside backticks (the HTML drops it), no dash glued to a word. `is_mirrored` in `docs_check.rs`.
 - Long tables: `docs-site/src/integrations/records.mjs` rewrites a `<table>` of the built HTML as one card per row. It runs after Starlight (the Pagefind index is made from the table text) and before `code-breaks.mjs`. The rules are in `writing-docs.md`, "Long tables as records".
 - A list whose keys all start with a whole number is steps (`stepKey`). A cell of 240 characters or more converts a table on `project/` pages. A field over `TITLED_MIN = 400` characters makes the whole list titled cards. `tests/records_test.js` runs in the `node --test` step.
 - `docs-check-src` fails on a table cell over `MAX_CELL_CHARS = 1200` characters on every page except `experiments/`. On 2026-10-20 the longest cell left in `docs/` had 581.
@@ -151,6 +151,13 @@ How to use it: read the table of contents, then only the section you need. An en
 - `release.yml` tests a tag checkout, where `SPAWN_AT_VERSION` is set and `update` behaves differently. To test that without a tag in the repo: `git archive HEAD` into a new temp repo, tag it `v<crate version>`, run `cargo test` there (1411 pass, debug and `--release`, 2026-12-24).
 - A private `gnome-shell --headless --no-x11` under `env -i` + `dbus-run-session`, with `assets/gnome/modern` copied into a sandbox `HOME`, is enough to run the real CLI against the real extension with `gjs` GTK4 clients. A scripted GApplication primary must call `line.done()` or the second process never exits (GLib 2.80). 2026-12-24, `docs/evidence/cli-updater-batch-02/`.
 
+### Flash truth rig (phone camera)
+
+- Laptop side is `spawn-at-verify`'s `truth` module and the binaries `truth-rig` and `truth-overlay` (needs `fixture`); the phone app is `android/flash-truth/` (Gradle, not Cargo). Design and owner steps: `docs/DESIGN_FLASH_TRUTH_RIG.md`. Branch `feat/flash-truth-rig`, 2026-12-26 (unmerged).
+- Without a phone, `truth::synth` makes clips with a known truth (tilt, noise, blended and torn pictures); `truth-rig synth` writes one as mp4. The 2 tests in `tests/truth_e2e_test.rs` need `ffmpeg` with libx264 and are ignored; run them with `-- --ignored`. The analysis tests take 18 to 43 s in debug, 3.4 s in `--release`. 2026-12-26.
+- The flash watch (draft PR #113) compares pictures of the window itself, so it cannot see a window drawn at the wrong place; `truth-rig grade` counts those misses apart. Source: `docs-site/src/content/docs/flash-watch.md` on `origin/feat/flash-diagnostics`. 2026-12-26.
+- TEST_LOG numbers are taken per branch: before picking one, check every remote branch's `docs/TEST_LOG.md` (6.56 was used by two open branches on 2026-12-26).
+
 ## Gotchas
 
 ### Build, update and tests
@@ -223,4 +230,5 @@ Measured with Chrome 153 and Linux fallback fonts, 2026-10-19 to 2026-10-21.
 - Owner decisions already taken for Sway (flash acceptable, never auto-select, no maximize or minimize, no i3): `docs/DESIGN_SWAY.md`, "10. Open questions for the owner".
 - Whether the TUI focus return really lands on a real GNOME session is unverified (see the TUI entries).
 - On X11 `update` may reload the Shell twice: the child `install --headless` reloads by default and the parent can then ask again. Read from source, not run (2026-12-24).
+- Truth rig: does the Galaxy A55 give 240 fps through Camera2 to a third-party app (`truth-rig probe` tells), does GNOME play its open animation for windows spawn-at places, and do new windows open above the full-screen overlay? None was tried (2026-12-26).
 - The legacy tree (GNOME 42 to 44, protocol 5) still has the stale-arm bug of #84: its ProtocolVersion cannot be raised to 7 without also claiming the protocol-6 `ResizeOutcome` signal it lacks. `--no-wait` and a CLI that is killed rely on the 15 s expiry. Recorded 2026-10-21.

@@ -1995,3 +1995,41 @@ The private Shell stayed up with no crash line in its log. "Declares one window"
 **Release workflow dry run (MEASURED).** Run 51576889925, `workflow_dispatch` at `ee271ab` with tag input `v0.2.4`: success, the publish step was skipped, the release list and the tags on GitHub were the same before and after.
 
 **Not run.** The real Win11Clip; the legacy extension; X11 and XWayland clients; other GNOME versions; a real login session; a real upgrade from a release that has `SHA256SUMS` (none exists yet).
+
+### 6.59 A phone truth rig for flashes, built and tested without the phone (2026-12-26)
+
+Branch `feat/flash-truth-rig` (draft pull request), worktree only; nothing was installed and the phone was not touched. Started 05:25 IST on the main laptop (Intel Core Ultra 7 155H, 22 threads, 22 GiB, Ubuntu 24.04.5, GNOME Shell 46.0, kernel 7.0.0-56-generic, rustc 1.98.1, ffmpeg 6.1.1). Load 2.97 at the start and 2.61 at 06:38, 12 to 13 `claude` processes. Record: `docs/evidence/flash-truth-rig-01/`. Design and owner steps: `docs/DESIGN_FLASH_TRUTH_RIG.md`.
+
+**Question.** Can a phone on a tripod, filming the screen in slow motion, say for sure whether a window flashed when `spawn-at` opened it, and grade the flash watch with that answer?
+
+**What was built.** A full-screen overlay with 4 corner markers and a frame code that changes every frame (`truth-overlay`); a runner that tells the phone to record, launches each command and collects the clip (`truth-rig run`); an Android app that records one high-speed clip per command over `adb`; the analysis (`truth-rig analyse`, `analyse-session`); and the grading (`truth-rig grade`).
+
+**Phone (READ, not run).** The Galaxy A55 was not connected to either laptop. Web sources say its back camera gives 720p at up to 240 fps in Camera2's high-speed mode; the app's `probe` will tell on the tripod day.
+
+**Overlay (MEASURED, private headless Sway, not GNOME).** 240 of 240 frames presented; 224 of 239 gaps between 15 and 17 ms, 2 at 34 and 36 ms, 2 at 5 ms.
+
+**App (MEASURED, JVM only).** Builds; 19 of 19 JVM tests pass (5 screen tests with Robolectric); lint 0 errors. Not run on a phone.
+
+**Analysis on synthetic clips (MEASURED).** A tilted, keystoned "phone" view with noise of plus or minus 6 levels, 3 or 4 pictures per screen frame:
+
+| Case | Verdict | True flash frame found |
+| :-- | :-- | :-- |
+| Clean window | clean, complete | not needed |
+| Misplaced for 1 frame | flash (misplaced) | yes |
+| Black blank, 2 frames | flash (content) | yes |
+| White blank, 2 frames | flash (content) | yes |
+| No window | no_window | not needed |
+| Blended and torn pictures, clean and misplaced | clean; flash | yes |
+| 1 picture per screen frame, every 4th torn | clean, not complete, warning | not needed |
+| Clip starts after the launch | cannot_judge | not needed |
+| Open animation, 5 frames | clean, 3 frames labelled opening | not needed |
+| H.264 at 240 fps through `ffmpeg`, misplaced | flash (misplaced) | yes |
+| 6-run session from files, then graded | 6 of 6 verdicts as made; grade per app as made | yes |
+
+All 10 analysis cases and both `ffmpeg` cases pass. `truth-rig synth` then `truth-rig analyse` on 3 clips of 52 pictures gave the true verdict 3 of 3 times.
+
+**Tests (MEASURED).** `spawn-at-verify` with `tui,fixture`: 682 passed, 0 failed, 7 ignored (was 639 and 5; the 2 new ignored tests need `ffmpeg`). `spawn-at`, `spawn-at-core` and `xtask`: 772 passed. Node: 293 of 293. `fmt` and `clippy` clean.
+
+**What it means.** The rig can be used as soon as the phone is on the tripod. Until then no flash rate here comes from a camera, and the thresholds (40 levels, 0.2% of the stage, 5% of the window) are untested on real clips.
+
+**Not run.** The phone and the app on a phone; the overlay on GNOME and on the old laptop's screen; real clips; the flash watch's real records (its branch is not merged); X11, XWayland, other GNOME versions.

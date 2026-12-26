@@ -10,14 +10,15 @@ GUESS = reasoning, not tested.
 | 1. What the Galaxy A55 allows (high-speed video) | done from the web; the phone was not connected (the app's `probe` checks it on the tripod day) |
 | 2. Laptop side: overlay (markers, frame code, fps mark) and runner | done; overlay tested in headless Sway, runner against a stand-in adb |
 | 3. Android app (Kotlin, Material 3 Expressive, green accent) | done; builds, 19 JVM tests pass; not run on a phone |
-| 4. Analysis on the laptop (markers, warp, frame code, flash verdict, proof frames) | to do |
-| 5. Grading the built-in flash watch against the truth | to do |
-| Owner steps for the tripod day | to do |
-| Docs, site page, PR, report | to do |
+| 4. Analysis on the laptop (markers, warp, frame code, flash verdict, proof frames) | done on synthetic clips; 10 cases plus 2 through `ffmpeg` pass |
+| 5. Grading the built-in flash watch against the truth | done; tested on made-up records only, since no real truth exists yet |
+| Owner steps for the tripod day | done: `docs/DESIGN_FLASH_TRUTH_RIG.md`, section 8 |
+| Docs, site page, PR, report | done (see the final report) |
 
 ## Next steps
 
-Part 4: the analysis.
+The tripod day (NEEDS_HARSH 1): probe the phone, frame it, one check run, then a session of
+10 runs per app. Then tune the thresholds on the real clips and grade the flash watch.
 
 ## Part 1: what the Galaxy A55 allows
 
@@ -163,6 +164,77 @@ Deviations, with reasons:
 6. Not checked on a device: touch target sizes, TalkBack labels beyond the preview's content
    description, and how the wavy indicator moves.
 
+## Part 4: the analysis (markers, warp, frame code, verdict, proof)
+
+What it does is in `docs/DESIGN_FLASH_TRUTH_RIG.md`, section 6. The code is `src/truth/analyse.rs`,
+`homography.rs`, `markers.rs` (finding), `video.rs` and `synth.rs` in `crates/spawn-at-verify`.
+
+Without the phone, the stand-in is `truth::synth`: it draws the overlay and a window, then
+"films" it through a tilted, keystoned view (the screen fills about 80% of the picture), with
+noise of plus or minus 6 levels per channel, 3 or 4 pictures per screen frame, and on request
+blended pictures (half of the next frame) and torn ones (top half one frame, bottom half the next).
+Each clip knows which screen frames flashed. A screen recording would not have served: it has no
+perspective, no noise and no torn pictures, and it cannot show a flash on demand.
+
+**Tests (MEASURED).** `cargo test --locked -p spawn-at-verify --features tui,fixture`: 682 passed,
+0 failed, 7 ignored (was 639 and 5 on `main`). The new ones:
+
+| Test | What it checks | Result |
+| :-- | :-- | :-- |
+| `truth_analyse_test`, calibration | 4 of 4 markers found, residual under 1.5 phone px, fitted map within 1.5 px of the true one at 5 points | pass |
+| clean | `clean`, complete, 60 Hz read from the code, 3.0 pictures per screen frame, window box within 1% of the real one | pass |
+| misplaced (1 frame) | `flash`, kind includes `misplaced`, the flash counter is the true one | pass |
+| black and white blanks (2 frames each) | `flash`, kind `content`, the true counters | 2 of 2 pass |
+| no window | `no_window` | pass |
+| blended and torn pictures | clean stays clean, the misplaced flash is still found with the right counter | pass |
+| 1 picture per screen frame, every 4th torn | `clean` but `complete: false`, missing frames counted, "under 2" warning | pass |
+| clip starts after the launch | `cannot_judge` | pass |
+| proof files | the flash frame, its marked copy, `verdict.json` and `screen-frames.tsv` are written; the JSON reads back | pass |
+| open animation (5 frames growing from 85% and fading in) | `clean`, 3 frames labelled `opening`; with `allow_opening` off, the same 3 are `content` flashes | pass |
+| `truth_e2e_test` (ignored by default, needs `ffmpeg`), run with `--ignored` | a misplaced clip written as H.264 at 240 fps by `ffmpeg` and read back: 640x360, 240 fps, every picture read, the right flash counter | pass |
+| `truth_e2e_test`, session | 6 runs of 2 apps through `analyse_session` from files: verdicts clean, clean, flash, clean, clean, flash as made; then graded | pass |
+
+The analysis tests took 18 to 43 s in the debug build across the runs of this session, because the synthetic clips are drawn pixel by
+pixel; in `--release` the 9 analysis tests took 3.4 s.
+
+**CLI smoke run (MEASURED).** `truth-rig synth --rough` then `truth-rig analyse` on 3 clips of 52
+pictures at 240 fps: misplaced gave `flash` at counter 5006 (the truth), white blank gave `flash`
+(`content`) at 5006, clean gave `clean, every screen frame seen`. 3 of 3 right. The proof frames of
+the misplaced clip are in `data/synthetic/` (re-saved compressed with `ffmpeg`; the rig writes PNGs
+without compression, about 230 KB each).
+
+**What this does not show (not run).** Everything about a real camera: motion blur, the rolling
+shutter of a real sensor, H.264 at the phone's bit rate, auto exposure (the app locks it), the
+screen's backlight flicker, glare, and the markers under room light. The thresholds (40 levels,
+0.2% of the stage, 5% of the box, 2% margin) were set on synthetic clips only.
+
+## Part 5: grading the flash watch against the truth
+
+`truth-rig grade` (`src/truth/grade.rs`) joins `runs.jsonl` and each run's `verdict.json` with the
+flash watch's `records.jsonl` (draft pull request #113, not merged). It reads only `key`,
+`unix_ms`, `app` and `verdict`, checked against `struct Record` in
+`crates/spawn-at-core/src/flash_watch.rs` on `origin/feat/flash-diagnostics` (READ). A record
+belongs to a run when its time is 0 to 10 s after the launch; each record is used once.
+
+Outputs: `grade.md` (per app: true flashes, false alarms, misses, misses where the truth saw only a
+misplaced window, true cleans, cleans with an incomplete truth, no truth, no watch answer),
+`pairs.jsonl` and `truth_labels.jsonl` (one line per watch record with a usable truth, keyed by the
+record's `key`).
+
+The watch compares pictures of the window itself (READ: `docs-site/src/content/docs/flash-watch.md`
+on that branch), so it cannot see a window drawn at the wrong place. Misses of that kind are counted
+apart so that they are not read as watch bugs.
+
+**Tests (MEASURED).** 3 unit tests in `truth::grade` (matching by time, each record used once, an
+early record matching nothing, a run that never launched; `cannot_judge` from the watch is "no watch
+answer", not a miss; a misplaced-only miss is counted apart) and the session test above: calc 3 runs
+(1 true flash, 1 false alarm, 1 true clean), edit 3 runs (1 miss, 2 true clean), as made.
+
+**Feeding back into the detector and the Firebase records: not done.** No real truth exists yet,
+so there is nothing to tune the watch with. `truth_labels.jsonl` is the hand-off: keyed by the
+record key that both the local records and the Firebase records carry. Whether and how labels are
+uploaded is the owner's call (NEEDS_HARSH 3).
+
 ## Bugs found in this run
 
 1. Test-only: the stand-in adb's `ls` read the wrong argument, so the Samsung test timed out after
@@ -172,6 +244,20 @@ Deviations, with reasons:
 3. App, test-only: Robolectric cannot draw a `TextureView` ("Either hardware renderer ... or
    deferredUpdater: 0 is invalid"), so 3 of 4 screen tests failed. The screen got a `cameraView`
    switch that only the tests turn off.
+4. Analysis, design: GNOME's open animation (grow and fade in at the final place) would have been
+   called a `content` flash, since such frames differ from both before and final. Found by reading,
+   before any real clip. Fixed with the `opening` fit (section 6.6 of the design); tested on a
+   synthetic animation only. Whether GNOME plays that animation for spawn-at's windows is unknown.
+5. Test-only: two test expectations were wrong at first. A misplaced window that overlaps its
+   final box also counts as `content` (the test now checks that `misplaced` is among the kinds), and
+   the faintest frames of a fade (about 24 levels from the background) are under the threshold, so
+   only 3 of 5 animation frames are flagged at all.
+6. CLI: `truth-rig analyse` printed `complete: false` for a flash, where the field means nothing.
+   Fixed: it is printed only for a clean verdict.
+7. Open, minor: the proof PNGs are written without compression (about 230 KB for a 480x160 view).
+   Undo or fix: a deflate encoder in `image.rs`, or re-save them with `ffmpeg` as done for `data/`.
+8. Open, docs: the TEST_LOG number 6.56 is used by two open branches (`feat/flash-diagnostics` and
+   `exp/x11-longhold-crash-04`). Not changed here; this run takes 6.59, the first free number.
 
 ## Choices made (and how to undo each)
 
@@ -192,7 +278,67 @@ Deviations, with reasons:
 5. The phone protocol is files plus adb (`am start` with the run id, a status file, `adb pull`),
    not a network socket, so it needs no Wi-Fi pairing and no open port. Undo: add a socket listener
    in the app and a client in `session.rs`.
+6. The stage is mid-grey (`#5C6670`), not dark, so a black and a white blank frame both differ
+   from it by more than the threshold. Undo: `BACKGROUND` in `render.rs` (and re-run the tests).
+7. The open animation is not counted as a flash by default (`Options::allow_opening`). Undo: set it
+   to `false` in `Options::default()`.
+8. The analysis runs on the laptop, not the phone: the phone only records. The laptop has the CPU,
+   the code is shared with the tests, and the clip is kept as evidence. Undo: none needed; the app
+   could later do the strip reading if clips grow too big to pull.
+9. Synthetic clips, not a screen recording, as the stand-in for the phone (reasons in Part 4).
+10. The 2 `ffmpeg` tests are ignored by default, so CI does not need `ffmpeg`. Undo: remove the
+    `#[ignore]` and install `ffmpeg` in `ci.yml`.
+11. The design doc writes the app id as `PKG`: the site's mirror refuses pages that contain the
+    owner's name, and the id `dev.harshp.flashtruth` does. Undo: rename the app id (it is in
+    `android/flash-truth/app/build.gradle.kts`, `AndroidManifest.xml` and `APP_PACKAGE` in
+    `session.rs`).
+12. Parts 4 and 5 went into one commit with the CLI, since they share `truth-rig` and the
+    end-to-end test; two smaller commits followed (the open animation, misplaced-only misses).
 
 ## NEEDS_HARSH
 
-None yet.
+Everything below waits for the owner; nothing else depends on it.
+
+1. The tripod day: the steps are in `docs/DESIGN_FLASH_TRUTH_RIG.md`, section 8. Until then the
+   phone is untouched; nothing in this run read from it or changed its settings.
+2. The phone app is Kotlin in `android/flash-truth/`, an exception to "committed tooling is Rust"
+   (an Android app cannot be Rust without a much bigger toolchain). Keep it here, or move it to its
+   own repository?
+3. Truth labels and Firebase: should `truth_labels.jsonl` be uploaded into the Firebase flash
+   records (draft pull request #116), as a field keyed by the record key? That sends data to a
+   service, so it was not built.
+4. The flash watch (draft pull request #113) is not merged, so grading needs a build from that
+   branch installed on the old laptop for the session.
+5. Only the main laptop's tablet (SM-X616B) was attached during this run; it was not used. Say if
+   the app may be tried on it as a stand-in camera (it is not the A55, so its numbers would not
+   count).
+
+## Not run
+
+- Anything on the Galaxy A55: it was not connected (Part 1). The owner sets up the tripod first.
+- The app on any phone; its camera code ran only as JVM tests with Robolectric.
+- The overlay on GNOME (it ran only in a private headless Sway) and on the old laptop's screen.
+- Real phone clips through the analysis; the thresholds on real clips.
+- The flash watch's real records (its branch is not merged), and any upload to Firebase.
+- Nothing on a second machine.
+- X11, XWayland, other GNOME versions, macOS, Windows: the rig is for GNOME Wayland only.
+- Checks that did run at the end: `cargo xtask docs-site --require-full-history` (exit 0, 1272 HTML
+  files, no broken internal link), `fmt`, `clippy`, every test suite named in Part 4.
+
+## Not sure
+
+- Whether the A55 gives 240 fps through Camera2 to a third-party app (READ: one GitHub issue says
+  720p up to 240 on camera 0; not confirmed).
+- Whether GNOME plays its open animation for windows spawn-at places, and whether the `opening`
+  fit matches the real animation's curve (it was tested on a linear grow-and-fade only).
+- Whether new windows open above the full-screen overlay on GNOME (GUESS: a focused full-screen
+  window can stay on top; `--windowed` is the fallback).
+- Whether 6-pixel strip cells (the 640x360 test size) survive real H.264 compression; at 1280x720
+  they are about 12 pixels.
+
+## Corrections
+
+- 2026-12-26: the module doc of `src/truth/render.rs` said "a dark stage" after the stage colour
+  was changed to mid-grey in commit `71250fb`. Fixed in the docs commit of Part 4 and 5.
+
+End: 06:50 IST, 2026-12-26 (after the last check; the pull request and the report followed).
