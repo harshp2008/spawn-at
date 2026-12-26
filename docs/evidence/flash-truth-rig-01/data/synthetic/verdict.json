@@ -1,0 +1,147 @@
+{
+  "verdict": "flash",
+  "reasons": [
+    "1 screen frames flashed (misplaced, content)"
+  ],
+  "complete": false,
+  "kinds": [
+    "misplaced",
+    "content"
+  ],
+  "flash_counters": [
+    5006
+  ],
+  "phone_frames": 52,
+  "clean_frames": 35,
+  "torn_frames": 6,
+  "unreadable_frames": 11,
+  "screen_hz": 60,
+  "phone_frames_per_screen_frame": 2.6923076923076925,
+  "clip_fps": 240.0,
+  "counters_seen": [
+    5000,
+    5012
+  ],
+  "launch_counter": 5004,
+  "before_counter": 5004,
+  "final_counter": 5012,
+  "missing_counters": [],
+  "missing_count": 0,
+  "window_box": [
+    0.29375,
+    0.1,
+    0.70625,
+    0.9
+  ],
+  "frames": [
+    {
+      "counter": 5005,
+      "phone_frames": [
+        21,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": []
+    },
+    {
+      "counter": 5006,
+      "phone_frames": [
+        24,
+        3
+      ],
+      "misplaced": 0.19713541666666667,
+      "content": 0.19322127525252525,
+      "kinds": [
+        "misplaced",
+        "content"
+      ]
+    },
+    {
+      "counter": 5007,
+      "phone_frames": [
+        28,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": []
+    },
+    {
+      "counter": 5008,
+      "phone_frames": [
+        32,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": []
+    },
+    {
+      "counter": 5009,
+      "phone_frames": [
+        36,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": []
+    },
+    {
+      "counter": 5010,
+      "phone_frames": [
+        40,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": []
+    },
+    {
+      "counter": 5011,
+      "phone_frames": [
+        44,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": []
+    }
+  ],
+  "calibration": {
+    "screen_to_phone": [
+      0.9816062313273296,
+      -0.056644418838268915,
+      140.51619377071347,
+      -0.026392854411958305,
+      0.958849917104159,
+      86.53075662586008,
+      -0.0000624321454387797,
+      -0.00008590695620230761,
+      1.0
+    ],
+    "markers": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "residual_px": 0.35479556996582184,
+    "frame": 0
+  },
+  "options": {
+    "stage_width": 480,
+    "threshold": 40,
+    "misplaced_share": 0.002,
+    "content_share": 0.05,
+    "margin": 0.02,
+    "calibration_frames": 12
+  },
+  "proof": [
+    "before-5004.png",
+    "final-5012.png",
+    "flash-5006.png",
+    "flash-5006-marked.png",
+    "screen-frames.tsv"
+  ]
+}

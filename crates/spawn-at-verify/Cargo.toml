@@ -36,6 +36,17 @@ name = "fixture"
 path = "src/bin/fixture.rs"
 required-features = ["fixture"]
 
+# The flash truth rig's runner, analysis and grading (no extra dependencies).
+[[bin]]
+name = "truth-rig"
+path = "src/bin/truth-rig.rs"
+
+# The flash truth rig's screen overlay (winit + softbuffer, so it shares the fixture feature).
+[[bin]]
+name = "truth-overlay"
+path = "src/bin/truth-overlay.rs"
+required-features = ["fixture"]
+
 [[test]]
 name = "fixture_test"
 path = "tests/fixture_test.rs"

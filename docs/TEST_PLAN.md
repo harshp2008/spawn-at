@@ -88,9 +88,11 @@ the policy check.
 
 | Binary | No features | `tui` | `tui,fixture` |
 | :-- | --: | --: | --: |
-| Unit tests (`src/lib.rs`) | 349 | 355 | 355 |
+| Unit tests (`src/lib.rs`) | 379 | 385 | 385 |
 | Fixture binary (`src/bin/fixture.rs`) | - | - | 22 |
 | `src/main.rs` | 0 | 0 | 0 |
+| `src/bin/truth-rig.rs` | 0 | 0 | 0 |
+| `src/bin/truth-overlay.rs` | - | - | 0 |
 | `tests/action_trace_test.rs` | 12 | 12 | 12 |
 | `tests/catalog_golden_test.rs` | 1 | 1 | 1 |
 | `tests/category_library_test.rs` | 5 | 5 | 5 |
@@ -107,10 +109,13 @@ the policy check.
 | `tests/trace_analyser_test.rs` | 21 | 21 | 21 |
 | `tests/trace_state_test.rs` | 6 | 6 | 6 |
 | `tests/trace_window_scope_test.rs` | 6 | 6 | 6 |
+| `tests/truth_analyse_test.rs` | 10 | 10 | 10 |
+| `tests/truth_e2e_test.rs` (needs `ffmpeg`) | 0 (and 2 ignored) | 0 (and 2 ignored) | 0 (and 2 ignored) |
+| `tests/truth_session_test.rs` | 3 | 3 | 3 |
 | `tests/tui_test.rs` | - | 145 (and 1 ignored) | 145 (and 1 ignored) |
 
-The 355 unit tests of the library, counted with `tui`, by area: `runner` 142, `oracle` 43, `schema`
-47, `report` 21, `trace` 19, `preflight` 13, `cli` 11, `tracker` 10, `backend` 8, `ext_logging` 8,
+The 385 unit tests of the library, counted with `tui`, by area: `runner` 142, `oracle` 43, `schema`
+47, `truth` 30, `report` 21, `trace` 19, `preflight` 13, `cli` 11, `tracker` 10, `backend` 8, `ext_logging` 8,
 `loader` 7, `tui` 6, `probe` 5, `display` 4, `loadavg` 4, `log_source` 3, `no_config` 2 and `process` 2.
 Without `tui` the library has 6 fewer (the 5 of `tui::app` and the 1 of `tui::logging`).
 

@@ -1,0 +1,602 @@
+//! The runner: for every run of a plan it asks the phone to record, launches the command under
+//! test while the phone films, and copies the clip into the session folder.
+//!
+//! Session folder layout (`<out>/`):
+//! - `plan.toml`: the plan as run;
+//! - `runs.jsonl`: one [`RunRecord`] per run;
+//! - `<run_id>/phone.mp4`, `<run_id>/launch.stdout`, `<run_id>/launch.stderr`.
+//!
+//! Phone protocol for [`PhoneMode::App`] (the Android app in `android/flash-truth/`):
+//! `adb shell am start -n dev.harshp.flashtruth/.MainActivity -a dev.harshp.flashtruth.RECORD
+//! --es run_id <id> --el duration_ms <ms>`; the app writes `recording <unix_ms>` and later
+//! `done <bytes>` (or `error <text>`) into `runs/<id>.status` in its external files folder, and
+//! the clip as `runs/<id>.mp4` next to it.
+
+use std::io::Write;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+
+use serde::{Deserialize, Serialize};
+
+/// The Android app's package.
+pub const APP_PACKAGE: &str = "dev.harshp.flashtruth";
+/// Where the app keeps its runs on the phone.
+pub const APP_RUNS_DIR: &str = "/sdcard/Android/data/dev.harshp.flashtruth/files/runs";
+/// Where Samsung's camera app saves videos.
+pub const SAMSUNG_CAMERA_DIR: &str = "/sdcard/DCIM/Camera";
+
+/// Who records the clip.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum PhoneMode {
+    /// The flash truth app records (plan A).
+    #[default]
+    App,
+    /// Samsung's own camera, already in Slow motion, started and stopped with the volume key
+    /// (plan B).
+    Samsung,
+    /// No phone: only launch and log (dry runs, screen-recording stand-ins).
+    None,
+}
+
+/// One app of a plan.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct AppPlan {
+    /// Short name, used in run ids: letters, digits, `-` and `_` only.
+    pub name: String,
+    /// The command that opens the window, for example a `spawn-at spawn ...` line.
+    pub launch: Vec<String>,
+    /// Optional command run after each clip, for example one that closes the window.
+    #[serde(default)]
+    pub after: Vec<String>,
+}
+
+/// A plan: which apps, how many times, and the timing.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Plan {
+    /// Runs per app.
+    #[serde(default = "default_reps")]
+    pub reps: u32,
+    /// How long the phone films before the launch, so that the clip shows the empty stage.
+    #[serde(default = "default_lead_ms")]
+    pub lead_ms: u64,
+    /// How long the phone films after the launch; the last frames are the settled window.
+    #[serde(default = "default_record_ms")]
+    pub record_ms: u64,
+    /// Pause after each run (after the `after` command), so the screen is quiet again.
+    #[serde(default = "default_between_ms")]
+    pub between_ms: u64,
+    /// Who records.
+    #[serde(default)]
+    pub phone: PhoneMode,
+    /// The apps.
+    #[serde(rename = "app")]
+    pub apps: Vec<AppPlan>,
+}
+
+fn default_reps() -> u32 {
+    10
+}
+fn default_lead_ms() -> u64 {
+    800
+}
+fn default_record_ms() -> u64 {
+    3000
+}
+fn default_between_ms() -> u64 {
+    1500
+}
+
+impl Plan {
+    /// Parses and checks a plan file.
+    pub fn from_toml(text: &str) -> Result<Plan, String> {
+        let plan: Plan = toml::from_str(text).map_err(|e| format!("plan: {e}"))?;
+        if plan.apps.is_empty() {
+            return Err("plan: no [[app]]".into());
+        }
+        for a in &plan.apps {
+            if a.name.is_empty()
+                || !a
+                    .name
+                    .chars()
+                    .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
+            {
+                return Err(format!(
+                    "plan: app name {:?} must be letters, digits, - or _",
+                    a.name
+                ));
+            }
+            if a.launch.is_empty() {
+                return Err(format!("plan: app {} has an empty launch command", a.name));
+            }
+        }
+        if plan.record_ms < 500 || plan.record_ms > 60_000 {
+            return Err("plan: record_ms must be 500 to 60000".into());
+        }
+        Ok(plan)
+    }
+}
+
+/// What happened on the phone side of one run.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
+pub struct PhoneOutcome {
+    /// True when a clip was copied into the run folder.
+    pub ok: bool,
+    /// The clip's path relative to the session folder.
+    pub clip: Option<String>,
+    /// Laptop time when the phone reported that it was recording.
+    pub recording_unix_ms: Option<u64>,
+    /// What went wrong.
+    pub error: Option<String>,
+}
+
+/// One line of `runs.jsonl`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct RunRecord {
+    /// `<app>-<rep, 3 digits>-<launch unix ms>`.
+    pub run_id: String,
+    /// The app's name from the plan.
+    pub app: String,
+    /// 1-based repetition.
+    pub rep: u32,
+    /// The launch command as run.
+    pub launch: Vec<String>,
+    /// Laptop wall-clock time just before the launch command started, in ms since 1970.
+    pub launch_unix_ms: u64,
+    /// How long the launch command ran.
+    pub launch_ms: u64,
+    /// Its exit code (`None` if it was killed by a signal or could not start).
+    pub exit_code: Option<i32>,
+    /// Error starting the launch command, if any.
+    pub launch_error: Option<String>,
+    /// The phone side.
+    pub phone: PhoneOutcome,
+}
+
+/// Where the runner finds `adb` and which device it talks to.
+#[derive(Debug, Clone)]
+pub struct Adb {
+    /// The `adb` program.
+    pub program: PathBuf,
+    /// `-s <serial>` when more than one device is attached.
+    pub serial: Option<String>,
+}
+
+impl Adb {
+    fn command(&self) -> Command {
+        let mut c = Command::new(&self.program);
+        if let Some(s) = &self.serial {
+            c.arg("-s").arg(s);
+        }
+        c
+    }
+
+    /// Runs `adb [-s serial] <args>` and returns its standard output, or the error text.
+    pub fn run(&self, args: &[&str]) -> Result<String, String> {
+        let out = self
+            .command()
+            .args(args)
+            .stdin(Stdio::null())
+            .output()
+            .map_err(|e| format!("adb {}: {e}", args.join(" ")))?;
+        if !out.status.success() {
+            return Err(format!(
+                "adb {} exited {}: {}",
+                args.join(" "),
+                out.status,
+                String::from_utf8_lossy(&out.stderr).trim()
+            ));
+        }
+        Ok(String::from_utf8_lossy(&out.stdout).into_owned())
+    }
+
+    /// The text of a file on the phone, or `None` if it does not exist yet.
+    pub fn cat(&self, path: &str) -> Option<String> {
+        self.run(&["shell", &format!("cat {path} 2>/dev/null")])
+            .ok()
+            .filter(|s| !s.is_empty())
+    }
+}
+
+/// Milliseconds since 1970 by the laptop's wall clock.
+pub fn unix_ms() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_millis() as u64)
+        .unwrap_or(0)
+}
+
+/// The state the app wrote into `<id>.status`: the last line wins.
+#[derive(Debug, Clone, PartialEq)]
+pub enum AppStatus {
+    /// `recording <unix_ms>` (the phone's clock).
+    Recording,
+    /// `done <bytes>`.
+    Done(u64),
+    /// `error <text>`.
+    Error(String),
+    /// Anything else.
+    Unknown(String),
+}
+
+/// Reads the last line of a status file.
+pub fn parse_status(text: &str) -> AppStatus {
+    let line = text
+        .lines()
+        .rev()
+        .find(|l| !l.trim().is_empty())
+        .unwrap_or("")
+        .trim();
+    let (word, rest) = line.split_once(' ').unwrap_or((line, ""));
+    match word {
+        "recording" => AppStatus::Recording,
+        "done" => rest
+            .trim()
+            .parse()
+            .map(AppStatus::Done)
+            .unwrap_or(AppStatus::Unknown(line.into())),
+        "error" => AppStatus::Error(rest.trim().to_string()),
+        _ => AppStatus::Unknown(line.into()),
+    }
+}
+
+/// Polls `f` every 100 ms until it returns `Some`, for at most `timeout`.
+fn poll<T>(timeout: Duration, mut f: impl FnMut() -> Option<T>) -> Option<T> {
+    let start = Instant::now();
+    loop {
+        if let Some(v) = f() {
+            return Some(v);
+        }
+        if start.elapsed() >= timeout {
+            return None;
+        }
+        std::thread::sleep(Duration::from_millis(100));
+    }
+}
+
+/// Starts one recording through the app and waits until the app says it records.
+fn app_start(adb: &Adb, run_id: &str, duration_ms: u64) -> Result<u64, String> {
+    let component = format!("{APP_PACKAGE}/.MainActivity");
+    adb.run(&[
+        "shell",
+        "am",
+        "start",
+        "-n",
+        &component,
+        "-a",
+        "dev.harshp.flashtruth.RECORD",
+        "--es",
+        "run_id",
+        run_id,
+        "--el",
+        "duration_ms",
+        &duration_ms.to_string(),
+    ])?;
+    let status = format!("{APP_RUNS_DIR}/{run_id}.status");
+    let got = poll(Duration::from_secs(6), || {
+        match adb.cat(&status).map(|t| parse_status(&t)) {
+            Some(AppStatus::Recording) | Some(AppStatus::Done(_)) => Some(Ok(unix_ms())),
+            Some(AppStatus::Error(e)) => Some(Err(format!("phone: {e}"))),
+            _ => None,
+        }
+    });
+    got.unwrap_or_else(|| Err("phone: no `recording` status within 6 s".into()))
+}
+
+/// Waits for the app's `done`, then pulls the clip into `run_dir/phone.mp4`.
+fn app_collect(adb: &Adb, run_id: &str, run_dir: &Path, wait: Duration) -> Result<(), String> {
+    let status = format!("{APP_RUNS_DIR}/{run_id}.status");
+    let done = poll(wait, || match adb.cat(&status).map(|t| parse_status(&t)) {
+        Some(AppStatus::Done(n)) => Some(Ok(n)),
+        Some(AppStatus::Error(e)) => Some(Err(format!("phone: {e}"))),
+        _ => None,
+    })
+    .unwrap_or_else(|| Err(format!("phone: no `done` within {} ms", wait.as_millis())))?;
+    if done == 0 {
+        return Err("phone: the clip is empty".into());
+    }
+    let local = run_dir.join("phone.mp4");
+    adb.run(&[
+        "pull",
+        &format!("{APP_RUNS_DIR}/{run_id}.mp4"),
+        &local.to_string_lossy(),
+    ])?;
+    Ok(())
+}
+
+/// The newest file in Samsung's camera folder.
+fn samsung_newest(adb: &Adb) -> Result<Option<String>, String> {
+    let out = adb.run(&["shell", &format!("ls -t {SAMSUNG_CAMERA_DIR}")])?;
+    Ok(out
+        .lines()
+        .map(str::trim)
+        .find(|l| l.ends_with(".mp4"))
+        .map(str::to_string))
+}
+
+fn press_volume_down(adb: &Adb) -> Result<String, String> {
+    adb.run(&["shell", "input", "keyevent", "KEYCODE_VOLUME_DOWN"])
+}
+
+/// Runs a command with its output in `dir/<stem>.stdout|.stderr`; kills it (by the pid of the
+/// child this function started) after `timeout`.
+fn run_logged(
+    cmd: &[String],
+    dir: &Path,
+    stem: &str,
+    timeout: Duration,
+) -> (u64, Option<i32>, Option<String>) {
+    let start = Instant::now();
+    let files = (
+        std::fs::File::create(dir.join(format!("{stem}.stdout"))),
+        std::fs::File::create(dir.join(format!("{stem}.stderr"))),
+    );
+    let (Ok(out), Ok(err)) = files else {
+        return (
+            0,
+            None,
+            Some(format!("cannot create {stem} logs in {}", dir.display())),
+        );
+    };
+    let child = Command::new(&cmd[0])
+        .args(&cmd[1..])
+        .stdin(Stdio::null())
+        .stdout(out)
+        .stderr(err)
+        .spawn();
+    let mut child = match child {
+        Ok(c) => c,
+        Err(e) => return (0, None, Some(format!("{}: {e}", cmd[0]))),
+    };
+    loop {
+        match child.try_wait() {
+            Ok(Some(status)) => return (start.elapsed().as_millis() as u64, status.code(), None),
+            Ok(None) if start.elapsed() >= timeout => {
+                let _ = child.kill();
+                let _ = child.wait();
+                return (
+                    start.elapsed().as_millis() as u64,
+                    None,
+                    Some(format!("killed after {} ms", timeout.as_millis())),
+                );
+            }
+            Ok(None) => std::thread::sleep(Duration::from_millis(10)),
+            Err(e) => {
+                return (
+                    start.elapsed().as_millis() as u64,
+                    None,
+                    Some(e.to_string()),
+                )
+            }
+        }
+    }
+}
+
+/// Runs one run of `app`, rep `rep`: phone start, lead time, launch, film, collect, after.
+pub fn run_one(plan: &Plan, app: &AppPlan, rep: u32, adb: &Adb, out: &Path) -> RunRecord {
+    let stamp = unix_ms();
+    let run_id = format!("{}-{:03}-{}", app.name, rep, stamp);
+    let run_dir = out.join(&run_id);
+    let mut phone = PhoneOutcome::default();
+    if let Err(e) = std::fs::create_dir_all(&run_dir) {
+        phone.error = Some(format!("cannot create {}: {e}", run_dir.display()));
+    }
+    let duration = plan.lead_ms + plan.record_ms;
+    let mut samsung_before = None;
+    let phone_ready = match plan.phone {
+        PhoneMode::None => true,
+        PhoneMode::App => match app_start(adb, &run_id, duration) {
+            Ok(t) => {
+                phone.recording_unix_ms = Some(t);
+                true
+            }
+            Err(e) => {
+                phone.error = Some(e);
+                false
+            }
+        },
+        PhoneMode::Samsung => {
+            match samsung_newest(adb).and_then(|b| press_volume_down(adb).map(|_| b)) {
+                Ok(before) => {
+                    samsung_before = before;
+                    phone.recording_unix_ms = Some(unix_ms());
+                    true
+                }
+                Err(e) => {
+                    phone.error = Some(e);
+                    false
+                }
+            }
+        }
+    };
+    let mut record = RunRecord {
+        run_id: run_id.clone(),
+        app: app.name.clone(),
+        rep,
+        launch: app.launch.clone(),
+        launch_unix_ms: 0,
+        launch_ms: 0,
+        exit_code: None,
+        launch_error: None,
+        phone,
+    };
+    if !phone_ready {
+        record.launch_error = Some("not launched: the phone did not start recording".into());
+        return record;
+    }
+    std::thread::sleep(Duration::from_millis(plan.lead_ms));
+    record.launch_unix_ms = unix_ms();
+    let (ms, code, err) = run_logged(&app.launch, &run_dir, "launch", Duration::from_secs(30));
+    record.launch_ms = ms;
+    record.exit_code = code;
+    record.launch_error = err;
+    // Let the phone film the rest of the clip; the launch time counts against it.
+    let filmed = unix_ms().saturating_sub(
+        record
+            .phone
+            .recording_unix_ms
+            .unwrap_or(record.launch_unix_ms),
+    );
+    if filmed < duration {
+        std::thread::sleep(Duration::from_millis(duration - filmed));
+    }
+    match plan.phone {
+        PhoneMode::None => {}
+        PhoneMode::App => match app_collect(adb, &run_id, &run_dir, Duration::from_secs(15)) {
+            Ok(()) => {
+                record.phone.ok = true;
+                record.phone.clip = Some(format!("{run_id}/phone.mp4"));
+            }
+            Err(e) => record.phone.error = Some(e),
+        },
+        PhoneMode::Samsung => {
+            let collected = press_volume_down(adb)
+                .and_then(|_| {
+                    // Samsung's camera writes the slow-motion file after the stop; give it time.
+                    poll(Duration::from_secs(10), || match samsung_newest(adb) {
+                        Ok(Some(n)) if Some(&n) != samsung_before.as_ref() => Some(Ok(n)),
+                        Ok(_) => None,
+                        Err(e) => Some(Err(e)),
+                    })
+                    .unwrap_or_else(|| Err("phone: no new file in DCIM/Camera within 10 s".into()))
+                })
+                .and_then(|name| {
+                    let local = run_dir.join("phone.mp4");
+                    adb.run(&[
+                        "pull",
+                        &format!("{SAMSUNG_CAMERA_DIR}/{name}"),
+                        &local.to_string_lossy(),
+                    ])
+                });
+            match collected {
+                Ok(_) => {
+                    record.phone.ok = true;
+                    record.phone.clip = Some(format!("{run_id}/phone.mp4"));
+                }
+                Err(e) => record.phone.error = Some(e),
+            }
+        }
+    }
+    if !app.after.is_empty() {
+        let (_, code, err) = run_logged(&app.after, &run_dir, "after", Duration::from_secs(30));
+        if code != Some(0) {
+            let why = err.unwrap_or_else(|| format!("exit {code:?}"));
+            let note = format!("after command failed: {why}");
+            record.launch_error = Some(match record.launch_error.take() {
+                Some(e) => format!("{e}; {note}"),
+                None => note,
+            });
+        }
+    }
+    std::thread::sleep(Duration::from_millis(plan.between_ms));
+    record
+}
+
+/// Runs the whole plan: apps in turn (`a1 b1 a2 b2 ...`, so that a slow drift in the machine's
+/// state hits every app alike), appending each record to `out/runs.jsonl` as soon as it is done.
+pub fn run_plan(
+    plan: &Plan,
+    plan_text: &str,
+    adb: &Adb,
+    out: &Path,
+) -> Result<Vec<RunRecord>, String> {
+    std::fs::create_dir_all(out).map_err(|e| format!("{}: {e}", out.display()))?;
+    std::fs::write(out.join("plan.toml"), plan_text).map_err(|e| e.to_string())?;
+    let mut log = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(out.join("runs.jsonl"))
+        .map_err(|e| e.to_string())?;
+    let mut all = Vec::new();
+    for rep in 1..=plan.reps {
+        for app in &plan.apps {
+            let r = run_one(plan, app, rep, adb, out);
+            let line = serde_json::to_string(&r).map_err(|e| e.to_string())?;
+            writeln!(log, "{line}").map_err(|e| e.to_string())?;
+            eprintln!(
+                "{}: launch exit {:?}, phone {}",
+                r.run_id,
+                r.exit_code,
+                if r.phone.ok {
+                    "ok".to_string()
+                } else {
+                    r.phone.error.clone().unwrap_or_else(|| "none".into())
+                }
+            );
+            all.push(r);
+        }
+    }
+    Ok(all)
+}
+
+/// Asks the app to write `probe.json` (every camera's video capabilities; it opens no camera and
+/// changes no setting) and returns its text.
+pub fn app_probe(adb: &Adb) -> Result<String, String> {
+    let component = format!("{APP_PACKAGE}/.MainActivity");
+    let path = APP_RUNS_DIR.trim_end_matches("/runs").to_string() + "/probe.json";
+    let before = adb.cat(&path);
+    adb.run(&[
+        "shell",
+        "am",
+        "start",
+        "-n",
+        &component,
+        "-a",
+        "dev.harshp.flashtruth.PROBE",
+    ])?;
+    // The app rewrites the file at start and on PROBE; wait up to 5 s for a fresh one.
+    poll(Duration::from_secs(5), || {
+        adb.cat(&path).filter(|t| before.as_ref() != Some(t))
+    })
+    .or_else(|| adb.cat(&path))
+    .ok_or_else(|| format!("no {path} on the phone; is the app installed and the camera allowed?"))
+}
+
+/// Reads `runs.jsonl`.
+pub fn read_runs(path: &Path) -> Result<Vec<RunRecord>, String> {
+    let text = std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    text.lines()
+        .filter(|l| !l.trim().is_empty())
+        .map(|l| serde_json::from_str(l).map_err(|e| format!("{}: {e}", path.display())))
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn status_last_line_wins() {
+        assert_eq!(parse_status("recording 1\n"), AppStatus::Recording);
+        assert_eq!(
+            parse_status("recording 1\ndone 12345\n"),
+            AppStatus::Done(12345)
+        );
+        assert_eq!(
+            parse_status("recording 1\nerror camera in use"),
+            AppStatus::Error("camera in use".into())
+        );
+        assert!(matches!(parse_status("done x"), AppStatus::Unknown(_)));
+    }
+
+    #[test]
+    fn plan_defaults_and_checks() {
+        let p = Plan::from_toml("[[app]]\nname = \"calc\"\nlaunch = [\"true\"]\n").unwrap();
+        assert_eq!(
+            (p.reps, p.lead_ms, p.record_ms, p.phone),
+            (10, 800, 3000, PhoneMode::App)
+        );
+        assert!(Plan::from_toml("reps = 1\n").is_err());
+        assert!(Plan::from_toml("[[app]]\nname = \"a b\"\nlaunch = [\"true\"]\n").is_err());
+        assert!(Plan::from_toml("[[app]]\nname = \"a\"\nlaunch = []\n").is_err());
+        assert!(
+            Plan::from_toml("record_ms = 100\n[[app]]\nname = \"a\"\nlaunch = [\"true\"]\n")
+                .is_err()
+        );
+        let s =
+            Plan::from_toml("phone = \"samsung\"\n[[app]]\nname = \"a\"\nlaunch = [\"true\"]\n")
+                .unwrap();
+        assert_eq!(s.phone, PhoneMode::Samsung);
+    }
+}

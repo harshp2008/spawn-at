@@ -91,6 +91,12 @@ check and has no record here.
 | :--- | :--- | :--- |
 | [6.54](/spawn-at/experiments/6-54-release-build-and-popup-rerun/) | The updater fixes in a release build, and a popup run twice | Tests pass in a release build; a single-window popup rerun takes 2.2 s, was 4.1 s |
 
+## Truth rig (phone camera)
+
+| ID | Experiment | Verdict |
+| :--- | :--- | :--- |
+| [6.59](/spawn-at/experiments/6-59-flash-truth-rig/) | Can a phone filming the screen say for sure whether a window flashed? | Built; right on 10 of 10 synthetic cases; not yet run with the phone |
+
 ## Proposed and not run
 
 | ID | Experiment | State |

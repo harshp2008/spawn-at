@@ -49,9 +49,10 @@ The glob also counts the helper `tests/gi_loader.js` as one more test.
 | Headless Sway, live | `scripts/sway-live.sh` and `scripts/verify-sway.sh` against a private Sway that `scripts/sway-headless.sh` starts and stops | by hand, on any Linux machine with `sway` |
 | `spawn-at-verify`, live GNOME | Placement, cloak and flash checks against a real GNOME session | by hand, attended |
 
-Five tests stay ignored. Four in `crates/spawn-at-verify/tests/fixture_test.rs` need a live display.
+Seven tests stay ignored. Four in `crates/spawn-at-verify/tests/fixture_test.rs` need a live display.
 One in `crates/spawn-at-verify/tests/tui/focus_chain_sway.rs` needs a private Sway, which
-`scripts/focus-chain-sway.sh` starts.
+`scripts/focus-chain-sway.sh` starts. Two in `crates/spawn-at-verify/tests/truth_e2e_test.rs` need
+the `ffmpeg` and `ffprobe` programs with H.264 (libx264); run them with `-- --ignored`.
 
 ## Test counts
 
@@ -62,16 +63,20 @@ This is the one table of counts. Other pages point here.
 | `spawn-at` | 559 | 0 | `cargo test --locked -p spawn-at -- --list` |
 | `spawn-at-core` | 64 | 0 | `cargo test --locked -p spawn-at-core -- --list` |
 | `xtask` | 149 | 0 | `cargo test --locked -p xtask -- --list` |
-| `spawn-at-verify`, no features | 448 | 0 | `cargo test --locked -p spawn-at-verify -- --list` |
-| `spawn-at-verify`, `tui` | 613 | 1 | `cargo test --locked -p spawn-at-verify --features tui -- --list` |
-| `spawn-at-verify`, `tui,fixture` (what CI runs) | 639 | 5 | `cargo test --locked -p spawn-at-verify --features tui,fixture -- --list` |
+| `spawn-at-verify`, no features | 491 | 2 | `cargo test --locked -p spawn-at-verify -- --list` |
+| `spawn-at-verify`, `tui` | 656 | 3 | `cargo test --locked -p spawn-at-verify --features tui -- --list` |
+| `spawn-at-verify`, `tui,fixture` (what CI runs) | 682 | 7 | `cargo test --locked -p spawn-at-verify --features tui,fixture -- --list` |
 | Node, 15 `*_test.js` files | 286 | 0 | `node --test tests/<file>`, once per file |
 | Node, the two install-script tests | 6 | 0 | CI only |
 
-Rust total with `tui,fixture`: 1411 run and 5 ignored (559 + 64 + 149 + 639). With the 286 Node tests
-that run locally: 1697. With the 6 install-script tests, which only CI runs: 1703.
+Rust total with `tui,fixture`: 1454 run and 7 ignored (559 + 64 + 149 + 682). With the 286 Node tests
+that run locally: 1740. With the 6 install-script tests, which only CI runs: 1746.
 
-All rows were counted on 2026-12-24 on the branch `fix/cli-updater-batch`, which starts from `main` at
+The three `spawn-at-verify` rows were counted again on 2026-12-26 on the branch
+`feat/flash-truth-rig` (43 more run and 2 more ignored: the flash truth rig). On the same day and
+branch, `cargo test --locked -p spawn-at -p spawn-at-core -p xtask` passed 772 (559 + 64 + 149) and
+`node --test tests/*.js` printed `tests 293`, `pass 293`, `fail 0`, as below. The other rows were
+counted on 2026-12-24 on the branch `fix/cli-updater-batch`, which starts from `main` at
 `9aa9458`. Each Rust row was produced by the command in its last column (`--list`, then
 `grep -c ': test$'`, and `--list --ignored` for the ignored column). Each Node file was run once with
 `node --test tests/<file>`, and `node --test tests/*.js` printed `tests 293`, `pass 293`, `fail 0`,

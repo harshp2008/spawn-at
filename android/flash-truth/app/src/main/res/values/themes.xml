@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Only the window behind the first Compose frame; every colour on screen comes from
+         ui/Theme.kt. #0C1513 is the dark scheme's background. -->
+    <style name="Theme.FlashTruth" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:statusBarColor">#0C1513</item>
+        <item name="android:navigationBarColor">#0C1513</item>
+    </style>
+</resources>

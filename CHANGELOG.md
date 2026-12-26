@@ -6,6 +6,10 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- A flash truth rig for developers (not in the release tarball): a phone on a tripod films the screen in slow motion while `spawn-at` opens a window, and the laptop says per run whether the window flashed (shown at the wrong place, or with the wrong content for a frame), with the frames saved as proof. It can grade the opt-in flash watch against that truth. Parts: `truth-overlay` and `truth-rig` in `spawn-at-verify`, and a phone app in `android/flash-truth/`. Tested on synthetic clips only; not yet run with the phone. See `docs/DESIGN_FLASH_TRUTH_RIG.md`. The program, the extension and `install.sh` are unchanged.
+
 ### Changed
 
 - **`spawn --focus`, `--no-focus` and `--defocus` are deprecated (#54).** They were parsed and never read, so they never changed anything. They are no longer listed by `spawn --help`, and using one now prints a warning on stderr; the command runs as before. A later release will remove them. On `transform`, `maximize`, `minimize` and `restore` they are unchanged.

@@ -1,0 +1,916 @@
+//! From a phone clip to a verdict: flash or no flash, with the frames saved as proof.
+//!
+//! 1. Calibrate: find the four corner markers in the first frames and fit the map from screen
+//!    pixels to phone pixels from their 16 corners (at least 3 markers). The phone is on a tripod,
+//!    so one map serves the whole clip.
+//! 2. Read every phone frame's two frame-code strips. A frame is clean when both strips read the
+//!    same code, or one reads and the other is covered (too little contrast). Torn frames (the two
+//!    strips disagree) and blended ones (half-grey cells) are skipped.
+//! 3. Group consecutive clean frames by counter: one group per screen frame. Its middle frame is
+//!    warped to a flat view of the stage, `stage_width` pixels wide, with brightness normalised by
+//!    the strip's black and white cells.
+//! 4. Compare every screen frame after the launch with the frame before the launch ("before") and
+//!    the last frame of the clip ("final", the settled window). A pixel is foreign when it differs
+//!    from both by more than `threshold` (after a 3x3 erosion that removes single-pixel noise).
+//!    Foreign pixels outside the final window's box (grown by `margin`) mean the window was shown
+//!    somewhere else: `misplaced`. Foreign pixels inside it, over `content_share` of the box, mean
+//!    it showed other content, such as a black or white frame: `content`. Either is a flash.
+//!    Exception: a frame with only `content` that matches the final window scaled about its
+//!    centre (0.70 to 1.00) and faded in over "before" is the desktop's open animation at the
+//!    right place, labelled `opening` and not counted as a flash (`allow_opening`).
+//! 5. Screen frames that no clean phone frame saw are listed; a clean verdict with any of them in
+//!    the judged range is marked incomplete, since a flash could have been in a missing frame.
+
+use std::path::Path;
+
+use serde::{Deserialize, Serialize};
+
+use super::code::{decode_levels, CodeError, FrameCode, CELLS};
+use super::homography::Homography;
+use super::image::{GrayImage, RgbImage};
+use super::layout::{Layout, Rect};
+use super::markers::detect;
+use super::video::FrameSource;
+
+/// Tuning of the analysis.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Options {
+    /// Width of the flat stage view in pixels.
+    pub stage_width: usize,
+    /// Per-channel difference (0 to 255, after normalisation) that counts as a change.
+    pub threshold: u8,
+    /// Share of the stage's pixels that must be foreign outside the window's box.
+    pub misplaced_share: f64,
+    /// Share of the window's box that must be foreign inside it.
+    pub content_share: f64,
+    /// Growth of the window's box on each side, as a share of the stage width (shadows, borders).
+    pub margin: f64,
+    /// How many frames from the start are searched for the markers.
+    pub calibration_frames: usize,
+    /// Do not count the desktop's open animation (grow and fade in at the final place) as a flash.
+    pub allow_opening: bool,
+}
+
+impl Default for Options {
+    fn default() -> Options {
+        Options {
+            stage_width: 480,
+            threshold: 40,
+            misplaced_share: 0.002,
+            content_share: 0.05,
+            margin: 0.02,
+            calibration_frames: 12,
+            allow_opening: true,
+        }
+    }
+}
+
+/// The map found by calibration.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Calibration {
+    /// Screen pixels to phone pixels, row-major 3x3.
+    pub screen_to_phone: [f64; 9],
+    /// The markers found (0 top left, 1 top right, 2 bottom right, 3 bottom left).
+    pub markers: Vec<usize>,
+    /// Mean distance between the found corners and where the map puts them, in phone pixels.
+    pub residual_px: f64,
+    /// The phone frame they were found in.
+    pub frame: usize,
+}
+
+/// Finds the markers in up to `n` frames and fits the map from the frame with the most markers.
+pub fn calibrate(frames: &[RgbImage], layout: &Layout) -> Result<Calibration, String> {
+    let mut best: Option<Calibration> = None;
+    for (i, f) in frames.iter().enumerate() {
+        let found = detect(&f.to_gray());
+        if found.len() < 3 {
+            continue;
+        }
+        let mut src = Vec::new();
+        let mut dst = Vec::new();
+        for d in &found {
+            for (s, p) in layout.marker_corners(d.id).iter().zip(d.corners) {
+                src.push(*s);
+                dst.push(p);
+            }
+        }
+        let Some(h) = Homography::fit(&src, &dst) else {
+            continue;
+        };
+        let residual = src
+            .iter()
+            .zip(&dst)
+            .map(|(s, d)| {
+                let p = h.apply(*s);
+                ((p.0 - d.0).powi(2) + (p.1 - d.1).powi(2)).sqrt()
+            })
+            .sum::<f64>()
+            / src.len() as f64;
+        let better = match &best {
+            None => true,
+            Some(b) => {
+                found.len() > b.markers.len()
+                    || (found.len() == b.markers.len() && residual < b.residual_px)
+            }
+        };
+        if better {
+            best = Some(Calibration {
+                screen_to_phone: h.0,
+                markers: found.iter().map(|d| d.id).collect(),
+                residual_px: residual,
+                frame: i,
+            });
+        }
+        if best
+            .as_ref()
+            .is_some_and(|b| b.markers.len() == 4 && b.residual_px < 1.5)
+        {
+            break;
+        }
+    }
+    best.ok_or_else(|| {
+        format!(
+            "fewer than 3 corner markers found in the first {} frames",
+            frames.len()
+        )
+    })
+}
+
+/// How one phone frame's strips read.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub enum FrameRead {
+    /// One screen frame, cleanly.
+    Clean(FrameCode),
+    /// The strips show two different screen frames.
+    Torn(FrameCode, FrameCode),
+    /// Neither strip could be used.
+    Unreadable(Option<CodeError>, Option<CodeError>),
+}
+
+struct Sampler {
+    /// Per strip, per cell: points in phone pixels.
+    cells: [Vec<Vec<(f64, f64)>>; 2],
+    /// Per stage-view pixel: the point in phone pixels.
+    stage: Vec<(f64, f64)>,
+    stage_w: usize,
+    stage_h: usize,
+}
+
+impl Sampler {
+    fn new(layout: &Layout, h: &Homography, stage_width: usize) -> Sampler {
+        // Layout coordinates are pixel edges; phone samples are taken at pixel centres.
+        let to_phone = |p: (f64, f64)| {
+            let q = h.apply(p);
+            (q.0 - 0.5, q.1 - 0.5)
+        };
+        let strip_points = |strip: &Rect| {
+            (0..CELLS)
+                .map(|i| {
+                    let ((cx, cy), (cw, ch)) = Layout::cell_center(strip, i);
+                    let mut pts = Vec::new();
+                    for dy in [-0.25, 0.0, 0.25] {
+                        for dx in [-0.25, 0.0, 0.25] {
+                            pts.push(to_phone((cx + dx * cw, cy + dy * ch)));
+                        }
+                    }
+                    pts
+                })
+                .collect()
+        };
+        let s = layout.stage;
+        let scale = stage_width as f64 / s.w;
+        let stage_h = (s.h * scale).round().max(1.0) as usize;
+        let mut stage = Vec::with_capacity(stage_width * stage_h);
+        for y in 0..stage_h {
+            for x in 0..stage_width {
+                stage.push(to_phone((
+                    s.x + (x as f64 + 0.5) / scale,
+                    s.y + (y as f64 + 0.5) / scale,
+                )));
+            }
+        }
+        Sampler {
+            cells: [
+                strip_points(&layout.strip_top),
+                strip_points(&layout.strip_bottom),
+            ],
+            stage,
+            stage_w: stage_width,
+            stage_h,
+        }
+    }
+
+    fn strip(&self, gray: &GrayImage, which: usize) -> Result<(FrameCode, f32, f32), CodeError> {
+        let mut levels = [0.0f32; CELLS];
+        for (i, pts) in self.cells[which].iter().enumerate() {
+            let vals: Vec<f32> = pts.iter().filter_map(|p| gray.sample(p.0, p.1)).collect();
+            if vals.is_empty() {
+                return Err(CodeError::LowContrast);
+            }
+            levels[i] = vals.iter().sum::<f32>() / vals.len() as f32;
+        }
+        decode_levels(&levels).map(|c| (c, levels[0], levels[1]))
+    }
+
+    fn read(&self, gray: &GrayImage) -> (FrameRead, Option<(f32, f32)>) {
+        let top = self.strip(gray, 0);
+        let bottom = self.strip(gray, 1);
+        match (top, bottom) {
+            (Ok((a, b0, w0)), Ok((c, b1, w1))) if a == c => (
+                FrameRead::Clean(a),
+                Some(((b0 + b1) / 2.0, (w0 + w1) / 2.0)),
+            ),
+            (Ok((a, _, _)), Ok((c, _, _))) => (FrameRead::Torn(a, c), None),
+            (Ok((a, b, w)), Err(CodeError::LowContrast))
+            | (Err(CodeError::LowContrast), Ok((a, b, w))) => (FrameRead::Clean(a), Some((b, w))),
+            (t, b) => (FrameRead::Unreadable(t.err(), b.err()), None),
+        }
+    }
+
+    /// The flat stage view, brightness mapped so that the strip's black is 0 and white 255.
+    fn warp(&self, img: &RgbImage, black: f32, white: f32) -> Vec<u8> {
+        let gain = 255.0 / (white - black).max(1.0);
+        let mut out = Vec::with_capacity(self.stage.len() * 3);
+        for p in &self.stage {
+            let rgb = img.sample(p.0, p.1).unwrap_or([0.0; 3]);
+            for v in rgb {
+                out.push(((v - black) * gain).round().clamp(0.0, 255.0) as u8);
+            }
+        }
+        out
+    }
+}
+
+/// One screen frame as the phone saw it.
+struct Group {
+    counter: u32,
+    first_phone_frame: usize,
+    phone_frames: usize,
+    stage: Vec<u8>,
+}
+
+/// The judgement of one screen frame after the launch.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ScreenFrame {
+    /// Its frame counter.
+    pub counter: u32,
+    /// The first phone frame that saw it cleanly, and how many did.
+    pub phone_frames: (usize, usize),
+    /// Foreign pixels outside the window's box, as a share of the stage.
+    pub misplaced: f64,
+    /// Foreign pixels inside the box, as a share of the box.
+    pub content: f64,
+    /// `misplaced`, `content`, both, `opening`, or none.
+    pub kinds: Vec<String>,
+    /// For `opening`: the fitted scale and fade.
+    #[serde(default)]
+    pub opening: Option<[f64; 2]>,
+}
+
+/// The analysis of one clip.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Verdict {
+    /// `flash`, `clean`, `no_window` or `cannot_judge`.
+    pub verdict: String,
+    /// Why, in words.
+    pub reasons: Vec<String>,
+    /// For `clean`: every screen frame from before the launch to the settled window was seen.
+    pub complete: bool,
+    /// Which kinds of flash were seen.
+    pub kinds: Vec<String>,
+    /// Counters of the screen frames that flashed.
+    pub flash_counters: Vec<u32>,
+    /// Counters of the screen frames taken as the open animation, not a flash.
+    #[serde(default)]
+    pub opening_counters: Vec<u32>,
+    /// Phone frames in the clip, and how they read.
+    pub phone_frames: usize,
+    /// Phone frames that read one screen frame cleanly.
+    pub clean_frames: usize,
+    /// Phone frames whose two strips disagreed.
+    pub torn_frames: usize,
+    /// Phone frames with no usable strip.
+    pub unreadable_frames: usize,
+    /// The overlay's refresh rate from the frame code (0 = it did not know).
+    pub screen_hz: u8,
+    /// Mean clean phone frames per screen frame seen.
+    pub phone_frames_per_screen_frame: f64,
+    /// The container's frame rate, if the clip states one.
+    pub clip_fps: Option<f64>,
+    /// First and last counters seen.
+    pub counters_seen: Option<(u32, u32)>,
+    /// The launch's counter, the "before" frame's and the settled one's.
+    pub launch_counter: Option<u32>,
+    /// Counter of the frame used as "before".
+    pub before_counter: Option<u32>,
+    /// Counter of the settled frame.
+    pub final_counter: Option<u32>,
+    /// Screen frames between "before" and "final" that no clean phone frame saw (at most 50 listed).
+    pub missing_counters: Vec<u32>,
+    /// How many were missing.
+    pub missing_count: usize,
+    /// The settled window's box in the stage view: x0, y0, x1, y1 as shares of its width and height.
+    pub window_box: Option<[f64; 4]>,
+    /// Every judged screen frame.
+    pub frames: Vec<ScreenFrame>,
+    /// The map from calibration.
+    pub calibration: Option<Calibration>,
+    /// The options used.
+    pub options: Options,
+    /// Files written as proof, relative to the output folder.
+    pub proof: Vec<String>,
+}
+
+fn diff_mask(a: &[u8], b: &[u8], t: u8) -> Vec<bool> {
+    a.chunks(3)
+        .zip(b.chunks(3))
+        .map(|(p, q)| (0..3).any(|c| p[c].abs_diff(q[c]) > t))
+        .collect()
+}
+
+fn erode(mask: &[bool], w: usize, h: usize) -> Vec<bool> {
+    let mut out = vec![false; mask.len()];
+    for y in 1..h.saturating_sub(1) {
+        for x in 1..w.saturating_sub(1) {
+            out[y * w + x] = (0..3).all(|dy| (0..3).all(|dx| mask[(y + dy - 1) * w + x + dx - 1]));
+        }
+    }
+    out
+}
+
+/// How well a frame is explained as the desktop's open animation: the final window scaled about
+/// the centre of its box `win` (inclusive stage pixels) and faded in over `before`. Tries scales
+/// 0.70 to 1.00 in steps of 0.01; for each, the fade `alpha` (0 to 1) is the least-squares fit over
+/// the pixels the scaled window covers. Returns the best (scale, alpha, share), where share is the
+/// part of the box that the model still misses by more than `t` (after a 3x3 erosion), out of the
+/// box's area. Pixels are compared inside `grown` (the box with its margin).
+fn opening_fit(
+    frame: &[u8],
+    before: &[u8],
+    fin: &[u8],
+    (sw, sh): (usize, usize),
+    win: (usize, usize, usize, usize),
+    grown: (usize, usize, usize, usize),
+    t: u8,
+) -> (f64, f64, f64) {
+    let (x0, y0, x1, y1) = win;
+    let (gx0, gy0, gx1, gy1) = grown;
+    let (cx, cy) = ((x0 + x1) as f64 / 2.0, (y0 + y1) as f64 / 2.0);
+    let box_px = ((x1 - x0 + 1) * (y1 - y0 + 1)) as f64;
+    let px = |img: &[u8], i: usize| {
+        [
+            img[i * 3] as f64,
+            img[i * 3 + 1] as f64,
+            img[i * 3 + 2] as f64,
+        ]
+    };
+    let mut best = (1.0, 1.0, f64::INFINITY);
+    for step in 0..=30 {
+        let s = 0.70 + step as f64 * 0.01;
+        // Where each grown-box pixel reads the final window from, if the scaled window covers it.
+        let source = |x: usize, y: usize| {
+            let (u, v) = (
+                (cx + (x as f64 - cx) / s).round(),
+                (cy + (y as f64 - cy) / s).round(),
+            );
+            (u >= x0 as f64 && u <= x1 as f64 && v >= y0 as f64 && v <= y1 as f64)
+                .then(|| v as usize * sw + u as usize)
+        };
+        let (mut num, mut den) = (0.0, 0.0);
+        for y in gy0..=gy1 {
+            for x in gx0..=gx1 {
+                if let Some(j) = source(x, y) {
+                    let i = y * sw + x;
+                    let (f, b, w) = (px(frame, i), px(before, i), px(fin, j));
+                    for c in 0..3 {
+                        num += (f[c] - b[c]) * (w[c] - b[c]);
+                        den += (w[c] - b[c]).powi(2);
+                    }
+                }
+            }
+        }
+        let alpha = if den > 0.0 {
+            (num / den).clamp(0.0, 1.0)
+        } else {
+            0.0
+        };
+        let mut miss = vec![false; sw * sh];
+        for y in gy0..=gy1 {
+            for x in gx0..=gx1 {
+                let i = y * sw + x;
+                let (f, b) = (px(frame, i), px(before, i));
+                let pred = match source(x, y) {
+                    Some(j) => {
+                        let w = px(fin, j);
+                        [0, 1, 2].map(|c| b[c] + alpha * (w[c] - b[c]))
+                    }
+                    None => b,
+                };
+                miss[i] = (0..3).any(|c| (f[c] - pred[c]).abs() > t as f64);
+            }
+        }
+        let share = erode(&miss, sw, sh).iter().filter(|m| **m).count() as f64 / box_px;
+        if share < best.2 {
+            best = (s, alpha, share);
+        }
+    }
+    best
+}
+
+/// Reads all frames and judges the clip. `launch_counter` is the overlay frame during which the
+/// launch command started (from the overlay's `frames.tsv`); without it, the first screen frame
+/// of the clip is taken as "before". With `proof_dir`, proof images and a per-frame table are
+/// written there.
+pub fn analyse(
+    source: &mut dyn FrameSource,
+    layout: &Layout,
+    launch_counter: Option<u32>,
+    clip_fps: Option<f64>,
+    opts: &Options,
+    proof_dir: Option<&Path>,
+) -> Result<Verdict, String> {
+    let mut v = Verdict {
+        verdict: "cannot_judge".into(),
+        reasons: Vec::new(),
+        complete: false,
+        kinds: Vec::new(),
+        flash_counters: Vec::new(),
+        opening_counters: Vec::new(),
+        phone_frames: 0,
+        clean_frames: 0,
+        torn_frames: 0,
+        unreadable_frames: 0,
+        screen_hz: 0,
+        phone_frames_per_screen_frame: 0.0,
+        clip_fps,
+        counters_seen: None,
+        launch_counter,
+        before_counter: None,
+        final_counter: None,
+        missing_counters: Vec::new(),
+        missing_count: 0,
+        window_box: None,
+        frames: Vec::new(),
+        calibration: None,
+        options: opts.clone(),
+        proof: Vec::new(),
+    };
+
+    // 1. Calibration on the first frames (kept, then read like the rest).
+    let mut head = Vec::new();
+    while head.len() < opts.calibration_frames {
+        match source.next_frame()? {
+            Some(f) => head.push(f),
+            None => break,
+        }
+    }
+    if head.is_empty() {
+        v.reasons.push("the clip has no frames".into());
+        return Ok(v);
+    }
+    let cal = match calibrate(&head, layout) {
+        Ok(c) => c,
+        Err(e) => {
+            v.reasons.push(e);
+            v.phone_frames = head.len();
+            return Ok(v);
+        }
+    };
+    let sampler = Sampler::new(layout, &Homography(cal.screen_to_phone), opts.stage_width);
+    v.calibration = Some(cal);
+
+    // 2 and 3. Read, group, warp.
+    let mut groups: Vec<Group> = Vec::new();
+    let mut pending: Vec<(usize, RgbImage, f32, f32)> = Vec::new();
+    let mut pending_counter: Option<u32> = None;
+    let flush = |pending: &mut Vec<(usize, RgbImage, f32, f32)>,
+                 counter: Option<u32>,
+                 groups: &mut Vec<Group>| {
+        if let (Some(c), false) = (counter, pending.is_empty()) {
+            // The middle picture of the group: the least likely to be exposed across a change.
+            let (_, img, b, w) = &pending[pending.len() / 2];
+            groups.push(Group {
+                counter: c,
+                first_phone_frame: pending[0].0,
+                phone_frames: pending.len(),
+                stage: sampler.warp(img, *b, *w),
+            });
+        }
+        pending.clear();
+    };
+    let mut index = 0usize;
+    let mut head = head.into_iter();
+    loop {
+        let frame = match head.next() {
+            Some(f) => f,
+            None => match source.next_frame()? {
+                Some(f) => f,
+                None => break,
+            },
+        };
+        let gray = frame.to_gray();
+        let (read, levels) = sampler.read(&gray);
+        match read {
+            FrameRead::Clean(code) => {
+                v.clean_frames += 1;
+                if code.hz != 0 {
+                    v.screen_hz = code.hz;
+                }
+                if pending_counter != Some(code.counter) {
+                    flush(&mut pending, pending_counter, &mut groups);
+                    pending_counter = Some(code.counter);
+                }
+                let (b, w) = levels.unwrap_or((0.0, 255.0));
+                pending.push((index, frame, b, w));
+            }
+            FrameRead::Torn(..) => v.torn_frames += 1,
+            FrameRead::Unreadable(..) => v.unreadable_frames += 1,
+        }
+        index += 1;
+    }
+    flush(&mut pending, pending_counter, &mut groups);
+    v.phone_frames = index;
+    if groups.is_empty() {
+        v.reasons
+            .push("no phone frame showed a readable frame code".into());
+        return Ok(v);
+    }
+    v.counters_seen = Some((groups[0].counter, groups[groups.len() - 1].counter));
+    v.phone_frames_per_screen_frame = v.clean_frames as f64 / groups.len() as f64;
+    if groups.windows(2).any(|w| w[1].counter <= w[0].counter) {
+        v.reasons.push(
+            "the frame counter went backwards; is the overlay restarted during the clip?".into(),
+        );
+        return Ok(v);
+    }
+
+    // 4. Before, final, window box.
+    let (sw, sh) = (sampler.stage_w, sampler.stage_h);
+    let before_idx = match launch_counter {
+        Some(l) => match groups.iter().rposition(|g| g.counter <= l) {
+            Some(i) => i,
+            None => {
+                v.reasons.push(format!(
+                    "the clip starts after the launch (first counter {} > launch {l})",
+                    groups[0].counter
+                ));
+                return Ok(v);
+            }
+        },
+        None => {
+            v.reasons
+                .push("no launch counter given: the first screen frame is used as before".into());
+            0
+        }
+    };
+    let final_idx = groups.len() - 1;
+    if final_idx <= before_idx {
+        v.reasons
+            .push("no screen frame after the launch was seen".into());
+        return Ok(v);
+    }
+    let before = &groups[before_idx];
+    let fin = &groups[final_idx];
+    v.before_counter = Some(before.counter);
+    v.final_counter = Some(fin.counter);
+    let stage_px = (sw * sh) as f64;
+    let t = opts.threshold;
+    // Settled: the last three screen frames agree.
+    for k in 1..=2usize {
+        if final_idx < before_idx + k {
+            break;
+        }
+        let other = &groups[final_idx - k];
+        let changed = erode(&diff_mask(&other.stage, &fin.stage, t), sw, sh)
+            .iter()
+            .filter(|b| **b)
+            .count();
+        if changed as f64 > opts.misplaced_share * stage_px {
+            v.reasons.push(format!(
+                "the window was still changing at the end of the clip ({changed} pixels differ between counters {} and {}); film longer",
+                other.counter, fin.counter
+            ));
+            return Ok(v);
+        }
+    }
+    let region = erode(&diff_mask(&before.stage, &fin.stage, t), sw, sh);
+    let region_px = region.iter().filter(|b| **b).count();
+    if (region_px as f64) < opts.misplaced_share * stage_px {
+        v.verdict = "no_window".into();
+        v.reasons.push(format!(
+            "the settled frame differs from before in only {region_px} pixels: no window appeared"
+        ));
+        return Ok(v);
+    }
+    let (mut x0, mut y0, mut x1, mut y1) = (sw, sh, 0, 0);
+    for (i, _) in region.iter().enumerate().filter(|(_, b)| **b) {
+        let (x, y) = (i % sw, i / sw);
+        x0 = x0.min(x);
+        y0 = y0.min(y);
+        x1 = x1.max(x);
+        y1 = y1.max(y);
+    }
+    v.window_box = Some([
+        x0 as f64 / sw as f64,
+        y0 as f64 / sh as f64,
+        (x1 + 1) as f64 / sw as f64,
+        (y1 + 1) as f64 / sh as f64,
+    ]);
+    let m = (opts.margin * sw as f64).round() as usize;
+    let (bx0, by0, bx1, by1) = (
+        x0.saturating_sub(m),
+        y0.saturating_sub(m),
+        (x1 + m).min(sw - 1),
+        (y1 + m).min(sh - 1),
+    );
+    let box_px = ((x1 - x0 + 1) * (y1 - y0 + 1)) as f64;
+    let in_box = |i: usize| {
+        let (x, y) = (i % sw, i / sw);
+        x >= bx0 && x <= bx1 && y >= by0 && y <= by1
+    };
+
+    let mut flagged: Vec<(f64, usize, Vec<bool>)> = Vec::new();
+    for (gi, g) in groups
+        .iter()
+        .enumerate()
+        .take(final_idx)
+        .skip(before_idx + 1)
+    {
+        let changed = diff_mask(&g.stage, &before.stage, t);
+        let off_final = diff_mask(&g.stage, &fin.stage, t);
+        let foreign: Vec<bool> = changed
+            .iter()
+            .zip(&off_final)
+            .map(|(a, b)| *a && *b)
+            .collect();
+        let foreign = erode(&foreign, sw, sh);
+        let (mut outside, mut inside) = (0usize, 0usize);
+        for (i, f) in foreign.iter().enumerate() {
+            if *f {
+                if in_box(i) {
+                    inside += 1;
+                } else {
+                    outside += 1;
+                }
+            }
+        }
+        let misplaced = outside as f64 / stage_px;
+        let content = inside as f64 / box_px;
+        let mut kinds = Vec::new();
+        if misplaced > opts.misplaced_share {
+            kinds.push("misplaced".to_string());
+        }
+        if content > opts.content_share {
+            kinds.push("content".to_string());
+        }
+        let mut opening = None;
+        if opts.allow_opening && kinds == ["content"] {
+            let fit = opening_fit(
+                &g.stage,
+                &before.stage,
+                &fin.stage,
+                (sw, sh),
+                (x0, y0, x1, y1),
+                (bx0, by0, bx1, by1),
+                t,
+            );
+            if fit.2 <= opts.content_share {
+                opening = Some([fit.0, fit.1]);
+                kinds = vec!["opening".to_string()];
+                v.opening_counters.push(g.counter);
+            }
+        }
+        if kinds.iter().any(|k| k != "opening") {
+            v.flash_counters.push(g.counter);
+            for k in &kinds {
+                if !v.kinds.contains(k) {
+                    v.kinds.push(k.clone());
+                }
+            }
+            flagged.push((misplaced.max(content), gi, foreign));
+        }
+        v.frames.push(ScreenFrame {
+            counter: g.counter,
+            phone_frames: (g.first_phone_frame, g.phone_frames),
+            misplaced,
+            content,
+            kinds,
+            opening,
+        });
+    }
+
+    // 5. Missing screen frames in the judged range.
+    let seen: std::collections::HashSet<u32> = groups.iter().map(|g| g.counter).collect();
+    let missing: Vec<u32> = (before.counter..=fin.counter)
+        .filter(|c| !seen.contains(c))
+        .collect();
+    v.missing_count = missing.len();
+    v.missing_counters = missing.into_iter().take(50).collect();
+    if !v.opening_counters.is_empty() {
+        v.reasons.push(format!(
+            "{} screen frames looked like the open animation at the final place (not counted)",
+            v.opening_counters.len()
+        ));
+    }
+    if v.flash_counters.is_empty() {
+        v.verdict = "clean".into();
+        v.complete = v.missing_count == 0;
+        if !v.complete {
+            v.reasons.push(format!(
+                "{} screen frames in the judged range were not seen; a flash could hide there",
+                v.missing_count
+            ));
+        }
+    } else {
+        v.verdict = "flash".into();
+        v.reasons.push(format!(
+            "{} screen frames flashed ({})",
+            v.flash_counters.len(),
+            v.kinds.join(", ")
+        ));
+    }
+    if v.phone_frames_per_screen_frame < 1.5 {
+        v.reasons.push(format!(
+            "only {:.2} clean phone frames per screen frame: under 2, a one-frame flash can be missed",
+            v.phone_frames_per_screen_frame
+        ));
+    }
+
+    if let Some(dir) = proof_dir {
+        std::fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+        let save = |name: &str, data: &[u8], proof: &mut Vec<String>| -> Result<(), String> {
+            RgbImage {
+                w: sw,
+                h: sh,
+                data: data.to_vec(),
+            }
+            .write_png(&dir.join(name))
+            .map_err(|e| format!("{name}: {e}"))?;
+            proof.push(name.to_string());
+            Ok(())
+        };
+        save(
+            &format!("before-{}.png", before.counter),
+            &before.stage,
+            &mut v.proof,
+        )?;
+        save(
+            &format!("final-{}.png", fin.counter),
+            &fin.stage,
+            &mut v.proof,
+        )?;
+        flagged.sort_by(|a, b| b.0.total_cmp(&a.0));
+        for (_, gi, foreign) in flagged.iter().take(6) {
+            let g = &groups[*gi];
+            save(&format!("flash-{}.png", g.counter), &g.stage, &mut v.proof)?;
+            // The same frame with foreign pixels painted: red outside the window's box, yellow inside.
+            let mut marked = g.stage.clone();
+            for (i, f) in foreign.iter().enumerate() {
+                if *f {
+                    let c = if in_box(i) {
+                        [255, 214, 0]
+                    } else {
+                        [230, 20, 20]
+                    };
+                    marked[i * 3..i * 3 + 3].copy_from_slice(&c);
+                }
+            }
+            save(
+                &format!("flash-{}-marked.png", g.counter),
+                &marked,
+                &mut v.proof,
+            )?;
+        }
+        let mut tsv =
+            String::from("counter\tfirst_phone_frame\tphone_frames\tmisplaced\tcontent\tkinds\n");
+        for f in &v.frames {
+            tsv.push_str(&format!(
+                "{}\t{}\t{}\t{:.5}\t{:.5}\t{}\n",
+                f.counter,
+                f.phone_frames.0,
+                f.phone_frames.1,
+                f.misplaced,
+                f.content,
+                f.kinds.join(",")
+            ));
+        }
+        std::fs::write(dir.join("screen-frames.tsv"), tsv).map_err(|e| e.to_string())?;
+        v.proof.push("screen-frames.tsv".into());
+        let json = serde_json::to_string_pretty(&v).map_err(|e| e.to_string())?;
+        std::fs::write(dir.join("verdict.json"), json).map_err(|e| e.to_string())?;
+    }
+    Ok(v)
+}
+
+/// Analyses every run of a session folder that has a clip: the launch counter comes from the
+/// overlay's `frames.tsv` in `overlay_dir`, the screen size from its `overlay.json`. Proof goes to
+/// `<session>/<run_id>/analysis/`, and one line per run to `<session>/verdicts.jsonl`.
+pub fn analyse_session(
+    session: &Path,
+    overlay_dir: &Path,
+    opts: &Options,
+) -> Result<std::collections::HashMap<String, Verdict>, String> {
+    use super::layout::OverlayInfo;
+    use super::session::read_runs;
+    use super::video::FfmpegFrames;
+    let read = |p: &Path| std::fs::read_to_string(p).map_err(|e| format!("{}: {e}", p.display()));
+    let info: OverlayInfo = serde_json::from_str(&read(&overlay_dir.join("overlay.json"))?)
+        .map_err(|e| format!("overlay.json: {e}"))?;
+    let frames_tsv = read(&overlay_dir.join("frames.tsv"))?;
+    let layout = Layout::new(info.width, info.height);
+    let runs = read_runs(&session.join("runs.jsonl"))?;
+    let mut out = std::collections::HashMap::new();
+    let mut lines = String::new();
+    for r in &runs {
+        let Some(clip) = &r.phone.clip else { continue };
+        let launch = counter_at(&frames_tsv, r.launch_unix_ms);
+        let mut src = FfmpegFrames::open(&session.join(clip))?;
+        let fps = src.info().fps;
+        let proof = session.join(&r.run_id).join("analysis");
+        let v = analyse(&mut src, &layout, launch, fps, opts, Some(&proof))?;
+        eprintln!("{}: {} {}", r.run_id, v.verdict, v.reasons.join("; "));
+        lines.push_str(
+            &serde_json::to_string(&serde_json::json!({
+                "run_id": r.run_id, "app": r.app, "verdict": v.verdict, "complete": v.complete,
+                "kinds": v.kinds, "flash_counters": v.flash_counters, "reasons": v.reasons,
+            }))
+            .map_err(|e| e.to_string())?,
+        );
+        lines.push('\n');
+        out.insert(r.run_id.clone(), v);
+    }
+    std::fs::write(session.join("verdicts.jsonl"), lines).map_err(|e| e.to_string())?;
+    Ok(out)
+}
+
+/// The counter of the overlay frame that was on screen at `unix_ms`: the last line of the
+/// overlay's `frames.tsv` at or before that time.
+pub fn counter_at(frames_tsv: &str, unix_ms: u64) -> Option<u32> {
+    let mut best = None;
+    for line in frames_tsv.lines().filter(|l| !l.starts_with('#')) {
+        let mut cols = line.split('\t');
+        let (Some(c), Some(t)) = (cols.next(), cols.next()) else {
+            continue;
+        };
+        let (Ok(c), Ok(t)) = (c.parse::<u32>(), t.parse::<u64>()) else {
+            continue;
+        };
+        if t <= unix_ms {
+            best = Some(c);
+        } else {
+            break;
+        }
+    }
+    best
+}
+
+/// The overlay's refresh rate from `frames.tsv`: 1000 / the median gap between frames, in Hz.
+pub fn hz_from_log(frames_tsv: &str) -> Option<f64> {
+    let times: Vec<u64> = frames_tsv
+        .lines()
+        .filter(|l| !l.starts_with('#'))
+        .filter_map(|l| l.split('\t').nth(1)?.parse().ok())
+        .collect();
+    let mut gaps: Vec<u64> = times
+        .windows(2)
+        .map(|w| w[1].saturating_sub(w[0]))
+        .filter(|g| *g > 0)
+        .collect();
+    if gaps.is_empty() {
+        return None;
+    }
+    gaps.sort_unstable();
+    Some(1000.0 / gaps[gaps.len() / 2] as f64)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn counter_at_takes_the_frame_on_screen() {
+        let log = "# counter\tunix_ms\tmono_us\n# size 1920x1080 from counter 0\n0\t1000\t0\n1\t1016\t0\n2\t1033\t0\n";
+        assert_eq!(counter_at(log, 999), None);
+        assert_eq!(counter_at(log, 1000), Some(0));
+        assert_eq!(counter_at(log, 1032), Some(1));
+        assert_eq!(counter_at(log, 5000), Some(2));
+        assert_eq!(hz_from_log(log).map(|h| h.round()), Some(59.0));
+    }
+
+    #[test]
+    fn erosion_drops_thin_lines_and_keeps_blocks() {
+        let (w, h) = (8, 8);
+        let mut m = vec![false; w * h];
+        for x in 0..w {
+            m[3 * w + x] = true; // a one-pixel line
+        }
+        assert!(erode(&m, w, h).iter().all(|b| !b));
+        let mut block = vec![false; w * h];
+        for y in 2..6 {
+            for x in 2..6 {
+                block[y * w + x] = true;
+            }
+        }
+        assert_eq!(erode(&block, w, h).iter().filter(|b| **b).count(), 4);
+    }
+}

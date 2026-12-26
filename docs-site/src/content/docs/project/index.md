@@ -29,6 +29,7 @@ one of them can be older than the code.
 - [Comment style](/spawn-at/project/comment-style/)
 - [Knowledge base](/spawn-at/project/knowledge/)
 - [Project history](/spawn-at/project/history/): what changed in the documents and the tests, and when.
+- [Design: flash truth rig](/spawn-at/project/design-flash-truth-rig/): a phone filming the screen in slow motion, as the truth for flash checks; with the steps for the tripod day.
 
 One file in `docs/` is not mirrored, and links to it go to GitHub: the experiment log
 ([`TEST_LOG.md`](https://github.com/harshp2008/spawn-at/blob/main/docs/TEST_LOG.md)). The release
