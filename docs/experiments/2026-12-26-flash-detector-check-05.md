@@ -98,11 +98,11 @@ Busy rounds 753 and 754: 320 runs. The noise test build (`prodnoise`) is left ou
   most change by 4 or less. So no faint flash was found in real data, and a faint-change rule at 2% raises no
   false alarm here.
 
-- 06:10 by eye, 24 randomly chosen passed runs (first frame next to settled frame, whole window): 24 of 24
+- 06:08 by eye, 24 randomly chosen passed runs (first frame next to settled frame, whole window): 24 of 24
   look finished. I first called one of them (busy built kitty, round 753 run 3, half white) a miss; the
   cross-run check below showed that the white is a load window seen through the see-through terminal, so it is
-  not a flash. Withdrawn at 06:20.
-- 06:20 cross-run check (`medoid.py`, 47 min, one process): each run's settled frame against the usual settled
+  not a flash. Withdrawn at 06:12.
+- 06:10 cross-run check (`medoid.py`, about 05:44 to 06:10, one process): each run's settled frame against the usual settled
   frame of the same app and size. Only these differ by 10% or more: runs the verdict already flags (main Chrome,
   VS Code, one-picture editor and calculator runs) and kitty in the busy rounds (built 20, main 2). In quiet
   rounds the see-through kitty shows pure desktop blue (2, 60, 136); in busy rounds parts are pure white
@@ -113,27 +113,47 @@ Busy rounds 753 and 754: 320 runs. The noise test build (`prodnoise`) is left ou
   load, 0 real finds).
 - 06:25 accuracy of the original verdict against the truth set: 1575 of 1600 runs right, 9 false alarms (Qt 6 8,
   calculator 1), 16 misses (ffplay main 15 of 40 quiet, kitty main 1 of 20 busy). Table in findings.
-- 07:05 planted test (8,018 copies of 188 passed runs, seeded sample of 8 per app and version plus up to 8
-  one-picture runs; 55 min). **Bug in my first revision (v2a):** it let a small group pass when the frame had
+- 06:46 planted test (8,018 copies of 188 passed runs, seeded sample of 8 per app and version plus up to 8
+  one-picture runs; 06:05 to 06:46). **Bug in my first revision (v2a):** it let a small group pass when the frame had
   structure and the settled frame was flat (meant for a status text the app clears). A planted patch on a flat
   background looks the same: v2a found 1% patches in 12 of 156 first-frame copies against 156 of 156 for the
   original, and 8x8 and 4x4 changes in 16 and 23 of 156. All 61 sampled misses came from that class. Dropped.
   With it gone, v2 keeps all 114 real flashes among the built version's flagged runs and clears 2 of the 9 false
   alarms (pure restyles); the 6 Qt 6 runs where the app also clears a status text stay flagged.
 
+- 07:01 whole batch with the fixed v2 (`rejudge.py`, 1600 runs, two processes, 06:52 to 07:01): it differs from the original
+  on 18 runs only: the 16 misses found (all by the band rule), 2 Qt 6 false alarms gone. Accuracy 1593 of 1600
+  against 1575 of 1600. Table: `docs/evidence/flash-detector-01/data/accuracy-table.md`.
+- 07:00 to 07:13 docs: findings, FLASH_DETECTION.md check 6 and corrections, TEST_LOG 6.57, website page 6.57,
+  INDEX row, KNOWLEDGE, README counts, corrections on the 6.55 pages. `cargo xtask docs-check-src`: exit 0.
+- 07:11 planted test for the fixed v2 (06:52 to 07:11). New misses found: a title bar drawn white (title text and
+  window buttons gone, 684 to 5,815 pixels changed) was found in only 84 of 444 copies, all of them for VS Code
+  and the image viewer; the 25% band limit is too high for it. Also: the passed-run sample holds 5 runs that are
+  real flashes themselves (main ffplay), so every copy of them is flagged whatever was planted; they are left
+  out of the planted table.
+- 07:13 `v3`: inside the band, a changed group that is flat in the frame and drawn in the settled frame counts
+  (a title or buttons not drawn yet). A first try that counted every band group that was not a caret or a
+  restyle flagged the text editor's header restyle in 6 of 24 band-change runs; the narrowed rule got 24 of 24
+  right. Running on all 1600 runs and all planted copies.
+
 ### To do
 
-- Finish the sample of passed runs (changes under the threshold, one-picture runs, settled frames).
-- Save every flagged frame, cropped to the changed area at full resolution, next to the settled frame.
-- Save a random sample of passed runs.
-- Judge each by eye and with an OpenCV judge written for this run.
-- Plant flashes of every kind, small and short ones included, and count the misses.
-- Fix the detector where it is wrong, rerun the counts, write the table per app.
-- Evidence folder, FLASH_DETECTION.md, KNOWLEDGE, TEST_LOG, INDEX, website page, draft PR.
+- `v3` on all runs and planted copies (running), then fill its numbers into findings, TEST_LOG and the website page.
+- Commit, push, draft PR, report, done file.
+- Not for this run: port `v2` into `flash_compare.js` (#113); judge a new batch by eye before running the rule.
 
 ### Bugs
 
-(none yet)
+- Original rule, top 46 px skipped: 16 missed title-bar flashes (main ffplay 15 of 40, busy main kitty 1 of 20).
+  Fixed in `v2` (band rule). Open in `assets/gnome/modern/flash_compare.js` on #113 (not touched here).
+- Original rule, 9 false alarms (built Qt 6 8, calculator 1). `v2` clears 2; 7 open (status text Qt clears; a
+  caret next to a changing button).
+- 6.55 labels: VS Code 9 and Chrome running 1 were called focus changes; they are late window buttons and icons.
+  Corrected with dated lines on every page that said it.
+- My own, found and fixed in this run: guessed step times (corrected from file times); eye labels from the
+  first flagged frame only (4 Qt 6 runs, corrected); a withdrawn "miss" (busy kitty, a load window behind it);
+  a Canny shape test that found 2 of 12 restyles (replaced); a caret rule on the dilated box (now the tight
+  box); `v2a` "removed item" class that hid small planted patches (dropped).
 
 ### Choices (each with its undo)
 
@@ -143,3 +163,18 @@ Busy rounds 753 and 754: 320 runs. The noise test build (`prodnoise`) is left ou
 - Judge the existing cycle 7 pictures instead of capturing new ones: they are the exact pictures behind the
   published counts, and a new capture needs the private Shell rig of another run. Undo: none needed; a new
   capture can be judged with the same scripts.
+- What counts as a flash: any picture after the reveal that is not the finished window; not a flash: a change the
+  app makes on purpose while it runs and the restyle of a window turning active. Undo: relabel the 9 runs in
+  `data/runs.csv` (`truth`), the table is recomputed from that column.
+- Main's flagged runs are counted real from a sample of 68 by eye plus the OpenCV judge, not every run by eye.
+  Undo: look at the remaining 355 runs (`scratch/audit/eye/` has the sheet script).
+- Band limits 2% newly empty and 25% changed, faint rule 2% over 8, restyle 0.9 normalised cross-correlation:
+  picked from these runs (largest restyle 0% and 4.2%, largest real faint 0.032%). Undo: change the constants at
+  the top of `scratch/audit/detector.py` and rerun `rejudge.py`.
+- The cross-run check (settled frame against the usual one) is not part of the rule: 22 false alarms for
+  see-through apps, nothing real found. Undo: run `medoid.py` and add its 10% limit to `v2`.
+- The OpenCV judge, the eye-check sheets and every script stay in `scratch/` (gitignored, no Python committed).
+  Python venv at `~/.local/share/venvs/flashcv` (OpenCV 5.1.0 headless, scikit-image 0.26.0), made with `uv`.
+  Undo: `rm -rf ~/.local/share/venvs/flashcv`.
+- Number 6.57 for the log and the website page, because 6.56 is used twice (#113 and #115). Undo: renumber
+  when those merge.

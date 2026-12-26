@@ -61,7 +61,14 @@ that one of them calls bad. 40 runs per row and side, calculator 80, Qt 160 with
 | xterm on black | cannot be judged | 0 of 40 | cannot be judged | 0 of 40 | 57 ms | 128 ms |
 
 "Focus": title buttons, corners, toolbar icons or a focus ring change colour when the window gets focus.
-We checked these by eye; they are not flashes. For the person using spawn-at: with the marker,
+We checked these by eye; they are not flashes.
+Correction (2026-12-26, [6.57](/spawn-at/experiments/6-57-flash-detector-check/)): for VS Code and Chrome already running
+this was wrong. Their window buttons (and Chrome's toolbar icons) are missing in the first one or two
+frames and appear later: a small real flash. The calculator's one run is a text caret, not a flash.
+ffplay on main showed a title bar that was not drawn yet in 15 of 40 runs, not 0: the test skipped
+the top 46 px. Qt 6 built is 30 of 160, not 34 (4 runs were grey labels and a status text).
+
+For the person using spawn-at: with the marker,
 windows appear a little later, but with something in them, except that Qt may jump once.
 
 ## Result on a busy laptop
@@ -85,6 +92,8 @@ The window limit was raised to 10000 ms for both sides. With the default 2000 ms
 came too late under this load and spawn-at did not place it at all. For the person using spawn-at:
 on a busy laptop the released version flashes in almost every X11 start; the marker removes that,
 except for Qt, and it makes Chrome's first window wait up to about half a second longer.
+Correction (2026-12-26, [6.57](/spawn-at/experiments/6-57-flash-detector-check/)): busy main kitty is 19 of 20, not 18,
+and busy built Qt 6 is 11 of 20, not 15.
 
 ## What we tried on the way
 

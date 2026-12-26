@@ -12,6 +12,7 @@ One file per experiment the owner asked to have recorded here. Measured runs als
 | `2026-12-23-x11-xwatch-helper-02b-old-laptop.md` | OLD-LAPTOP | stopped by a private Shell crash in the last step |
 | `2026-12-23-x11-marker-03.md` | OLD-LAPTOP | done, passed its rule; built behind an off-by-default setting |
 | `2026-12-25-x11-longhold-crash-04.md` | OLD-LAPTOP | done; cause found, released extension fixed on `fix/x11-longhold-crash` (draft PR) |
+| `2026-12-26-flash-detector-check-05.md` | OLD-LAPTOP | done; flash test right in 1575 of 1600 runs, revised rule 1593 of 1600 (scripts only, not in the product) |
 
 ## Machines
 

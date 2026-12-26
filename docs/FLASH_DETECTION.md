@@ -1,6 +1,8 @@
 # How we look for flashes on X11 and XWayland
 
-**Status:** method as of 2026-12-25, used for experiment record 6.55 (`docs/evidence/x11-blank-frame-06/`).
+**Status:** method as of 2026-12-25, used for experiment record 6.55 (`docs/evidence/x11-blank-frame-06/`). Checked
+run by run on 2026-12-26 (record 6.57, `docs/evidence/flash-detector-01/`): see "Check 6". That check found 16 misses
+and 9 false alarms in 1600 runs, and a revised rule; the corrections are marked in the tables below.
 Every check on this page reads the pictures **inside the compositor**. None of them watches the real screen. A test on
 the real screen is planned for a few days later and is described at the end. Until then, every flash count we publish is
 "measured with in-compositor capture", not proof of what a person sees.
@@ -100,7 +102,8 @@ difference was 0 of 255. The capture itself adds no noise, so the threshold of 2
   8 empty runs (calculator 4, text editor 4). The verdict therefore counts a run as bad when **either** the empty test
   or the per-pixel test says so (`verdict.py`).
 - A window that is still wrong when the capture ends looks settled.
-- A flash only inside one of the named spots, or only in the top 46 px.
+- A flash only inside one of the named spots, or only in the top 46 px. Correction (2026-12-26): this hid 15 of 40
+  main ffplay runs and 1 of 20 busy main kitty runs whose title bar was not drawn yet (see Check 6).
 - Everything that only happens on the real screen.
 
 ## What the checks say (25 Dec, quiet laptop)
@@ -112,16 +115,16 @@ XWayland 24.1.10, OLD-LAPTOP. A later version may change these numbers.
 | App | Main: empty test | Main: either test | Built: empty test | Built: either test | What is left with the built version |
 | :-- | --: | --: | --: | --: | :-- |
 | Chrome, first start | 40 of 40 | 40 of 40 | 0 of 40 | 0 of 40 | nothing |
-| Chrome, already running | 29 of 40 | 30 of 40 | 0 of 40 | 1 of 40 | toolbar icons change with focus |
-| VS Code | 39 of 40 | 39 of 40 | 0 of 40 | 9 of 40 | title buttons and corners change with focus |
+| Chrome, already running | 29 of 40 | 30 of 40 | 0 of 40 | 1 of 40 | window buttons and toolbar icons drawn one frame late (corrected 26 Dec; first called a focus change) |
+| VS Code | 39 of 40 | 39 of 40 | 0 of 40 | 9 of 40 | window buttons missing and corners square for two frames (corrected 26 Dec; first called a focus change) |
 | Text editor, after a reset | 5 of 40 | 5 of 40 | 0 of 40 | 0 of 40 | nothing |
 | Text editor, one open | 17 of 40 | 17 of 40 | 0 of 40 | 0 of 40 | nothing |
 | Image viewer | 21 of 40 | 21 of 40 | 0 of 40 | 0 of 40 | nothing |
-| Calculator | 31 of 80 | 31 of 80 | 0 of 80 | 1 of 80 | focus ring |
+| Calculator | 31 of 80 | 31 of 80 | 0 of 80 | 1 of 80 | not a flash: the text caret blinks outside the named spot (corrected 26 Dec; first called a focus ring) |
 | Qt 5 Assistant | 9 of 40 | 25 of 40 | 0 of 160 | 50 of 160 | one or two frames laid out for another size |
-| Qt 6 Assistant | 14 of 40 | 37 of 40 | 0 of 160 | 34 of 160 | one frame laid out for another size |
+| Qt 6 Assistant | 14 of 40 | 37 of 40 | 0 of 160 | 34 of 160 | one frame laid out for another size; 4 of the 34 are not flashes (grey inactive labels, a status text the app clears; 26 Dec) |
 | kitty, clear | cannot be judged | 40 of 40 | cannot be judged | 0 of 40 | nothing |
-| ffplay, black video | cannot be judged | 0 of 40 | cannot be judged | 0 of 40 | nothing |
+| ffplay, black video | cannot be judged | 0 of 40 (corrected 26 Dec: 15 of 40, title bar not drawn yet) | cannot be judged | 0 of 40 | nothing |
 | xterm, black | cannot be judged | 0 of 40 | cannot be judged | 0 of 40 | nothing |
 
 So the empty test did not lie about empty frames, but it was blind to the Qt problem: Qt can show one picture that
@@ -146,10 +149,45 @@ VS Code's window came too late and was not placed at all. Same capture, same cav
 | Qt 5 Assistant | 25 of 40 | 20 of 20 | 50 of 160 | 13 of 20 |
 | Qt 6 Assistant | 37 of 40 | 20 of 20 | 34 of 160 | 15 of 20 |
 
-Counts are "either test". The built quiet counts for Chrome running and VS Code are focus changes. Under load the built
+Counts are "either test". The built quiet counts for Chrome running and VS Code were called focus changes here;
+Correction (2026-12-26): they are buttons and icons drawn one or two frames late, small real flashes. Busy kitty on
+main is 19 of 20, not 18 (one title-bar flash was missed), and busy Qt 6 built is 11 of 20, not 15 (4 false alarms). Under load the built
 version waits longer before it shows a window: median +436.6 ms for Chrome's first start (quiet +186.1), +191.6 ms for
 VS Code (quiet +84.0). Qt's fault G gets worse under load: 28 of 40 runs against 84 of 320 quiet. Data:
 `data/c7-verdict-busy.txt`, `data/c7-busy-times-rounds753-754.txt`, `data/c7-busy-marker-place-load.txt`.
+
+## Check 6: is the test right? (26 Dec)
+
+Record 6.57, `docs/evidence/flash-detector-01/`. Every run of cycle 7 (1600 runs: main and the built version,
+quiet and busy) was judged again: every flagged run of the built version by eye, frame by frame; a sample of main's
+flagged runs by eye; every passed run with a change in the top band by eye; samples of the rest by eye; and all of
+it by an independent OpenCV judge (colour distance in CIE Lab) and by measured checks. Results, against that truth:
+
+| Rule | Right | False alarms | Misses |
+| :-- | --: | --: | --: |
+| Original (empty test or per-pixel test) | 1575 of 1600 | 9 (Qt 6 8, calculator 1) | 16 (ffplay main 15, kitty main busy 1) |
+| Revised (`v2`) | 1593 of 1600 | 7 (Qt 6 6, calculator 1) | 0 |
+
+The revised rule keeps the empty test and the per-pixel test and changes three things:
+
+1. **The top band is judged**, not skipped: a frame counts when 2% or more of the band is empty (see-through,
+   black or desktop blue) in the frame but not in the settled frame, or when 25% or more of the band changed by more
+   than 24. Restyles of a window that becomes active stayed at 0% and at most 4.2%.
+2. **A faint change counts**: below the band and outside the spots, 2% or more of the window changed by more than 8.
+   Real frames reached at most 0.032%. That a person sees such a change for one frame is a guess.
+3. **A caret or a small restyle does not count**: changed pixels are grouped; a group that is a line at most 4 px
+   wide and 8 to 48 px high is a caret, and a group whose box is under 2% of the window, with structure in both
+   pictures and a normalised cross-correlation of 0.9 or more (same shapes, other colours) is a restyle.
+
+Planted flashes (8,018 copies of 188 passed runs): both rules find whole-window white, clear and half see-through
+frames, 5% and 1% patches and 8x8 and 4x4 changes in every one-frame copy. Only the revised rule finds a header bar
+drawn black, faint changes, and black, shifted or old-layout frames of black apps (they change only the title bar).
+Both pass a 3x3 dot (under the 16-pixel minimum), a white window that never changes, and a wrong but not empty
+picture in a one-picture run. Full tables: `docs/evidence/flash-detector-01/findings.md`.
+
+**Caution.** The band numbers were chosen from these same pictures. "0 misses" holds for this batch; a new batch
+judged by eye first is needed to confirm it. The rule exists only in throwaway scripts of that run so far; the
+extension's flash watch (`flash_compare.js`, draft PR #113) still has the original rule.
 
 ## Later: proof on the real screen
 
@@ -179,3 +217,4 @@ log in again, turn on `wait.x11_marker`, and run the batch on the real session w
 - `docs/experiments/2026-12-23-x11-marker-03.md`, the run's record.
 - `docs/evidence/x11-blank-frame-06/findings.md` and its `data/` folder.
 - `docs/DESIGN_X11_MARKER.md` on the branch `feat/x11-marker-gate`, how the marker works.
+- `docs/experiments/2026-12-26-flash-detector-check-05.md` and `docs/evidence/flash-detector-01/`, the check of the test itself (Check 6).
