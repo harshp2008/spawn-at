@@ -94,7 +94,9 @@ What it does **not** fix, and what it costs:
 
   An experimental setting, `wait.x11_marker`, is aimed at exactly this frame. It is off by default and not in a
   release yet. In a private headless GNOME Shell 50.1, runs with an empty frame went from 206 of 400 to 1 of
-  400 over nine setups; windows appear later. It was never run in a live session. See
+  400 over nine setups; windows appear later. Work in progress (record 6.60) also removes, on an idle laptop, the
+  frames laid out for another size that Qt and VS Code still showed (25 of 480 runs to 0 of 480). It was never run
+  in a live session. See
   [the X11 marker](/spawn-at/environments/x11-xwayland/#the-x11-marker-experimental).
 - **A texture that does not arrive in 250 ms** is not fixed. The gate fixed the old-size frame for
   runs whose texture arrives before the cap, but it still stops waiting at 250 ms, and a later
