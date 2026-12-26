@@ -47,10 +47,11 @@ const POLL_BUSY_MS: i32 = 4;
 /// (Chromium sends its old frame once more after a resize), wait this long for a new drawing; then
 /// that picture counts, as the program has nothing else to show.
 const STALE_MS: f64 = 150.0;
-/// A window whose program declares no opaque region counts as drawn only after the program has
-/// drawn nothing large for this long after covering the marker (Qt draws its dock panels for the
-/// old layout first, then again 6 to 22 ms later) ...
-const QUIET_MS: f64 = 25.0;
+/// A window that is not 32-bit (Qt, Xt, SDL: no see-through pixels, no shape to check) counts as
+/// drawn only after the program has drawn nothing large for this long after covering the marker.
+/// Qt draws its dock panels for the old layout first and again later: the gap between two of its
+/// drawings reached 27 ms on an idle laptop, and 25 ms let 3 of 40 Qt 6 relayouts through ...
+const QUIET_MS: f64 = 40.0;
 /// ... or this long after the marker was covered, for programs that never stop drawing.
 const QUIET_MAX_MS: f64 = 100.0;
 /// A drawing smaller than this share of the window (a caret, a spinner, our own patches) does not
@@ -387,13 +388,16 @@ fn declared(region: &[u32], size: (u16, u16)) -> Declared {
     }
 }
 
-/// Does a picture fit the program's declared shape? It does not when a corner the region leaves
-/// out is fully opaque: that is content from a larger layout, cut down to this size.
-fn fits_shape(declared: &Declared, corner_pixels: &[u32]) -> Option<bool> {
+/// Does a 32-bit window's picture fit the program's declared shape? It does not when the region is
+/// for another size, or when a corner the region leaves out is fully opaque: that is content from
+/// a larger layout, cut down to this size. Without a shape to check it fits: Chrome's first start
+/// declares no region and GTK 4.22 a plain rectangle, and neither showed a frame for another size
+/// in 40 of 40 runs each without any wait (zero-flash-06, base `d167a03`).
+fn fits_shape(declared: &Declared, corner_pixels: &[u32]) -> bool {
     match declared {
-        Declared::Nothing => None,
-        Declared::OtherSize => Some(false),
-        Declared::Corners(_) => Some(corner_pixels.iter().all(|px| px >> 24 != 0xff)),
+        Declared::Nothing => true,
+        Declared::OtherSize => false,
+        Declared::Corners(_) => corner_pixels.iter().all(|px| px >> 24 != 0xff),
     }
 }
 
@@ -961,7 +965,8 @@ impl Watcher {
     }
 
     /// Does the program's picture fit the opaque region it declared for its window? `None` when the
-    /// program's window is not 32-bit (no see-through corners) or declares no region with corners.
+    /// program's window is not 32-bit: such a window has no shape to check, and the quiet rule
+    /// decides.
     fn fits_shape(&self, w: &Hidden) -> Res<Option<bool>> {
         let conn = &self.server.conn;
         let g = conn.get_geometry(w.name)?.reply()?;
@@ -984,7 +989,7 @@ impl Watcher {
             Declared::Corners(c) => self.server.pixels(w.name, 32, c)?,
             _ => Vec::new(),
         };
-        Ok(fits_shape(&declared, &corners))
+        Ok(Some(fits_shape(&declared, &corners)))
     }
 
     /// Is the program's picture now exactly the one the window held when the marker went in? Only
@@ -1239,9 +1244,9 @@ mod tests {
         }
     }
 
-    /// Without a declared shape a covered window waits until nothing large was drawn for 25 ms,
-    /// and never longer than 100 ms after the marker was covered. Qt's second drawing came 6 to
-    /// 22 ms after its first in the trace runs of zero-flash-06 (k921, T931).
+    /// A covered window that is not 32-bit waits until nothing large was drawn for 40 ms, and
+    /// never longer than 100 ms after the marker was covered. Qt's gap between two drawings reached
+    /// 27 ms in the idle trace runs of zero-flash-06 (T931 run 7), so 35 ms must still wait.
     #[test]
     fn a_covered_window_waits_for_quiet_but_not_for_ever() {
         let mut w = hidden_at(1000.0);
@@ -1252,7 +1257,8 @@ mod tests {
         );
         w.covered = Some(1000.0);
         assert!(w.still_drawing(1020.0), "drew 10 ms ago");
-        assert!(!w.still_drawing(1035.0), "quiet for 25 ms");
+        assert!(w.still_drawing(1045.0), "drew 35 ms ago");
+        assert!(!w.still_drawing(1051.0), "quiet for 41 ms");
         w.drew_large = 1095.0;
         assert!(w.still_drawing(1099.0));
         assert!(!w.still_drawing(1100.0), "100 ms after it was covered");
@@ -1269,8 +1275,8 @@ mod tests {
             w.still_drawing(48.2),
             "quiet since the drawing, not since the cover"
         );
-        assert!(w.still_drawing(73.0));
-        assert!(!w.still_drawing(73.2), "25 ms after the cover");
+        assert!(w.still_drawing(88.0));
+        assert!(!w.still_drawing(88.2), "40 ms after the cover");
     }
 
     /// Our own 4x4 patches, a caret or a spinner must not keep a window waiting; a dock panel
@@ -1317,16 +1323,18 @@ mod tests {
     }
 
     /// The old 1200x800 frame cut down to 800x560 has content (alpha 255) at the new right and
-    /// bottom corners; the right frame is see-through there (shadow, alpha below 255).
+    /// bottom corners; the right frame is see-through there (shadow, alpha below 255). A 32-bit
+    /// window with no shape to check (Chrome's first start: no region; GTK 4.22: a plain
+    /// rectangle) fits: waiting there cost Chrome's first start 99 ms and found nothing.
     #[test]
     fn an_opaque_corner_means_a_picture_from_a_larger_layout() {
         let corners = Declared::Corners(vec![(16, 10), (815, 10), (16, 569), (815, 569)]);
         let cut_down = [0x0000_0000, 0xff1f_1f1f, 0xff1f_1f1f, 0xff1f_1f1f];
-        assert_eq!(fits_shape(&corners, &cut_down), Some(false));
+        assert!(!fits_shape(&corners, &cut_down));
         let right = [0x0000_0000, 0x2000_0000, 0x1500_0000, 0x0000_0000];
-        assert_eq!(fits_shape(&corners, &right), Some(true));
-        assert_eq!(fits_shape(&Declared::OtherSize, &[]), Some(false));
-        assert_eq!(fits_shape(&Declared::Nothing, &[]), None);
+        assert!(fits_shape(&corners, &right));
+        assert!(!fits_shape(&Declared::OtherSize, &[]));
+        assert!(fits_shape(&Declared::Nothing, &[]));
     }
 
     #[test]
