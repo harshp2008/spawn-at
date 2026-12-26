@@ -43,6 +43,10 @@ const ONE_DRAW_MS: f64 = 1.0;
 const GIVE_UP_MS: f64 = 2000.0;
 /// How often the time limits above are looked at while a window is hidden.
 const POLL_BUSY_MS: i32 = 4;
+/// After the program covered the marker with exactly the picture the window held before the marker
+/// (Chromium sends its old frame once more after a resize), wait this long for a new drawing; then
+/// that picture counts, as the program has nothing else to show.
+const STALE_MS: f64 = 150.0;
 
 type Res<T> = Result<T, ReplyOrIdError>;
 type Patches = [Patch; PATCHES];
@@ -219,6 +223,31 @@ impl Server {
         Ok(())
     }
 
+    /// The whole picture of a window of `size`, as the server sends it (4 bytes per pixel, row by
+    /// row). Copied into a pixmap first: `GetImage` on a window fails when it is not viewable.
+    fn picture(&self, from: Drawable, depth: u8, size: (u16, u16)) -> Res<Vec<u8>> {
+        let strip = self.strip(depth).ok_or(ReplyOrIdError::IdsExhausted)?;
+        let pixmap = self.conn.generate_id()?;
+        self.conn
+            .create_pixmap(depth, pixmap, self.root, size.0, size.1)?;
+        self.conn
+            .copy_area(from, pixmap, strip.gc_in, 0, 0, 0, 0, size.0, size.1)?;
+        let image = self
+            .conn
+            .get_image(
+                ImageFormat::Z_PIXMAP,
+                pixmap,
+                0,
+                0,
+                size.0,
+                size.1,
+                u32::MAX,
+            )?
+            .reply();
+        self.conn.free_pixmap(pixmap)?;
+        Ok(image?.data)
+    }
+
     /// Runs `f` while no other client can draw. The grab is released when `f` fails, too.
     fn grabbed<T>(&self, f: impl FnOnce() -> Res<T>) -> Res<T> {
         self.conn.grab_server()?;
@@ -238,6 +267,20 @@ fn from_strip(data: &[u8]) -> Patches {
         patches[col / 4][row * 4 + col % 4] = u32::from_le_bytes(*px);
     }
     patches
+}
+
+/// Are two whole pictures of the same window the same? At depth 24 the fourth byte of a pixel
+/// means nothing and is not compared.
+fn same_picture(a: &[u8], b: &[u8], depth: u8) -> bool {
+    if a.len() != b.len() {
+        return false;
+    }
+    if depth == 32 {
+        return a == b;
+    }
+    let (a, _) = a.as_chunks::<4>();
+    let (b, _) = b.as_chunks::<4>();
+    a.iter().zip(b).all(|(p, q)| p[..3] == q[..3])
 }
 
 fn to_strip(patches: &Patches) -> Vec<u8> {
@@ -335,9 +378,20 @@ struct Hidden {
     asked: f64,
     settle: Option<Settle>,
     kicked: f64,
+    /// The whole picture when the marker went in, if the window held a drawing then (it was drawn
+    /// at another size before the resize).
+    before: Option<Vec<u8>>,
+    /// When the marker was covered by exactly that picture and put in again: the next drawing is
+    /// awaited for [`STALE_MS`] from here, once per size.
+    stale: Option<f64>,
 }
 
 impl Hidden {
+    /// The program covered the marker with its old picture, and drew nothing new for [`STALE_MS`].
+    fn stale_waited(&self, now: f64) -> bool {
+        self.stale.is_some_and(|t| now - t >= STALE_MS)
+    }
+
     /// Some patches drawn, the others left alone for [`STUCK_MS`], and asks left.
     fn stuck(&self, now: f64) -> bool {
         self.painted.is_some()
@@ -505,6 +559,8 @@ impl Watcher {
             asked: 0.0,
             settle: None,
             kicked: 0.0,
+            before: None,
+            stale: None,
         }))
     }
 
@@ -555,6 +611,7 @@ impl Watcher {
             .wrapping_mul(0x5851_f42d_4c95_7f2d)
             .wrapping_add(1);
         let (server, target, seed) = (&self.server, w.target, self.seed);
+        let mut before = None;
         w.painted = server.grabbed(|| {
             if let Some(old) = &old {
                 take_out(server, old)?;
@@ -568,6 +625,9 @@ impl Watcher {
             if !changed.contains(&true) {
                 return Ok(None);
             }
+            if has_content(&read, target.depth).contains(&true) {
+                before = Some(server.picture(target.id, target.depth, target.size)?);
+            }
             server.write(target.id, target.depth, target.size, &write, &changed)?;
             // Test builds: with the seed a captured frame can be searched for exactly this marker.
             #[cfg(feature = "visible-marker")]
@@ -577,6 +637,7 @@ impl Watcher {
             );
             Ok(Some(Painted { marker, target }))
         })?;
+        w.before = before;
         Ok(())
     }
 
@@ -689,7 +750,20 @@ impl Watcher {
         } else {
             ENOUGH
         };
-        let ready = w.good >= need || w.settled(now());
+        let covered = w.good >= need || w.settled(now());
+        if covered && marked && w.stale.is_none() && self.same_as_before(w)? {
+            // The program covered the marker with the picture from before the resize, not a new one
+            // (VS Code shrunk from 1200x800 showed its old frame cut down for two frames).
+            #[cfg(feature = "visible-marker")]
+            eprintln!(
+                "x11-marker old picture again xid={:#x}, marking again",
+                w.target.id
+            );
+            self.paint(w)?;
+            w.stale = Some(now());
+            return Ok(());
+        }
+        let ready = covered || w.stale_waited(now());
         if !ready && !w.overdue(now()) {
             return Ok(());
         }
@@ -700,6 +774,17 @@ impl Watcher {
         w.ready = Some(now());
         self.tell(w, if ready { State::Ready } else { State::GaveUp });
         self.kick(w)
+    }
+
+    /// Is the program's picture now exactly the one the window held when the marker went in? Only
+    /// asked for a window that held a drawing then; the marker's pixels must be gone, or covered.
+    fn same_as_before(&self, w: &Hidden) -> Res<bool> {
+        let (Some(before), Some(painted)) = (&w.before, &w.painted) else {
+            return Ok(false);
+        };
+        let t = painted.target;
+        let now = self.server.picture(t.id, t.depth, t.size)?;
+        Ok(same_picture(before, &now, t.depth))
     }
 
     /// Reads the patches from the picture XWayland would send, and tells which are drawn. Notes the
@@ -826,10 +911,11 @@ impl Watcher {
             if w.ready.take().is_some() {
                 self.tell(w, State::Watching); // the size changed after "ready": wait again
             }
+            w.stale = None;
             self.paint(w)?;
         }
         let t = now();
-        if repaint || look || w.stuck(t) || w.settled(t) || w.overdue(t) {
+        if repaint || look || w.stuck(t) || w.settled(t) || w.overdue(t) || w.stale_waited(t) {
             self.check(w)?;
         }
         if w.ready.is_some() && now() - w.kicked >= KICK_MS {
@@ -899,5 +985,26 @@ mod tests {
         assert_eq!(server_time(1_000, 1_050.4), 1_000.0);
         assert_eq!(server_time(u32::MAX - 9, wrap + 20.0), wrap - 10.0);
         assert_eq!(server_time(5, 4.6), 4.6, "a stamp just ahead of us is now");
+    }
+
+    /// The old-picture guard: the same picture again is caught, a change of one colour step in one
+    /// pixel is a new picture (so the guard never holds a program that really drew), and at depth
+    /// 24 the unused fourth byte the server may fill differently is not compared.
+    #[test]
+    fn same_picture_compares_colours_only_where_they_mean_something() {
+        let a: Vec<u8> = (0..800 * 4).map(|i| (i % 251) as u8).collect();
+        assert!(same_picture(&a, &a.clone(), 32));
+        let mut one_step = a.clone();
+        one_step[4 * 377 + 1] ^= 1;
+        assert!(!same_picture(&a, &one_step, 32));
+        assert!(!same_picture(&a, &one_step, 24));
+        let mut fourth = a.clone();
+        fourth[4 * 12 + 3] ^= 0xff;
+        assert!(same_picture(&a, &fourth, 24));
+        assert!(!same_picture(&a, &fourth, 32));
+        assert!(
+            !same_picture(&a, &a[4..], 24),
+            "another size is another picture"
+        );
     }
 }
