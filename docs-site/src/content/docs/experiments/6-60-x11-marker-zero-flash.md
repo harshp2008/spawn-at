@@ -66,8 +66,10 @@ until those corners are see-through: an opaque corner means old content cut down
 
 A normal desktop session; the real screen; other GNOME versions; X11 sessions; other Qt or Electron apps.
 
-## Evidence
+## Sources
 
-- Test log entry: `docs/TEST_LOG.md`, section 6.60.
-- Record: `docs/experiments/2026-12-26-zero-flash-06.md`.
-- Data and findings: `docs/evidence/zero-flash-01/`.
+- `docs/TEST_LOG.md`, section 6.60
+- `docs/experiments/2026-12-26-zero-flash-06.md`
+- `docs/evidence/zero-flash-01/findings.md`
+- `src/platform/linux/x11_marker/window.rs` (`fits_shape`, `still_drawing`, `QUIET_MS`, `SHAPE_MAX_MS`),
+  `src/platform/linux/x11_marker/patches.rs` (`Marker::plan`, `drawn`)
