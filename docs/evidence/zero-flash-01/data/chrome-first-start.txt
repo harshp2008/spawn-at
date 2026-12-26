@@ -1,0 +1,16 @@
+# firstpaint.py on the 6.55 cells (7eaf862): ms from the resize order to the first shown frame, and to the first shown frame with an empty share under 10%. M = main, s = marker.
+M711-chrome-cold large n=5 first_shown_med=50 first_content_med=225 min=193 max=247
+M711-chrome-cold small n=5 first_shown_med=48 first_content_med=228 min=205 max=320
+s711-chrome-cold large n=5 first_shown_med=230 first_content_med=230 min=203 max=245
+s711-chrome-cold small n=5 first_shown_med=213 first_content_med=213 min=197 max=374
+M712-chrome-cold large n=5 first_shown_med=49 first_content_med=241 min=210 max=250
+M712-chrome-cold small n=5 first_shown_med=48 first_content_med=189 min=178 max=307
+s712-chrome-cold large n=5 first_shown_med=228 first_content_med=228 min=194 max=239
+s712-chrome-cold small n=5 first_shown_med=228 first_content_med=228 min=189 max=344
+# marker wait (waited_ms) and the part after Chrome's drawing (waited_ms - drawn_ms), from ext.log X11_MARKER_RESOLVED:
+s711-chrome-cold n=10 mean_wait=222 mean_after_draw=4.7 max_after_draw=6.1
+s712-chrome-cold n=10 mean_wait=215 mean_after_draw=6.3 max_after_draw=13.2
+s713-chrome-cold n=10 mean_wait=227 mean_after_draw=4.9 max_after_draw=5.9
+s714-chrome-cold n=10 mean_wait=228 mean_after_draw=5.6 max_after_draw=10.7
+s753-chrome-cold n=10 mean_wait=502 mean_after_draw=8.3 max_after_draw=14.4
+s754-chrome-cold n=10 mean_wait=517 mean_after_draw=9.7 max_after_draw=20.0
