@@ -1,7 +1,7 @@
 # flash-detector-01: findings
 
 Run on OLD-LAPTOP (ASUS VivoBook X521FL, Intel Core i7-10510U, 4 cores, 8 threads, 7.1 GiB), 2026-12-26
-04:22 to 07:55 IST, by Claude Opus 5.5. Software only: it judges pictures that were captured on
+04:22 to 07:50 IST, by Claude Opus 5.5. Software only: it judges pictures that were captured on
 2026-12-25 inside a private headless GNOME Shell 50.1 (XWayland 24.1.10). Nothing here was seen on a real
 screen.
 

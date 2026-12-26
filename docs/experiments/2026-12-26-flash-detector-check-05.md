@@ -1,6 +1,6 @@
 # Is the flash detector right? (CC-FLASH-DETECTOR-CHECK-05)
 
-**Status:** done. 2026-12-26, 04:22 to 07:55 IST. Times below are IST, read from the clock and from file times; a
+**Status:** done. 2026-12-26, 04:22 to 07:50 IST. Times below are IST, read from the clock and from file times; a
 first draft of this list had guessed times for 05:33 to 05:45 and was corrected at 06:00. Correction (2026-12-26 06:59):
 the version pushed at 06:58 had guessed times 06:10, 06:20 and 07:05 for the random sample, the cross-run check and the
 planted test; they are now 06:08, 06:10 and 06:46, from file times. Evidence folder: `docs/evidence/flash-detector-01/`.
