@@ -10,18 +10,18 @@ What is in the repository now. The file list below is generated from the tracked
 | :--- | :--- | :--- |
 | `.` (package `spawn-at`) | The CLI and the installer. Binary `spawn-at`. | The only default member (`default-members = ["."]` in `Cargo.toml`), so plain `cargo build` / `cargo test` cover only this package. |
 | `crates/spawn-at-core` | Pure logic with no I/O: geometry, driver trait and batch types, ready-wait state machine, settings, wait override, resize report. | Modules in `src/lib.rs`: `driver`, `geometry`, `ready_wait`, `resize_report`, `settings`, `wait_override`. |
-| `crates/spawn-at-verify` | Developer-only verification harness (binary `spawn-at-verify`, plus the `fixture` test-window binary). Never in the release tarball. | Features `fixture` and `tui`; name it with `-p spawn-at-verify --features tui,fixture`. |
+| `crates/spawn-at-verify` | Developer-only verification harness (binary `spawn-at-verify`, plus the `fixture` test-window binary and the flash truth rig's `truth-rig` and `truth-overlay`). Never in the release tarball. | Features `fixture` and `tui`; name it with `-p spawn-at-verify --features tui,fixture`. |
 | `crates/xtask` | Repository tooling (`cargo xtask ...`): comment-only check, doc coverage, `burn-cpu`, the documentation-site commands (`docs-site`, `docs-cli-reference`, `docs-mirror`, `docs-dates`, `docs-check-src`, `docs-check-html`) and the release checks of `release.yml` (`check-release-version`, `release-notes`). | No dependencies. |
 
-Outside the crates: `assets/gnome/{modern,legacy}/` (the GNOME Shell extensions, embedded into the binary), `tests/*.js` (Node tests for the extension), `tests/ready_wait_vectors/` (golden event scripts run by both a Rust test and a Node test), `verify/` (test specs and suite definitions read by `spawn-at-verify`), `tests/fixtures/sway/` (JSON and event lines recorded from a private headless Sway 1.9, read by the Sway unit tests and by `tests/sway_backend_cli_test.rs`), `scripts/` (`smoke-live.sh`, `sway-headless.sh` (a private headless Sway for the Sway backend tests, see [DESIGN_SWAY.md](DESIGN_SWAY.md)), `sway-live.sh` (the Sway live cases, run inside that private Sway), and thin wrappers for `cargo xtask`, among them `check-comment-only-product.sh`), `install.sh`, `.github/workflows/` (`ci.yml`, `release.yml`, `docs.yml`), `docs-site/` (the Starlight user guide: `astro.config.mjs`, `package.json` and `src/content/docs/`; see "Documentation site" below).
+Outside the crates: `assets/gnome/{modern,legacy}/` (the GNOME Shell extensions, embedded into the binary), `android/flash-truth/` (the flash truth rig's phone app, Kotlin with its own Gradle build, not part of the Cargo workspace; see [DESIGN_FLASH_TRUTH_RIG.md](DESIGN_FLASH_TRUTH_RIG.md)), `tests/*.js` (Node tests for the extension), `tests/ready_wait_vectors/` (golden event scripts run by both a Rust test and a Node test), `verify/` (test specs and suite definitions read by `spawn-at-verify`), `tests/fixtures/sway/` (JSON and event lines recorded from a private headless Sway 1.9, read by the Sway unit tests and by `tests/sway_backend_cli_test.rs`), `scripts/` (`smoke-live.sh`, `sway-headless.sh` (a private headless Sway for the Sway backend tests, see [DESIGN_SWAY.md](DESIGN_SWAY.md)), `sway-live.sh` (the Sway live cases, run inside that private Sway), and thin wrappers for `cargo xtask`, among them `check-comment-only-product.sh`), `install.sh`, `.github/workflows/` (`ci.yml`, `release.yml`, `docs.yml`), `docs-site/` (the Starlight user guide: `astro.config.mjs`, `package.json` and `src/content/docs/`; see "Documentation site" below).
 
 ## Facts that constrain moving files
 
 - **Embedded extension files.** `src/platform/linux/gnome/deploy.rs` embeds `assets/gnome/modern/*` and `assets/gnome/legacy/*` with `include_str!("../../../../assets/gnome/...")`. Moving that file changes the relative path. The test `test_embedded_extension_files_match_disk` in `gnome/tests.rs` asserts that the embedded lists match the directories exactly.
-- **Cargo targets of `spawn-at-verify`** are declared in its `Cargo.toml`: `[[bin]]` `spawn-at-verify` (`src/main.rs`) and `fixture` (`src/bin/fixture.rs`, `required-features = ["fixture"]`), and `[[test]]` entries `fixture_test` (needs `fixture`), `oracle_cross_check`, `trace_analyser_test`, `trace_state_test`, `tui_test` (needs `tui`) and `render_test` (needs `tui`). Other files under `tests/` are found by Cargo's default discovery.
+- **Cargo targets of `spawn-at-verify`** are declared in its `Cargo.toml`: `[[bin]]` `spawn-at-verify` (`src/main.rs`) and `fixture` (`src/bin/fixture.rs`, `required-features = ["fixture"]`), `truth-rig` (`src/bin/truth-rig.rs`) and `truth-overlay` (`src/bin/truth-overlay.rs`, `required-features = ["fixture"]`), and `[[test]]` entries `fixture_test` (needs `fixture`), `oracle_cross_check`, `trace_analyser_test`, `trace_state_test`, `tui_test` (needs `tui`) and `render_test` (needs `tui`). Other files under `tests/` are found by Cargo's default discovery.
 - **Release packaging.** `install.sh` downloads the release tarball and needs `spawn-at` in it; `.github/workflows/release.yml` builds `target/release/spawn-at` from the repository root. `scripts/smoke-live.sh` hard-codes `target/debug/spawn-at` and `target/debug/spawn-at-verify`.
 - **Shared golden data.** `verify/golden/placement.json` is read by `crates/spawn-at-core/tests/golden_placement.rs`, `crates/spawn-at-verify/src/oracle/tests/vectors.rs` and `tests/golden_anchor_test.js`. `crates/spawn-at-verify/tests/fixtures/` holds recorded runs with a `SHA256SUMS`, and `crates/spawn-at-verify/tests/golden/` holds five `drawer_*.txt` terminal snapshots.
-- **Library surface.** `spawn-at-core` re-exports `Armed`, `Batch`, `Driver`, `DriverError`, `Entry`, `FocusIntent`, `Reveal`, `Urgency` and a list of geometry items (see `src/lib.rs`). `spawn-at-verify`'s `src/lib.rs` declares `backend`, `cli`, `display`, `ext_logging`, `loadavg`, `loader`, `log_source`, `no_config`, `oracle`, `preflight`, `probe`, `process`, `report`, `runner`, `schema`, `trace`, `tracker`, and `tui` (only with the `tui` feature).
+- **Library surface.** `spawn-at-core` re-exports `Armed`, `Batch`, `Driver`, `DriverError`, `Entry`, `FocusIntent`, `Reveal`, `Urgency` and a list of geometry items (see `src/lib.rs`). `spawn-at-verify`'s `src/lib.rs` declares `backend`, `cli`, `display`, `ext_logging`, `loadavg`, `loader`, `log_source`, `no_config`, `oracle`, `preflight`, `probe`, `process`, `report`, `runner`, `schema`, `trace`, `tracker`, `truth`, and `tui` (only with the `tui` feature).
 
 ## Files
 
@@ -141,6 +141,8 @@ Outside the crates: `assets/gnome/{modern,legacy}/` (the GNOME Shell extensions,
 | `crates/spawn-at-verify/src/bin/fixture/renderer.rs` | Softbuffer frame drawing and bitmap text rendering. |
 | `crates/spawn-at-verify/src/bin/fixture/trace.rs` | Event files of the fixture: a developer trace and the client-side events the harness reads. |
 | `crates/spawn-at-verify/src/bin/fixture/window.rs` | Window creation, winit event loop, and signal handling. |
+| `crates/spawn-at-verify/src/bin/truth-overlay.rs` | The truth-rig overlay: a full-screen window behind the window under test that shows corner markers and a frame code that changes on every frame it presents (needs the `fixture` feature). |
+| `crates/spawn-at-verify/src/bin/truth-rig.rs` | `truth-rig`: the laptop side of the flash truth rig. See `docs/DESIGN_FLASH_TRUTH_RIG.md`. |
 | `crates/spawn-at-verify/src/cli/args.rs` | CLI argument parser schemas and subcommand definitions. |
 | `crates/spawn-at-verify/src/cli/calibrate.rs` | Handler for `spawn-at-verify calibrate`: repeated measurement of one case's cloak duration. |
 | `crates/spawn-at-verify/src/cli/check.rs` | Handler for `spawn-at-verify check` subcommand. |
@@ -209,6 +211,18 @@ Outside the crates: `assets/gnome/{modern,legacy}/` (the GNOME Shell extensions,
 | `crates/spawn-at-verify/src/tracker/mod.rs` | Window tracking and window leak cleanup prevention across test sessions. |
 | `crates/spawn-at-verify/src/tracker/state.rs` | Window tracker state, attribution algorithms, and window leak cleanup. |
 | `crates/spawn-at-verify/src/tracker/tests.rs` | Unit tests for window tracker attribution, cap limits, and cleanup rules. |
+| `crates/spawn-at-verify/src/truth/analyse.rs` | From a phone clip to a verdict: flash or no flash, with the frames saved as proof. |
+| `crates/spawn-at-verify/src/truth/code.rs` | The frame code: the number of the overlay frame and the overlay's refresh rate, drawn as a strip of 42 cells. |
+| `crates/spawn-at-verify/src/truth/grade.rs` | Grading the built-in flash watch against the truth rig. |
+| `crates/spawn-at-verify/src/truth/homography.rs` | A plane-to-plane perspective map (a 3x3 homography), fitted from point pairs. |
+| `crates/spawn-at-verify/src/truth/image.rs` | Small RGB and grey images, bilinear sampling and a PNG writer for the proof frames. |
+| `crates/spawn-at-verify/src/truth/layout.rs` | Where the overlay draws its markers, frame-code strips and text, for a screen of a given size. |
+| `crates/spawn-at-verify/src/truth/markers.rs` | The four corner markers: their codes, and finding them in a phone picture. |
+| `crates/spawn-at-verify/src/truth/mod.rs` | The flash truth rig: a phone films the screen in slow motion while `spawn-at` opens a window. |
+| `crates/spawn-at-verify/src/truth/render.rs` | Draws the overlay: a mid-grey stage, four white corner squares with a marker each, two frame-code strips, the phase ladder and a text line. |
+| `crates/spawn-at-verify/src/truth/session.rs` | The runner: for every run of a plan it asks the phone to record, launches the command and collects the clip. |
+| `crates/spawn-at-verify/src/truth/synth.rs` | Synthetic phone clips with a known truth, the stand-in for the phone. |
+| `crates/spawn-at-verify/src/truth/video.rs` | Reading clips (in-memory frames or a video file decoded by `ffmpeg`) and writing test clips. |
 | `crates/spawn-at-verify/src/tui/app/clipboard.rs` | Clipboard provider integrations (OSC 52, wl-copy, xclip) and drawer export. |
 | `crates/spawn-at-verify/src/tui/app/input.rs` | Keyboard event handling and navigation dispatch. |
 | `crates/spawn-at-verify/src/tui/app/mod.rs` | Interactive TUI application architecture (state, input, execution queue, clipboard). |
@@ -254,6 +268,9 @@ Outside the crates: `assets/gnome/{modern,legacy}/` (the GNOME Shell extensions,
 | `crates/spawn-at-verify/tests/trace_analyser_test.rs` | Comprehensive test suite for the trace event parser and lifecycle verification engine. |
 | `crates/spawn-at-verify/tests/trace_state_test.rs` | `assess_trace` must tell "analysed" from "no trace captured": an empty or foreign log slice is never a clean trace. |
 | `crates/spawn-at-verify/tests/trace_window_scope_test.rs` | Regression tests: the analyser and `TestResult` must measure the window the fixture named in stdout, never a leftover window from an earlier run that the whole-second log slice picked up. |
+| `crates/spawn-at-verify/tests/truth_analyse_test.rs` | The truth-rig analysis against synthetic phone clips whose truth is known (`truth::synth`). |
+| `crates/spawn-at-verify/tests/truth_e2e_test.rs` | The truth rig from clip file to grade, with synthetic clips encoded to H.264 by `ffmpeg` (ignored by default). |
+| `crates/spawn-at-verify/tests/truth_session_test.rs` | The truth-rig runner against a stand-in `adb`. |
 | `crates/spawn-at-verify/tests/tui/app_flow.rs` | App workflow integration tests (initialization, navigation, filtering, verdicts). |
 | `crates/spawn-at-verify/tests/tui/category_counts.rs` | Category heading counts in the tests list: only a final Pass counts as passed; tests that wait for a human verdict and failed tests are shown separately. |
 | `crates/spawn-at-verify/tests/tui/drawer_content.rs` | Drawer content ordering, formatting, geometry table, and timeline tests. |

@@ -1,4 +1,4 @@
-//! Draws the overlay: a dark stage, four white corner squares with a marker each, two frame-code
+//! Draws the overlay: a mid-grey stage, four white corner squares with a marker each, two frame-code
 //! strips, the 8-cell phase ladder and a text line (`#<counter>  <hz> Hz`).
 //!
 //! The overlay window calls [`draw_static`] once and [`draw_dynamic`] for every frame; the
