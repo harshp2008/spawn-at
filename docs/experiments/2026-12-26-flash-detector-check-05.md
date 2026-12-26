@@ -1,7 +1,9 @@
 # Is the flash detector right? (CC-FLASH-DETECTOR-CHECK-05)
 
-**Status:** in progress. Started 2026-12-26 04:22 IST. Times below are IST, read from the clock and from file times; a
-first draft of this list had guessed times for 05:33 to 05:45 and was corrected at 06:00. Evidence folder: `docs/evidence/flash-detector-01/`.
+**Status:** done. 2026-12-26, 04:22 to 07:55 IST. Times below are IST, read from the clock and from file times; a
+first draft of this list had guessed times for 05:33 to 05:45 and was corrected at 06:00. Correction (2026-12-26 06:59):
+the version pushed at 06:58 had guessed times 06:10, 06:20 and 07:05 for the random sample, the cross-run check and the
+planted test; they are now 06:08, 06:10 and 06:46, from file times. Evidence folder: `docs/evidence/flash-detector-01/`.
 Software only: it judges pictures that were already captured inside a private GNOME Shell. No phone, no
 camera, no new GNOME session, no real screen. The phone check is a separate run (`flash-truth-rig`).
 
@@ -135,10 +137,26 @@ Busy rounds 753 and 754: 320 runs. The noise test build (`prodnoise`) is left ou
   (a title or buttons not drawn yet). A first try that counted every band group that was not a caret or a
   restyle flagged the text editor's header restyle in 6 of 24 band-change runs; the narrowed rule got 24 of 24
   right. Running on all 1600 runs and all planted copies.
+- 07:32 `v3` on all 1600 runs (07:14 to 07:32): the same verdict as `v2` in 1600 of 1600 runs. Accuracy stays
+  1593 of 1600.
+- 07:44 planted test for `v3` (07:14 to 07:44). Counted on the 183 sampled runs that are clean (7,770 copies):
+  top 40 px white 429 of 429 (v2 74), top 40 px black 429, faint 429 and 429, black and old layout 429,
+  5% and 1% patches, 8x8 and 4x4 429 each; still missed: ffplay title shifted by 2 px 36 of 429, 3x3 dot 429 of
+  429, change inside a spot 243 of 243, white in every frame 151 of 151, wrong single picture.
+- 07:46 `cargo xtask docs-site` (with `ASTRO_TELEMETRY_DISABLED=1`): exit 0, "site OK: no broken internal link,
+  no missing id, no third-party request"; page 6.57 and the flash page carry the new numbers.
+
+### Result
+
+| Rule | Right | False alarms | Misses |
+| :-- | --: | --: | --: |
+| Original (empty test or per-pixel test) | 1575 of 1600 | 9 | 16 |
+| Revised (`v3`) | 1593 of 1600 | 7 | 0 (on this batch, which the band limits were tuned on) |
+
+Per app, version and load: `docs/evidence/flash-detector-01/data/accuracy-table.md`.
 
 ### To do
 
-- `v3` on all runs and planted copies (running), then fill its numbers into findings, TEST_LOG and the website page.
 - Commit, push, draft PR, report, done file.
 - Not for this run: port `v2` into `flash_compare.js` (#113); judge a new batch by eye before running the rule.
 
@@ -168,7 +186,8 @@ Busy rounds 753 and 754: 320 runs. The noise test build (`prodnoise`) is left ou
   `data/runs.csv` (`truth`), the table is recomputed from that column.
 - Main's flagged runs are counted real from a sample of 68 by eye plus the OpenCV judge, not every run by eye.
   Undo: look at the remaining 355 runs (`scratch/audit/eye/` has the sheet script).
-- Band limits 2% newly empty and 25% changed, faint rule 2% over 8, restyle 0.9 normalised cross-correlation:
+- Band limits 2% newly empty and 25% changed, band missing content (flat under 8 against 8 or more, 16 px),
+  faint rule 2% over 8, restyle 0.9 normalised cross-correlation:
   picked from these runs (largest restyle 0% and 4.2%, largest real faint 0.032%). Undo: change the constants at
   the top of `scratch/audit/detector.py` and rerun `rejudge.py`.
 - The cross-run check (settled frame against the usual one) is not part of the rule: 22 false alarms for
@@ -178,3 +197,34 @@ Busy rounds 753 and 754: 320 runs. The noise test build (`prodnoise`) is left ou
   Undo: `rm -rf ~/.local/share/venvs/flashcv`.
 - Number 6.57 for the log and the website page, because 6.56 is used twice (#113 and #115). Undo: renumber
   when those merge.
+
+## Revert
+
+Docs only; no code, no product file, no install changed. To undo: close the draft PR and delete the branch
+`exp/flash-detector-check-05`, or `git revert` its commits. Outside the repo: `rm -rf ~/.local/share/venvs/flashcv`.
+The worktree's `scratch/` (gitignored) holds the copied pictures and the scripts: `scratch/cells` 550 MiB,
+`scratch/audit` (outputs and crops); delete with the worktree (`git worktree remove`).
+
+## Not run
+
+- No new capture, no private Shell, no live session, no real screen, no camera (separate run `flash-truth-rig`).
+- Xorg, other GNOME versions, the main laptop, other apps.
+- 355 of main's 423 flagged runs were not looked at by eye (sample of 68, plus the OpenCV judge).
+- `flash_compare.js` (#113) was read, not changed.
+- No timing measurement, so no QUIET file. No Rust code changed, so fmt, clippy and the test suites were not
+  rerun; `cargo xtask docs-check-src` and `cargo xtask docs-site` were.
+
+## Not sure
+
+- Whether a person sees a 3x3 dot or a faint change of 16 levels for one frame (GUESS: the dot no, faint maybe).
+- Whether the Qt 6 grey labels are only the inactive palette (READ from the pictures; the probe logs no focus).
+- Why VS Code and Chrome draw their window buttons late (not measured).
+- Whether the band limits hold on a new batch (tuned on this one).
+
+## Tracker entry
+
+2026-12-26, OLD-LAPTOP, item spawn-at-detector-check (CC-FLASH-DETECTOR-CHECK-05): the flash test of 6.55 was
+right in 1575 of 1600 runs (16 missed title-bar flashes on main, 9 false alarms on the built version); the
+revised rule gets 1593 of 1600 and finds title-bar and faint planted flashes the old one missed. Docs on branch
+`exp/flash-detector-check-05` (draft PR, stacked on #115). Next: port the rule to `flash_compare.js` (#113) and
+judge a fresh batch by eye first.

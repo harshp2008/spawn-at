@@ -1,7 +1,7 @@
 # flash-detector-01: findings
 
 Run on OLD-LAPTOP (ASUS VivoBook X521FL, Intel Core i7-10510U, 4 cores, 8 threads, 7.1 GiB), 2026-12-26
-04:22 to about 08:00 IST, by Claude Opus 5.5. Software only: it judges pictures that were captured on
+04:22 to 07:55 IST, by Claude Opus 5.5. Software only: it judges pictures that were captured on
 2026-12-25 inside a private headless GNOME Shell 50.1 (XWayland 24.1.10). Nothing here was seen on a real
 screen.
 
@@ -21,9 +21,9 @@ The flash test of record 6.55 is mostly right, but not everywhere.
   the built version were called "focus changes". They are not: their window buttons, and Chrome's star, profile
   and menu icons, are missing in the first one or two frames and appear later. That is a small real flash (a
   half-drawn frame). The counts stay; the explanation changes.
-- The revised rule (`v2`, below) finds all 16 misses and 2 of the 9 false alarms go away, with no new false
-  alarm in the 1600 runs and no loss on planted flashes except the cases listed. Its result: see "The revised
-  rule".
+- The revised rule (`v3` in the scripts, below) finds all 16 misses, and 2 of the 9 false alarms go away, with
+  no new false alarm in the 1600 runs (1593 of 1600 right). On planted flashes it finds everything the original
+  finds, and also title bars drawn black or white, faint changes, and black or old-layout frames of black apps.
 
 What this means for someone using spawn-at: the built version's flash counts in 6.55 stand (it still shows
 Qt laid out for another size, and small half-drawn frames in VS Code and Chrome). main (the released rule)
@@ -107,7 +107,7 @@ A first version with edge maps found only 2 of the 12 restyles (grey text has we
 
 Both rules, judged on the same 1600 runs (MEASURED, `data/runs.csv`). The revised rule is described below.
 
-| App | Version | Load | Runs | Real flashes | Original: flagged | false alarms | misses | right | v2: flagged | false alarms | misses | right |
+| App | Version | Load | Runs | Real flashes | Original: flagged | false alarms | misses | right | Revised: flagged | false alarms | misses | right |
 | :-- | :-- | :-- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |
 | Chrome, first start | main | quiet | 40 | 40 | 40 | 0 | 0 | 40 of 40 | 40 | 0 | 0 | 40 of 40 |
 | Chrome, already running | main | quiet | 40 | 30 | 30 | 0 | 0 | 40 of 40 | 30 | 0 | 0 | 40 of 40 |
@@ -154,11 +154,33 @@ Both rules, judged on the same 1600 runs (MEASURED, `data/runs.csv`). The revise
 ## Planted flashes
 
 188 passed runs (a seeded sample of 8 per app and version, plus up to 8 one-picture runs) were copied with one
-made-up flash each, 8,018 copies in all. "One frame" sums three places: the first frame replaced, one extra
-frame put after the first, and a middle frame replaced (runs with 3 or more frames). "Only picture" is a run
-with one saved picture whose picture was replaced. "Every frame" is a white window that never changes.
+made-up flash each, 8,018 copies in all. 5 of the 188 runs turned out to be real flashes themselves (main
+ffplay, title bar), so every copy of them is flagged by the revised rule whatever was planted; they are left out
+below: 183 runs, 7,770 copies (MEASURED, `data/planted.csv`, column `run_truth`). "One frame" sums three places:
+the first frame replaced, one extra frame put after the first, and a middle frame replaced (runs with 3 or more
+frames). "Only picture" is a run with one saved picture whose picture was replaced. "White in every frame" is a
+window that is white for the whole capture.
 
-PLANT_TABLE
+| Planted bad frame | One frame: original | One frame: revised | Only picture: original | Only picture: revised | Copies that change fewer than 16 pixels by more than 24 |
+| :-- | --: | --: | --: | --: | --: |
+| White window | 429 of 429 | 429 of 429 | 0 of 32 | 0 of 32 | 0 of 429 |
+| Black window | 393 of 429 | 429 of 429 | 24 of 32 | 24 of 32 | 0 of 429 |
+| See-through window | 429 of 429 | 429 of 429 | 24 of 32 | 24 of 32 | 0 of 429 |
+| Half see-through | 429 of 429 | 429 of 429 | 24 of 32 | 24 of 32 | 0 of 429 |
+| Old layout (70% size) | 393 of 429 | 429 of 429 | 0 of 32 | 0 of 32 | 0 of 429 |
+| Content shifted | 393 of 429 | 393 of 429 | 0 of 32 | 0 of 32 | 0 of 429 |
+| Lower half white | 357 of 429 | 357 of 429 | 0 of 32 | 0 of 32 | 72 of 429 |
+| Grey patch, 5% of the window | 429 of 429 | 429 of 429 | 0 of 32 | 0 of 32 | 0 of 429 |
+| Grey patch, 1% | 429 of 429 | 429 of 429 | 0 of 32 | 0 of 32 | 0 of 429 |
+| 8x8 change | 429 of 429 | 429 of 429 | 0 of 32 | 0 of 32 | 0 of 429 |
+| 4x4 change | 429 of 429 | 429 of 429 | 0 of 32 | 0 of 32 | 0 of 429 |
+| 3x3 dot (9 pixels) | 0 of 429 | 0 of 429 | 0 of 32 | 0 of 32 | 429 of 429 |
+| Whole window 16 levels off | 0 of 429 | 429 of 429 | 0 of 32 | 0 of 32 | 429 of 429 |
+| Quarter of the window 20 levels off | 0 of 429 | 429 of 429 | 0 of 32 | 0 of 32 | 429 of 429 |
+| Top 40 px black | 0 of 429 | 429 of 429 | 0 of 32 | 0 of 32 | 0 of 429 |
+| Top 40 px white | 0 of 429 | 429 of 429 | 0 of 32 | 0 of 32 | 0 of 429 |
+| Change inside a named spot | 0 of 243 | 0 of 243 | - | - | 0 of 243 |
+| White in every frame | 0 of 151 | 0 of 151 | - | - | - |
 
 Notes:
 
@@ -166,6 +188,12 @@ Notes:
   a 3x3 dot for one frame is a GUESS (probably not).
 - "White half" on Chrome changes nothing visible (Chrome's page is white). These copies are not misses.
 - Black, shift and old layout on ffplay and xterm: the original misses them because only the title bar changes.
+  The revised rule finds the black and old-layout copies; it misses the 2 px shift on ffplay (36 of 429 shift
+  copies), where only the title text moves by 2 px.
+- "Top 40 px white" removes the title text and the window buttons (684 to 5,815 pixels change by more than 24).
+  The original finds none. The second revision (`v2`) found it only for VS Code and the image viewer (74 of 429),
+  because that change stays under the 25% band limit; the band rule for missing content (rule 4 below) finds
+  429 of 429.
 - "Faint" (the whole window, or a quarter of it, 16 or 20 levels brighter or darker) is under the 24 threshold.
   That a person sees it for one frame is a GUESS; the revised rule counts it, and real data has no such change
   (check 5 above), so it costs no false alarm here.
@@ -174,9 +202,9 @@ Notes:
   test batch, but it raised 22 false alarms for see-through apps under load and found nothing real, so it is not
   part of the rule.
 
-## The revised rule (v2)
+## The revised rule (v3)
 
-Three changes to the per-pixel test; the empty test is unchanged.
+Four changes to the per-pixel test; the empty test is unchanged.
 
 1. **The top band is judged.** A frame counts when 2% or more of the band's pixels are empty (see-through,
    black or desktop blue) in the frame and not in the settled frame, or when 25% or more of the band changed by
@@ -188,12 +216,22 @@ Three changes to the per-pixel test; the empty test is unchanged.
    whose box is under 2% of the window, whose two pictures both have structure, and whose normalised
    cross-correlation is 0.9 or more is a restyle (same shapes, other colours). A frame counts when the groups
    that are neither have 16 or more changed pixels together.
+4. **Missing content in the band counts.** Inside the band, the same groups are made; a group that is flat in
+   the frame (structure under 8) and drawn in the settled frame (8 or more) is a title or a button not drawn
+   yet. 16 or more such pixels make the frame count.
 
-A first version also let a small "removed item" pass (structure in the frame, flat in the settled frame), meant
-for the status text Qt clears. The planted test showed that a patch on a flat background looks the same: it
-found 1% patches in only 35 of 444 one-frame copies (the original: 444). It was dropped before the counts below.
+How it got there (each step MEASURED):
 
-Result on the 1600 real runs (the table above, columns "v2"): 1593 of 1600 right. It differs from the
+- `v2a` also let a small "removed item" pass (structure in the frame, flat in the settled frame), meant for the
+  status text Qt clears. A patch on a flat background looks the same: it found 1% patches in 25 of 429
+  one-frame copies, 8x8 changes in 37 and 4x4 changes in 58 (the original: 429 each). Dropped.
+- `v2` (rules 1 to 3) found the white title bar in only 74 of 429 copies.
+- A first try at rule 4 counted every band group that was not a caret or a restyle. It flagged the text
+  editor's header restyle in 6 of 24 runs with band changes (those groups keep their shapes but change tone,
+  so their correlation is 0.43 to 0.78). Narrowed to missing content: 24 of 24 right.
+- `v3` (rules 1 to 4) gives the same verdict as `v2` on all 1600 real runs (0 differences).
+
+Result on the 1600 real runs (the table above, columns "revised"): 1593 of 1600 right. It differs from the
 original on 18 runs only: the 16 misses are now found (all by the top-band rule) and 2 Qt 6 false alarms (pure
 restyles) are gone. It flags no run that the original passed other than those 16. Left: 7 false alarms (Qt 6 6,
 where the app also clears a status text; calculator 1, a caret next to a button that changes). Misses: 0 against
@@ -210,6 +248,9 @@ tuned on. A new batch, judged by eye before the rule is run, is needed to confir
 - A window that is still wrong, but not empty, when the capture ends, and a one-picture run whose picture is
   wrong but not empty (white page, half drawn). Here none was found (check 6), but the test would not see one.
 - A change inside a spot, and a change of 15 pixels or fewer.
+- A title bar whose text is drawn a few pixels off (ffplay copies shifted by 2 px: 36 of 429 missed). The band
+  rules see only newly empty, mostly changed or missing content there; a title bar moved inside the band is
+  none of these.
 - A status text or other small item that the app shows and then clears looks like a flash (6 Qt 6 runs).
 - A restyle that is larger than 2% of the window, or a small real change that keeps the same shapes (for example
   an icon drawn in the wrong colour for a frame), is judged by the restyle rule; the planted test found no such
@@ -235,7 +276,7 @@ tuned on. A new batch, judged by eye before the rule is run, is needed to confir
   pictures. The phone check is `flash-truth-rig`.
 - The product's copy of the rule (`assets/gnome/modern/flash_compare.js`, draft PR #113, branch
   `feat/flash-diagnostics`) was read, not changed: it has the same top-band skip and the same 24 / 16 rule, so it
-  has the same misses. Porting `v2` there is a next step.
+  has the same misses. Porting `v3` there is a next step.
 - Other GNOME versions, Xorg, the main laptop, other apps.
 - Not every flagged main run was looked at by eye (68 of 423).
 

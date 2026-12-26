@@ -238,7 +238,7 @@ Measured with Chrome 153 and Linux fallback fonts, 2026-10-19 to 2026-10-21.
 - The GLib-CRITICAL that `ccc84dd` says a plain `DESKTOP_STARTUP_ID` caused in GTK3 apps was not reproduced. In a private headless Shell, eog and mousepad (GTK3), on X11 and on Wayland, printed the same stderr with the pre-`ccc84dd` nanosecond id, a plain `spawn-at-<pid>-<ms>`, `_TIME0`, the long `_TIME<ms>` id and no id: eog nothing, mousepad two `g_strjoinv` CRITICALs in every case, also with no id (not caused by the id). So the `_TIME` part is kept only as a harmless token, not because a missing one is known to break anything. Recorded 2026-10-29.
 - The XWayland flash rate of the old rule on the test window depends on the login: 1 of 10 (`TEST_LOG.md` 6.17), 9 of 10 and 10 of 10 (6.18). The log's explanation is a hypothesis, and it says to treat XWayland as flashing. **Do not quote 1 of 10 alone.**
 - Telling a restyle from a content change with Canny edge maps: grey text has weak edges, so it found 2 of 12 restyles; zero-mean normalised cross-correlation of the changed area worked (restyles 0.957 to 1.0, content changes under 0.9) (`flash-detector-01`, 2026-12-26).
-- Letting a small "removed item" pass the flash rule (structure in the frame, flat in the settled frame): a planted patch on a flat background looks the same, and 1% patches were found in 35 of 444 copies (`flash-detector-01`, 2026-12-26).
+- Letting a small "removed item" pass the flash rule (structure in the frame, flat in the settled frame): a planted patch on a flat background looks the same, and 1% patches were found in 25 of 429 copies (`flash-detector-01`, 2026-12-26).
 
 ## Open questions
 

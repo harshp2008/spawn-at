@@ -71,11 +71,21 @@ The full table with every app is in the evidence folder (`data/accuracy-table.md
 
 ## Planted flashes
 
-To test for misses on purpose, 188 passed runs were copied 8,018 times, each with one made-up bad
-frame. Both rules found every copy with a white, clear or half see-through window, a 5% or 1% patch,
-or an 8x8 or 4x4 change. Only the revised rule found a title bar drawn black, faint changes (16 or 20
-levels of 255), and black, shifted or old-layout frames of black apps, where only the title bar
-changes. PLANT_V2
+To test for misses on purpose, 183 clean passed runs were copied 7,770 times, each with one made-up
+bad frame (MEASURED). Both rules found 429 of 429 copies with a white, clear or half see-through
+window, a 5% or 1% patch, or an 8x8 or 4x4 change.
+
+| Planted bad frame (one frame) | Original | Revised |
+| :-- | --: | --: |
+| Top 40 px black (title bar not drawn) | 0 of 429 | 429 of 429 |
+| Top 40 px white (title and buttons gone) | 0 of 429 | 429 of 429 |
+| Whole window 16 levels off | 0 of 429 | 429 of 429 |
+| Black window, or old layout | 393 of 429 | 429 of 429 |
+| Content shifted by 2 px | 393 of 429 | 393 of 429 |
+| 3x3 dot (9 pixels) | 0 of 429 | 0 of 429 |
+| Change inside a named spot | 0 of 243 | 0 of 243 |
+
+The 36 shifted copies both rules miss are ffplay, where only the title text moves by 2 px.
 
 Neither rule can find a window that is white for the whole capture, or a single wrong but not empty
 picture: both compare a run with itself. Neither finds a 3x3 dot (under the 16-pixel minimum); we
@@ -86,13 +96,15 @@ guess a person would not see one either.
 The empty test stays. The per-pixel test changes in three ways:
 
 1. **The title bar area is judged.** A frame counts when 2% or more of it is empty (see-through, black
-   or desktop blue) but is not empty at the end, or when 25% or more of it changed. A window turning
+   or desktop blue) but is not empty at the end, when 25% or more of it changed, or when a title or
+   window button is still missing (flat where the final picture has a drawing). A window turning
    active changed it by at most 4.2% and made none of it empty.
 2. **A faint change counts:** 2% or more of the window changed by more than 8 of 255.
 3. **A caret line, or a small change that keeps the same shapes in other colours, does not count.**
 
-A first version also let a small removed item pass (for Qt's status text). The planted copies showed
-that it then missed small patches on a plain background, so it was dropped.
+Two versions were dropped on the way. One also let a small removed item pass (for Qt's status
+text); it then found only 25 of 429 planted 1% patches. One without the missing-title check found a
+white title bar in only 74 of 429 copies.
 
 **Caution.** The 2% and 25% limits were chosen from these same pictures. Before we trust "0
 misses", a new batch must be judged by eye first.

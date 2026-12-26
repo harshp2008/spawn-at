@@ -1,4 +1,4 @@
-| App | Version | Load | Runs | Real flashes | Original: flagged | false alarms | misses | right | v2: flagged | false alarms | misses | right |
+| App | Version | Load | Runs | Real flashes | Original: flagged | false alarms | misses | right | Revised: flagged | false alarms | misses | right |
 | :-- | :-- | :-- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |
 | Chrome, first start | main | quiet | 40 | 40 | 40 | 0 | 0 | 40 of 40 | 40 | 0 | 0 | 40 of 40 |
 | Chrome, already running | main | quiet | 40 | 30 | 30 | 0 | 0 | 40 of 40 | 30 | 0 | 0 | 40 of 40 |

@@ -166,9 +166,9 @@ it by an independent OpenCV judge (colour distance in CIE Lab) and by measured c
 | Rule | Right | False alarms | Misses |
 | :-- | --: | --: | --: |
 | Original (empty test or per-pixel test) | 1575 of 1600 | 9 (Qt 6 8, calculator 1) | 16 (ffplay main 15, kitty main busy 1) |
-| Revised (`v2`) | 1593 of 1600 | 7 (Qt 6 6, calculator 1) | 0 |
+| Revised (`v3` in the run's scripts) | 1593 of 1600 | 7 (Qt 6 6, calculator 1) | 0 |
 
-The revised rule keeps the empty test and the per-pixel test and changes three things:
+The revised rule keeps the empty test and the per-pixel test and changes four things:
 
 1. **The top band is judged**, not skipped: a frame counts when 2% or more of the band is empty (see-through,
    black or desktop blue) in the frame but not in the settled frame, or when 25% or more of the band changed by more
@@ -178,12 +178,15 @@ The revised rule keeps the empty test and the per-pixel test and changes three t
 3. **A caret or a small restyle does not count**: changed pixels are grouped; a group that is a line at most 4 px
    wide and 8 to 48 px high is a caret, and a group whose box is under 2% of the window, with structure in both
    pictures and a normalised cross-correlation of 0.9 or more (same shapes, other colours) is a restyle.
+4. **Missing content in the band counts**: a group in the band that is flat in the frame and drawn in the settled
+   frame (a title or window buttons not drawn yet), 16 pixels or more.
 
-Planted flashes (8,018 copies of 188 passed runs): both rules find whole-window white, clear and half see-through
-frames, 5% and 1% patches and 8x8 and 4x4 changes in every one-frame copy. Only the revised rule finds a header bar
-drawn black, faint changes, and black, shifted or old-layout frames of black apps (they change only the title bar).
-Both pass a 3x3 dot (under the 16-pixel minimum), a white window that never changes, and a wrong but not empty
-picture in a one-picture run. Full tables: `docs/evidence/flash-detector-01/findings.md`.
+Planted flashes (7,770 copies of 183 clean passed runs): both rules find whole-window white, clear and half
+see-through frames, 5% and 1% patches and 8x8 and 4x4 changes in 429 of 429 one-frame copies each. Only the revised
+rule finds the top 40 px drawn black or white (429 of 429, original 0), faint changes (429 of 429, original 0), and
+black or old-layout frames of black apps, where only the title bar changes (429 of 429, original 393). Both miss
+ffplay's title text shifted by 2 px (36 of 429), a 3x3 dot (under the 16-pixel minimum), a change inside a named
+spot, a white window that never changes, and a wrong but not empty picture in a one-picture run. Full tables: `docs/evidence/flash-detector-01/findings.md`.
 
 **Caution.** The band numbers were chosen from these same pictures. "0 misses" holds for this batch; a new batch
 judged by eye first is needed to confirm it. The rule exists only in throwaway scripts of that run so far; the
