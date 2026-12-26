@@ -20,11 +20,20 @@ Paint something of our own into the hidden window. When it is gone, the program 
 1. The CLI starts a helper thread with its own X connection (`src/platform/linux/x11_marker/`) and puts its bus name into the
    field `x11_marker` of `WaitForCommit`. Without the field the extension does what it always did.
 2. After the resize the extension sends `X11MarkerArm(helper, xid, w, h)` (`assets/gnome/modern/marker.js`).
-3. The helper paints 45 patches of 4x4 pixels, only into pixels that are still empty, under a server grab. A patch
-   that already holds a drawing is left alone and counts as drawn.
-4. It reads the patches again after each change (XDamage). The window is ready when all patches are painted over. If some
+3. The helper paints 45 patches of 4x4 pixels under a server grab. Since zero-flash-06 it also marks patches that already
+   hold a drawing (step 1, commit 24b9c75): only a drawing made after the marker counts. Before, such a patch was left
+   alone and counted as drawn (fault G).
+4. It reads the patches again after each change (XDamage). The marker is covered when all patches are painted over. If some
    are left, it asks the program to repaint just those (an Expose event, at most 3 times). A window of which only a part
    is drawn has to be quiet for 100 ms, or be drawn 3 times, before that counts as finished.
+   A covered marker is not yet a finished picture (zero-flash-06):
+   - Step 2 (61b2f94): if the window held a drawing when marked and the program covers the marker with exactly that old
+     picture again (Chromium sends its old frame once more after a resize), the helper marks again and waits up to 150 ms
+     (`STALE_MS`) for a new drawing.
+   - Step 4 (effc464): a 32-bit window that declares `_NET_WM_OPAQUE_REGION` (Chromium, Electron, GTK) must be
+     see-through at the corners that region leaves out. An opaque corner means content laid out for a larger size, cut
+     down. It is waited for at most 300 ms (`SHAPE_MAX_MS`). Any other window (Qt, Xt, ffplay) must have drawn nothing
+     over 2% or more of it (`LARGE_SHARE`) for 25 ms (`QUIET_MS`), at most 100 ms (`QUIET_MAX_MS`) after the cover.
 5. It takes out what is left, checks that nothing is, and calls `X11MarkerReport` with the time of the drawing.
 6. The extension shows the window with a picture that XWayland sent after that drawing, never an older one
    (`cleanPicture`: the second picture after it, or the first when the window had been quiet before).
@@ -84,6 +93,10 @@ experiment branch.
 | Ask for a repaint instead of only putting the old pixels back | Six black dots stayed in a finished Qt 5 window |
 | Do not show at the time limit without cleaning first | Round 2 did, with the marker still in the window |
 | A pixel whose marker value equals the old value proves nothing | About 1 ink pixel in 8. Found by a unit test, not by a run |
+| Mark patches that already hold a drawing too | A drawing from before the resize counted as drawn (fault G) |
+| A covered marker can still hide a picture for the old size | 26 of 30 traced runs had an empty window when marked, and still showed the old layout: the program's first drawing was made for the size it believed it had (zero-flash-06, run k921) |
+| Do not wait for the sync counter | Mutter 50 sends no `_NET_WM_SYNC_REQUEST` for spawn-at's resize: the counter stayed 0 in 50 of 50 traced runs |
+| The opaque region switching size does not mean the next drawing is right | VS Code switched its region 54 ms before it drew the old layout once more (zero-flash-06, run T932 run 17) |
 
 ## Measured
 
