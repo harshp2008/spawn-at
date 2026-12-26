@@ -2036,7 +2036,9 @@ eog +19, VS Code +10, Chrome running +8, Chrome first start +6, the others 0 to 
 84.8 to 166.2 ms, eog +27; the others within -33 to +7. Chrome's first-start wait is Chrome itself: its content came at
 the same time with and without the marker (from the 6.55 cells).
 
-**Leak check (MEASURED).** LEAK-LINE
+**Leak check (MEASURED).** A test build of `ba1bcc7` with a visible marker (strong noise instead of ink), 12 apps, 10
+runs each: no marker patch was found in any of 1,880 shown frames (0 of 120 runs), and the search found a planted
+copy of the run's own marker in 120 of 120 runs. The per-pixel test flagged 0 of these 120 runs.
 
 **Tests.** At `ba1bcc7`: spawn-at 584, spawn-at-core 65, xtask 149 (798), spawn-at-verify 639 passed and 5 ignored,
 node 306 of 306; `cargo fmt --check` and the CI clippy command clean.

@@ -120,7 +120,11 @@ record and are not comparable with these.
 
 ## 6. Leak check
 
-LEAK-FINDINGS
+MEASURED (`data/leak.txt`): a test build of `ba1bcc7` with a visible marker (`--features visible-marker`), round
+995, 12 apps, 10 runs each. For every run the marker's seed came from the helper's stderr, and every shown frame was
+searched for its 45 patches (a patch counts when 4 of its 16 pixels sit at the right place with the exact value). Found
+in 0 of 120 runs (1,880 frames). A planted copy of three patches into each run's first frame was found in 120 of 120,
+so the search works. The per-pixel test flagged 0 of these 120 runs.
 
 ## Corrections
 

@@ -1,0 +1,12 @@
+calc           runs 10 with_seed 10 frames 400 leak 0 control_found 10
+chrome-cold    runs 10 with_seed 10 frames 65 leak 0 control_found 10
+chrome-warm    runs 10 with_seed 10 frames 134 leak 0 control_found 10
+code           runs 10 with_seed 10 frames 24 leak 0 control_found 10
+editor-reset   runs 10 with_seed 10 frames 400 leak 0 control_found 10
+editor-warm    runs 10 with_seed 10 frames 395 leak 0 control_found 10
+eog            runs 10 with_seed 10 frames 221 leak 0 control_found 10
+ffplay-black   runs 10 with_seed 10 frames 109 leak 0 control_found 10
+kitty-clear    runs 10 with_seed 10 frames 63 leak 0 control_found 10
+qt5            runs 10 with_seed 10 frames 19 leak 0 control_found 10
+qt6            runs 10 with_seed 10 frames 20 leak 0 control_found 10
+xterm-black    runs 10 with_seed 10 frames 30 leak 0 control_found 10
