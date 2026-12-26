@@ -512,11 +512,14 @@ impl Hidden {
         self.stale.is_some_and(|t| now - t >= STALE_MS)
     }
 
-    /// The marker is covered, but the program drew a large part again less than [`QUIET_MS`] ago,
-    /// and [`QUIET_MAX_MS`] have not passed yet: Qt's first picture after a resize can still have
-    /// its panels where the old layout had them.
+    /// The marker is covered, but less than [`QUIET_MS`] have passed since the helper saw that, or
+    /// since the program last drew a large part, and [`QUIET_MAX_MS`] have not passed yet: Qt's
+    /// first picture after a resize can still have its panels where the old layout had them. The
+    /// quiet counts from the cover, not only from the last drawing: on a busy laptop the helper
+    /// saw the cover 28 and 55 ms after Qt's first drawing, and Qt's second came 1 ms after that.
     fn still_drawing(&self, now: f64) -> bool {
-        self.covered.is_some_and(|t| now - t < QUIET_MAX_MS) && now - self.drew_large < QUIET_MS
+        self.covered
+            .is_some_and(|t| now - t < QUIET_MAX_MS && now - t.max(self.drew_large) < QUIET_MS)
     }
 
     /// The marker is covered by a picture that does not fit the declared shape, and
@@ -1253,6 +1256,21 @@ mod tests {
         w.drew_large = 1095.0;
         assert!(w.still_drawing(1099.0));
         assert!(!w.still_drawing(1100.0), "100 ms after it was covered");
+    }
+
+    /// Busy laptop (zero-flash-06, j941 run 4): Qt drew at 20.5 ms, the helper first saw the cover
+    /// at 48.1 ms and Qt drew again at 48.4 ms. The quiet must count from 48.1, not from 20.5.
+    #[test]
+    fn a_cover_seen_late_still_waits_for_quiet() {
+        let mut w = hidden_at(0.0);
+        w.drew_large = 20.5;
+        w.covered = Some(48.1);
+        assert!(
+            w.still_drawing(48.2),
+            "quiet since the drawing, not since the cover"
+        );
+        assert!(w.still_drawing(73.0));
+        assert!(!w.still_drawing(73.2), "25 ms after the cover");
     }
 
     /// Our own 4x4 patches, a caret or a spinner must not keep a window waiting; a dock panel
