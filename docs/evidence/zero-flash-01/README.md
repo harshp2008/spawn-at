@@ -20,7 +20,12 @@ commit, with its own target folder; the sha256 of each is in `data/binaries.txt`
   (fix), `cell` the app, `label` the app, the X11 or native kind and the size, `orig` and `v3` the verdicts
   of the per-pixel test (1 = flash) as defined in record 6.57, `orig_why` and `v3_why` the check that
   flagged it, `marker` and `marker_waited_ms` the outcome the extension logged.
-- `data/trace-*.txt`: timelines of the traced test builds. One line per event: ms after the helper started
+- `data/matrix-busy.csv`: the busy rounds 991 and 992 (arms `s` base, `o` step 6), same columns.
+- `data/waits-busy.txt`: median and 90th percentile of `marker_waited_ms` for those rounds.
+- `data/leak.txt`: per app, runs of the visible-marker build (round 995) with a marker patch found in a shown frame,
+  and runs whose planted control was found.
+- `data/trace-*.txt`: timelines of the traced test builds, runs 0 to 4 of each traced cell (`T` the first trace
+  build, `U` the second). One line per event: ms after the helper started
   watching, then the helper's view (a drawing with its size and place, `covered`, `ready`) or a frame the
   probe saw shown, with the per-pixel verdict of that frame against the settled one.
 - `data/qt-drawings.txt`: for every traced Qt run, the times of the drawings of 100x100 px or more.

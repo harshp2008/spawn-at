@@ -1,0 +1,325 @@
+== U971-calc 0 gnome-calculator|x11|idle|small
+    0.0 helper watching held_drawing=false old_picture=false covered=None
+    0.1 helper damage 410x666+0+0
+   10.7 helper damage 410x666+0+0
+   10.8 helper damage 950x750+0+0
+  584.8 helper damage 950x750+0+0
+  591.1 helper covered fits_shape=None wait=true
+  591.1 helper shape size=950x750 region=[40, 25, 870, 700] declared=Nothing corner_px=[] inner_px=[]
+  596.0 helper covered fits_shape=None wait=true
+  596.0 helper shape size=950x750 region=[40, 25, 870, 700] declared=Nothing corner_px=[] inner_px=[]
+  600.6 helper shape size=950x750 region=[40, 25, 870, 700] declared=Nothing corner_px=[] inner_px=[]
+  600.7 helper covered fits_shape=None wait=true
+  603.0 helper damage 950x750+0+0
+  603.6 helper shape size=950x750 region=[40, 25, 870, 700] declared=Nothing corner_px=[] inner_px=[]
+  603.7 helper covered fits_shape=None wait=true
+  608.3 helper shape size=950x750 region=[40, 25, 870, 700] declared=Nothing corner_px=[] inner_px=[]
+  608.4 helper covered fits_shape=None wait=true
+  609.2 helper damage 950x750+0+0
+  613.4 helper covered fits_shape=None wait=true
+  613.4 helper shape size=950x750 region=[40, 25, 870, 700] declared=Nothing corner_px=[] inner_px=[]
+  618.5 helper covered fits_shape=None wait=true
+  618.5 helper shape size=950x750 region=[40, 25, 870, 700] declared=Nothing corner_px=[] inner_px=[]
+  623.4 helper covered fits_shape=None wait=true
+  623.4 helper shape size=950x750 region=[40, 25, 870, 700] declared=Nothing corner_px=[] inner_px=[]
+  628.4 helper covered fits_shape=None wait=true
+  628.4 helper shape size=950x750 region=[40, 25, 870, 700] declared=Nothing corner_px=[] inner_px=[]
+  633.1 helper covered fits_shape=None wait=true
+  633.1 helper shape size=950x750 region=[40, 25, 870, 700] declared=Nothing corner_px=[] inner_px=[]
+  637.6 helper covered fits_shape=None wait=false
+  637.6 helper ready held_drawing=false old_picture=false covered=Some(48.0)
+  637.6 helper shape size=950x750 region=[40, 25, 870, 700] declared=Nothing corner_px=[] inner_px=[]
+  637.8 helper damage 1x1+0+0
+  637.8 helper damage 950x750+0+0
+  645.8 probe frame 558 shown, ok 
+  656.6 probe frame 559 shown, ok 
+  673.6 probe frame 560 shown, ok 
+  680.7 probe frame 561 shown, ok 
+  687.7 probe frame 562 shown, ok 
+  693.6 probe frame 563 shown, ok 
+  700.7 probe frame 564 shown, ok 
+  705.8 probe frame 565 shown, ok 
+  712.9 probe frame 566 shown, ok 
+  720.3 probe frame 567 shown, ok 
+  725.5 probe frame 568 shown, ok 
+  732.7 probe frame 569 shown, ok 
+  737.9 probe frame 570 shown, ok 
+  744.9 probe frame 571 shown, ok 
+  758.2 probe frame 572 shown, ok 
+  763.7 probe frame 573 shown, ok 
+  778.8 probe frame 574 shown, ok 
+  783.7 probe frame 575 shown, ok 
+  788.2 probe frame 576 shown, ok 
+  794.3 probe frame 577 shown, ok 
+  799.0 probe frame 578 shown, ok 
+  805.3 probe frame 579 shown, ok 
+  810.7 probe frame 580 shown, ok 
+  816.5 probe frame 581 shown, ok 
+  822.9 probe frame 582 shown, ok 
+  828.0 probe frame 583 shown, ok 
+  834.2 probe frame 584 shown, ok 
+  839.2 probe frame 585 shown, ok 
+  845.0 probe frame 586 shown, ok 
+  850.0 probe frame 587 shown, ok 
+  855.9 probe frame 588 shown, ok 
+  862.2 probe frame 589 shown, ok 
+  867.3 probe frame 590 shown, ok 
+  873.3 probe frame 591 shown, ok 
+  878.0 probe frame 592 shown, ok 
+  883.9 probe frame 593 shown, ok 
+  888.5 probe frame 594 shown, ok 
+  893.7 probe frame 595 shown, ok 
+  899.0 probe frame 596 shown, ok 
+  904.2 probe frame 597 shown, ok settled
+== U971-calc 1 gnome-calculator|x11|idle|small
+    0.0 helper watching held_drawing=false old_picture=false covered=None
+    0.1 helper damage 410x666+0+0
+   11.9 helper damage 410x666+0+0
+   11.9 helper damage 950x750+0+0
+   83.3 helper damage 410x666+0+84
+  119.5 helper damage 950x750+0+0
+  123.6 helper covered fits_shape=None wait=true
+  123.6 helper shape size=950x750 region=[40, 25, 870, 700] declared=Nothing corner_px=[] inner_px=[]
+  128.3 helper shape size=950x750 region=[40, 25, 870, 700] declared=Nothing corner_px=[] inner_px=[]
+  128.4 helper covered fits_shape=None wait=true
+  133.8 helper covered fits_shape=None wait=true
+  133.8 helper shape size=950x750 region=[40, 25, 870, 700] declared=Nothing corner_px=[] inner_px=[]
+  137.2 helper damage 950x750+0+0
+  137.8 helper covered fits_shape=None wait=true
+  137.8 helper shape size=950x750 region=[40, 25, 870, 700] declared=Nothing corner_px=[] inner_px=[]
+  142.6 helper covered fits_shape=None wait=true
+  142.6 helper shape size=950x750 region=[40, 25, 870, 700] declared=Nothing corner_px=[] inner_px=[]
+  147.5 helper covered fits_shape=None wait=true
+  147.5 helper shape size=950x750 region=[40, 25, 870, 700] declared=Nothing corner_px=[] inner_px=[]
+  152.8 helper covered fits_shape=None wait=true
+  152.8 helper shape size=950x750 region=[40, 25, 870, 700] declared=Nothing corner_px=[] inner_px=[]
+  157.8 helper shape size=950x750 region=[40, 25, 870, 700] declared=Nothing corner_px=[] inner_px=[]
+  157.9 helper covered fits_shape=None wait=true
+  162.9 helper covered fits_shape=None wait=false
+  162.9 helper shape size=950x750 region=[40, 25, 870, 700] declared=Nothing corner_px=[] inner_px=[]
+  163.0 helper ready held_drawing=false old_picture=false covered=Some(39.0)
+  163.1 helper damage 1x1+0+0
+  163.2 helper damage 950x750+0+0
+  170.6 probe frame 654 shown, ok 
+  179.2 probe frame 655 shown, ok 
+  185.0 probe frame 656 shown, ok 
+  190.2 probe frame 657 shown, ok 
+  196.0 probe frame 658 shown, ok 
+  202.7 probe frame 659 shown, ok 
+  207.9 probe frame 660 shown, ok 
+  214.7 probe frame 661 shown, ok 
+  219.9 probe frame 662 shown, ok 
+  226.2 probe frame 663 shown, ok 
+  232.5 probe frame 664 shown, ok 
+  239.3 probe frame 665 shown, ok 
+  244.8 probe frame 666 shown, ok 
+  250.7 probe frame 667 shown, ok 
+  256.7 probe frame 668 shown, ok 
+  263.2 probe frame 669 shown, ok 
+  269.7 probe frame 670 shown, ok 
+  274.8 probe frame 671 shown, ok 
+  281.1 probe frame 672 shown, ok 
+  285.9 probe frame 673 shown, ok 
+  291.9 probe frame 674 shown, ok 
+  297.9 probe frame 675 shown, ok 
+  303.0 probe frame 676 shown, ok 
+  309.1 probe frame 677 shown, ok 
+  319.3 probe frame 678 shown, ok 
+  327.0 probe frame 679 shown, ok 
+  333.4 probe frame 680 shown, ok 
+  341.0 probe frame 681 shown, ok 
+  347.0 probe frame 682 shown, ok 
+  353.9 probe frame 683 shown, ok 
+  359.5 probe frame 684 shown, ok 
+  366.0 probe frame 685 shown, ok 
+  372.9 probe frame 686 shown, ok 
+  378.6 probe frame 687 shown, ok 
+  385.7 probe frame 688 shown, ok 
+  391.3 probe frame 689 shown, ok 
+  398.3 probe frame 690 shown, ok 
+  404.0 probe frame 691 shown, ok 
+  410.8 probe frame 692 shown, ok 
+  416.8 probe frame 693 shown, ok settled
+== U971-calc 2 gnome-calculator|x11|idle|large
+    0.0 helper damage 410x666+0+0
+    0.0 helper watching held_drawing=false old_picture=false covered=None
+   10.0 helper damage 410x666+0+0
+   10.0 helper damage 950x751+0+0
+  103.7 helper damage 950x751+0+0
+  110.0 helper covered fits_shape=None wait=true
+  110.0 helper shape size=950x751 region=[40, 25, 870, 701] declared=Nothing corner_px=[] inner_px=[]
+  115.1 helper shape size=950x751 region=[40, 25, 870, 701] declared=Nothing corner_px=[] inner_px=[]
+  115.2 helper covered fits_shape=None wait=true
+  120.2 helper shape size=950x751 region=[40, 25, 870, 701] declared=Nothing corner_px=[] inner_px=[]
+  120.3 helper covered fits_shape=None wait=true
+  125.1 helper shape size=950x751 region=[40, 25, 870, 701] declared=Nothing corner_px=[] inner_px=[]
+  125.2 helper covered fits_shape=None wait=true
+  129.7 helper shape size=950x751 region=[40, 25, 870, 701] declared=Nothing corner_px=[] inner_px=[]
+  129.8 helper covered fits_shape=None wait=true
+  134.6 helper shape size=950x751 region=[40, 25, 870, 701] declared=Nothing corner_px=[] inner_px=[]
+  134.7 helper covered fits_shape=None wait=false
+  134.7 helper ready held_drawing=false old_picture=false covered=Some(26.0)
+  134.8 helper damage 1x1+0+0
+  134.9 helper damage 950x751+0+0
+  142.1 probe frame 743 shown, ok 
+  150.5 probe frame 744 shown, ok 
+  156.8 probe frame 745 shown, ok 
+  162.5 probe frame 746 shown, ok 
+  168.4 probe frame 747 shown, ok 
+  174.7 probe frame 748 shown, ok 
+  181.4 probe frame 749 shown, ok 
+  186.5 probe frame 750 shown, ok 
+  192.8 probe frame 751 shown, ok 
+  198.2 probe frame 752 shown, ok 
+  205.2 probe frame 753 shown, ok 
+  211.4 probe frame 754 shown, ok 
+  216.4 probe frame 755 shown, ok 
+  223.5 probe frame 756 shown, ok 
+  229.3 probe frame 757 shown, ok 
+  234.3 probe frame 758 shown, ok 
+  240.0 probe frame 759 shown, ok 
+  244.8 probe frame 760 shown, ok 
+  250.3 probe frame 761 shown, ok 
+  254.7 probe frame 762 shown, ok 
+  260.3 probe frame 763 shown, ok 
+  264.8 probe frame 764 shown, ok 
+  270.2 probe frame 765 shown, ok 
+  275.8 probe frame 766 shown, ok 
+  280.4 probe frame 767 shown, ok 
+  285.8 probe frame 768 shown, ok 
+  290.4 probe frame 769 shown, ok 
+  295.9 probe frame 770 shown, ok 
+  300.4 probe frame 771 shown, ok 
+  307.3 probe frame 772 shown, ok 
+  317.5 probe frame 773 shown, ok 
+  323.7 probe frame 774 shown, ok 
+  331.2 probe frame 775 shown, ok 
+  338.6 probe frame 776 shown, ok 
+  344.0 probe frame 777 shown, ok 
+  350.4 probe frame 778 shown, ok 
+  355.8 probe frame 779 shown, ok 
+  362.1 probe frame 780 shown, ok 
+  368.2 probe frame 781 shown, ok 
+  375.2 probe frame 782 shown, ok settled
+== U971-calc 3 gnome-calculator|x11|idle|small
+    0.0 helper damage 410x666+0+0
+    0.0 helper watching held_drawing=false old_picture=false covered=None
+    9.4 helper damage 410x666+0+0
+    9.4 helper damage 950x750+0+0
+  101.7 helper damage 950x750+0+0
+  107.4 helper shape size=950x750 region=[40, 25, 870, 700] declared=Nothing corner_px=[] inner_px=[]
+  107.5 helper covered fits_shape=None wait=true
+  112.5 helper shape size=950x750 region=[40, 25, 870, 700] declared=Nothing corner_px=[] inner_px=[]
+  112.6 helper covered fits_shape=None wait=true
+  117.2 helper shape size=950x750 region=[40, 25, 870, 700] declared=Nothing corner_px=[] inner_px=[]
+  117.3 helper covered fits_shape=None wait=true
+  121.8 helper covered fits_shape=None wait=true
+  121.8 helper shape size=950x750 region=[40, 25, 870, 700] declared=Nothing corner_px=[] inner_px=[]
+  126.4 helper covered fits_shape=None wait=true
+  126.4 helper shape size=950x750 region=[40, 25, 870, 700] declared=Nothing corner_px=[] inner_px=[]
+  131.3 helper shape size=950x750 region=[40, 25, 870, 700] declared=Nothing corner_px=[] inner_px=[]
+  131.4 helper covered fits_shape=None wait=false
+  131.4 helper ready held_drawing=false old_picture=false covered=Some(25.0)
+  131.6 helper damage 1x1+0+0
+  131.7 helper damage 950x750+0+0
+  139.9 probe frame 842 shown, ok 
+  148.9 probe frame 843 shown, ok 
+  155.3 probe frame 844 shown, ok 
+  161.2 probe frame 845 shown, ok 
+  166.9 probe frame 846 shown, ok 
+  173.5 probe frame 847 shown, ok 
+  178.8 probe frame 848 shown, ok 
+  184.8 probe frame 849 shown, ok 
+  189.9 probe frame 850 shown, ok 
+  195.7 probe frame 851 shown, ok 
+  201.9 probe frame 852 shown, ok 
+  207.1 probe frame 853 shown, ok 
+  214.2 probe frame 854 shown, ok 
+  220.5 probe frame 855 shown, ok 
+  225.3 probe frame 856 shown, ok 
+  231.5 probe frame 857 shown, ok 
+  236.7 probe frame 858 shown, ok 
+  242.3 probe frame 859 shown, ok 
+  246.7 probe frame 860 shown, ok 
+  252.0 probe frame 861 shown, ok 
+  257.3 probe frame 862 shown, ok 
+  262.1 probe frame 863 shown, ok 
+  267.4 probe frame 864 shown, ok 
+  271.8 probe frame 865 shown, ok 
+  277.9 probe frame 866 shown, ok 
+  282.4 probe frame 867 shown, ok 
+  288.0 probe frame 868 shown, ok 
+  292.6 probe frame 869 shown, ok 
+  297.5 probe frame 870 shown, ok 
+  302.6 probe frame 871 shown, ok 
+  308.6 probe frame 872 shown, ok 
+  319.5 probe frame 873 shown, ok 
+  325.0 probe frame 874 shown, ok 
+  331.2 probe frame 875 shown, ok 
+  336.4 probe frame 876 shown, ok 
+  343.3 probe frame 877 shown, ok 
+  348.9 probe frame 878 shown, ok 
+  355.1 probe frame 879 shown, ok 
+  361.8 probe frame 880 shown, ok 
+  367.5 probe frame 881 shown, ok settled
+== U971-calc 4 gnome-calculator|x11|idle|large
+    0.0 helper damage 410x666+0+0
+    0.0 helper watching held_drawing=false old_picture=false covered=None
+    9.8 helper damage 410x666+0+0
+    9.9 helper damage 950x751+0+0
+  102.6 helper damage 950x751+0+0
+  108.6 helper shape size=950x751 region=[40, 25, 870, 701] declared=Nothing corner_px=[] inner_px=[]
+  108.7 helper covered fits_shape=None wait=true
+  113.5 helper shape size=950x751 region=[40, 25, 870, 701] declared=Nothing corner_px=[] inner_px=[]
+  113.6 helper covered fits_shape=None wait=true
+  118.1 helper covered fits_shape=None wait=true
+  118.1 helper shape size=950x751 region=[40, 25, 870, 701] declared=Nothing corner_px=[] inner_px=[]
+  122.8 helper covered fits_shape=None wait=true
+  122.8 helper shape size=950x751 region=[40, 25, 870, 701] declared=Nothing corner_px=[] inner_px=[]
+  127.7 helper shape size=950x751 region=[40, 25, 870, 701] declared=Nothing corner_px=[] inner_px=[]
+  127.8 helper covered fits_shape=None wait=true
+  132.5 helper covered fits_shape=None wait=false
+  132.5 helper shape size=950x751 region=[40, 25, 870, 701] declared=Nothing corner_px=[] inner_px=[]
+  132.6 helper ready held_drawing=false old_picture=false covered=Some(25.0)
+  132.7 helper damage 1x1+0+0
+  132.8 helper damage 950x751+0+0
+  140.4 probe frame 955 shown, ok 
+  148.7 probe frame 956 shown, ok 
+  155.4 probe frame 957 shown, ok 
+  160.6 probe frame 958 shown, ok 
+  166.3 probe frame 959 shown, ok 
+  171.8 probe frame 960 shown, ok 
+  178.8 probe frame 961 shown, ok 
+  184.6 probe frame 962 shown, ok 
+  190.8 probe frame 963 shown, ok 
+  196.8 probe frame 964 shown, ok 
+  202.2 probe frame 965 shown, ok 
+  209.3 probe frame 966 shown, ok 
+  214.7 probe frame 967 shown, ok 
+  220.7 probe frame 968 shown, ok 
+  226.0 probe frame 969 shown, ok 
+  232.8 probe frame 970 shown, ok 
+  237.9 probe frame 971 shown, ok 
+  243.8 probe frame 972 shown, ok 
+  248.8 probe frame 973 shown, ok 
+  255.0 probe frame 974 shown, ok 
+  260.3 probe frame 975 shown, ok 
+  265.6 probe frame 976 shown, ok 
+  271.0 probe frame 977 shown, ok 
+  275.4 probe frame 978 shown, ok 
+  280.6 probe frame 979 shown, ok 
+  286.4 probe frame 980 shown, ok 
+  291.0 probe frame 981 shown, ok 
+  297.8 probe frame 982 shown, ok 
+  302.8 probe frame 983 shown, ok 
+  310.1 probe frame 984 shown, ok 
+  321.9 probe frame 985 shown, ok 
+  328.2 probe frame 986 shown, ok 
+  333.9 probe frame 987 shown, ok 
+  340.4 probe frame 988 shown, ok 
+  345.8 probe frame 989 shown, ok 
+  353.0 probe frame 990 shown, ok 
+  359.1 probe frame 991 shown, ok 
+  365.6 probe frame 992 shown, ok 
+  370.9 probe frame 993 shown, ok 
+  377.6 probe frame 994 shown, ok settled
