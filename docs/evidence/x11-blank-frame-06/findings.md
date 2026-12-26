@@ -147,6 +147,11 @@ lost VS Code's window: `no_window`, not counted).
 The built Qt flashes are of the fault G kind by size and place (1 to 3 frames, up to 3.5% of the window); GUESS for the busy runs, as they were not
 looked at by eye. Fault G is worse under load: 28 of 40 against 84 of 320 quiet.
 
+Correction (2026-12-26, 6.57, `docs/evidence/flash-detector-01/`): looked at by eye in that run, 4 of the 15 busy built Qt 6
+runs are not flashes (grey inactive labels and a status text the app clears), so it is 11 of 20; busy main kitty is
+19 of 20, not 18 (one title bar not drawn). Quiet: main ffplay 15 of 40, not 0; built Qt 6 30 of 160, not 34; built
+VS Code 9 and Chrome running 1 are missing window buttons and icons (small real flashes), not focus changes.
+
 ## 5. The gap that is left: fault G
 
 Fault F (a picture from before the drawing was shown, Qt 6 black for one frame in 2 of 44 runs of the first build) is fixed: 0 black or empty frames in

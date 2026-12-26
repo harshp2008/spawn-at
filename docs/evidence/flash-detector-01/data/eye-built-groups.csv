@@ -1,0 +1,22 @@
+group,label,kind,what the first flagged frame shows (judged by eye at full resolution, one member per group; see G*.png)
+G00,flash,stale layout,Qt 6: the Open Pages panel and the bottom border drawn about 5 px higher than in the settled frame
+G01,flash,stale layout,Qt 5: the scrollbar handle at the right has another length (laid out for another height); nothing else differs
+G02,flash,half drawn,Qt 5: the list entry "Qt Assistant Quick Guide" is missing; scrollbar handle differs
+G03,flash,stale layout,Qt 6 at 1100x760: Open Pages panel and bottom border drawn higher (as G00)
+G04,flash,stale layout,Qt 5: Open Pages panel a few px higher; scrollbar and bottom bar differ
+G05,flash,half drawn (small),VS Code: window buttons (minimise maximise close) not drawn and corners square in the first two frames; settled has buttons and rounded corners; no focus event in the probe log
+G06,flash,half drawn,Qt 5 at 700x500: the list entry "Qt Assistant Quick Guide" is missing
+G07,flash,stale layout,Qt 5: Open Pages panel higher; the status bar text "Updating search index" also appears (app activity)
+G08,not a flash,focus and app status,Qt 6: labels Contents and Open Pages grey (inactive window palette) then black; status text "Looking for Qt Documentation..." shown then cleared by the app
+G09,flash,stale layout,Qt 5 at 1000x700: as G04
+G10,flash,half drawn,Qt 6: the Open Pages panel and the right page are missing in the first frame
+G11,not a flash,focus and app status,Qt 6: as G08
+G12,flash,half drawn,Qt 5: page and panels partly drawn for another layout
+G13,flash,half drawn,Qt 6 at 1100x760: panels missing (plus the grey palette)
+G14,flash,half drawn,Qt 5: list entry missing and status text missing
+G15,not a flash,focus,Qt 6: only the grey inactive palette of two labels (shape test ZNCC 1.0 and 0.957)
+G16,flash,half drawn (small),Chrome running: window buttons and the star / profile / menu icons not drawn in the first frame (6.55 called this a focus change)
+G17,not a flash,caret,Calculator at 900x700: the text caret blinks at a place outside the named spot (the spot is fixed for the 700x900 size)
+G18,flash,half drawn,Qt 5: list entry and status text missing
+G19,flash,half drawn,Qt 6: Open Pages panel missing
+G20,flash,half drawn,Qt 6: Open Pages panel missing (plus grey palette)

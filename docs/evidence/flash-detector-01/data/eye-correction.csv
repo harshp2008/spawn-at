@@ -1,0 +1,5 @@
+arm,round,cell,run,first-frame label,run label after every flagged frame was looked at,why
+prodink,753,qt6,7,not a flash,flash,frame 1 (16.4 ms): Open Pages panel drawn about 5 px off (nf-groups G05)
+prodink,754,qt6,7,not a flash,flash,frame 2: Open Pages panel drawn off (nf-groups G05)
+prodink,754,qt6,5,not a flash,flash,frame 3: Open Pages panel and bottom border drawn off (nf-groups G04)
+prodink,754,qt6,6,not a flash,flash,frame 2: as 754 r5 (nf-groups G04)
