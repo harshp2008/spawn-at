@@ -46,10 +46,44 @@ Busy rounds 753 and 754: 320 runs. The noise test build (`prodnoise`) is left ou
   rounds 711 to 724 is identical, row for row, to `c7-per-pixel-test-fixed-build.txt`, and the Qt rounds 741
   to 746 add up to the published 50 of 160 and 34 of 160 (MEASURED, `scratch/repro/quiet-strict.csv`, 5 min 31 s
   with 3 workers).
+- 04:45 reproduced the empty test and both verdicts (quiet and busy): the main and built rows are identical to
+  `c7-verdict-quiet.txt` and `c7-verdict-busy.txt` (MEASURED, `diff` empty). So every judgement below starts from
+  exactly the published numbers.
+- 04:40 survey of the probe logs (`scratch/audit/survey.py`, `gaps.py`): 1600 runs, 24,956 saved pictures. No
+  shown frame inside the capture span lacks its picture (0 gaps). Shown frames after the capture ended: calculator
+  4527, text editor 402, image viewer 21, none for the other apps. Average capture span per run: calculator
+  231 ms, Chrome 222 to 238 ms, Qt 5 65 ms, Qt 6 61 ms, xterm 18 ms (MEASURED).
+- 04:45 wrote the audit (`scratch/audit/audit.py`), a shared detector module (`detector.py`, rule `orig` is
+  verdict.py), the planting test (`plant.py`, 17 kinds at 5 places) and a contact-sheet tool (`sheets.py`).
+  OpenCV 5.1.0 headless installed in a user venv (no sudo).
+- 04:48 planting test on 3 runs: the original verdict misses, as its rule says it must, a 3x3 dot, a whole
+  window 16 brighter, a quarter of the window 20 brighter, a header bar drawn black or white, a white window
+  that stays white for the whole capture, and in runs with one picture every kind except black, clear and half
+  see-through. Full counts follow.
+- 05:00 to 05:55 full audit of the 1600 runs (`audit.py`, 2 workers, 55 min): 23,356 earlier frames, each
+  compared with its settled frame by the original rule and by the OpenCV judge; every frame that differs was
+  saved as a full-resolution crop (frame, settled frame, changed pixels).
+- 06:00 the OpenCV judge against the verdict (MEASURED, `audit/out/runs-joined.csv`): every one of the 5,471
+  frames that only the OpenCV judge calls visibly changed below the title band lies inside a named spot (caret,
+  cursor). The verdict flags 20 runs that the OpenCV judge does not: 8 one-picture runs (editor, calculator, main)
+  and 10 busy Chrome first-start runs on main whose settled frame is itself 98.7 to 99.0% empty (Chrome had not
+  drawn when the capture ended), plus 2 more of those. The empty test caught them; the per-pixel test alone
+  would have passed all 18.
+- 06:05 by eye, all 123 runs the verdict flags for the built version, in 21 groups by where the change is (one
+  member per group at full resolution, `scratch/audit/eye/labels-built-groups.csv`): real flash in 110 runs
+  (Qt 5 50 quiet + 13 busy, Qt 6 30 quiet + 7 busy, VS Code 9, Chrome running 1), not a flash in 13: Qt 6 4 quiet
+  + 8 busy (grey inactive-window labels, and a status text the app shows and clears) and 1 calculator run (caret
+  outside the named spot, which is fixed for one window size).
+- 06:10 by eye, a seeded sample of 68 runs the verdict flags for main (4 per app and load): 68 of 68 real.
+- 06:15 by eye, all 31 frames of passed runs whose only change is in the skipped top 46 px: 17 are real flashes
+  (ffplay main: title bar not drawn yet, desktop blue or see-through, or drawn at the old width; kitty main busy:
+  title bar not drawn), 14 are focus restyles (VS Code buttons grey to white, editor and viewer header icons).
+  Measured split (`audit/out/band.csv`): every real one has at least 2% of the band newly empty; every restyle
+  has 0% newly empty and at most 4.2% of the band changed.
 
 ### To do
 
-- Run the empty test and the busy set, and the verdict; check against `c7-verdict-quiet.txt` and `c7-verdict-busy.txt`.
+- Finish the sample of passed runs (changes under the threshold, one-picture runs, settled frames).
 - Save every flagged frame, cropped to the changed area at full resolution, next to the settled frame.
 - Save a random sample of passed runs.
 - Judge each by eye and with an OpenCV judge written for this run.
