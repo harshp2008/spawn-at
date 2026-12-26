@@ -142,7 +142,8 @@ Outside the crates: `assets/gnome/{modern,legacy}/` (the GNOME Shell extensions,
 | `crates/spawn-at-verify/src/bin/fixture/trace.rs` | Event files of the fixture: a developer trace and the client-side events the harness reads. |
 | `crates/spawn-at-verify/src/bin/fixture/window.rs` | Window creation, winit event loop, and signal handling. |
 | `crates/spawn-at-verify/src/bin/truth-overlay.rs` | The truth-rig overlay: a full-screen window behind the window under test that shows corner markers and a frame code that changes on every frame it presents (needs the `fixture` feature). |
-| `crates/spawn-at-verify/src/bin/truth-rig.rs` | `truth-rig`: the laptop side of the flash truth rig. See `docs/DESIGN_FLASH_TRUTH_RIG.md`. |
+| `crates/spawn-at-verify/src/bin/truth-rig.rs` | `truth-rig`: the laptop side of the flash truth rig. See `docs/DESIGN_FLASH_TRUTH_RIG.md`. Off unix it only says it needs unix. |
+| `crates/spawn-at-verify/src/bin/truth-rig/cli.rs` | The commands of `truth-rig` (unix only; `truth-rig.rs` is the entry point). |
 | `crates/spawn-at-verify/src/cli/args.rs` | CLI argument parser schemas and subcommand definitions. |
 | `crates/spawn-at-verify/src/cli/calibrate.rs` | Handler for `spawn-at-verify calibrate`: repeated measurement of one case's cloak duration. |
 | `crates/spawn-at-verify/src/cli/check.rs` | Handler for `spawn-at-verify check` subcommand. |

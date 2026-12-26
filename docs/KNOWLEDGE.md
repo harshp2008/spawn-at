@@ -162,6 +162,7 @@ How to use it: read the table of contents, then only the section you need. An en
 
 ### Build, update and tests
 
+- `spawn-at-verify`'s library is `#![cfg(unix)]`, so a new binary there that uses it must keep its code behind `cfg(unix)` with a plain `main` for other systems (see `src/main.rs`, `src/bin/truth-rig.rs`). CI's `check-other-os` runs `cargo check --workspace` for Windows and macOS; the targets are installed here, so run it before pushing. Recorded 2026-12-26.
 - `spawn-at update` on GNOME runs the new binary from a temp directory as `install --skip-bin --headless` and deletes it afterwards, so `current_exe()` in that child is a path that disappears. The login entry's `Exec=` therefore comes from `login_entry_exe` (`src/platform/installer.rs:61`: installed copy first, `current_exe` last). An updater started from a binary outside both bin dirs still gets the temp path. Fixed in the 0.2.1 batch (#48), unverified live. Recorded 2026-10-18.
 - The update cache (`last_check_time`, `cached_*_version`) lives in the `[update]` table of the user's config file, so moving it would change where config keys live. `update --check` in a terminal no longer saves it (#49); `update`, `update --headless` and the silent `--check --headless` do. Recorded 2026-10-18.
 - The binary embeds its commit or tag. After every commit run `cargo build -p spawn-at` before a verify batch, or preflight blocks it as `Stale binary`. Source: `verify/README.md`, "4. Preflight Gate & Binary Freshness".

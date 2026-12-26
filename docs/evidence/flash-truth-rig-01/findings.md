@@ -258,6 +258,12 @@ uploaded is the owner's call (NEEDS_HARSH 3).
    Undo or fix: a deflate encoder in `image.rs`, or re-save them with `ffmpeg` as done for `data/`.
 8. Open, docs: the TEST_LOG number 6.56 is used by two open branches (`feat/flash-diagnostics` and
    `exp/x11-longhold-crash-04`). Not changed here; this run takes 6.59, the first free number.
+9. Build, CI: `truth-rig` did not compile for Windows, because the `spawn-at-verify` library is
+   `#![cfg(unix)]` and is empty there. Found by reading the `check-other-os` job of CI after the
+   pull request was opened, and reproduced here with `cargo check --workspace --target
+   x86_64-pc-windows-gnu` (errors "cannot find `truth` in `spawn_at_verify`"). Fixed as `spawn-at-verify` does it: the
+   commands moved to `src/bin/truth-rig/cli.rs` behind `cfg(unix)`, and off unix `main` only says it
+   needs unix. After: the Windows and both macOS checks pass (MEASURED).
 
 ## Choices made (and how to undo each)
 
