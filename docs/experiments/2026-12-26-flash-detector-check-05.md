@@ -1,6 +1,7 @@
 # Is the flash detector right? (CC-FLASH-DETECTOR-CHECK-05)
 
-**Status:** in progress. Started 2026-12-26 04:22 IST. Evidence folder: `docs/evidence/flash-detector-01/`.
+**Status:** in progress. Started 2026-12-26 04:22 IST. Times below are IST, read from the clock and from file times; a
+first draft of this list had guessed times for 05:33 to 05:45 and was corrected at 06:00. Evidence folder: `docs/evidence/flash-detector-01/`.
 Software only: it judges pictures that were already captured inside a private GNOME Shell. No phone, no
 camera, no new GNOME session, no real screen. The phone check is a separate run (`flash-truth-rig`).
 
@@ -42,44 +43,83 @@ Busy rounds 753 and 754: 320 runs. The noise test build (`prodnoise`) is left ou
   product port `assets/gnome/modern/flash_compare.js` on `feat/flash-diagnostics` (PR #113). The port uses the
   same rule (24 of 255, 16 pixels, 46 px top band), so any fault found here is in #113 too.
 - 04:30 created the worktree and branch. Copied the data and the four scripts into `scratch/`.
-- 04:36 reproduced the published per-pixel table with the original `strict.py` on the copy: the summary of
+- 04:32 reproduced the published per-pixel table with the original `strict.py` on the copy: the summary of
   rounds 711 to 724 is identical, row for row, to `c7-per-pixel-test-fixed-build.txt`, and the Qt rounds 741
   to 746 add up to the published 50 of 160 and 34 of 160 (MEASURED, `scratch/repro/quiet-strict.csv`, 5 min 31 s
   with 3 workers).
-- 04:45 reproduced the empty test and both verdicts (quiet and busy): the main and built rows are identical to
+- 04:38 reproduced the empty test and both verdicts (quiet and busy): the main and built rows are identical to
   `c7-verdict-quiet.txt` and `c7-verdict-busy.txt` (MEASURED, `diff` empty). So every judgement below starts from
   exactly the published numbers.
-- 04:40 survey of the probe logs (`scratch/audit/survey.py`, `gaps.py`): 1600 runs, 24,956 saved pictures. No
+- 04:41 survey of the probe logs (`scratch/audit/survey.py`, `gaps.py`): 1600 runs, 24,956 saved pictures. No
   shown frame inside the capture span lacks its picture (0 gaps). Shown frames after the capture ended: calculator
   4527, text editor 402, image viewer 21, none for the other apps. Average capture span per run: calculator
   231 ms, Chrome 222 to 238 ms, Qt 5 65 ms, Qt 6 61 ms, xterm 18 ms (MEASURED).
-- 04:45 wrote the audit (`scratch/audit/audit.py`), a shared detector module (`detector.py`, rule `orig` is
+- 04:43 wrote the audit (`scratch/audit/audit.py`), a shared detector module (`detector.py`, rule `orig` is
   verdict.py), the planting test (`plant.py`, 17 kinds at 5 places) and a contact-sheet tool (`sheets.py`).
   OpenCV 5.1.0 headless installed in a user venv (no sudo).
-- 04:48 planting test on 3 runs: the original verdict misses, as its rule says it must, a 3x3 dot, a whole
+- 04:44 planting test on 3 runs: the original verdict misses, as its rule says it must, a 3x3 dot, a whole
   window 16 brighter, a quarter of the window 20 brighter, a header bar drawn black or white, a white window
   that stays white for the whole capture, and in runs with one picture every kind except black, clear and half
   see-through. Full counts follow.
-- 05:00 to 05:55 full audit of the 1600 runs (`audit.py`, 2 workers, 55 min): 23,356 earlier frames, each
+- 04:45 to 05:33 full audit of the 1600 runs (`audit.py`, 2 workers, 48 min): 23,356 earlier frames, each
   compared with its settled frame by the original rule and by the OpenCV judge; every frame that differs was
   saved as a full-resolution crop (frame, settled frame, changed pixels).
-- 06:00 the OpenCV judge against the verdict (MEASURED, `audit/out/runs-joined.csv`): every one of the 5,471
+- 05:33 the OpenCV judge against the verdict (MEASURED, `audit/out/runs-joined.csv`): every one of the 5,471
   frames that only the OpenCV judge calls visibly changed below the title band lies inside a named spot (caret,
   cursor). The verdict flags 20 runs that the OpenCV judge does not: 8 one-picture runs (editor, calculator, main)
   and 10 busy Chrome first-start runs on main whose settled frame is itself 98.7 to 99.0% empty (Chrome had not
   drawn when the capture ended), plus 2 more of those. The empty test caught them; the per-pixel test alone
   would have passed all 18.
-- 06:05 by eye, all 123 runs the verdict flags for the built version, in 21 groups by where the change is (one
+- 05:34 to 05:39 by eye, all 123 runs the verdict flags for the built version, in 21 groups by where the change is (one
   member per group at full resolution, `scratch/audit/eye/labels-built-groups.csv`): real flash in 110 runs
   (Qt 5 50 quiet + 13 busy, Qt 6 30 quiet + 7 busy, VS Code 9, Chrome running 1), not a flash in 13: Qt 6 4 quiet
   + 8 busy (grey inactive-window labels, and a status text the app shows and clears) and 1 calculator run (caret
   outside the named spot, which is fixed for one window size).
-- 06:10 by eye, a seeded sample of 68 runs the verdict flags for main (4 per app and load): 68 of 68 real.
-- 06:15 by eye, all 31 frames of passed runs whose only change is in the skipped top 46 px: 17 are real flashes
+- 05:42 by eye, a seeded sample of 68 runs the verdict flags for main (4 per app and load): 68 of 68 real.
+- 05:45 by eye, all 31 frames of passed runs whose only change is in the skipped top 46 px: 17 are real flashes
   (ffplay main: title bar not drawn yet, desktop blue or see-through, or drawn at the old width; kitty main busy:
   title bar not drawn), 14 are focus restyles (VS Code buttons grey to white, editor and viewer header icons).
   Measured split (`audit/out/band.csv`): every real one has at least 2% of the band newly empty; every restyle
   has 0% newly empty and at most 4.2% of the band changed.
+
+- 05:48 by eye, 40 seeded frames of passed runs whose only change is inside a named spot: 40 of 40 are the
+  app's own caret (calculator, editor), tab spinner (Chrome) or cursor (kitty).
+- 05:50 OpenCV shape test (`scratch/audit/shape.py`, normalised cross-correlation per changed group): the grey
+  inactive-window labels of Qt 6 score 0.957 and 1.0 (same shapes, other colour); missing text, missing panels
+  and moved panels score below 0.9 or have no structure in one of the two pictures. A first version with Canny
+  edges found only 2 of the 12 restyles (grey text has weak edges) and was dropped.
+- 06:00 the revised rule `v2` (`scratch/audit/detector.py`) on the 123 flagged built runs: 8 of the 12 Qt 6
+  "not a flash" runs pass, 4 stay flagged. **Correction to my own labels (06:00):** those 4 have a real flash in a
+  later frame (the Open Pages panel drawn about 5 px off in frame 1, 2 or 3); I had looked only at each run's first
+  flagged frame. After looking at every flagged frame of the 13 runs: real 114 of 123, not a flash 9 (Qt 6 8,
+  calculator 1). File: `labels-correction.csv`.
+- 06:05 sub-threshold changes (`faint.py`, 6,094 frames whose largest change is 1 to 24): the largest share
+  changed by more than 8 is 0.032% of the window (image viewer, 265 pixels, a header bar restyle, seen by eye);
+  most change by 4 or less. So no faint flash was found in real data, and a faint-change rule at 2% raises no
+  false alarm here.
+
+- 06:10 by eye, 24 randomly chosen passed runs (first frame next to settled frame, whole window): 24 of 24
+  look finished. I first called one of them (busy built kitty, round 753 run 3, half white) a miss; the
+  cross-run check below showed that the white is a load window seen through the see-through terminal, so it is
+  not a flash. Withdrawn at 06:20.
+- 06:20 cross-run check (`medoid.py`, 47 min, one process): each run's settled frame against the usual settled
+  frame of the same app and size. Only these differ by 10% or more: runs the verdict already flags (main Chrome,
+  VS Code, one-picture editor and calculator runs) and kitty in the busy rounds (built 20, main 2). In quiet
+  rounds the see-through kitty shows pure desktop blue (2, 60, 136); in busy rounds parts are pure white
+  (255, 255, 255), and the white share changes with where the window was placed (36.8% at 700x460, 54.6% at
+  1000x700): a load window behind the terminal. So the one-picture runs are right (every one matches the usual
+  picture or is flagged), and no run was still unfinished when its capture ended except those the empty test
+  catches. Choice: the cross-run check is **not** added to the rule (22 false alarms for see-through apps under
+  load, 0 real finds).
+- 06:25 accuracy of the original verdict against the truth set: 1575 of 1600 runs right, 9 false alarms (Qt 6 8,
+  calculator 1), 16 misses (ffplay main 15 of 40 quiet, kitty main 1 of 20 busy). Table in findings.
+- 07:05 planted test (8,018 copies of 188 passed runs, seeded sample of 8 per app and version plus up to 8
+  one-picture runs; 55 min). **Bug in my first revision (v2a):** it let a small group pass when the frame had
+  structure and the settled frame was flat (meant for a status text the app clears). A planted patch on a flat
+  background looks the same: v2a found 1% patches in 12 of 156 first-frame copies against 156 of 156 for the
+  original, and 8x8 and 4x4 changes in 16 and 23 of 156. All 61 sampled misses came from that class. Dropped.
+  With it gone, v2 keeps all 114 real flashes among the built version's flagged runs and clears 2 of the 9 false
+  alarms (pure restyles); the 6 Qt 6 runs where the app also clears a status text stay flagged.
 
 ### To do
 
