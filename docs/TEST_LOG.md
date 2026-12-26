@@ -2000,7 +2000,7 @@ The private Shell stayed up with no crash line in its log. "Declares one window"
 
 Branch `spawn-at-zero-flash` (draft pull request #120, stacked on #112), worktree only; nothing was installed and the
 real extension was not touched. OLD-LAPTOP: ASUS VivoBook X521FL, Intel Core i7-10510U (4 cores, 8 threads), 7 GiB,
-Ubuntu 26.04.1, kernel 7.0.0-56, GNOME Shell 50.1, Xwayland 24.1.10, rustc 1.99.1. 07:49 to about 17:00 IST. Record:
+Ubuntu 26.04.1, kernel 7.0.0-56, GNOME Shell 50.1, Xwayland 24.1.10, rustc 1.99.1. 07:49 to 16:35 IST. Record:
 `docs/experiments/2026-12-26-zero-flash-06.md`; evidence: `docs/evidence/zero-flash-01/`. Numbers 6.55 to 6.59 belong
 to runs on other branches.
 

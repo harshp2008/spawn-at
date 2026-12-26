@@ -1,7 +1,7 @@
 # zero-flash-01: findings
 
 OLD-LAPTOP (ASUS VivoBook X521FL, i7-10510U 4 cores and 8 threads, 7 GiB, Ubuntu 26.04.1, kernel 7.0.0-56, GNOME
-Shell 50.1, Xwayland 24.1.10), 2026-12-26, 07:49 to about 17:00 IST. All captures are in-compositor: a private
+Shell 50.1, Xwayland 24.1.10), 2026-12-26, 07:49 to 16:35 IST. All captures are in-compositor: a private
 headless GNOME Shell 50.1 at 1920x1080 saved every frame it showed. This is not the real screen and not a live session.
 "Flagged" means the per-pixel test of record 6.57 (`orig` and `v3`, which agreed in every cell) found a shown frame
 that differs from the settled one.
