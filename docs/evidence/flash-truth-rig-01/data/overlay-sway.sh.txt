@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Throwaway (scratch, not committed): run truth-overlay in a private headless Sway, screenshot it,
+# stop that Sway. Reads the three values from `sway-headless.sh start` instead of evaluating them.
+set -euo pipefail
+WT="$(cd "$(dirname "$0")/../.." && pwd)"
+OUT="$1"; FRAMES="${2:-240}"
+mkdir -p "$OUT"
+START="$("$WT/scripts/sway-headless.sh" start)"
+val() { printf '%s\n' "$START" | sed -n "s/^export $1=//p" | head -1; }
+SWAY_DIR="$(val SPAWN_AT_SWAY_DIR)"
+export SWAYSOCK="$(val SWAYSOCK)"
+export WAYLAND_DISPLAY="$(val WAYLAND_DISPLAY)"
+unset DISPLAY
+trap '"$WT/scripts/sway-headless.sh" stop --dir "$SWAY_DIR" >/dev/null 2>&1' EXIT
+printf '%s\n' "$START" > "$OUT/sway-start.txt"
+swaymsg -t get_outputs > "$OUT/outputs.json"
+"$WT/target/debug/truth-overlay" --log-dir "$OUT" --exit-after-frames "$FRAMES" > "$OUT/overlay.out" 2>&1 &
+OPID=$!
+sleep 1.5
+grim "$OUT/shot.png"
+set +e
+wait "$OPID"; echo "overlay exit $?" >> "$OUT/overlay.out"
