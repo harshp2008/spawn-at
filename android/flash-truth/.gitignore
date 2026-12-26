@@ -1,0 +1,9 @@
+# Local machine paths and build output: never commit.
+local.properties
+.gradle/
+.kotlin/
+build/
+app/build/
+.idea/
+*.iml
+*.apk
