@@ -157,7 +157,7 @@ Per app, version and load: `docs/evidence/flash-detector-01/data/accuracy-table.
 
 ### To do
 
-- Commit, push, draft PR, report, done file.
+- Done: pushed, draft PR #119 (base `exp/x11-longhold-crash-04`), report and done file for the work queue.
 - Not for this run: port `v2` into `flash_compare.js` (#113); judge a new batch by eye before running the rule.
 
 ### Bugs
@@ -226,5 +226,5 @@ The worktree's `scratch/` (gitignored) holds the copied pictures and the scripts
 2026-12-26, OLD-LAPTOP, item spawn-at-detector-check (CC-FLASH-DETECTOR-CHECK-05): the flash test of 6.55 was
 right in 1575 of 1600 runs (16 missed title-bar flashes on main, 9 false alarms on the built version); the
 revised rule gets 1593 of 1600 and finds title-bar and faint planted flashes the old one missed. Docs on branch
-`exp/flash-detector-check-05` (draft PR, stacked on #115). Next: port the rule to `flash_compare.js` (#113) and
+`exp/flash-detector-check-05` (draft PR #119, stacked on #115). Next: port the rule to `flash_compare.js` (#113) and
 judge a fresh batch by eye first.
