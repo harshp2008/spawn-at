@@ -47,6 +47,11 @@ const POLL_BUSY_MS: i32 = 4;
 /// (Chromium sends its old frame once more after a resize), wait this long for a new drawing; then
 /// that picture counts, as the program has nothing else to show.
 const STALE_MS: f64 = 150.0;
+/// A window that held a drawing when the marker went in counts as drawn only after the program
+/// has drawn nothing for this long ...
+const RESIZED_QUIET_MS: f64 = 30.0;
+/// ... or this long after the marker was covered, for programs that never stop drawing.
+const RESIZED_MAX_MS: f64 = 100.0;
 
 type Res<T> = Result<T, ReplyOrIdError>;
 type Patches = [Patch; PATCHES];
@@ -384,12 +389,24 @@ struct Hidden {
     /// When the marker was covered by exactly that picture and put in again: the next drawing is
     /// awaited for [`STALE_MS`] from here, once per size.
     stale: Option<f64>,
+    /// When the marker of a window that held a drawing was first found covered; from then on the
+    /// program must be quiet for [`RESIZED_QUIET_MS`], at most [`RESIZED_MAX_MS`].
+    covered: Option<f64>,
 }
 
 impl Hidden {
     /// The program covered the marker with its old picture, and drew nothing new for [`STALE_MS`].
     fn stale_waited(&self, now: f64) -> bool {
         self.stale.is_some_and(|t| now - t >= STALE_MS)
+    }
+
+    /// A window that held a drawing at another size had its marker covered, but the program drew
+    /// again less than [`RESIZED_QUIET_MS`] ago, and [`RESIZED_MAX_MS`] have not passed yet: Qt's
+    /// first picture after a resize can still have its panels where the old size had them.
+    fn still_drawing(&self, now: f64) -> bool {
+        self.before.is_some()
+            && self.covered.is_some_and(|t| now - t < RESIZED_MAX_MS)
+            && now - self.noticed < RESIZED_QUIET_MS
     }
 
     /// Some patches drawn, the others left alone for [`STUCK_MS`], and asks left.
@@ -479,6 +496,17 @@ impl Watcher {
     }
 
     fn tell(&self, w: &Hidden, state: State) {
+        // Test builds: the helper's view in the clock of the probe, to line it up with captured frames.
+        #[cfg(feature = "visible-marker")]
+        eprintln!(
+            "x11-marker trace xid={:#x} at={:.1} {} held_drawing={} old_picture={} covered={:?}",
+            w.target.id,
+            now(),
+            state.as_str(),
+            w.before.is_some(),
+            w.stale.is_some(),
+            w.covered.map(|t| (now() - t).round()),
+        );
         (self.report)(Report {
             xid: w.name,
             state,
@@ -561,6 +589,7 @@ impl Watcher {
             kicked: 0.0,
             before: None,
             stale: None,
+            covered: None,
         }))
     }
 
@@ -606,6 +635,7 @@ impl Watcher {
         })?;
         w.since = now();
         (w.noticed, w.good, w.asks, w.settle) = (w.since, 0, 0, None);
+        w.covered = None;
         self.seed = self
             .seed
             .wrapping_mul(0x5851_f42d_4c95_7f2d)
@@ -763,6 +793,12 @@ impl Watcher {
             w.stale = Some(now());
             return Ok(());
         }
+        if covered && marked && w.before.is_some() {
+            w.covered.get_or_insert(now());
+            if w.still_drawing(now()) && !w.overdue(now()) {
+                return Ok(());
+            }
+        }
         let ready = covered || w.stale_waited(now());
         if !ready && !w.overdue(now()) {
             return Ok(());
@@ -886,6 +922,11 @@ impl Watcher {
                 Event::DamageNotify(e) if e.damage == w.damage => {
                     w.noticed = now();
                     w.drawn.note(server_time(e.timestamp, w.noticed));
+                    #[cfg(feature = "visible-marker")]
+                    eprintln!(
+                        "x11-marker trace xid={:#x} at={:.1} damage {}x{}+{}+{}",
+                        w.target.id, w.noticed, e.area.width, e.area.height, e.area.x, e.area.y
+                    );
                     if let Some(s) = &mut w.settle {
                         if w.noticed - s.last_draw >= SAME_DRAW_MS {
                             s.draws += 1;
@@ -915,7 +956,8 @@ impl Watcher {
             self.paint(w)?;
         }
         let t = now();
-        if repaint || look || w.stuck(t) || w.settled(t) || w.overdue(t) || w.stale_waited(t) {
+        let waiting = w.stale_waited(t) || (w.covered.is_some() && w.ready.is_none());
+        if repaint || look || w.stuck(t) || w.settled(t) || w.overdue(t) || waiting {
             self.check(w)?;
         }
         if w.ready.is_some() && now() - w.kicked >= KICK_MS {
@@ -985,6 +1027,63 @@ mod tests {
         assert_eq!(server_time(1_000, 1_050.4), 1_000.0);
         assert_eq!(server_time(u32::MAX - 9, wrap + 20.0), wrap - 10.0);
         assert_eq!(server_time(5, 4.6), 4.6, "a stamp just ahead of us is now");
+    }
+
+    fn hidden_at(t: f64) -> Hidden {
+        let target = Target {
+            id: 7,
+            at: (0, 0),
+            size: (800, 560),
+            depth: 24,
+        };
+        Hidden {
+            name: 7,
+            top: 7,
+            size: (800, 560),
+            depth: 24,
+            want: (800, 560),
+            damage: 9,
+            target,
+            painted: None,
+            since: t,
+            ready: None,
+            drawn: Drawn::at(t),
+            noticed: t,
+            good: 0,
+            asks: 0,
+            asked: 0.0,
+            settle: None,
+            kicked: 0.0,
+            before: None,
+            stale: None,
+            covered: None,
+        }
+    }
+
+    /// A window that held a drawing when marked waits until the program drew nothing for 30 ms,
+    /// and never longer than 100 ms after the marker was covered. A window that was empty when
+    /// marked does not wait at all.
+    #[test]
+    fn a_resized_drawn_window_waits_for_quiet_but_not_for_ever() {
+        let mut w = hidden_at(1000.0);
+        w.covered = Some(1000.0);
+        w.noticed = 1010.0;
+        assert!(!w.still_drawing(1020.0), "empty when marked: no wait");
+        w.before = Some(vec![0; 4]);
+        assert!(w.still_drawing(1020.0), "drew 10 ms ago");
+        assert!(!w.still_drawing(1040.0), "quiet for 30 ms");
+        w.noticed = 1095.0;
+        assert!(w.still_drawing(1099.0));
+        assert!(!w.still_drawing(1100.0), "100 ms after it was covered");
+    }
+
+    #[test]
+    fn the_wait_for_a_new_picture_ends_after_150_ms() {
+        let mut w = hidden_at(1000.0);
+        assert!(!w.stale_waited(5000.0), "no old picture seen");
+        w.stale = Some(1000.0);
+        assert!(!w.stale_waited(1149.0));
+        assert!(w.stale_waited(1150.0));
     }
 
     /// The old-picture guard: the same picture again is caught, a change of one colour step in one
