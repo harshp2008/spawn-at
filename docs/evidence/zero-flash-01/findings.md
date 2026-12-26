@@ -96,9 +96,31 @@ at a median of 189 to 241 ms without the marker and 213 to 230 ms with it. Witho
 shown at about 49 ms first. The marker's own time after Chrome's drawing: 4.7 to 6.3 ms on average when idle, 8.3 and
 9.7 ms busy. So there is nothing for spawn-at to cut short of showing the empty window again.
 
-## 5. Busy laptop
+## 5. Busy laptop (MEASURED, `data/matrix-busy.csv`, `data/waits-busy.txt`)
 
-See section 5 of the record (filled in when the run ends).
+The fixed load of 6.55 (`busy-on.sh`: Chrome with 3 animated tabs, an editable 2000-line text window, nautilus,
+ffplay playing video, all inside the private Shell; on the host 4 busy loops and 1 GiB held and touched), base and
+step 6 taking turns, rounds 991 and 992, 20 runs per app per arm, load 6 to 9 while it ran.
+
+| App | base | step 6 |
+| :-- | --: | --: |
+| Qt 5 | 14 of 20 (10 layout, 4 tree row) | 1 of 20 (tree row) |
+| Qt 6 | 16 of 20 (layout) | 0 of 20 |
+| VS Code | 2 of 20 | 0 of 20 |
+| Chrome, running | 1 of 20 (empty frame, bug 5) | 0 of 20 |
+| Chrome first start, editor running, eog, kitty | 0 of 20 each | 0 of 20 each |
+| all 8 apps | 33 of 160 | 1 of 160 |
+
+Median wait, base to step 6: Qt 5 72.1 to 146.1 ms, Qt 6 84.8 to 166.2 ms, eog 102.5 to 129.1 ms; VS Code, Chrome,
+editor and kitty within -33 to +7 ms.
+
+Earlier, under a heavier uncontrolled load (another job at 7 cores, private Shell at nice 19), steps 4 and 5 still let
+Qt relayouts through (Qt 6 2 to 3 of 10) and 2 of 30 runs showed an empty frame from bug 5. Those counts are in the
+record and are not comparable with these.
+
+## 6. Leak check
+
+LEAK-FINDINGS
 
 ## Corrections
 
