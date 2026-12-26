@@ -9,7 +9,7 @@ GUESS = reasoning, not tested.
 | :-- | :-- |
 | 1. What the Galaxy A55 allows (high-speed video) | done from the web; the phone was not connected (the app's `probe` checks it on the tripod day) |
 | 2. Laptop side: overlay (markers, frame code, fps mark) and runner | done; overlay tested in headless Sway, runner against a stand-in adb |
-| 3. Android app (Kotlin, Material 3 Expressive, green accent) | to do |
+| 3. Android app (Kotlin, Material 3 Expressive, green accent) | done; builds, 19 JVM tests pass; not run on a phone |
 | 4. Analysis on the laptop (markers, warp, frame code, flash verdict, proof frames) | to do |
 | 5. Grading the built-in flash watch against the truth | to do |
 | Owner steps for the tripod day | to do |
@@ -17,7 +17,7 @@ GUESS = reasoning, not tested.
 
 ## Next steps
 
-Part 3: the Android app.
+Part 4: the analysis.
 
 ## Part 1: what the Galaxy A55 allows
 
@@ -90,10 +90,88 @@ The runner, `truth-rig run --plan plan.toml --out <session>`: tested only agains
 clips, a phone error stops the launch, and Samsung mode presses the volume key twice and pulls only
 the new file.
 
+## Part 3: the Android app
+
+Code: `android/flash-truth/` (commit `f032681`), package `dev.harshp.flashtruth`, minSdk 31,
+targetSdk 36, compileSdk 37.1, AGP 9.3.3, Kotlin 2.2.21, Compose BOM 2026.12.00 (material3 1.5.0,
+the first stable release with Material 3 Expressive; READ: the
+[Compose Material 3 release page](https://developer.android.com/jetpack/androidx/releases/compose-material3)
+lists 1.5.0 as stable, newest alpha 1.6.0-alpha03).
+
+What it does:
+
+- `adb shell am start -n dev.harshp.flashtruth/.MainActivity -a dev.harshp.flashtruth.RECORD --es run_id <id> --el duration_ms <ms>`
+  films one clip into `Android/data/dev.harshp.flashtruth/files/runs/<id>.mp4` and writes
+  `recording`, then `done <bytes>` or `error <text>`, into `<id>.status`. A cold start queues the
+  run until the camera session is ready. A second run while one records gets `error busy`.
+- `-a dev.harshp.flashtruth.PROBE` writes `files/probe.json`: every camera's high-speed sizes and
+  fps, AE fps ranges, recorder sizes, hardware level, and the mode it picked. It opens no camera
+  and changes no setting.
+- Mode choice (`ModePlanner`): a fixed high-speed range with a short side of at least 720 px,
+  highest fps first, back camera first; otherwise a normal session at up to 1920x1080 and the
+  highest fixed AE range up to 60 fps. Under 120 fps the screen shows a warning and the laptop marks
+  the clip low confidence.
+- The session is opened once with a persistent recorder surface, so a run only prepares a new
+  MediaRecorder. Auto exposure and white balance are locked while a clip records, so the screen's
+  brightness in the clip changes only when the screen does.
+
+Where processing happens: on the laptop. The phone only films and names the clip. Reasons: the
+analysis needs the overlay's frame log and the runner's launch times, which are on the laptop; it is
+Rust code tested with the rest of `spawn-at-verify`; and a phone recording at 240 fps should not be
+busy decoding at the same time. Undo: none needed; a phone-side pass could be added later.
+
+Where the app lives: in this repository, `android/flash-truth/`, not a new repository. The runner
+(`session.rs`) and the app share a protocol (action names, extras, status lines, paths), and one
+pull request keeps both sides in step. Undo: `git mv android/flash-truth` into a new repository and
+leave a README pointer. The project rule "committed tooling is Rust" names no exception for an
+Android app; it is listed under NEEDS_HARSH.
+
+MEASURED (`./gradlew --offline testDebugUnitTest lintDebug assembleDebug`, JDK 21): BUILD
+SUCCESSFUL; 19 of 19 JVM tests pass (Commands 5, ModePlanner 6, Status 3, Screen 5); lint 0 errors,
+2 warnings (targetSdk 36 is not the newest, 37; the landscape lock is ignored on large screens from
+Android 16). The debug APK is 32,823,756 bytes (after minSdk 31). The screen tests render the panel under Robolectric
+(Android 15 runtime, 891x411 dp landscape); their PNGs are in `data/app-screens/`.
+
+Not run: the app on any phone or emulator (no emulator image is installed, and the A55 was not
+connected). Nothing of `Recorder.kt` (Camera2, MediaRecorder) has run. Whether adb can read
+`Android/data/dev.harshp.flashtruth/files` on the A55 is not checked (READ: the shell user usually
+can on Android 11 to 14; if not, the debug build allows `adb shell run-as dev.harshp.flashtruth`).
+
+### Material 3 Expressive: what was followed and every deviation
+
+Followed: `MaterialExpressiveTheme` with `MotionScheme.expressive()`; every colour from a colour
+role (no raw colours in the screen except the scheme); the M3 type scale (`headlineSmall`,
+`titleMedium`, `bodyMedium`, `bodySmall`, `titleSmall`); shape tokens (`extraLarge` for the preview,
+`large` for cards and the list); 4 dp grid spacing (8 and 16 dp); expressive buttons with shape
+morphing (`ButtonDefaults.shapes()`); the expressive `LinearWavyProgressIndicator` for a recording;
+`ListItem` for runs; a dark and a light scheme following the system.
+
+Deviations, with reasons:
+
+1. The brand colour is UScreen Pro's green (#34D399 dark primary, #047857 light primary, its
+   containers and green-tinted surfaces, copied from `UScreen/android/.../ui/Theme.kt`) instead of
+   the baseline purple or dynamic colour. Harsh's rule asks for this. Dynamic colour is off.
+2. No top app bar. The phone sits on a tripod in landscape and the preview needs the height; the
+   app's name is a `headlineSmall` heading in the side panel.
+3. Two buttons in a row instead of the `ButtonGroup` component: material3 1.5.0's `ButtonGroup`
+   is built around an overflow menu, which two always-visible actions do not need. Both buttons use
+   the expressive shapes.
+4. The activity asks for `sensorLandscape`. Android 16 ignores that on large screens, so the layout
+   stacks the panel under the preview when the window is taller than wide.
+5. Default `Typography()` and `Shapes()`: Expressive keeps the baseline type scale, and the
+   emphasised styles were not needed.
+6. Not checked on a device: touch target sizes, TalkBack labels beyond the preview's content
+   description, and how the wavy indicator moves.
+
 ## Bugs found in this run
 
 1. Test-only: the stand-in adb's `ls` read the wrong argument, so the Samsung test timed out after
    10 s on the first try. Fixed before the commit.
+2. App: `MediaRecorder(Context)` needs API 31 but minSdk was 29, so the app would have crashed on
+   Android 10 and 11 (lint `NewApi`, 1 error). Fixed by minSdk 31 before the commit.
+3. App, test-only: Robolectric cannot draw a `TextureView` ("Either hardware renderer ... or
+   deferredUpdater: 0 is invalid"), so 3 of 4 screen tests failed. The screen got a `cameraView`
+   switch that only the tests turn off.
 
 ## Choices made (and how to undo each)
 
