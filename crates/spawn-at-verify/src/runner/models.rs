@@ -331,8 +331,6 @@ pub struct RunOptions {
     pub repeat: usize,
     /// Test filter selecting categories or IDs.
     pub filter: TestFilter,
-    /// Whether to include redacted window titles in reports.
-    pub include_titles: bool,
     /// Maximum duration permitted for individual action steps.
     pub step_timeout: std::time::Duration,
     /// Maximum duration permitted for an entire test case.
@@ -375,7 +373,6 @@ impl Default for RunOptions {
             dry_run: false,
             repeat: 1,
             filter: TestFilter::default(),
-            include_titles: false,
             step_timeout: std::time::Duration::from_secs(5),
             test_timeout: std::time::Duration::from_secs(10),
             strict_flash: false,
