@@ -1,3 +1,5 @@
+// A spawn that found no window withdraws its entry (DisarmEntry), so a later window is not
+// placed by it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { register } from 'node:module';

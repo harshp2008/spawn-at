@@ -1,3 +1,5 @@
+// Anchor placement in modern anchor.js, the instruction validator, and a copy of the
+// extensions' instruction normalisation.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 

@@ -1,3 +1,5 @@
+// The window cloak (modern cloak.js): a window hidden during placement is always shown again,
+// also on a timeout, on disable() and when its actor is destroyed.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 

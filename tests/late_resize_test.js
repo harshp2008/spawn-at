@@ -1,3 +1,5 @@
+// A window that resizes after it was uncloaked for the first time is corrected before the
+// reveal, at most twice.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { register } from 'node:module';

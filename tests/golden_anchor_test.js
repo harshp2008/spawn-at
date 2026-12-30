@@ -1,3 +1,4 @@
+// The modern and legacy anchor.js against the golden placement vectors the Rust tests also read.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
