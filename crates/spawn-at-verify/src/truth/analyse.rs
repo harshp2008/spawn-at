@@ -141,6 +141,8 @@ pub fn calibrate(frames: &[RgbImage], layout: &Layout) -> Result<Calibration, St
 pub enum FrameRead {
     /// One screen frame, cleanly.
     Clean(FrameCode),
+    /// One screen frame, read from one strip only; the other did not decode.
+    OneStrip(FrameCode),
     /// The strips show two different screen frames.
     Torn(FrameCode, FrameCode),
     /// Neither strip could be used.
@@ -221,8 +223,13 @@ impl Sampler {
                 Some(((b0 + b1) / 2.0, (w0 + w1) / 2.0)),
             ),
             (Ok((a, _, _)), Ok((c, _, _))) => (FrameRead::Torn(a, c), None),
-            (Ok((a, b, w)), Err(CodeError::LowContrast))
-            | (Err(CodeError::LowContrast), Ok((a, b, w))) => (FrameRead::Clean(a), Some((b, w))),
+            // One strip decoded (its CRC holds) and the other did not, for any reason: a test
+            // window or a desktop banner can cover a strip, and on a slow LCD panel one strip
+            // can be caught mid-change while the other has settled. Throwing such pictures
+            // away hid whole screen frames (on the first real clip, 755 of 810 pictures).
+            (Ok((a, b, w)), Err(_)) | (Err(_), Ok((a, b, w))) => {
+                (FrameRead::OneStrip(a), Some((b, w)))
+            }
             (t, b) => (FrameRead::Unreadable(t.err(), b.err()), None),
         }
     }
@@ -287,6 +294,10 @@ pub struct Verdict {
     pub phone_frames: usize,
     /// Phone frames that read one screen frame cleanly.
     pub clean_frames: usize,
+    /// Of the clean frames, those read from one strip only (the other did not decode). Such a
+    /// picture cannot be checked for tearing.
+    #[serde(default)]
+    pub one_strip_frames: usize,
     /// Phone frames whose two strips disagreed.
     pub torn_frames: usize,
     /// Phone frames with no usable strip.
@@ -438,6 +449,7 @@ pub fn analyse(
         opening_counters: Vec::new(),
         phone_frames: 0,
         clean_frames: 0,
+        one_strip_frames: 0,
         torn_frames: 0,
         unreadable_frames: 0,
         screen_hz: 0,
@@ -511,8 +523,11 @@ pub fn analyse(
         let gray = frame.to_gray();
         let (read, levels) = sampler.read(&gray);
         match read {
-            FrameRead::Clean(code) => {
+            FrameRead::Clean(code) | FrameRead::OneStrip(code) => {
                 v.clean_frames += 1;
+                if matches!(read, FrameRead::OneStrip(_)) {
+                    v.one_strip_frames += 1;
+                }
                 if code.hz != 0 {
                     v.screen_hz = code.hz;
                 }
@@ -841,6 +856,7 @@ pub fn analyse_session(
                 "kinds": v.kinds, "flash_counters": v.flash_counters, "reasons": v.reasons,
                 "residual_px": v.calibration.as_ref().map(|c| c.residual_px),
                 "phone_frames": v.phone_frames, "clean_frames": v.clean_frames,
+                "one_strip_frames": v.one_strip_frames,
                 "torn_frames": v.torn_frames, "unreadable_frames": v.unreadable_frames,
                 "phone_frames_per_screen_frame": v.phone_frames_per_screen_frame,
                 "missing_count": v.missing_count,
@@ -898,6 +914,31 @@ pub fn hz_from_log(frames_tsv: &str) -> Option<f64> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_covered_strip_leaves_the_other_to_read_the_frame() {
+        // Screen pixels straight into a same-size "photo": the identity map.
+        let layout = Layout::new(960, 540);
+        let code = FrameCode {
+            counter: 1234,
+            hz: 60,
+        };
+        let mut img = super::super::render::render(&layout, code);
+        let id = Homography([1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]);
+        let sampler = Sampler::new(&layout, &id, 240);
+        assert_eq!(sampler.read(&img.to_gray()).0, FrameRead::Clean(code));
+        // A window or a banner over the middle of the top strip: its cells read mid-grey
+        // (blended), which used to throw the whole picture away.
+        let s = layout.strip_top;
+        img.fill_rect(
+            (s.x + s.w / 3.0) as i64,
+            0,
+            (s.w / 3.0) as i64,
+            (s.y + s.h) as i64,
+            [0x90, 0x90, 0x90],
+        );
+        assert_eq!(sampler.read(&img.to_gray()).0, FrameRead::OneStrip(code));
+    }
 
     #[test]
     fn counter_at_takes_the_frame_on_screen() {
