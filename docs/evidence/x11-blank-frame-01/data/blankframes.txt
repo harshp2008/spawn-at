@@ -1,0 +1,12 @@
+editor-reset: blank runs 19; frames before the first good one by kind {'fully-clear': 19} (png missing 0); black share % median 56.4; alpha of half-see-through frames median -
+   repaints at the final size: before the reveal median 1.0 (runs with 0: 0); between reveal and first good median 2.0 (runs with 0: 0); first good minus last repaint ms median 0.5 (n 19)
+editor-warm: blank runs 4; frames before the first good one by kind {'solid-black': 4} (png missing 0); black share % median 100.0; alpha of half-see-through frames median -
+   repaints at the final size: before the reveal median 1.0 (runs with 0: 0); between reveal and first good median 1.5 (runs with 0: 0); first good minus last repaint ms median 0.8 (n 4)
+calc: blank runs 15; frames before the first good one by kind {'fully-clear': 15} (png missing 0); black share % median 73.7; alpha of half-see-through frames median -
+   repaints at the final size: before the reveal median 1.0 (runs with 0: 0); between reveal and first good median 2.0 (runs with 0: 0); first good minus last repaint ms median 0.5 (n 15)
+qt5: blank runs 24; frames before the first good one by kind {'solid-black': 36} (png missing 0); black share % median 99.9; alpha of half-see-through frames median -
+   repaints at the final size: before the reveal median 1.0 (runs with 0: 0); between reveal and first good median 1.0 (runs with 0: 0); first good minus last repaint ms median 0.6 (n 24)
+chrome-cold: blank runs 29; frames before the first good one by kind {'fully-clear': 91, 'half-see-through': 50} (png missing 0); black share % median 96.9; alpha of half-see-through frames median 117.0
+   repaints at the final size: before the reveal median 2.0 (runs with 0: 0); between reveal and first good median 2.0 (runs with 0: 8); first good minus last repaint ms median 0.9 (n 26)
+chrome-warm: blank runs 19; frames before the first good one by kind {'half-see-through': 19} (png missing 0); black share % median 85.6; alpha of half-see-through frames median 176.0
+   repaints at the final size: before the reveal median 1.0 (runs with 0: 0); between reveal and first good median 3.0 (runs with 0: 0); first good minus last repaint ms median 0.4 (n 19)

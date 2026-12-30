@@ -1,0 +1,59 @@
+######## main (B)
+== editor-reset: runs 40, with pixel rows 40; blank runs 19, old-size runs 0, wrong-texture runs 0, wrong final size 0, never good 0
+   blank run length ms: median 44.1 max 67.8; blank frames per blank run: median 1.0 max 1.0
+   gate: {'texture-matched': 40}; total wait in extension ms: median 80.5 max 208.1
+== editor-warm: runs 40, with pixel rows 40; blank runs 4, old-size runs 0, wrong-texture runs 0, wrong final size 0, never good 0
+   blank run length ms: median 67.9 max 85.3; blank frames per blank run: median 1.0 max 1.0
+   gate: {'texture-matched': 40}; total wait in extension ms: median 9.8 max 138.8
+== calc: runs 40, with pixel rows 40; blank runs 15, old-size runs 0, wrong-texture runs 0, wrong final size 4, never good 0
+   blank run length ms: median 35.2 max 53.8; blank frames per blank run: median 1.0 max 1.0
+   gate: {'texture-matched': 40}; total wait in extension ms: median 84.8 max 245.1
+== qt5: runs 40, with pixel rows 40; blank runs 24, old-size runs 0, wrong-texture runs 0, wrong final size 0, never good 0
+   blank run length ms: median 23.7 max 61.4; blank frames per blank run: median 1.0 max 3.0
+   gate: {'texture-matched': 40}; total wait in extension ms: median 4.2 max 102.5
+== chrome-cold: runs 40, with pixel rows 40; blank runs 29, old-size runs 0, wrong-texture runs 0, wrong final size 0, never good 3
+   blank run length ms: median 129.9 max 299.9; blank frames per blank run: median 5.0 max 12.0
+   gate: {'texture-matched': 40}; total wait in extension ms: median 14.1 max 129.2
+== chrome-warm: runs 40, with pixel rows 40; blank runs 19, old-size runs 0, wrong-texture runs 0, wrong final size 0, never good 0
+   blank run length ms: median 27.0 max 54.0; blank frames per blank run: median 1.0 max 1.0
+   gate: {'texture-matched': 40}; total wait in extension ms: median 14.9 max 40.6
+######## candidate (Y)
+== editor-reset: runs 40, with pixel rows 40; blank runs 1, old-size runs 0, wrong-texture runs 0, wrong final size 0, never good 0
+   blank run length ms: median 13.7 max 13.7; blank frames per blank run: median 1.0 max 1.0
+   gate: {'texture-matched': 38, 'cap': 2}; total wait in extension ms: median 125.4 max 269.1
+   content check: 38 runs {'painted': 37, 'cap': 1}; added ms median 40.8 max 96.1; over 250 ms: 0; blocking read worst ms median 40.1 max 91.1
+      painted: 1 of 37 runs still blank
+      cap: 0 of 1 runs still blank
+      no content check ran: 2 runs, 0 of them blank
+== editor-warm: runs 40, with pixel rows 40; blank runs 0, old-size runs 0, wrong-texture runs 0, wrong final size 0, never good 0
+   blank run length ms: median - max -; blank frames per blank run: median - max -
+   gate: {'texture-matched': 40}; total wait in extension ms: median 52.6 max 962.8
+   content check: 40 runs {'cap': 2, 'painted': 38}; added ms median 35.5 max 961.5; over 250 ms: 2; blocking read worst ms median 30.7 max 958.8
+      cap: 0 of 2 runs still blank
+      painted: 0 of 38 runs still blank
+      no content check ran: 0 runs, 0 of them blank
+== calc: runs 40, with pixel rows 40; blank runs 0, old-size runs 2, wrong-texture runs 2, wrong final size 7, never good 0
+   blank run length ms: median - max -; blank frames per blank run: median - max -
+   gate: {'texture-matched': 39, 'cap': 1}; total wait in extension ms: median 118.0 max 252.4
+   content check: 39 runs {'painted': 39}; added ms median 28.1 max 71.5; over 250 ms: 0; blocking read worst ms median 23.2 max 64.6
+      painted: 0 of 39 runs still blank
+      no content check ran: 1 runs, 0 of them blank
+== qt5: runs 40, with pixel rows 40; blank runs 0, old-size runs 0, wrong-texture runs 0, wrong final size 0, never good 0
+   blank run length ms: median - max -; blank frames per blank run: median - max -
+   gate: {'texture-matched': 40}; total wait in extension ms: median 26.4 max 64.7
+   content check: 40 runs {'painted': 40}; added ms median 20.5 max 64.7; over 250 ms: 0; blocking read worst ms median 9.4 max 36.8
+      painted: 0 of 40 runs still blank
+      no content check ran: 0 runs, 0 of them blank
+== chrome-cold: runs 40, with pixel rows 40; blank runs 7, old-size runs 0, wrong-texture runs 0, wrong final size 0, never good 3
+   blank run length ms: median 86.4 max 293.4; blank frames per blank run: median 2.0 max 4.0
+   gate: {'texture-matched': 40}; total wait in extension ms: median 221.1 max 341.8
+   content check: 40 runs {'cap': 10, 'painted': 30}; added ms median 202.3 max 282.3; over 250 ms: 2; blocking read worst ms median 46.0 max 137.9
+      cap: 7 of 10 runs still blank
+      painted: 0 of 30 runs still blank
+      no content check ran: 0 runs, 0 of them blank
+== chrome-warm: runs 40, with pixel rows 40; blank runs 0, old-size runs 0, wrong-texture runs 0, wrong final size 0, never good 0
+   blank run length ms: median - max -; blank frames per blank run: median - max -
+   gate: {'texture-matched': 40}; total wait in extension ms: median 37.5 max 150.8
+   content check: 40 runs {'painted': 40}; added ms median 24.8 max 134.7; over 250 ms: 0; blocking read worst ms median 16.7 max 127.5
+      painted: 0 of 40 runs still blank
+      no content check ran: 0 runs, 0 of them blank

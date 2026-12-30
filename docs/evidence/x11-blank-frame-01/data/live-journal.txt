@@ -1,0 +1,8 @@
+# Live GNOME Shell journal (pid 6613), lines that match the guard since 2026-12-20 16:41:36, host name removed. Read 2026-12-21 00:13 IST.
+Dec 20 23:21:46.693469 gnome-shell[6613]: [spawn-at] Window is oversized (1920x1080); bottom/right margins ignored to keep top-left reachable.
+Dec 20 23:21:50.721391 gnome-shell[6613]: [spawn-at] Window is oversized (1920x1080); bottom/right margins ignored to keep top-left reachable.
+Dec 20 23:22:00.753581 gnome-shell[6613]: [spawn-at] Window is oversized (1920x1080); bottom/right margins ignored to keep top-left reachable.
+Dec 20 23:22:20.785665 gnome-shell[6613]: [spawn-at] Window is oversized (1920x1080); bottom/right margins ignored to keep top-left reachable.
+# meta_window_set_stack_position_no_sync lines in the same window: 12
+# '[spawn-at] Window is oversized' lines from gnome-shell per day since 2026-11-21:
+#   2026-11-30: 3, 2026-12-04: 2, 2026-12-18: 321, 2026-12-20: 4 (the four above)

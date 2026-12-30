@@ -1,0 +1,20 @@
+--- a/assets/gnome/modern/extension.js
++++ b/assets/gnome/modern/extension.js
+@@ -29,6 +29,7 @@
+ import { SessionLogger } from './logger.js';
+ import { validateInstructions } from './validator.js';
+ import { X11Observer, readTextureSize } from './x11_observe.js';
++import { waitForContent } from './raw_gate.js';
+ 
+ const ARM_EXPIRY_MS = 15000;
+ const WILDCARD_EXPIRY_MS = 1200;
+@@ -901,6 +902,9 @@
+ 
+         if (useGate && !this._disabled)
+             ctx.gate = await this._commitLatch.waitForTexture(window, ctx.actor, { capMs: args.cap_ms ?? X11_GATE_CAP_MS });
++        // EXPERIMENT: the content check uses what is left of the gate's 250 ms.
++        if (ctx.gate?.reason === 'texture-matched' && !this._disabled)
++            await waitForContent(this, window, ctx.actor, (args.cap_ms ?? X11_GATE_CAP_MS) - ctx.gate.waitedMs);
+     }
+ 
+     // The size of the actor's surface texture for the texture gate (`{width, height}` or `{error}`).
