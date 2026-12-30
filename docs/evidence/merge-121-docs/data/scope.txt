@@ -1,0 +1,3 @@
+git diff --name-only adc23bc 963d4f0 -- . ':!docs' ':!docs-site' ':!CHANGELOG.md'
+(end of list; exit 0)
+files changed in all: 15
