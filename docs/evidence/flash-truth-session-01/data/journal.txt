@@ -1,0 +1,46 @@
+Dec 30 21:00:31 harsh-patel-asus-vivobook gnome-shell[5127]: meta_window_set_stack_position_no_sync: assertion 'window->stack_position >= 0' failed
+Dec 31 01:31:21 harsh-patel-asus-vivobook gnome-shell[5127]: meta_window_set_stack_position_no_sync: assertion 'window->stack_position >= 0' failed
+Dec 31 01:31:36 harsh-patel-asus-vivobook gnome-shell[5127]: meta_window_set_stack_position_no_sync: assertion 'window->stack_position >= 0' failed
+Dec 31 02:01:47 harsh-patel-asus-vivobook gnome-shell[5127]: meta_window_set_stack_position_no_sync: assertion 'window->stack_position >= 0' failed
+Dec 31 02:02:39 harsh-patel-asus-vivobook gnome-shell[5127]: Tried to ping window W11 (spawn-at-fixture) with a bad serial! Not allowed.
+Dec 31 02:03:10 harsh-patel-asus-vivobook gnome-shell[5127]: Tried to ping window W12 (spawn-at-fixture) with a bad serial! Not allowed.
+Dec 31 02:03:41 harsh-patel-asus-vivobook gnome-shell[5127]: Tried to ping window W13 (spawn-at-fixture) with a bad serial! Not allowed.
+Dec 31 02:45:30 harsh-patel-asus-vivobook gnome-shell[5127]: meta_window_set_stack_position_no_sync: assertion 'window->stack_position >= 0' failed
+Dec 31 02:58:29 harsh-patel-asus-vivobook gnome-shell[5127]: meta_window_set_stack_position_no_sync: assertion 'window->stack_position >= 0' failed
+Dec 31 02:59:21 harsh-patel-asus-vivobook gnome-shell[5127]: Tried to ping window W16 (spawn-at-fixture) with a bad serial! Not allowed.
+Dec 31 02:59:36 harsh-patel-asus-vivobook gnome-shell[5127]: Tried to ping window W17 (spawn-at-fixture) with a bad serial! Not allowed.
+Dec 31 02:59:52 harsh-patel-asus-vivobook gnome-shell[5127]: Tried to ping window W18 (spawn-at-fixture) with a bad serial! Not allowed.
+Dec 31 03:00:39 harsh-patel-asus-vivobook gnome-shell[5127]: Tried to ping window W19 (spawn-at-fixture) with a bad serial! Not allowed.
+Dec 31 03:00:55 harsh-patel-asus-vivobook gnome-shell[5127]: Tried to ping window W20 (spawn-at-fixture) with a bad serial! Not allowed.
+Dec 31 03:01:10 harsh-patel-asus-vivobook gnome-shell[5127]: Tried to ping window W21 (spawn-at-fixture) with a bad serial! Not allowed.
+Dec 31 03:01:56 harsh-patel-asus-vivobook gnome-shell[5127]: Tried to ping window W22 (spawn-at-fixture) with a bad serial! Not allowed.
+Dec 31 03:02:11 harsh-patel-asus-vivobook gnome-shell[5127]: Tried to ping window W23 (spawn-at-fixture) with a bad serial! Not allowed.
+Dec 31 03:02:26 harsh-patel-asus-vivobook gnome-shell[5127]: Tried to ping window W24 (spawn-at-fixture) with a bad serial! Not allowed.
+Dec 31 03:03:11 harsh-patel-asus-vivobook gnome-shell[5127]: Tried to ping window W25 (spawn-at-fixture) with a bad serial! Not allowed.
+Dec 31 03:03:27 harsh-patel-asus-vivobook gnome-shell[5127]: Tried to ping window W26 (spawn-at-fixture) with a bad serial! Not allowed.
+Dec 31 03:03:42 harsh-patel-asus-vivobook gnome-shell[5127]: Tried to ping window W27 (spawn-at-fixture) with a bad serial! Not allowed.
+Dec 31 03:04:28 harsh-patel-asus-vivobook gnome-shell[5127]: Tried to ping window W28 (spawn-at-fixture) with a bad serial! Not allowed.
+Dec 31 03:04:44 harsh-patel-asus-vivobook gnome-shell[5127]: Tried to ping window W29 (spawn-at-fixture) with a bad serial! Not allowed.
+Dec 31 03:05:00 harsh-patel-asus-vivobook gnome-shell[5127]: Tried to ping window W30 (spawn-at-fixture) with a bad serial! Not allowed.
+Dec 31 03:05:46 harsh-patel-asus-vivobook gnome-shell[5127]: Tried to ping window W31 (spawn-at-fixture) with a bad serial! Not allowed.
+Dec 31 03:06:03 harsh-patel-asus-vivobook gnome-shell[5127]: Tried to ping window W32 (spawn-at-fixture) with a bad serial! Not allowed.
+Dec 31 03:06:18 harsh-patel-asus-vivobook gnome-shell[5127]: Tried to ping window W33 (spawn-at-fixture) with a bad serial! Not allowed.
+Dec 31 03:07:05 harsh-patel-asus-vivobook gnome-shell[5127]: Tried to ping window W34 (spawn-at-fixture) with a bad serial! Not allowed.
+Dec 31 03:07:21 harsh-patel-asus-vivobook gnome-shell[5127]: Tried to ping window W35 (spawn-at-fixture) with a bad serial! Not allowed.
+Dec 31 03:07:36 harsh-patel-asus-vivobook gnome-shell[5127]: Tried to ping window W36 (spawn-at-fixture) with a bad serial! Not allowed.
+Dec 31 03:08:23 harsh-patel-asus-vivobook gnome-shell[5127]: Tried to ping window W37 (spawn-at-fixture) with a bad serial! Not allowed.
+Dec 31 03:08:38 harsh-patel-asus-vivobook gnome-shell[5127]: Tried to ping window W38 (spawn-at-fixture) with a bad serial! Not allowed.
+Dec 31 03:08:53 harsh-patel-asus-vivobook gnome-shell[5127]: Tried to ping window W39 (spawn-at-fixture) with a bad serial! Not allowed.
+Dec 31 03:09:39 harsh-patel-asus-vivobook gnome-shell[5127]: Tried to ping window W40 (spawn-at-fixture) with a bad serial! Not allowed.
+Dec 31 03:09:54 harsh-patel-asus-vivobook gnome-shell[5127]: Tried to ping window W41 (spawn-at-fixture) with a bad serial! Not allowed.
+Dec 31 03:10:09 harsh-patel-asus-vivobook gnome-shell[5127]: Tried to ping window W42 (spawn-at-fixture) with a bad serial! Not allowed.
+Dec 31 03:10:54 harsh-patel-asus-vivobook gnome-shell[5127]: Tried to ping window W43 (spawn-at-fixture) with a bad serial! Not allowed.
+Dec 31 03:11:11 harsh-patel-asus-vivobook gnome-shell[5127]: Tried to ping window W44 (spawn-at-fixture) with a bad serial! Not allowed.
+Dec 31 03:11:26 harsh-patel-asus-vivobook gnome-shell[5127]: Tried to ping window W45 (spawn-at-fixture) with a bad serial! Not allowed.
+Dec 31 03:39:20 harsh-patel-asus-vivobook gnome-shell[5127]: [spawn-at] Window is oversized (801x1139); bottom/right margins ignored to keep top-left reachable.
+Dec 31 03:41:58 harsh-patel-asus-vivobook gnome-shell[5127]: meta_window_set_stack_position_no_sync: assertion 'window->stack_position >= 0' failed
+Dec 31 03:44:20 harsh-patel-asus-vivobook gnome-shell[5127]: Tried to ping window W52 (Calculator) with a bad serial! Not allowed.
+Dec 31 03:46:41 harsh-patel-asus-vivobook gnome-shell[5127]: Tried to ping window W56 (Calculator) with a bad serial! Not allowed.
+Dec 31 03:49:03 harsh-patel-asus-vivobook gnome-shell[5127]: Tried to ping window W60 (Calculator) with a bad serial! Not allowed.
+Dec 31 03:51:24 harsh-patel-asus-vivobook gnome-shell[5127]: Tried to ping window W64 (Calculator) with a bad serial! Not allowed.
+Dec 31 03:53:43 harsh-patel-asus-vivobook gnome-shell[5127]: Tried to ping window W68 (Calculator) with a bad serial! Not allowed.

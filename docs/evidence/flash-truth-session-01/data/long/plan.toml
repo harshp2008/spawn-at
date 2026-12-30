@@ -1,0 +1,32 @@
+# Long filmed session, flash-truth-session-01. Own test clients only (fixture + planted overlay drawings).
+reps = 10
+lead_ms = 1600
+record_ms = 2500
+between_ms = 1500
+phone = "samsung"
+delete_phone_clips = true
+
+[[app]]
+name = "plant-topleft"
+launch = ["sh", "-c", "printf '0 0 400 300 1 760 390 400 300' > /home/harsh/Documents/GITHUB PROJECTS/spawn-at-flash-truth-session-wt/scratch/long/ov4/plant"]
+after = ["rm", "-f", "/home/harsh/Documents/GITHUB PROJECTS/spawn-at-flash-truth-session-wt/scratch/long/ov4/plant"]
+
+[[app]]
+name = "plant-clean"
+launch = ["sh", "-c", "printf '0 0 400 300 0 760 390 400 300' > /home/harsh/Documents/GITHUB PROJECTS/spawn-at-flash-truth-session-wt/scratch/long/ov4/plant"]
+after = ["rm", "-f", "/home/harsh/Documents/GITHUB PROJECTS/spawn-at-flash-truth-session-wt/scratch/long/ov4/plant"]
+
+[[app]]
+name = "fixture-center"
+launch = ["spawn-at", "spawn", "--anchor", "center", "-s", "800", "500", "--", "/home/harsh/Documents/GITHUB PROJECTS/spawn-at-flash-truth-session-wt/target/release/fixture", "--protocol", "wayland"]
+after = ["spawn-at", "close", "--class", "spawn-at-fixture"]
+
+[[app]]
+name = "fixture-topleft"
+launch = ["spawn-at", "spawn", "--anchor", "top-left", "-s", "700", "450", "--", "/home/harsh/Documents/GITHUB PROJECTS/spawn-at-flash-truth-session-wt/target/release/fixture", "--protocol", "wayland"]
+after = ["spawn-at", "close", "--class", "spawn-at-fixture"]
+
+[[app]]
+name = "fixture-left"
+launch = ["spawn-at", "spawn", "--anchor", "left", "-s", "700", "450", "--", "/home/harsh/Documents/GITHUB PROJECTS/spawn-at-flash-truth-session-wt/target/release/fixture", "--protocol", "wayland"]
+after = ["spawn-at", "close", "--class", "spawn-at-fixture"]

@@ -30,16 +30,20 @@ All laptop code is Rust, in `spawn-at-verify`, with no OpenCV (record, "Choices"
 
 `truth-overlay --log-dir DIR` opens a borderless full-screen window (app id `spawn-at-truth-overlay`) and redraws it every frame. It needs the `fixture` feature, as the test fixture does.
 
-The screen is split into three bands (numbers for 1920x1080, from `truth-rig layout 1920 1080`):
+Layout version 2 (2026-12-31; numbers for 1920x1080, from `truth-rig layout 1920 1080`). The top-left corner is kept plain, because windows flash there first:
 
-- Top and bottom bands, 230 px each: a 6x6-cell marker in each corner (138 px, white quiet zone of 46 px), and in the middle a strip of 42 cells, 32 px each. The bottom band also has a ladder of 8 cells, one lit per frame (counter mod 8), and the counter as text, for a person looking at a frame by eye.
-- The stage between them (y 230 to 850): plain mid-grey (`#5C6670`). Test windows open here. Mid-grey, not black, so that a black and a white blank frame both differ from it.
+- Three 6x6-cell corner markers (138 px, white quiet zone of 46 px): top-right, bottom-left and bottom-right. The top-left marker of version 1 was dropped.
+- Two strips of 42 cells. The top one has 20 px cells and is right-aligned (x 792 to 1632); the bottom one has 32 px cells (x 288 to 1632). The bottom band also has a ladder of 8 cells, one lit per frame (counter mod 8), and the counter as text to the right of the ladder, for a person looking at a frame by eye.
+- Everything else is the stage: plain mid-grey (`#5C6670`), the whole screen. Mid-grey, not black, so that a black and a white blank frame both differ from it.
+- The analysis does not judge the masked parts: the three marker squares, the top strip, and one block round the bottom strip, ladder and text, each grown by 23 px. `Layout::masked` lists them. A test checks that the top-left quarter is plain at 4 screen sizes.
 
-Each strip is the frame code: cell 0 black and cell 1 white (the brightness references), then 24 bits of frame counter, 8 bits of refresh rate in Hz, and a CRC-8 (polynomial 0x07). Both strips show the same code. A phone picture taken while the screen changed shows the old code in one strip and the new one in the other (a torn picture) or grey cells (a blended one); both are skipped.
+Each strip is the frame code: cell 0 black and cell 1 white (the brightness references), then 24 bits of frame counter, 8 bits of refresh rate in Hz, and a CRC-8 (polynomial 0x07). Both strips show the same code.
 
-The overlay writes `overlay.json` (layout version, screen size, Hz) and `frames.tsv` (counter, Unix time in ms, monotonic time in µs) for every frame, just before it is presented. The runner's launch time is turned into a counter with this log.
+A planted test flash: write `FX FY FW FH N LX LY LW LH` (screen pixels) to `<log-dir>/plant`. The overlay then draws a test window at the first box for N frames, then at the second box, until the file changes or is removed. `frames.tsv` marks those frames (`plant` column: 1 flashing, 2 settled). It gives a flash with a known frame and place, for checking the analysis on real clips.
 
-On Wayland it paces itself with the compositor's frame callbacks (`pre_present_notify`), so it draws once per refresh. In a private headless Sway it presented 240 of 240 frames, with 224 of 239 gaps between 15 and 17 ms (record, Part 2). It has not run on GNOME.
+The overlay writes `overlay.json` (layout version, screen size, Hz) and `frames.tsv` (counter, Unix time in ms, monotonic time in µs, plant state) for every frame, just before it is presented. The runner's launch time is turned into a counter with this log. `analyse` refuses clips filmed with another layout version.
+
+On Wayland it paces itself with the compositor's frame callbacks (`pre_present_notify`), so it draws once per refresh. In a private headless Sway it presented 240 of 240 frames, with 224 of 239 gaps between 15 and 17 ms (record flash-truth-rig-01, Part 2). On GNOME 50.1 on the old laptop the gaps were mostly 14 to 18 ms (record flash-truth-session-01). Pass `--hz 60` there: the monitor's rate was read as 0.
 
 ## 4. The phone app and its protocol
 
@@ -56,7 +60,15 @@ The laptop talks to the phone over `adb` only: no network, no open port.
 
 The app picks the highest constrained high-speed rate the back camera offers, at the largest size for that rate (Camera2 `SESSION_HIGH_SPEED`). It locks exposure and white balance while it records. It says so on screen when the best rate is under 120 fps ("low confidence"). Web sources say the A55's back camera offers 720p at up to 240 fps in this mode (record, Part 1: READ, not confirmed on the phone).
 
-Plan B, if the app cannot get a high rate: `phone = "samsung"` in the plan. The runner presses volume down (`input keyevent KEYCODE_VOLUME_DOWN`) to start and stop Samsung's own camera, which must already be open in Slow motion, and pulls the newest file in `/sdcard/DCIM/Camera`.
+Plan B, if the app cannot get a high rate: `phone = "samsung"` in the plan. The runner presses volume down (`input keyevent KEYCODE_VOLUME_DOWN`) to start and stop Samsung's own camera, which must already be open in Slow motion, and pulls the newest file in `/sdcard/DCIM/Camera`. This is what the first filmed session used (1280x720, about 200 pictures per second). Before each start press it:
+
+1. wakes the screen (`KEYCODE_WAKEUP`; a phone waiting on a tripod dims);
+2. checks that Samsung's camera has the focus (`dumpsys window`); on another app, volume down only changes the volume;
+3. checks that the camera is idle: a screen dump (`uiautomator dump` to `/data/local/tmp`, removed after) must show the "Start recording" button. The camera's voice commands started 3 recordings by themselves on 2026-12-31 after hearing "Record Video"; a press then stops that recording instead.
+
+After the start press it waits up to 4 s for the camera's log to show `changeRecordingState : ... -> RECORDING` (`adb logcat -v epoch -s RecordingManager:I`) and records `recording_confirmed`. If any check fails, the app is not launched. After the stop press it waits until the new file's size holds, then pulls it.
+
+`delete_phone_clips = true` deletes each clip from the phone after the pull, only when: the name is a camera video name (`YYYYMMDD_HHMMSS.mp4`) in `DCIM/Camera`, the file changed after the run started, and its sha256 on the phone equals the laptop copy's. Turn off the camera's voice commands for a session (Camera settings, Shooting methods), and put them back afterwards.
 
 ## 5. The runner and the plan file
 
@@ -64,10 +76,11 @@ Plan B, if the app cannot get a high rate: `phone = "samsung"` in the plan. The 
 
 ```toml
 reps = 10          # runs per app (default 10)
-lead_ms = 800      # filming before the launch (default 800)
+lead_ms = 800      # filming before the launch (default 800; use 1600 with "samsung")
 record_ms = 3000   # filming after the launch (default 3000)
 between_ms = 1500  # pause after each run (default 1500)
 phone = "app"      # "app" (default), "samsung" or "none"
+delete_phone_clips = false  # "samsung" only: delete each checked clip from the phone
 
 [[app]]
 name = "calc"
@@ -80,7 +93,7 @@ launch = ["spawn-at", "spawn", "--anchor", "center", "-s", "800", "500", "--", "
 after = ["spawn-at", "close", "--class", "org.gnome.TextEditor"]
 ```
 
-Keep each window inside the stage (620 px tall at 1080p): a window that covers a strip leaves only the other strip to read, and one that covers both makes the clip unreadable. The launch commands are whatever you want graded. The class names above are the usual GNOME app ids; check them with `spawn-at query windows` if a close does nothing.
+Keep each window off the markers and strips (section 3): a window that covers a strip leaves only the other strip to read, one that covers both makes the clip unreadable, and one that covers a marker weakens the tracking. With Samsung's camera, `lead_ms = 800` was too short: its recording starts up to about 0.3 s late, and 3 of 9 proof clips started after the launch. The launch commands are whatever you want graded. The class names above are the usual GNOME app ids; check them with `spawn-at query windows` if a close does nothing.
 
 The session folder gets `plan.toml`, `runs.jsonl` (one line per run: run id `<app>-<rep>-<unix ms>`, the launch command and time, exit code, what the phone did), and per run a folder with the launch's stdout and stderr and `phone.mp4`.
 
@@ -88,17 +101,18 @@ The session folder gets `plan.toml`, `runs.jsonl` (one line per run: run id `<ap
 
 `truth-rig analyse-session --session SESSION --overlay-dir DIR` judges every clip of a session; `truth-rig analyse --clip ... --overlay-json ... --launch-counter N --out DIR` judges one.
 
-1. Calibrate. Find the corner markers in the first 12 pictures (at least 3 of 4) and fit the map from screen pixels to phone pixels from their corners. The phone is on a tripod, so one map serves the whole clip. The mean error of the fit is reported (`residual_px`).
-2. Read every picture's two strips. Clean: both read the same code, or one reads and the other is covered. Torn (the two disagree) and unreadable pictures are counted and skipped.
-3. Group clean pictures by counter, one group per screen frame. The middle picture of each group is warped to a flat 480 px wide view of the stage, with brightness mapped so the strip's black cell is 0 and its white cell 255.
-4. "Before" is the last screen frame at or before the launch; "final" is the last one in the clip. The last 3 screen frames must agree, or the verdict is `cannot_judge` ("film longer"). If final differs from before in under 0.2% of the stage, the verdict is `no_window`. Otherwise the pixels that changed between them give the window's box.
-5. For every screen frame between them, a pixel is foreign when it differs by more than 40 levels from both before and final (after a 3x3 erosion, which drops lines one pixel wide). Foreign pixels outside the box, grown by 2% of the stage width, over 0.2% of the stage: `misplaced`. Foreign pixels inside the box over 5% of it: `content`.
-6. Open animation: a frame with only `content` is fitted as the final window scaled about the box's centre (0.70 to 1.00) and faded over before. If that explains all but 5% of the box, the frame is labelled `opening` and not counted. `Options::allow_opening` turns this off.
-7. Missing frames: screen frames between before and final that no clean picture saw. A clean verdict with any missing is marked `complete: false`, since a flash could hide there. Under 1.5 clean pictures per screen frame also earns a warning.
+1. Calibrate. Find the 3 corner markers in the first 12 pictures and fit the map from screen pixels to phone pixels from their corners. The mean error of the fit is reported (`residual_px`).
+2. Follow the camera. A phone on a tripod still drifted 17 px in 3.8 s in the first check clip, so the markers are found again in every picture: 3 markers refit the map (`refit_frames`), 1 or 2 shift it by their mean offset (`shifted_frames`), none keeps the last map. `max_drift_px` is the largest corner move.
+3. Read every picture's two strips. A strip reads when every data cell is clearly black or white and the CRC matches; failing that, flipping one of the 4 least certain cells is tried, and kept when exactly one flip passes the CRC (`decode_levels_soft`). The old laptop's panel leaves a cell grey for a frame after it turns black, so the lowest counter bit is often grey: without this, no even counter was ever read. Clean: both strips read the same code, or one reads (`one_strip_frames`). Torn: they read two counters. On this panel and camera both strips almost never read in the same picture, because the screen and the camera both scan from top to bottom.
+4. Group pictures by counter, one group per screen frame, closed 12 pictures after its last one. A group is kept when it has support: 2 or more pictures, a two-strip read, or a neighbouring counter seen. A lone read with no support is dropped (`implausible_frames`): it is most likely a CRC false accept. A torn picture whose counters differ by 1 is kept for both frames, as a fallback when a frame has no clean picture (`torn_only_groups`). Every pixel of such a picture shows one of the two frames, so it can show a flash, but it never serves as before or final. The middle picture of each group is warped to a flat 480 px wide view of the whole screen, with brightness mapped so the strip's black cell is 0 and its white cell 255. Masked pixels are painted one colour and not judged.
+5. "Before" is the last screen frame at or before the launch; "final" is the last one in the clip. The last 3 screen frames must agree, or the verdict is `cannot_judge` ("film longer"). If final differs from before in under 0.2% of the judged pixels, the verdict is `no_window`. Otherwise the pixels that changed between them give the window's box.
+6. For every screen frame between them, a pixel is foreign when it differs by more than 40 levels from both before and final (after a 3x3 erosion, which drops lines one pixel wide). Foreign pixels outside the box, grown by 2% of the stage width, over 0.2% of the judged pixels: `misplaced`. Foreign pixels inside the box over 5% of it: `content`. Two options for real clips: `--luma` compares brightness only, which ignores the colour moire a close camera sees on the screen's pixel grid; `--shift-px N` counts a pixel as different only if it differs from every pixel within N stage pixels, which forgives a picture shifted by tracking error. The first session used `--luma --shift-px 1`.
+7. Open animation: a frame with only `content` is fitted as the final window scaled about the box's centre (0.70 to 1.00) and faded over before. If that explains all but 5% of the box, the frame is labelled `opening` and not counted. `Options::allow_opening` turns this off.
+8. Missing frames: screen frames between before and final that no clean picture saw (frames seen only in torn pictures count as missing). A clean verdict with any missing is marked `complete: false`, since a flash could hide there. Under 1.5 clean pictures per screen frame also earns a warning.
 
 Verdicts: `flash`, `clean` (with `complete`), `no_window`, `cannot_judge`. Each judged clip gets, in `<run>/analysis/`: `verdict.json`, `screen-frames.tsv` (per screen frame: the pictures that saw it and both shares), the before and final views, and for up to 6 flashing frames the view and a marked copy (red: foreign outside the box; yellow: foreign inside).
 
-The numbers (40 levels, 0.2%, 5%, 2%, 0.70) were set on synthetic clips only. They are the first thing to check on real clips (section 9).
+The numbers (40 levels, 0.2%, 5%, 2%, 0.70) were set on synthetic clips. On real clips they were checked with planted flashes and clean controls only (record flash-truth-session-01), not with real app windows.
 
 ## 7. Grading and truth labels
 
@@ -125,8 +139,8 @@ The phone is the Galaxy A55 (SM-A556E); the screen is the old laptop's. Commands
 4. `cargo run --release -p spawn-at-verify --bin truth-rig -- probe --serial SERIAL > probe.json`. Look at `chosen` in it: the size and rate the app will use. 240 fps or more at 720p is the goal; 120 is usable; under 120 the app says "low confidence".
 5. Screen: brightness to 100%, so the backlight does not flicker (many laptops dim with PWM, which a 240 fps camera sees as stripes). Turn off night light and automatic brightness for the session. These are your settings; put them back afterwards.
 6. Start the overlay on the screen under test: `cargo run --release -p spawn-at-verify --features fixture --bin truth-overlay -- --log-dir OVERLAY`. Leave it running for the whole session. Stop it with Ctrl+C or by closing it.
-7. Frame the phone: landscape, square to the screen, the whole screen and all 4 corner markers in the picture, about 80% of it, no glare on the screen. The app's preview shows a frame guide. Then do not touch the tripod.
-8. Check the framing with one run: a plan with `reps = 1` and one app, then `truth-rig analyse-session`. The verdict must not be `cannot_judge`, `residual_px` should be under 2, and `phone_frames_per_screen_frame` should be about 4 at 240 fps on a 60 Hz screen. Look at `before-*.png` and `final-*.png`.
+7. Frame the phone: landscape, square to the screen, the whole screen and all 3 corner markers in the picture, about 80% of it, no glare on the screen. The app's preview shows a frame guide. Then do not touch the tripod. Turn off notification banners on the laptop (`gsettings set org.gnome.desktop.notifications show-banners false`, and back to `true` after): GNOME keeps a banner up while nobody touches the laptop, and one covered the top strip in the first check clip.
+8. Check the framing with one run: a plan with `reps = 1` and one app, then `truth-rig analyse-session`. The verdict must not be `cannot_judge`, `residual_px` should be under 2, and `phone_frames_per_screen_frame` should be about 4 at 240 fps on a 60 Hz screen. Look at `before-*.png` and `final-*.png`. Better still, add two planted apps (section 3): one with N = 1 must give `flash` at the planted counter, one with N = 0 must give `clean`.
 9. Turn the flash watch on if it is to be graded (`spawn-at flash-watch on`, from draft pull request #113; that build must be installed).
 10. The session: `truth-rig run --plan plan.toml --out SESSION --serial SERIAL`. Do not use the screen while it runs.
 11. Judge: `truth-rig analyse-session --session SESSION --overlay-dir OVERLAY`.

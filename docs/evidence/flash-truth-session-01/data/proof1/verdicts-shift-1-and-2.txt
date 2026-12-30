@@ -1,0 +1,24 @@
+== shift 1
+9 clips judged, 2 flash; see /tmp/flash-truth-session/proof1/verdicts.jsonl
+{"run_id":"plant-topleft-00","verdict":"flash","kinds":["misplaced","content"],"fc":[1410,1411],"miss":2,"open":0}
+{"run_id":"plant-clean-001-","verdict":"clean","kinds":[],"fc":[],"miss":1,"open":0}
+{"run_id":"fixture-001-1798","verdict":"clean","kinds":[],"fc":[],"miss":0,"open":1}
+{"run_id":"plant-topleft-00","verdict":"flash","kinds":["misplaced"],"fc":[3305,3306],"miss":1,"open":0}
+{"run_id":"plant-clean-002-","verdict":"cannot_judge","kinds":[],"fc":[],"miss":0,"open":0}
+{"run_id":"fixture-002-1798","verdict":"cannot_judge","kinds":[],"fc":[],"miss":0,"open":0}
+{"run_id":"plant-topleft-00","verdict":"cannot_judge","kinds":[],"fc":[],"miss":0,"open":0}
+{"run_id":"plant-clean-003-","verdict":"clean","kinds":[],"fc":[],"miss":0,"open":0}
+{"run_id":"fixture-003-1798","verdict":"clean","kinds":[],"fc":[],"miss":2,"open":0}
+== shift 2
+9 clips judged, 2 flash; see /tmp/flash-truth-session/proof1/verdicts.jsonl
+{"run_id":"plant-topleft-00","verdict":"flash","kinds":["misplaced"],"fc":[1410,1411],"miss":2,"open":0}
+{"run_id":"plant-clean-001-","verdict":"clean","kinds":[],"fc":[],"miss":1,"open":0}
+{"run_id":"fixture-001-1798","verdict":"clean","kinds":[],"fc":[],"miss":0,"open":1}
+{"run_id":"plant-topleft-00","verdict":"flash","kinds":["misplaced"],"fc":[3305,3306],"miss":1,"open":0}
+{"run_id":"plant-clean-002-","verdict":"cannot_judge","kinds":[],"fc":[],"miss":0,"open":0}
+{"run_id":"fixture-002-1798","verdict":"cannot_judge","kinds":[],"fc":[],"miss":0,"open":0}
+{"run_id":"plant-topleft-00","verdict":"cannot_judge","kinds":[],"fc":[],"miss":0,"open":0}
+{"run_id":"plant-clean-003-","verdict":"clean","kinds":[],"fc":[],"miss":0,"open":0}
+{"run_id":"fixture-003-1798","verdict":"clean","kinds":[],"fc":[],"miss":2,"open":0}
+
+[exited with code 0]

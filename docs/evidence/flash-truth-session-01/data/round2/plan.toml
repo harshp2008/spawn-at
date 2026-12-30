@@ -1,0 +1,42 @@
+# Round 2: planted flashes (10), clean plants (5), real apps with blank throwaway profiles (5 each).
+reps = 5
+lead_ms = 1600
+record_ms = 5000
+between_ms = 1500
+phone = "samsung"
+delete_phone_clips = true
+
+[[app]]
+name = "plant-topleft-a"
+launch = ["sh", "-c", "printf '0 0 400 300 1 760 390 400 300' > /tmp/fts-ov5/plant"]
+after = ["rm", "-f", "/tmp/fts-ov5/plant"]
+
+[[app]]
+name = "plant-clean"
+launch = ["sh", "-c", "printf '0 0 400 300 0 760 390 400 300' > /tmp/fts-ov5/plant"]
+after = ["rm", "-f", "/tmp/fts-ov5/plant"]
+
+[[app]]
+name = "chrome-cold"
+launch = ["sh", "-c", "rm -rf /tmp/fts-chrome-cold && exec spawn-at spawn --anchor center -s 800 500 -- google-chrome --user-data-dir=/tmp/fts-chrome-cold --window-size=800,500 --no-first-run --no-default-browser-check --ozone-platform=wayland --new-window about:blank"]
+after = ["sh", "-c", "kill $(readlink /tmp/fts-chrome-cold/SingletonLock | sed 's/.*-//'); sleep 1"]
+
+[[app]]
+name = "plant-topleft-b"
+launch = ["sh", "-c", "printf '0 0 400 300 1 760 390 400 300' > /tmp/fts-ov5/plant"]
+after = ["rm", "-f", "/tmp/fts-ov5/plant"]
+
+[[app]]
+name = "chrome-warm"
+launch = ["spawn-at", "spawn", "--anchor", "center", "-s", "800", "500", "--", "google-chrome", "--user-data-dir=/tmp/fts-chrome-warm", "--window-size=800,500", "--no-first-run", "--no-default-browser-check", "--ozone-platform=wayland", "--new-window", "about:blank"]
+after = ["sh", "-c", "kill $(readlink /tmp/fts-chrome-warm/SingletonLock | sed 's/.*-//'); sleep 1"]
+
+[[app]]
+name = "vscode"
+launch = ["spawn-at", "spawn", "--anchor", "center", "-s", "800", "500", "--", "/snap/bin/code", "--user-data-dir", "/tmp/fts-code", "--extensions-dir", "/tmp/fts-code-ext", "--disable-extensions", "--skip-welcome", "--skip-release-notes", "--ozone-platform=wayland", "--new-window"]
+after = ["sh", "-c", "kill $(cat /tmp/fts-code/code.lock); sleep 1"]
+
+[[app]]
+name = "calculator"
+launch = ["spawn-at", "spawn", "--anchor", "center", "-s", "500", "560", "--", "gnome-calculator"]
+after = ["spawn-at", "close", "--class", "org.gnome.Calculator"]
