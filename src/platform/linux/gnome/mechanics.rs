@@ -80,6 +80,10 @@ pub enum Instruction {
         /// Developer override of the ready-wait cap in milliseconds; left out when not set.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         cap_ms: Option<u32>,
+        /// `wait.x11_settle_ms`: extra wait for an X11 or XWayland window, 0 for none; left out
+        /// when not set, and the extension then uses its own default.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        x11_settle_ms: Option<u32>,
     },
     SetPositionAnchored(PlacementPayload),
     Uncloak,
@@ -88,8 +92,8 @@ pub enum Instruction {
 
 impl Instruction {
     /// A `WaitForCommit` with `timeout_ms` (milliseconds) and the developer override `wait`. The
-    /// `strategy` field is set only when `wait.strategy` is not `Auto`, and `cap_ms` only when
-    /// the override has one; unset fields are left out of the JSON.
+    /// `strategy` field is set only when `wait.strategy` is not `Auto`, `cap_ms` and
+    /// `x11_settle_ms` only when the override has them; unset fields are left out of the JSON.
     pub fn wait_for_commit(timeout_ms: u32, wait: &WaitOverride) -> Self {
         Instruction::WaitForCommit {
             timeout_ms,
@@ -98,6 +102,7 @@ impl Instruction {
                 other => Some(other),
             },
             cap_ms: wait.cap_ms,
+            x11_settle_ms: wait.x11_settle_ms,
         }
     }
 }
@@ -673,7 +678,9 @@ mod tests {
                 timeout_ms,
                 strategy,
                 cap_ms,
+                x11_settle_ms,
             } => {
+                assert_eq!(x11_settle_ms, None);
                 assert_eq!(timeout_ms, 300);
                 assert_eq!(strategy, None);
                 assert_eq!(cap_ms, None);

@@ -1,0 +1,26 @@
+Launches without spawn-at (plain-p2): per window, the kinds of the frames before the first frame with content,
+each as kind@opacity (GNOME's map animation sets the opacity, 0..255), and ms from the first frame to content.
+
+editor: 6 windows
+  1751647358: before content none; first frame to content 0.0 ms
+  1751647359: before content none; first frame to content 0.0 ms
+  1751647360: before content none; first frame to content 0.0 ms
+  1751647361: before content none; first frame to content 0.0 ms
+  1751647362: before content none; first frame to content 0.0 ms
+  1751647363: before content none; first frame to content 0.0 ms
+
+calc: 6 windows
+  1751647364: before content none; first frame to content 0.0 ms
+  1751647365: before content none; first frame to content 0.0 ms
+  1751647366: before content none; first frame to content 0.0 ms
+  1751647367: before content none; first frame to content 0.0 ms
+  1751647368: before content none; first frame to content 0.0 ms
+  1751647369: before content none; first frame to content 0.0 ms
+
+chrome: 6 windows
+  1751647370: before content none; first frame to content 0.0 ms
+  1751647371: before content none; first frame to content 0.0 ms
+  1751647372: before content none; first frame to content 0.0 ms
+  1751647373: before content none; first frame to content 0.0 ms
+  1751647374: before content none; first frame to content 0.0 ms
+  1751647375: before content none; first frame to content 0.0 ms

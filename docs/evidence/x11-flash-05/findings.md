@@ -31,6 +31,10 @@ unchanged.
 5. **The `_NET_WM_SYNC_REQUEST` protocol is advertised but dead for spawn-at on Mutter 46.** All
    five apps list it and have a counter; the counter never moves through the programmatic resize.
    Mutter 46 sends the request only for interactive resize drags. **M + R**
+   Correction (2026-12-21): "dead for spawn-at" was too strong. Mutter sends no request for our
+   resize, which is why the counter stayed still here. A request that our own X client sent just
+   before the resize was answered by all six app cells in x11-blank-frame-02 (10 of 10 traced runs
+   each). It is a usable signal, but only from outside the Shell; see that run's findings.
 6. **Native Wayland is clean for all five apps**: 0 bad frames in 130 runs, 100% requested size,
    100% anchored. **M**
 7. **PR #95 should be merged as is, with its documentation corrected.** It removes the larger

@@ -1,0 +1,48 @@
+
+== editor-reset: joined 10 of 10; blank in the Shell 0; window depth {(32, 'own frame', 'client 32'): 10}
+   X server: resize seen 7.2 [5.1..15.1] n=10; commits allowed again 120.3 [85.0..184.8] n=10
+   X server's own picture empty after the resize in 10 runs, looks {'black': 10}, empty paints before the first real one: 1.0
+   first real content in the X server 101.5 [74.6..170.9] n=10
+   Shell: reveal 125.5 [93.4..197.5] n=10; first good picture 125.5 [93.4..197.5] n=10; good minus X content - (blank runs)
+   reveal came before real content in 0 of 10; blank among those 0, blank among the others 0
+   sync request: sent -14.4 [-19.6..-9.8] n=10; answered in 10 of 10: 131.0 [76.6..196.5] n=10; answer minus real content 27.5 [-0.0..50.7] n=10; answered before content 1
+
+== editor-warm: joined 10 of 10; blank in the Shell 1; window depth {(32, 'own frame', 'client 32'): 10}
+   X server: resize seen 5.6 [4.4..6.1] n=5; commits allowed again 36.0 [16.0..114.1] n=10
+   X server's own picture empty after the resize in 10 runs, looks {'black': 10}, empty paints before the first real one: 1.0
+   first real content in the X server 17.6 [10.9..22.5] n=10
+   Shell: reveal 18.6 [7.8..53.3] n=10; first good picture 30.8 [7.8..53.3] n=10; good minus X content 30.3 [30.3..30.3] n=1 (blank runs)
+   reveal came before real content in 4 of 10; blank among those 0, blank among the others 1
+   sync request: sent -14.8 [-22.6..-11.5] n=10; answered in 10 of 10: 49.6 [18.5..128.3] n=10; answer minus real content 32.9 [-0.0..115.1] n=10; answered before content 1
+
+== calc: joined 10 of 10; blank in the Shell 2; window depth {(32, 'own frame', 'client 32'): 10}
+   X server: resize seen 5.2 [3.6..12.5] n=10; commits allowed again 89.0 [78.9..115.1] n=10
+   X server's own picture empty after the resize in 10 runs, looks {'black': 10}, empty paints before the first real one: 2.0
+   first real content in the X server 91.8 [79.0..102.2] n=10
+   Shell: reveal 98.5 [86.6..122.2] n=10; first good picture 102.3 [86.6..141.6] n=10; good minus X content 27.0 [10.1..43.8] n=2 (blank runs)
+   reveal came before real content in 2 of 10; blank among those 1, blank among the others 1
+   sync request: sent -6.3 [-9.3..-4.7] n=10; answered in 10 of 10: 91.8 [78.8..102.2] n=10; answer minus real content -0.0 [-0.1..-0.0] n=10; answered before content 10
+
+== qt5: joined 10 of 10; blank in the Shell 5; window depth {(32, 'framed', 'client 24'): 5, (32, 'own frame', 'client 32'): 5}
+   X server: resize seen 3.8 [2.3..4.5] n=6; commits allowed again 8.9 [3.3..41.4] n=8
+   X server's own picture empty after the resize in 9 runs, looks {'black': 9, '-': 1}, empty paints before the first real one: 2.0
+   first real content in the X server 12.1 [3.5..43.9] n=10
+   Shell: reveal 13.5 [7.3..53.7] n=10; first good picture 25.2 [8.4..88.9] n=10; good minus X content 23.2 [14.3..45.0] n=5 (blank runs)
+   reveal came before real content in 4 of 10; blank among those 2, blank among the others 3
+   sync request: sent -7.8 [-15.1..-2.6] n=10; answered in 10 of 10: 28.2 [3.3..49.9] n=10; answer minus real content -0.0 [-8.1..38.4] n=10; answered before content 6
+
+== chrome-cold: joined 10 of 10; blank in the Shell 9; window depth {(32, 'own frame', 'client 32'): 10}
+   X server: resize seen 8.5 [4.3..19.0] n=10; commits allowed again 15.6 [7.9..123.6] n=10
+   X server's own picture empty after the resize in 10 runs, looks {'see-through': 10}, empty paints before the first real one: 2.0
+   first real content in the X server 226.8 [175.3..496.7] n=10
+   Shell: reveal 42.9 [29.4..265.1] n=10; first good picture 265.9 [201.7..363.8] n=10; good minus X content 26.4 [3.3..70.7] n=9 (blank runs)
+   reveal came before real content in 10 of 10; blank among those 9, blank among the others 0
+   sync request: sent -28.2 [-149.5..-18.4] n=10; answered in 10 of 10: 265.5 [198.1..763.9] n=10; answer minus real content 21.6 [-0.0..267.2] n=10; answered before content 1
+
+== chrome-warm: joined 10 of 10; blank in the Shell 6; window depth {(32, 'own frame', 'client 32'): 10}
+   X server: resize seen 6.5 [3.7..26.0] n=10; commits allowed again 18.9 [2.7..36.0] n=10
+   X server's own picture empty after the resize in 10 runs, looks {'see-through': 10}, empty paints before the first real one: 2.0
+   first real content in the X server 57.1 [34.9..117.8] n=10
+   Shell: reveal 49.4 [18.7..76.3] n=10; first good picture 71.3 [18.7..124.0] n=10; good minus X content 32.6 [6.2..48.8] n=6 (blank runs)
+   reveal came before real content in 8 of 10; blank among those 5, blank among the others 1
+   sync request: sent -22.0 [-42.3..-9.0] n=10; answered in 10 of 10: 85.4 [56.4..133.6] n=10; answer minus real content 25.6 [5.1..65.7] n=10; answered before content 0

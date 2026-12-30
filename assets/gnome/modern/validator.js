@@ -29,16 +29,21 @@ function isFiniteNumber(val, min, max) {
 /** The spellings of `WaitStrategy` in spawn-at-core (`wait_override.rs`). */
 const WAIT_STRATEGIES = new Set(['auto', 'legacy', 'ready-wait']);
 
+/** Largest accepted `x11_settle_ms`; X11_SETTLE_MAX_MS in crates/spawn-at-core/src/settings.rs. */
+const MAX_X11_SETTLE_MS = 500;
+
 /** Longest value text kept in an `ignored` entry, so a hostile value cannot flood the log. */
 const MAX_IGNORED_VALUE_LEN = 32;
 
 /**
- * Reads the developer override of a `WaitForCommit` (`strategy`, `cap_ms`). It never throws: an
+ * Reads the developer override of a `WaitForCommit` (`strategy`, `cap_ms`, `x11_settle_ms`, whose 0
+ * is kept because it means off). It never throws: an
  * invalid field is left out and named in `ignored` (`field=<JSON text of the value>`), because
  * the spawn must still happen. `auto` is the same as no override and adds nothing.
  *
  * @param {object} args - the instruction's argument object
- * @returns {{strategy?: string, cap_ms?: number, ignored: string[]}} only the valid fields
+ * @returns {{strategy?: string, cap_ms?: number, x11_settle_ms?: number, ignored: string[]}} only
+ *   the valid fields
  */
 function readWaitOverride(args) {
     const out = { ignored: [] };
@@ -59,6 +64,13 @@ function readWaitOverride(args) {
             out.cap_ms = value;
         else
             out.ignored.push(`cap_ms=${describe(value)}`);
+    }
+    if ('x11_settle_ms' in args) {
+        const value = args.x11_settle_ms;
+        if (Number.isInteger(value) && value >= 0 && value <= MAX_X11_SETTLE_MS)
+            out.x11_settle_ms = value;
+        else
+            out.ignored.push(`x11_settle_ms=${describe(value)}`);
     }
     return out;
 }
@@ -112,6 +124,8 @@ export function validateInstruction(op) {
                 out.strategy = override.strategy;
             if (override.cap_ms !== undefined)
                 out.cap_ms = override.cap_ms;
+            if (override.x11_settle_ms !== undefined)
+                out.x11_settle_ms = override.x11_settle_ms;
             if (override.ignored.length > 0)
                 out.ignored = override.ignored;
             return { name, args: out };

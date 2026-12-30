@@ -61,6 +61,11 @@ pub struct WaitOverride {
     pub strategy: WaitStrategy,
     /// Cap of the ready-wait in milliseconds, `None` for the policy default (250).
     pub cap_ms: Option<u32>,
+    /// Extra wait for X11 and XWayland windows in milliseconds (0 is off), `None` for the
+    /// extension's default (0). Set by `wait.x11_settle_ms` only; it has no flag. Left out of the
+    /// JSON when `None`, so an override that sets only the other fields keeps its old bytes.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub x11_settle_ms: Option<u32>,
 }
 
 impl WaitOverride {

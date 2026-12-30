@@ -47,6 +47,17 @@ fn test_defaults() {
         Value::Strategy(WaitStrategy::Auto)
     );
     assert_eq!(Key::SpawnWindowTimeoutMs.default_value(), Value::Ms(2000));
+    assert_eq!(Key::WaitX11SettleMs.default_value(), Value::Ms(0));
+}
+
+/// `config show` prints the Rust copy of the default (0) while the extension applies its own
+/// X11_SETTLE_MS when nothing is sent, so the two must be the same number.
+#[test]
+fn test_x11_settle_default_equals_the_extension_constant() {
+    let js = include_str!("../../../../assets/gnome/modern/commit.js");
+    assert!(js.contains(&format!(
+        "export const X11_SETTLE_MS = {X11_SETTLE_DEFAULT_MS};"
+    )));
 }
 
 /// Values at both ends of each range are accepted, one step outside is refused with a message
@@ -55,6 +66,7 @@ fn test_defaults() {
 fn test_ranges_and_messages() {
     for (k, ok, bad) in [
         (Key::WaitCapMs, ["1", "1500"], ["0", "1501"]),
+        (Key::WaitX11SettleMs, ["0", "500"], ["501", "-1"]),
         (
             Key::SpawnWindowTimeoutMs,
             ["200", "60000"],
@@ -166,7 +178,7 @@ fn test_bad_flag_falls_back_to_the_file() {
 #[test]
 fn test_load_valid_file_with_foreign_table() {
     let l = load_text(
-        "[wait]\ncap_ms = 120\nstrategy = \"ready-wait\"\n[spawn]\nwindow_timeout_ms = 5000\n[update]\nchannel = \"beta\"\n",
+        "[wait]\ncap_ms = 120\nstrategy = \"ready-wait\"\nx11_settle_ms = 0\n[spawn]\nwindow_timeout_ms = 5000\n[update]\nchannel = \"beta\"\n",
         "f",
     );
     assert!(l.warnings.is_empty(), "{:?}", l.warnings);
@@ -175,6 +187,7 @@ fn test_load_valid_file_with_foreign_table() {
         Settings {
             wait_cap_ms: Some(120),
             wait_strategy: Some(WaitStrategy::ReadyWait),
+            wait_x11_settle_ms: Some(0),
             window_timeout_ms: Some(5000)
         }
     );

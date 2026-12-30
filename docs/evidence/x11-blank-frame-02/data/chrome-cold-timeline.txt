@@ -1,0 +1,17 @@
+10 runs; ms after the size request; process starts have 10 ms steps
+  browser   n 10 median   -464.8  [-1437.2 .. -390.7]
+  gpu       n 10 median   -299.8  [-408.8 .. -227.2]
+  renderer  n 10 median   -155.6  [-194.0 .. -130.7]
+  map       n 10 median    -42.9  [-81.4 .. -22.6]
+  reveal    n 10 median     64.5  [29.4 .. 90.5]
+  real      n 10 median    297.8  [254.4 .. 703.7]
+   {'browser': -1437.2, 'gpu': -227.2, 'renderer': -137.2, 'map': -52.8, 'real': 331.3, 'reveal': 88.9}
+   {'browser': -490.4, 'gpu': -400.4, 'renderer': -160.4, 'map': -81.4, 'real': 703.7, 'reveal': 78.3}
+   {'browser': -454.0, 'gpu': -364.0, 'renderer': -194.0, 'map': -55.7, 'real': 292.2, 'reveal': 74.5}
+   {'browser': -518.4, 'gpu': -408.4, 'renderer': -138.4, 'map': -61.9, 'real': 301.4, 'reveal': 37.3}
+   {'browser': -498.8, 'gpu': -408.8, 'renderer': -158.8, 'map': -61.7, 'real': 300.7, 'reveal': 90.5}
+   {'browser': -466.5, 'gpu': -306.5, 'renderer': -166.5, 'map': -31.1, 'real': 294.9, 'reveal': 50.6}
+   {'browser': -463.1, 'gpu': -293.1, 'renderer': -163.1, 'map': -30.4, 'real': 322.2, 'reveal': 67.3}
+   {'browser': -452.3, 'gpu': -292.3, 'renderer': -152.3, 'map': -33.0, 'real': 290.1, 'reveal': 61.8}
+   {'browser': -390.7, 'gpu': -250.7, 'renderer': -130.7, 'map': -22.6, 'real': 254.4, 'reveal': 29.4}
+   {'browser': -453.0, 'gpu': -293.0, 'renderer': -133.0, 'map': -25.0, 'real': 277.0, 'reveal': 54.7}

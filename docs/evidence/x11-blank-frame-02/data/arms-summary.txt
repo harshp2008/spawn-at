@@ -1,0 +1,27 @@
+== editor-reset
+   main         n 40 | empty runs 12 | old-size runs  1 | wrong final size  0 | gate caps 3 | answer caps  0 | to show ms median  159.3 max  274.5 | added   +0.0 | empty ms median  97.2 | looks {'partial': 12}
+   wait60       n 40 | empty runs  0 | old-size runs  0 | wrong final size  0 | gate caps 5 | answer caps  0 | to show ms median  203.6 max  382.8 | added  +44.2 | empty ms median   nan | looks {}
+   sync-answer  n 40 | empty runs  2 | old-size runs  0 | wrong final size  0 | gate caps 5 | answer caps  4 | to show ms median  148.6 max  547.9 | added  -10.8 | empty ms median 107.0 | looks {'partial': 1, 'other': 1}
+== editor-warm
+   main         n 40 | empty runs  8 | old-size runs  0 | wrong final size  0 | gate caps 0 | answer caps  0 | to show ms median   25.6 max   61.5 | added   +0.0 | empty ms median  49.9 | looks {'black': 8}
+   wait60       n 40 | empty runs  0 | old-size runs  0 | wrong final size  0 | gate caps 0 | answer caps  0 | to show ms median   88.2 max  191.5 | added  +62.6 | empty ms median   nan | looks {}
+   sync-answer  n 40 | empty runs  0 | old-size runs  0 | wrong final size  0 | gate caps 0 | answer caps 20 | to show ms median  222.2 max  300.4 | added +196.5 | empty ms median   nan | looks {}
+== calc
+   main         n 40 | empty runs 10 | old-size runs  2 | wrong final size  6 | gate caps 1 | answer caps  0 | to show ms median  117.8 max  269.6 | added   +0.0 | empty ms median  31.1 | looks {'partial': 10}
+   wait60       n 40 | empty runs  0 | old-size runs  0 | wrong final size 10 | gate caps 2 | answer caps  0 | to show ms median  204.9 max  346.3 | added  +87.1 | empty ms median   nan | looks {}
+   sync-answer  n 40 | empty runs  4 | old-size runs  0 | wrong final size  8 | gate caps 2 | answer caps  0 | to show ms median  107.5 max  373.0 | added  -10.3 | empty ms median  38.1 | looks {'partial': 4}
+== qt5
+   main         n 40 | empty runs 13 | old-size runs  0 | wrong final size  0 | gate caps 0 | answer caps  0 | to show ms median   21.6 max   51.0 | added   +0.0 | empty ms median  29.5 | looks {'black': 13}
+   wait60       n 40 | empty runs  0 | old-size runs  0 | wrong final size  0 | gate caps 0 | answer caps  0 | to show ms median   79.5 max  281.7 | added  +57.9 | empty ms median   nan | looks {}
+   sync-answer  n 40 | empty runs  0 | old-size runs  0 | wrong final size  0 | gate caps 0 | answer caps 14 | to show ms median   59.6 max  267.1 | added  +38.0 | empty ms median   nan | looks {}
+== chrome-cold
+   main         n 40 | empty runs 24 | old-size runs  0 | wrong final size  0 | gate caps 0 | answer caps  0 | to show ms median   39.0 max  183.7 | added   +0.0 | empty ms median 156.8 | looks {'partial': 11, 'see-through': 13}
+   wait60       n 40 | empty runs 21 | old-size runs  0 | wrong final size  0 | gate caps 0 | answer caps  0 | to show ms median  100.8 max  215.2 | added  +61.7 | empty ms median 134.7 | looks {'see-through': 18, 'partial': 3}
+   sync-answer  n 40 | empty runs  2 | old-size runs  0 | wrong final size  0 | gate caps 1 | answer caps  3 | to show ms median  224.4 max  565.0 | added +185.3 | empty ms median  11.2 | looks {'see-through': 2}
+== chrome-warm
+   main         n 40 | empty runs 30 | old-size runs  0 | wrong final size  0 | gate caps 1 | answer caps  0 | to show ms median   46.8 max  287.6 | added   +0.0 | empty ms median  60.0 | looks {'see-through': 29, 'partial': 1}
+   wait60       n 40 | empty runs  6 | old-size runs  0 | wrong final size  0 | gate caps 0 | answer caps  0 | to show ms median  102.8 max  244.9 | added  +56.0 | empty ms median  25.9 | looks {'see-through': 6}
+   sync-answer  n 40 | empty runs  0 | old-size runs  0 | wrong final size  0 | gate caps 0 | answer caps  0 | to show ms median   76.6 max  198.6 | added  +29.8 | empty ms median   nan | looks {}
+ALL main: 97 of 240 runs with an empty frame; wrong final size 6; by round {'2': 48, '3': 49}
+ALL wait60: 27 of 240 runs with an empty frame; wrong final size 10; by round {'2': 14, '3': 13}
+ALL sync-answer: 8 of 240 runs with an empty frame; wrong final size 8; by round {'3': 6, '2': 2}

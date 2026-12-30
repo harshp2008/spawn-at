@@ -44,6 +44,12 @@ pub const WINDOW_TIMEOUT_MAX_MS: u32 = 60_000;
 // the claim wait times out, both run, so the total wait can be up to twice the setting.
 pub const WINDOW_TIMEOUT_DEFAULT_MS: u32 = 2000;
 
+/// Default of `wait.x11_settle_ms`: 0, off. It must equal X11_SETTLE_MS in
+/// assets/gnome/modern/commit.js: the extension uses its own copy when the setting is not sent.
+pub const X11_SETTLE_DEFAULT_MS: u32 = 0;
+/// Largest accepted `wait.x11_settle_ms`.
+pub const X11_SETTLE_MAX_MS: u32 = 500;
+
 /// A setting the user can change. The dotted names (`wait.cap_ms`, ...) are what the user types
 /// and what the file holds, so they are a contract; see [`Key::name`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -52,6 +58,9 @@ pub enum Key {
     WaitCapMs,
     /// `wait.strategy`: which rule waits for the resized window.
     WaitStrategy,
+    /// `wait.x11_settle_ms`: fixed extra wait for X11 and XWayland windows, in milliseconds; 0 is
+    /// off.
+    WaitX11SettleMs,
     /// `spawn.window_timeout_ms`: how long `spawn` waits for the window to appear, in
     /// milliseconds.
     SpawnWindowTimeoutMs,
@@ -59,13 +68,19 @@ pub enum Key {
 
 impl Key {
     /// Every key, in the order `config show` lists them.
-    pub const ALL: [Key; 3] = [Key::WaitCapMs, Key::WaitStrategy, Key::SpawnWindowTimeoutMs];
+    pub const ALL: [Key; 4] = [
+        Key::WaitCapMs,
+        Key::WaitStrategy,
+        Key::WaitX11SettleMs,
+        Key::SpawnWindowTimeoutMs,
+    ];
 
     /// The dotted name used on the command line and as `[table] field` in the file.
     pub fn name(self) -> &'static str {
         match self {
             Key::WaitCapMs => "wait.cap_ms",
             Key::WaitStrategy => "wait.strategy",
+            Key::WaitX11SettleMs => "wait.x11_settle_ms",
             Key::SpawnWindowTimeoutMs => "spawn.window_timeout_ms",
         }
     }
@@ -99,6 +114,7 @@ impl Key {
         match self {
             Key::WaitCapMs => "longest the extension waits for the app to answer a size request",
             Key::WaitStrategy => "which rule waits for the resized window",
+            Key::WaitX11SettleMs => "extra wait before an X11 window is shown (0 is off)",
             Key::SpawnWindowTimeoutMs => "how long spawn waits for the new window to appear",
         }
     }
@@ -109,6 +125,9 @@ impl Key {
         match self {
             Key::WaitCapMs => format!("whole milliseconds from 1 to {}", Policy::default().hard_ms),
             Key::WaitStrategy => "auto, legacy or ready-wait".to_string(),
+            Key::WaitX11SettleMs => {
+                format!("whole milliseconds from 0 (off) to {X11_SETTLE_MAX_MS}")
+            }
             Key::SpawnWindowTimeoutMs => format!(
                 "whole milliseconds from {WINDOW_TIMEOUT_MIN_MS} to {WINDOW_TIMEOUT_MAX_MS}"
             ),
@@ -116,20 +135,24 @@ impl Key {
     }
 
     /// The built-in default: `wait.cap_ms` the cap of [`Policy::default`], `wait.strategy` `auto`,
-    /// `spawn.window_timeout_ms` [`WINDOW_TIMEOUT_DEFAULT_MS`].
+    /// `wait.x11_settle_ms` [`X11_SETTLE_DEFAULT_MS`], `spawn.window_timeout_ms`
+    /// [`WINDOW_TIMEOUT_DEFAULT_MS`].
     pub fn default_value(self) -> Value {
         match self {
             Key::WaitCapMs => Value::Ms(Policy::default().cap_ms as u32),
             Key::WaitStrategy => Value::Strategy(WaitStrategy::Auto),
+            Key::WaitX11SettleMs => Value::Ms(X11_SETTLE_DEFAULT_MS),
             Key::SpawnWindowTimeoutMs => Value::Ms(WINDOW_TIMEOUT_DEFAULT_MS),
         }
     }
 
-    /// True for the settings that are sent to the extension (`wait.cap_ms`, `wait.strategy`): when
-    /// they are not set, nothing is sent and the extension's own default applies.
+    /// True for the settings that are sent to the extension (the three `wait.` keys): when they are not set, nothing is sent and the extension's own default applies.
     // Only render_show in this file calls it, to add the "(not sent...)" note.
     pub fn sent_to_extension(self) -> bool {
-        matches!(self, Key::WaitCapMs | Key::WaitStrategy)
+        matches!(
+            self,
+            Key::WaitCapMs | Key::WaitStrategy | Key::WaitX11SettleMs
+        )
     }
 }
 
@@ -160,7 +183,7 @@ pub fn parse_value(key: Key, text: &str) -> Result<Value, String> {
         Key::WaitStrategy => WaitStrategy::parse(text)
             .map(Value::Strategy)
             .ok_or_else(bad),
-        Key::WaitCapMs | Key::SpawnWindowTimeoutMs => {
+        Key::WaitCapMs | Key::WaitX11SettleMs | Key::SpawnWindowTimeoutMs => {
             // Digits only: no sign, no fraction, no spaces.
             if text.is_empty() || !text.bytes().all(|b| b.is_ascii_digit()) {
                 return Err(bad());
@@ -176,6 +199,7 @@ pub fn parse_value(key: Key, text: &str) -> Result<Value, String> {
 fn in_range(key: Key, n: u32) -> bool {
     match key {
         Key::WaitCapMs => n >= 1 && u64::from(n) <= Policy::default().hard_ms,
+        Key::WaitX11SettleMs => n <= X11_SETTLE_MAX_MS,
         Key::SpawnWindowTimeoutMs => (WINDOW_TIMEOUT_MIN_MS..=WINDOW_TIMEOUT_MAX_MS).contains(&n),
         Key::WaitStrategy => false,
     }
@@ -211,6 +235,8 @@ pub struct Settings {
     pub wait_cap_ms: Option<u32>,
     /// `wait.strategy`.
     pub wait_strategy: Option<WaitStrategy>,
+    /// `wait.x11_settle_ms`.
+    pub wait_x11_settle_ms: Option<u32>,
     /// `spawn.window_timeout_ms`.
     pub window_timeout_ms: Option<u32>,
 }
@@ -221,6 +247,7 @@ impl Settings {
         match key {
             Key::WaitCapMs => self.wait_cap_ms.map(Value::Ms),
             Key::WaitStrategy => self.wait_strategy.map(Value::Strategy),
+            Key::WaitX11SettleMs => self.wait_x11_settle_ms.map(Value::Ms),
             Key::SpawnWindowTimeoutMs => self.window_timeout_ms.map(Value::Ms),
         }
     }
@@ -231,6 +258,7 @@ impl Settings {
         match (key, value) {
             (Key::WaitCapMs, Value::Ms(n)) => self.wait_cap_ms = Some(n),
             (Key::WaitStrategy, Value::Strategy(s)) => self.wait_strategy = Some(s),
+            (Key::WaitX11SettleMs, Value::Ms(n)) => self.wait_x11_settle_ms = Some(n),
             (Key::SpawnWindowTimeoutMs, Value::Ms(n)) => self.window_timeout_ms = Some(n),
             _ => {}
         }
@@ -251,13 +279,13 @@ pub fn effective(key: Key, flags: &Settings, file: &Settings) -> (Value, Source)
 /// The flag layer for the wait settings, from the raw text of `--wait-strategy` and
 /// `--wait-cap-ms`. A value that is not valid is dropped (the file value then applies) and one
 /// sentence per dropped value is returned. The checks are those of [`WaitOverride::from_raw`].
-/// `window_timeout_ms` is never set by flags here.
+/// `x11_settle_ms` and `window_timeout_ms` have no flag here.
 pub fn wait_flags(strategy: Option<&str>, cap_ms: Option<&str>) -> (Settings, Vec<String>) {
     let (parsed, problems) = WaitOverride::from_raw(strategy, cap_ms);
     let flags = Settings {
         wait_cap_ms: parsed.cap_ms,
         wait_strategy: strategy.and_then(WaitStrategy::parse),
-        window_timeout_ms: None,
+        ..Settings::default()
     };
     (flags, problems)
 }
@@ -273,6 +301,7 @@ pub fn wait_override(flags: &Settings, file: &Settings) -> WaitOverride {
             .or(file.wait_strategy)
             .unwrap_or(WaitStrategy::Auto),
         cap_ms: flags.wait_cap_ms.or(file.wait_cap_ms),
+        x11_settle_ms: flags.wait_x11_settle_ms.or(file.wait_x11_settle_ms),
     }
 }
 

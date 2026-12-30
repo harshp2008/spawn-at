@@ -1,0 +1,49 @@
+diff -ru mainext/extension.js proto/extension.js
+--- mainext/extension.js	2026-12-20 10:54:55.000000000 +0530
++++ proto/extension.js	2026-12-21 01:17:06.547856985 +0530
+@@ -901,6 +901,45 @@
+ 
+         if (useGate && !this._disabled)
+             ctx.gate = await this._commitLatch.waitForTexture(window, ctx.actor, { capMs: args.cap_ms ?? X11_GATE_CAP_MS });
++        if (useGate && !this._disabled)
++            await this._protoAck(window, ctx.actor);
++    }
++
++    // THROWAWAY: wait until the app answered the sync request (xwatch writes a file), then for the
++    // next repaint or 20 ms.
++    _protoAck(window, actor) {
++        const xid = (window.get_description().match(/0x[0-9a-f]+/) ?? ['none'])[0];
++        const file = `${GLib.getenv('PSH_SB')}/ack/${xid}`;
++        const t0 = this.nowMs();
++        const CAP = 250;
++        return new Promise(resolve => {
++            const end = (why, ackMs) => {
++                this.logTime('X11_ACK', `reason=${why} xid=${xid} ack_ms=${ackMs.toFixed(1)} waited_ms=${(this.nowMs() - t0).toFixed(1)}`, window);
++                resolve();
++            };
++            const poll = () => {
++                const t = this.nowMs() - t0;
++                if (GLib.file_test(file, GLib.FileTest.EXISTS)) {
++                    let sig = 0, timer = 0, done = false;
++                    const go = why => {
++                        if (done)
++                            return;
++                        done = true;
++                        this._safeDisconnect(actor, sig);
++                        if (timer)
++                            this._removeTimer(timer);
++                        end(why, t);
++                    };
++                    sig = this._tryConnect(actor, 'damaged', () => go('ack+repaint'));
++                    timer = this._addTimer(20, () => { timer = 0; go('ack+20ms'); });
++                } else if (t >= CAP) {
++                    end('cap', t);
++                } else {
++                    this._addTimer(4, poll);
++                }
++            };
++            poll();
++        });
+     }
+ 
+     // The size of the actor's surface texture for the texture gate (`{width, height}` or `{error}`).
