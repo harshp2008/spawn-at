@@ -96,7 +96,7 @@ The test counts are the same as in the 2026-12-26 run. Only documents differ bet
 | Bug | State |
 | :-- | :-- |
 | A closed hidden window crashes GNOME Shell (up to 0.2.4) | **fixed, released in 0.2.5**; not yet installed on the laptops |
-| The rollback instruction did not say that 0.2.4's installer keeps 0.2.5 by default | found by this run; instruction fixed in the release notes and `CHANGELOG.md`. The text of the GitHub release page was made before and does not say it |
+| The rollback instruction did not say that 0.2.4's installer keeps 0.2.5 by default | found by this run; instruction fixed in the release notes and `CHANGELOG.md`. The text of the GitHub release page was made before and does not say it. Update 2026-12-30, 21:41 IST: the page says it now ([merge run](2026-12-30-merge-121-docs.md)) |
 | A window that closes during placement ends with "did not appear within 2s" | open, known from #114 |
 
 ## Choices
@@ -107,7 +107,7 @@ The test counts are the same as in the 2026-12-26 run. Only documents differ bet
 | Commits pushed to #117's own branch | the item says to merge #117 | revert the commits |
 | Annotated tag made on the merge commit by its id, without switching the main checkout | the run rules forbid switching it | none needed |
 | No GNOME Shell started, no rig run | `assets/` is the same tree (`43aa29e`) as the one the crash counts were measured with | run the rig of `x11-blank-frame-07` |
-| The GitHub release page text left as the workflow wrote it | it is the documented process; the command in it is right | `gh release edit v0.2.5 --notes-file <file>` to add the downgrade line |
+| The GitHub release page text left as the workflow wrote it | it is the documented process; the command in it is right | `gh release edit v0.2.5 --notes-file <file>` to add the downgrade line. Update 2026-12-30: added by the [merge run](2026-12-30-merge-121-docs.md) |
 
 ## Done / To do
 
@@ -118,7 +118,8 @@ Done
 
 To do (owner)
 - Install on each laptop and log out.
-- Merge the draft pull request with this record (documents only).
+- Merge the draft pull request with this record (documents only). Update 2026-12-30: done, #121 was
+  merged at 21:40 IST as `963d4f0`.
 
 ## Not run
 

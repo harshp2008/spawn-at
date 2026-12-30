@@ -1,0 +1,14 @@
+against old main adc23bc:
+against new main 963d4f0:
+docs-site/astro.config.mjs
+docs-site/src/content/docs/experiments/index.md
+docs/TEST_LOG.md
+
+Auto-merging docs-site/astro.config.mjs
+CONFLICT (content): Merge conflict in docs-site/astro.config.mjs
+Auto-merging docs-site/src/content/docs/experiments/index.md
+CONFLICT (content): Merge conflict in docs-site/src/content/docs/experiments/index.md
+Auto-merging docs/KNOWLEDGE.md
+Auto-merging docs/TEST_LOG.md
+CONFLICT (content): Merge conflict in docs/TEST_LOG.md
+Auto-merging docs/evidence/INDEX.md

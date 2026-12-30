@@ -2023,3 +2023,15 @@ Branch `spawn-at-release-025`. Started 20:16 IST. Laptop: Intel Core i7-10510U, 
 **Going back (READ, `src/platform/upgrade.rs` at `v0.2.4`).** 0.2.4's installer asks when 0.2.5 is present, and its default keeps 0.2.5. Choose "Downgrade in place".
 
 **Not run.** An install, upgrade, downgrade or log-out; a GNOME Shell of any kind; `gh release edit v0.2.4 --latest`.
+
+### 6.63 Merging the 0.2.5 release record (2026-12-30)
+
+Branch `spawn-at-merge-121-docs`. Started 21:38 IST. Laptop: Intel Core i7-10510U, 8 threads, 7.1 GiB, Ubuntu 26.04.1, GNOME Shell 50.1. Model Claude Sonnet 5.6. Output in `docs/evidence/merge-121-docs/`. Number 6.62 is used on another branch.
+
+**State.** Pull request #121 (documents only) was merged as `963d4f0`. The v0.2.5 release page now says to choose "Downgrade in place" when going back to 0.2.4. Nothing was installed.
+
+**After the merge (MEASURED, on GitHub).** CI run 52788533172: 1411 Rust tests passed, 0 failed, 5 ignored; 305 of 305 node tests. Docs run 52788532854 passed, and the live 6.61 and release notes pages contain the line.
+
+**Open.** #122 merged cleanly with the old `main`. It now conflicts in `docs/TEST_LOG.md`, the experiments index and `docs-site/astro.config.mjs`.
+
+**Not run.** Tests on the laptop; an install, upgrade, downgrade or log-out; a GNOME Shell of any kind.
