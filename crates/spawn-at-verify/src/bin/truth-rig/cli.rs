@@ -202,6 +202,13 @@ pub fn main() -> ExitCode {
         } => {
             let info: OverlayInfo =
                 serde_json::from_str(&read(&overlay_json)?).map_err(|e| e.to_string())?;
+            if info.layout_version != LAYOUT_VERSION {
+                return Err(format!(
+                    "{}: layout version {}, this analysis reads version {LAYOUT_VERSION}",
+                    overlay_json.display(),
+                    info.layout_version
+                ));
+            }
             let mut src = FfmpegFrames::open(&clip)?;
             let fps = src.info().fps;
             let layout = Layout::new(info.width, info.height);

@@ -1,14 +1,17 @@
 //! From a phone clip to a verdict: flash or no flash, with the frames saved as proof.
 //!
-//! 1. Calibrate: find the four corner markers in the first frames and fit the map from screen
-//!    pixels to phone pixels from their 16 corners (at least 3 markers). The phone is on a tripod,
-//!    so one map serves the whole clip.
+//! 1. Calibrate: find the three corner markers (layout version 2 draws none at the top left) in
+//!    the first frames and fit the map from screen pixels to phone pixels from their 12 corners.
+//!    Then track: the markers are found again in every phone frame and the map refitted when at
+//!    least 2 are seen, since a tripod can still drift (17 phone pixels in 3.8 s on the first real
+//!    clip). A frame where fewer are seen keeps the last map.
 //! 2. Read every phone frame's two frame-code strips. A frame is clean when both strips read the
-//!    same code, or one reads and the other is covered (too little contrast). Torn frames (the two
-//!    strips disagree) and blended ones (half-grey cells) are skipped.
+//!    same code, or one decodes and the other does not (covered or caught mid-change). Torn
+//!    frames (the two strips disagree) and frames with neither strip are skipped.
 //! 3. Group consecutive clean frames by counter: one group per screen frame. Its middle frame is
-//!    warped to a flat view of the stage, `stage_width` pixels wide, with brightness normalised by
-//!    the strip's black and white cells.
+//!    warped to a flat view of the whole screen, `stage_width` pixels wide, with brightness
+//!    normalised by the strip's black and white cells. The parts the overlay draws on
+//!    ([`Layout::masked`]) are painted one fixed colour in the view, so they never count.
 //! 4. Compare every screen frame after the launch with the frame before the launch ("before") and
 //!    the last frame of the clip ("final", the settled window). A pixel is foreign when it differs
 //!    from both by more than `threshold` (after a 3x3 erosion that removes single-pixel noise).
@@ -22,6 +25,7 @@
 //!    the judged range is marked incomplete, since a flash could have been in a missing frame.
 
 use std::path::Path;
+use std::rc::Rc;
 
 use serde::{Deserialize, Serialize};
 
@@ -29,7 +33,7 @@ use super::code::{decode_levels, CodeError, FrameCode, CELLS};
 use super::homography::Homography;
 use super::image::{GrayImage, RgbImage};
 use super::layout::{Layout, Rect};
-use super::markers::detect;
+use super::markers::{detect, Detected};
 use super::video::FrameSource;
 
 /// Tuning of the analysis.
@@ -136,6 +140,64 @@ pub fn calibrate(frames: &[RgbImage], layout: &Layout) -> Result<Calibration, St
     })
 }
 
+/// Follows the camera from one phone frame to the next. With 3 or more markers found the map is
+/// refitted from their corners (`true`). With 1 or 2 (a window can cover a marker) a full refit
+/// from two tight clusters of corners would extrapolate badly, so the current map is only
+/// shifted by the mean distance between where it puts those corners and where they were found
+/// (`false`). With none, `None`: keep the current map.
+fn track(found: &[Detected], layout: &Layout, current: &Homography) -> Option<(Homography, bool)> {
+    if found.is_empty() {
+        return None;
+    }
+    let mut src = Vec::new();
+    let mut dst = Vec::new();
+    for d in found {
+        for (s, p) in layout.marker_corners(d.id).iter().zip(d.corners) {
+            src.push(*s);
+            dst.push(p);
+        }
+    }
+    if found.len() >= 3 {
+        if let Some(h) = Homography::fit(&src, &dst) {
+            return Some((h, true));
+        }
+    }
+    let n = src.len() as f64;
+    let (mut dx, mut dy) = (0.0, 0.0);
+    for (s, p) in src.iter().zip(&dst) {
+        let q = current.apply(*s);
+        dx += (p.0 - q.0) / n;
+        dy += (p.1 - q.1) / n;
+    }
+    let h = current.0;
+    Some((
+        Homography([
+            h[0] + dx * h[6],
+            h[1] + dx * h[7],
+            h[2] + dx * h[8],
+            h[3] + dy * h[6],
+            h[4] + dy * h[7],
+            h[5] + dy * h[8],
+            h[6],
+            h[7],
+            h[8],
+        ]),
+        false,
+    ))
+}
+
+/// The farthest a screen corner lands from where map `a` puts it, under map `b`, in phone pixels.
+fn drift(a: &Homography, b: &Homography, layout: &Layout) -> f64 {
+    let (w, h) = (layout.width as f64, layout.height as f64);
+    [(0.0, 0.0), (w, 0.0), (w, h), (0.0, h)]
+        .iter()
+        .map(|p| {
+            let (pa, pb) = (a.apply(*p), b.apply(*p));
+            ((pa.0 - pb.0).powi(2) + (pa.1 - pb.1).powi(2)).sqrt()
+        })
+        .fold(0.0, f64::max)
+}
+
 /// How one phone frame's strips read.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub enum FrameRead {
@@ -154,6 +216,8 @@ struct Sampler {
     cells: [Vec<Vec<(f64, f64)>>; 2],
     /// Per stage-view pixel: the point in phone pixels.
     stage: Vec<(f64, f64)>,
+    /// Per stage-view pixel: in [`Layout::masked`], so not judged.
+    masked: Vec<bool>,
     stage_w: usize,
     stage_h: usize,
 }
@@ -182,13 +246,17 @@ impl Sampler {
         let s = layout.stage;
         let scale = stage_width as f64 / s.w;
         let stage_h = (s.h * scale).round().max(1.0) as usize;
+        let masked_rects = layout.masked();
         let mut stage = Vec::with_capacity(stage_width * stage_h);
+        let mut masked = Vec::with_capacity(stage_width * stage_h);
         for y in 0..stage_h {
             for x in 0..stage_width {
-                stage.push(to_phone((
+                let p = (
                     s.x + (x as f64 + 0.5) / scale,
                     s.y + (y as f64 + 0.5) / scale,
-                )));
+                );
+                masked.push(masked_rects.iter().any(|r| r.contains(p.0, p.1)));
+                stage.push(to_phone(p));
             }
         }
         Sampler {
@@ -197,9 +265,15 @@ impl Sampler {
                 strip_points(&layout.strip_bottom),
             ],
             stage,
+            masked,
             stage_w: stage_width,
             stage_h,
         }
+    }
+
+    /// Unmasked pixels of the stage view.
+    fn judged_px(&self) -> usize {
+        self.masked.iter().filter(|m| !**m).count()
     }
 
     fn strip(&self, gray: &GrayImage, which: usize) -> Result<(FrameCode, f32, f32), CodeError> {
@@ -235,10 +309,15 @@ impl Sampler {
     }
 
     /// The flat stage view, brightness mapped so that the strip's black is 0 and white 255.
+    /// Masked pixels are [`MASKED`] in every view, so they never differ between frames.
     fn warp(&self, img: &RgbImage, black: f32, white: f32) -> Vec<u8> {
         let gain = 255.0 / (white - black).max(1.0);
         let mut out = Vec::with_capacity(self.stage.len() * 3);
-        for p in &self.stage {
+        for (p, m) in self.stage.iter().zip(&self.masked) {
+            if *m {
+                out.extend_from_slice(&MASKED);
+                continue;
+            }
             let rgb = img.sample(p.0, p.1).unwrap_or([0.0; 3]);
             for v in rgb {
                 out.push(((v - black) * gain).round().clamp(0.0, 255.0) as u8);
@@ -247,6 +326,17 @@ impl Sampler {
         out
     }
 }
+
+/// How far ahead of the last counter a one-strip read may be (half a second at 60 Hz). A gap
+/// that long with no readable picture at all is itself suspicious; a misread is far likelier.
+const ONE_STRIP_MAX_JUMP: u32 = 30;
+
+/// Pictures to wait before a counter's group is closed: 3 screen frames at 4 pictures each.
+const GROUP_WINDOW: usize = 12;
+
+/// The colour of masked pixels in the stage views and proof pictures: a dark violet that the
+/// overlay never draws, so masked parts stand out in a proof picture.
+const MASKED: [u8; 3] = [0x30, 0x00, 0x40];
 
 /// One screen frame as the phone saw it.
 struct Group {
@@ -298,6 +388,24 @@ pub struct Verdict {
     /// picture cannot be checked for tearing.
     #[serde(default)]
     pub one_strip_frames: usize,
+    /// One-strip reads thrown away because their counter did not fit the sequence (below the
+    /// last counter, or too far ahead): misreads that passed the CRC.
+    #[serde(default)]
+    pub implausible_frames: usize,
+    /// Two-strip reads of a screen frame whose group was already closed (more than 12 pictures
+    /// after its last one), not used.
+    #[serde(default)]
+    pub late_frames: usize,
+    /// Phone frames where all three markers were found again and the map refitted.
+    #[serde(default)]
+    pub refit_frames: usize,
+    /// Phone frames where only 1 or 2 markers were found and the map was shifted to them.
+    #[serde(default)]
+    pub shifted_frames: usize,
+    /// The farthest any screen corner moved in the phone picture from the calibration map, in
+    /// phone pixels: how much the camera drifted during the clip.
+    #[serde(default)]
+    pub max_drift_px: f64,
     /// Phone frames whose two strips disagreed.
     pub torn_frames: usize,
     /// Phone frames with no usable strip.
@@ -450,6 +558,11 @@ pub fn analyse(
         phone_frames: 0,
         clean_frames: 0,
         one_strip_frames: 0,
+        implausible_frames: 0,
+        late_frames: 0,
+        refit_frames: 0,
+        shifted_frames: 0,
+        max_drift_px: 0.0,
         torn_frames: 0,
         unreadable_frames: 0,
         screen_hz: 0,
@@ -488,28 +601,32 @@ pub fn analyse(
             return Ok(v);
         }
     };
-    let sampler = Sampler::new(layout, &Homography(cal.screen_to_phone), opts.stage_width);
+    let cal_map = Homography(cal.screen_to_phone);
+    let mut map = cal_map;
+    let mut sampler = Rc::new(Sampler::new(layout, &map, opts.stage_width));
+    let judged_px = sampler.judged_px();
     v.calibration = Some(cal);
 
-    // 2 and 3. Read, group, warp.
+    // 2 and 3. Track, read, group, warp.
+    // Pictures are grouped by counter, not strictly in arrival order: a torn picture whose only
+    // readable strip shows the next screen frame can arrive before the last pictures of the
+    // current one. A counter's group is closed once its newest picture is GROUP_WINDOW pictures
+    // old, smallest counter first.
+    type Pending = (usize, RgbImage, f32, f32, Rc<Sampler>);
     let mut groups: Vec<Group> = Vec::new();
-    let mut pending: Vec<(usize, RgbImage, f32, f32)> = Vec::new();
-    let mut pending_counter: Option<u32> = None;
-    let flush = |pending: &mut Vec<(usize, RgbImage, f32, f32)>,
-                 counter: Option<u32>,
-                 groups: &mut Vec<Group>| {
-        if let (Some(c), false) = (counter, pending.is_empty()) {
-            // The middle picture of the group: the least likely to be exposed across a change.
-            let (_, img, b, w) = &pending[pending.len() / 2];
-            groups.push(Group {
-                counter: c,
-                first_phone_frame: pending[0].0,
-                phone_frames: pending.len(),
-                stage: sampler.warp(img, *b, *w),
-            });
-        }
-        pending.clear();
+    let mut open: std::collections::BTreeMap<u32, Vec<Pending>> = Default::default();
+    let close = |counter: u32, pics: Vec<Pending>, groups: &mut Vec<Group>| {
+        // The middle picture of the group: the least likely to be exposed across a change.
+        let (_, img, b, w, s) = &pics[pics.len() / 2];
+        groups.push(Group {
+            counter,
+            first_phone_frame: pics[0].0,
+            phone_frames: pics.len(),
+            stage: s.warp(img, *b, *w),
+        });
     };
+    let mut closed_up_to: Option<u32> = None;
+    let mut max_seen: Option<u32> = None;
     let mut index = 0usize;
     let mut head = head.into_iter();
     loop {
@@ -521,7 +638,36 @@ pub fn analyse(
             },
         };
         let gray = frame.to_gray();
-        let (read, levels) = sampler.read(&gray);
+        if let Some((m, refit)) = track(&detect(&gray), layout, &map) {
+            map = m;
+            sampler = Rc::new(Sampler::new(layout, &map, opts.stage_width));
+            if refit {
+                v.refit_frames += 1;
+            } else {
+                v.shifted_frames += 1;
+            }
+            v.max_drift_px = v.max_drift_px.max(drift(&cal_map, &map, layout));
+        }
+        let (mut read, levels) = sampler.read(&gray);
+        // A single strip is checked only by its CRC-8, which passes about 1 in 256 misreads.
+        // So a one-strip code counts only once a two-strip read has anchored the sequence, and
+        // only if it is after the last closed group and at most ONE_STRIP_MAX_JUMP past the
+        // highest counter seen.
+        if let FrameRead::OneStrip(code) = &read {
+            let fits = max_seen.is_some_and(|m| code.counter <= m + ONE_STRIP_MAX_JUMP)
+                && closed_up_to.is_none_or(|c| code.counter > c);
+            if !fits {
+                read = FrameRead::Unreadable(None, None);
+                v.implausible_frames += 1;
+            }
+        }
+        // A two-strip read of a group that is already closed came too late to be used.
+        if let (FrameRead::Clean(code), Some(c)) = (&read, closed_up_to) {
+            if code.counter <= c {
+                read = FrameRead::Unreadable(None, None);
+                v.late_frames += 1;
+            }
+        }
         match read {
             FrameRead::Clean(code) | FrameRead::OneStrip(code) => {
                 v.clean_frames += 1;
@@ -531,19 +677,34 @@ pub fn analyse(
                 if code.hz != 0 {
                     v.screen_hz = code.hz;
                 }
-                if pending_counter != Some(code.counter) {
-                    flush(&mut pending, pending_counter, &mut groups);
-                    pending_counter = Some(code.counter);
-                }
+                max_seen = Some(max_seen.map_or(code.counter, |m| m.max(code.counter)));
                 let (b, w) = levels.unwrap_or((0.0, 255.0));
-                pending.push((index, frame, b, w));
+                open.entry(code.counter).or_default().push((
+                    index,
+                    frame,
+                    b,
+                    w,
+                    Rc::clone(&sampler),
+                ));
             }
             FrameRead::Torn(..) => v.torn_frames += 1,
             FrameRead::Unreadable(..) => v.unreadable_frames += 1,
         }
+        // Close groups whose newest picture is old enough, smallest counter first.
+        while let Some(entry) = open.first_entry() {
+            let newest = entry.get().last().map_or(0, |p| p.0);
+            if newest + GROUP_WINDOW > index {
+                break;
+            }
+            let (c, pics) = entry.remove_entry();
+            close(c, pics, &mut groups);
+            closed_up_to = Some(c);
+        }
         index += 1;
     }
-    flush(&mut pending, pending_counter, &mut groups);
+    while let Some((c, pics)) = open.pop_first() {
+        close(c, pics, &mut groups);
+    }
     v.phone_frames = index;
     if groups.is_empty() {
         v.reasons
@@ -588,7 +749,8 @@ pub fn analyse(
     let fin = &groups[final_idx];
     v.before_counter = Some(before.counter);
     v.final_counter = Some(fin.counter);
-    let stage_px = (sw * sh) as f64;
+    // Shares of the stage count only the judged (unmasked) pixels.
+    let stage_px = judged_px.max(1) as f64;
     let t = opts.threshold;
     // Settled: the last three screen frames agree.
     for k in 1..=2usize {
@@ -831,6 +993,13 @@ pub fn analyse_session(
     let read = |p: &Path| std::fs::read_to_string(p).map_err(|e| format!("{}: {e}", p.display()));
     let info: OverlayInfo = serde_json::from_str(&read(&overlay_dir.join("overlay.json"))?)
         .map_err(|e| format!("overlay.json: {e}"))?;
+    if info.layout_version != super::layout::LAYOUT_VERSION {
+        return Err(format!(
+            "overlay.json has layout version {}, this analysis reads version {}: film again with this overlay",
+            info.layout_version,
+            super::layout::LAYOUT_VERSION
+        ));
+    }
     let frames_tsv = read(&overlay_dir.join("frames.tsv"))?;
     let layout = Layout::new(info.width, info.height);
     let runs = read_runs(&session.join("runs.jsonl"))?;
@@ -857,6 +1026,9 @@ pub fn analyse_session(
                 "residual_px": v.calibration.as_ref().map(|c| c.residual_px),
                 "phone_frames": v.phone_frames, "clean_frames": v.clean_frames,
                 "one_strip_frames": v.one_strip_frames,
+                "implausible_frames": v.implausible_frames,
+                "refit_frames": v.refit_frames, "shifted_frames": v.shifted_frames,
+                "max_drift_px": v.max_drift_px,
                 "torn_frames": v.torn_frames, "unreadable_frames": v.unreadable_frames,
                 "phone_frames_per_screen_frame": v.phone_frames_per_screen_frame,
                 "missing_count": v.missing_count,

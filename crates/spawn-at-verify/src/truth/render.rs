@@ -1,5 +1,6 @@
-//! Draws the overlay: a mid-grey stage, four white corner squares with a marker each, two frame-code
-//! strips, the 8-cell phase ladder and a text line (`#<counter>  <hz> Hz`).
+//! Draws the overlay: a mid-grey stage, three white corner squares with a marker each (none at the
+//! top left), two frame-code strips, the 8-cell phase ladder and a text line
+//! (`#<counter>  <hz> Hz`).
 //!
 //! The overlay window calls [`draw_static`] once and [`draw_dynamic`] for every frame; the
 //! synthetic clips and the tests call [`render`], which does both into an [`RgbImage`].
@@ -7,7 +8,7 @@
 use super::code::{FrameCode, CELLS};
 use super::font;
 use super::image::RgbImage;
-use super::layout::{Layout, Rect};
+use super::layout::{Layout, Rect, SHOWN_MARKERS, TEXT_CHARS};
 use super::markers::marker_is_black;
 
 /// Colour of the stage and the bands: a mid slate grey (luma about 100), so that a black blank
@@ -87,7 +88,8 @@ fn fill_rect(c: &mut dyn Canvas, x: f64, y: f64, w: f64, h: f64, rgb: [u8; 3]) {
     }
 }
 
-/// Everything that never changes: background, corner squares and markers.
+/// Everything that never changes: background, and the three corner squares with their markers
+/// ([`SHOWN_MARKERS`]; the top-left corner stays plain background).
 pub fn draw_static(layout: &Layout, c: &mut dyn Canvas) {
     fill_rect(
         c,
@@ -98,7 +100,7 @@ pub fn draw_static(layout: &Layout, c: &mut dyn Canvas) {
         BACKGROUND,
     );
     let cell = layout.marker / 6.0;
-    for id in 0..4 {
+    for id in SHOWN_MARKERS {
         let (mx, my) = layout.marker_origin[id];
         fill_rect(
             c,
@@ -150,16 +152,16 @@ fn draw_text(layout: &Layout, text: &str, c: &mut dyn Canvas) {
     let s = layout.text_scale as f64;
     let (ox, oy) = layout.text_origin;
     let advance = (font::FONT_WIDTH as f64 + 1.0) * s;
-    // Clear the text line first: up to 24 characters.
+    // Clear the text line first: up to TEXT_CHARS characters.
     fill_rect(
         c,
         ox,
         oy,
-        advance * 24.0,
+        advance * TEXT_CHARS as f64,
         font::FONT_HEIGHT as f64 * s,
         BACKGROUND,
     );
-    for (n, ch) in text.chars().take(24).enumerate() {
+    for (n, ch) in text.chars().take(TEXT_CHARS).enumerate() {
         let code = ch as u32;
         if !(32..=126).contains(&code) {
             continue;
@@ -242,15 +244,33 @@ mod tests {
     }
 
     #[test]
-    fn stage_is_plain_background_so_the_overlay_never_looks_like_a_flash() {
+    fn everything_outside_the_masked_parts_is_plain_background() {
+        // Catches a drawn element (marker, strip, ladder, text) that the mask does not cover:
+        // it would change between frames or differ from the stage and read as a flash.
+        for (w, h) in [(1920, 1080), (1366, 768), (960, 540), (2880, 1800)] {
+            let layout = Layout::new(w, h);
+            let a = render(&layout, FrameCode { counter: 1, hz: 60 });
+            let b = render(&layout, FrameCode { counter: 2, hz: 60 });
+            for y in (0..h as usize).step_by(3) {
+                for x in (0..w as usize).step_by(3) {
+                    if layout.is_masked(x as f64 + 0.5, y as f64 + 0.5) {
+                        continue;
+                    }
+                    assert_eq!(a.get(x, y), BACKGROUND, "{w}x{h} at {x},{y}");
+                    assert_eq!(b.get(x, y), BACKGROUND, "{w}x{h} at {x},{y}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn the_top_left_quarter_is_plain_background() {
+        // Windows usually flash first at 0,0; layout version 1 drew a marker there.
         let layout = Layout::new(1920, 1080);
-        let a = render(&layout, FrameCode { counter: 1, hz: 60 });
-        let b = render(&layout, FrameCode { counter: 2, hz: 60 });
-        let s = layout.stage;
-        for y in (s.y as usize..(s.y + s.h) as usize).step_by(7) {
-            for x in (0..1920).step_by(7) {
-                assert_eq!(a.get(x, y), BACKGROUND);
-                assert_eq!(b.get(x, y), BACKGROUND);
+        let img = render(&layout, FrameCode { counter: 7, hz: 60 });
+        for y in 0..540 {
+            for x in 0..780 {
+                assert_eq!(img.get(x, y), BACKGROUND, "at {x},{y}");
             }
         }
     }

@@ -3,7 +3,7 @@
 //! noise of +-6 levels, 3 pictures per screen frame unless a test says otherwise.
 
 use spawn_at_verify::truth::analyse::{analyse, calibrate, Options, Verdict};
-use spawn_at_verify::truth::layout::Layout;
+use spawn_at_verify::truth::layout::{Layout, Rect};
 use spawn_at_verify::truth::synth::{synth_clip, Scenario, SynthClip, SynthSpec};
 use spawn_at_verify::truth::video::MemoryFrames;
 
@@ -32,25 +32,29 @@ fn run(spec: &SynthSpec) -> (SynthClip, Verdict) {
 }
 
 #[test]
-fn calibration_finds_all_four_markers_and_the_true_map() {
+fn calibration_finds_the_three_markers_and_the_true_map() {
     let s = spec(Scenario::Clean);
     let clip = synth_clip(&s);
     let layout = Layout::new(960, 540);
     let cal = calibrate(&clip.frames[..2], &layout).unwrap();
-    assert_eq!(cal.markers, vec![0, 1, 2, 3]);
+    // Layout version 2 draws no marker at the top left.
+    assert_eq!(cal.markers, vec![1, 2, 3]);
     assert!(cal.residual_px < 1.5, "residual {}", cal.residual_px);
-    // The fitted map agrees with the one that made the clip within 1.5 phone pixels everywhere.
+    // The fitted map agrees with the one that made the clip within 1.5 phone pixels, except at
+    // the top-left corner, which has no marker and is extrapolated from the other three: there
+    // within 3 (measured 1.7 at this 640x360 size). Every judged frame uses the same tracked
+    // map as "before", so a small fixed offset there moves both alike.
     let h = spawn_at_verify::truth::homography::Homography(cal.screen_to_phone);
-    for p in [
-        (0.0, 0.0),
-        (960.0, 0.0),
-        (480.0, 270.0),
-        (960.0, 540.0),
-        (100.0, 500.0),
+    for (p, tol) in [
+        ((0.0, 0.0), 3.0),
+        ((960.0, 0.0), 1.5),
+        ((480.0, 270.0), 1.5),
+        ((960.0, 540.0), 1.5),
+        ((100.0, 500.0), 1.5),
     ] {
         let (a, b) = (h.apply(p), clip.screen_to_phone.apply(p));
         assert!(
-            (a.0 - b.0).abs() < 1.5 && (a.1 - b.1).abs() < 1.5,
+            (a.0 - b.0).abs() < tol && (a.1 - b.1).abs() < tol,
             "{p:?}: {a:?} vs {b:?}"
         );
     }
@@ -78,6 +82,51 @@ fn one_frame_at_the_wrong_place_is_a_misplaced_flash() {
     assert_eq!(v.verdict, "flash", "{v:#?}");
     // The wrong place overlaps the final box, so part of it also counts as other content.
     assert!(v.kinds.contains(&"misplaced".to_string()), "{:?}", v.kinds);
+    assert_eq!(v.flash_counters, clip.flash_counters);
+}
+
+#[test]
+fn a_flash_at_the_top_left_corner_is_found() {
+    // A small window shown for one frame at 0,0, wholly inside the top band where layout
+    // version 1 drew a marker and judged nothing (0..110 at 960x540): this was invisible.
+    for (w, h) in [(100.0, 80.0), (300.0, 200.0)] {
+        let (clip, v) = run(&SynthSpec {
+            flash_rect: Some(Rect {
+                x: 0.0,
+                y: 0.0,
+                w,
+                h,
+            }),
+            ..spec(Scenario::Misplaced)
+        });
+        assert_eq!(v.verdict, "flash", "{w}x{h}: {v:#?}");
+        assert_eq!(v.kinds, vec!["misplaced"], "{w}x{h}");
+        assert_eq!(v.flash_counters, clip.flash_counters, "{w}x{h}");
+    }
+}
+
+#[test]
+fn a_drifting_camera_is_followed() {
+    // The first real clip drifted about 17 phone pixels sideways in 3.8 s. With one map for the
+    // whole clip the strips stopped reading and the window's edges looked like foreign pixels.
+    let base = SynthSpec {
+        drift: (17.0, 4.0),
+        ..spec(Scenario::Clean)
+    };
+    let (_, v) = run(&base);
+    assert_eq!(v.verdict, "clean", "{v:#?}");
+    assert!(v.complete, "{:?}", v.missing_counters);
+    assert!(v.refit_frames > 0);
+    assert!(
+        (v.max_drift_px - (17.0f64.powi(2) + 16.0).sqrt()).abs() < 2.0,
+        "drift {}",
+        v.max_drift_px
+    );
+    let (clip, v) = run(&SynthSpec {
+        scenario: Scenario::Misplaced,
+        ..base
+    });
+    assert_eq!(v.verdict, "flash", "{v:#?}");
     assert_eq!(v.flash_counters, clip.flash_counters);
 }
 
