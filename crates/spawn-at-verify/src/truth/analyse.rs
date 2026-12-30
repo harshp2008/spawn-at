@@ -286,38 +286,54 @@ impl Sampler {
         self.masked.iter().filter(|m| !**m).count()
     }
 
-    fn strip(&self, gray: &GrayImage, which: usize) -> Result<(FrameCode, f32, f32), CodeError> {
+    /// The mean brightness of each cell of strip `which`; `None` if a cell falls off the picture.
+    fn strip_levels(&self, gray: &GrayImage, which: usize) -> Option<[f32; CELLS]> {
         let mut levels = [0.0f32; CELLS];
         for (i, pts) in self.cells[which].iter().enumerate() {
             let vals: Vec<f32> = pts.iter().filter_map(|p| gray.sample(p.0, p.1)).collect();
             if vals.is_empty() {
-                return Err(CodeError::LowContrast);
+                return None;
             }
             levels[i] = vals.iter().sum::<f32>() / vals.len() as f32;
         }
-        // Soft decoding: one grey cell may be settled by the CRC (see `decode_levels_soft`).
-        decode_levels_soft(&levels).map(|(c, _)| (c, levels[0], levels[1]))
+        Some(levels)
     }
 
     fn read(&self, gray: &GrayImage) -> (FrameRead, Option<(f32, f32)>) {
-        let top = self.strip(gray, 0);
-        let bottom = self.strip(gray, 1);
+        let levels = [self.strip_levels(gray, 0), self.strip_levels(gray, 1)];
+        // Soft decoding: one grey cell may be settled by the CRC (see `decode_levels_soft`).
+        let code = |l: &Option<[f32; CELLS]>| match l {
+            Some(l) => decode_levels_soft(l).map(|(c, _)| c),
+            None => Err(CodeError::LowContrast),
+        };
+        let (top, bottom) = (code(&levels[0]), code(&levels[1]));
+        // Brightness references: the black and white cells of every strip that is not covered
+        // (white at least 40 levels over black), whether or not its data decoded. Those two
+        // cells never change, so they are good even in a picture caught mid-change. Taking
+        // only the strip that decoded made the scale jump between pictures: the camera sees
+        // the top and the bottom of the screen at different brightness, and a screen where
+        // nothing changed looked "still changing" in 13 of 20 such clips (2026-12-31).
+        let refs: Vec<(f32, f32)> = levels
+            .iter()
+            .flatten()
+            .filter(|l| l[1] - l[0] >= 40.0)
+            .map(|l| (l[0], l[1]))
+            .collect();
+        let scale = (!refs.is_empty()).then(|| {
+            let n = refs.len() as f32;
+            (
+                refs.iter().map(|r| r.0).sum::<f32>() / n,
+                refs.iter().map(|r| r.1).sum::<f32>() / n,
+            )
+        });
         match (top, bottom) {
-            (Ok((a, b0, w0)), Ok((c, b1, w1))) if a == c => (
-                FrameRead::Clean(a),
-                Some(((b0 + b1) / 2.0, (w0 + w1) / 2.0)),
-            ),
-            (Ok((a, b0, w0)), Ok((c, b1, w1))) => (
-                FrameRead::Torn(a, c),
-                Some(((b0 + b1) / 2.0, (w0 + w1) / 2.0)),
-            ),
+            (Ok(a), Ok(c)) if a == c => (FrameRead::Clean(a), scale),
+            (Ok(a), Ok(c)) => (FrameRead::Torn(a, c), scale),
             // One strip decoded (its CRC holds) and the other did not, for any reason: a test
             // window or a desktop banner can cover a strip, and on a slow LCD panel one strip
             // can be caught mid-change while the other has settled. Throwing such pictures
             // away hid whole screen frames (on the first real clip, 755 of 810 pictures).
-            (Ok((a, b, w)), Err(_)) | (Err(_), Ok((a, b, w))) => {
-                (FrameRead::OneStrip(a), Some((b, w)))
-            }
+            (Ok(a), Err(_)) | (Err(_), Ok(a)) => (FrameRead::OneStrip(a), scale),
             (t, b) => (FrameRead::Unreadable(t.err(), b.err()), None),
         }
     }
