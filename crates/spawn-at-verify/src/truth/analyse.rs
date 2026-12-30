@@ -829,10 +829,22 @@ pub fn analyse_session(
         let proof = session.join(&r.run_id).join("analysis");
         let v = analyse(&mut src, &layout, launch, fps, opts, Some(&proof))?;
         eprintln!("{}: {} {}", r.run_id, v.verdict, v.reasons.join("; "));
+        // `analyse` writes verdict.json only when it got as far as judging frames; write it here
+        // for every clip, so the early verdicts (cannot_judge, no_window) can be looked into too
+        // and a rerun never leaves an older verdict.json behind.
+        std::fs::create_dir_all(&proof).map_err(|e| e.to_string())?;
+        let json = serde_json::to_string_pretty(&v).map_err(|e| e.to_string())?;
+        std::fs::write(proof.join("verdict.json"), json).map_err(|e| e.to_string())?;
         lines.push_str(
             &serde_json::to_string(&serde_json::json!({
                 "run_id": r.run_id, "app": r.app, "verdict": v.verdict, "complete": v.complete,
                 "kinds": v.kinds, "flash_counters": v.flash_counters, "reasons": v.reasons,
+                "residual_px": v.calibration.as_ref().map(|c| c.residual_px),
+                "phone_frames": v.phone_frames, "clean_frames": v.clean_frames,
+                "torn_frames": v.torn_frames, "unreadable_frames": v.unreadable_frames,
+                "phone_frames_per_screen_frame": v.phone_frames_per_screen_frame,
+                "missing_count": v.missing_count,
+                "opening_counters": v.opening_counters,
             }))
             .map_err(|e| e.to_string())?,
         );
