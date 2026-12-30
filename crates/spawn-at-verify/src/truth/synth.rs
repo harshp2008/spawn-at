@@ -65,6 +65,13 @@ pub struct SynthSpec {
     pub noise: u8,
     /// Seed of the noise.
     pub seed: u64,
+    /// How far the camera's picture slides over the clip, in phone pixels (x, y), evenly from
+    /// the first picture to the last: a tripod that drifts. The first real clip drifted about
+    /// (17, 4) in 3.8 s.
+    pub drift: (f64, f64),
+    /// Where [`Scenario::Misplaced`] draws the window while it flashes; `None`: the final size,
+    /// 20 px right of and 10 px below the screen's top-left corner.
+    pub flash_rect: Option<Rect>,
 }
 
 impl SynthSpec {
@@ -92,6 +99,8 @@ impl SynthSpec {
             tear_every: None,
             noise: 6,
             seed: 7,
+            drift: (0.0, 0.0),
+            flash_rect: None,
         }
     }
 }
@@ -226,11 +235,11 @@ pub fn synth_clip(spec: &SynthSpec) -> SynthClip {
             match spec.scenario {
                 Scenario::Misplaced if flashing => {
                     flash_counters.push(counter);
-                    let other = Rect {
+                    let other = spec.flash_rect.unwrap_or(Rect {
                         x: layout.stage.x + 20.0,
                         y: layout.stage.y + 10.0,
                         ..w
-                    };
+                    });
                     draw_window(&mut img, other);
                 }
                 Scenario::BlackBlank if flashing => {
@@ -275,8 +284,27 @@ pub fn synth_clip(spec: &SynthSpec) -> SynthClip {
     };
     let mut frames = Vec::new();
     let mut shot = 0usize;
+    let shots = (screens.len() * spec.phone_per_screen).max(2) - 1;
     for (i, screen) in screens.iter().enumerate() {
         for k in 0..spec.phone_per_screen {
+            if spec.drift != (0.0, 0.0) {
+                // This picture's view: the tripod view slid by its share of the drift.
+                let f = shot as f64 / shots as f64;
+                let (dx, dy) = (spec.drift.0 * f, spec.drift.1 * f);
+                let h = view.0;
+                let slid = Homography([
+                    h[0] + dx * h[6],
+                    h[1] + dx * h[7],
+                    h[2] + dx * h[8],
+                    h[3] + dy * h[6],
+                    h[4] + dy * h[7],
+                    h[5] + dy * h[8],
+                    h[6],
+                    h[7],
+                    h[8],
+                ]);
+                camera.phone_to_screen = slid.inverse().expect("a slid view is invertible");
+            }
             shot += 1;
             let last_of_frame = k + 1 == spec.phone_per_screen;
             let exposure = match screens.get(i + 1) {

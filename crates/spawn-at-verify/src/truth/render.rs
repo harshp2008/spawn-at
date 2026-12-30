@@ -1,5 +1,6 @@
-//! Draws the overlay: a mid-grey stage, four white corner squares with a marker each, two frame-code
-//! strips, the 8-cell phase ladder and a text line (`#<counter>  <hz> Hz`).
+//! Draws the overlay: a mid-grey stage, three white corner squares with a marker each (none at the
+//! top left), two frame-code strips, the 8-cell phase ladder and a text line
+//! (`#<counter>  <hz> Hz`).
 //!
 //! The overlay window calls [`draw_static`] once and [`draw_dynamic`] for every frame; the
 //! synthetic clips and the tests call [`render`], which does both into an [`RgbImage`].
@@ -7,7 +8,7 @@
 use super::code::{FrameCode, CELLS};
 use super::font;
 use super::image::RgbImage;
-use super::layout::{Layout, Rect};
+use super::layout::{Layout, Rect, SHOWN_MARKERS, TEXT_CHARS};
 use super::markers::marker_is_black;
 
 /// Colour of the stage and the bands: a mid slate grey (luma about 100), so that a black blank
@@ -87,7 +88,8 @@ fn fill_rect(c: &mut dyn Canvas, x: f64, y: f64, w: f64, h: f64, rgb: [u8; 3]) {
     }
 }
 
-/// Everything that never changes: background, corner squares and markers.
+/// Everything that never changes: background, and the three corner squares with their markers
+/// ([`SHOWN_MARKERS`]; the top-left corner stays plain background).
 pub fn draw_static(layout: &Layout, c: &mut dyn Canvas) {
     fill_rect(
         c,
@@ -98,7 +100,7 @@ pub fn draw_static(layout: &Layout, c: &mut dyn Canvas) {
         BACKGROUND,
     );
     let cell = layout.marker / 6.0;
-    for id in 0..4 {
+    for id in SHOWN_MARKERS {
         let (mx, my) = layout.marker_origin[id];
         fill_rect(
             c,
@@ -150,16 +152,16 @@ fn draw_text(layout: &Layout, text: &str, c: &mut dyn Canvas) {
     let s = layout.text_scale as f64;
     let (ox, oy) = layout.text_origin;
     let advance = (font::FONT_WIDTH as f64 + 1.0) * s;
-    // Clear the text line first: up to 24 characters.
+    // Clear the text line first: up to TEXT_CHARS characters.
     fill_rect(
         c,
         ox,
         oy,
-        advance * 24.0,
+        advance * TEXT_CHARS as f64,
         font::FONT_HEIGHT as f64 * s,
         BACKGROUND,
     );
-    for (n, ch) in text.chars().take(24).enumerate() {
+    for (n, ch) in text.chars().take(TEXT_CHARS).enumerate() {
         let code = ch as u32;
         if !(32..=126).contains(&code) {
             continue;
@@ -195,6 +197,70 @@ pub fn draw_dynamic(layout: &Layout, code: FrameCode, c: &mut dyn Canvas) {
         );
     }
     draw_text(layout, &format!("#{:08}  {} Hz", code.counter, code.hz), c);
+}
+
+/// A planted test window, drawn by the overlay itself to check the rig end to end: a light body
+/// (#ECEEF0), a dark header bar (#2B3036, a tenth of the height, at least 4 px) and a green
+/// block (#047857) a third wide and half high, the look of the synthetic clips' window.
+pub fn draw_test_window(r: &Rect, c: &mut dyn Canvas) {
+    fill_rect(c, r.x, r.y, r.w, r.h, [0xEC, 0xEE, 0xF0]);
+    fill_rect(c, r.x, r.y, r.w, (r.h / 10.0).max(4.0), [0x2B, 0x30, 0x36]);
+    fill_rect(
+        c,
+        r.x + r.w / 8.0,
+        r.y + r.h / 4.0,
+        r.w / 3.0,
+        r.h / 2.0,
+        [0x04, 0x78, 0x57],
+    );
+}
+
+/// A planted flash: the test window at `flash` for `flash_frames` frames, then at `last`.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Plant {
+    /// Where the window shows while it flashes.
+    pub flash: Rect,
+    /// How many frames it shows there (0: no flash, a clean control).
+    pub flash_frames: u32,
+    /// Where it settles.
+    pub last: Rect,
+}
+
+impl Plant {
+    /// Parses `FX FY FW FH N LX LY LW LH` (screen pixels; N flash frames), the content of the
+    /// overlay's `plant` file.
+    pub fn parse(s: &str) -> Result<Plant, String> {
+        let v: Vec<f64> = s
+            .split_whitespace()
+            .map(|t| t.parse::<f64>().map_err(|_| format!("not a number: {t}")))
+            .collect::<Result<_, _>>()?;
+        if v.len() != 9 || v[4] < 0.0 || v[4].fract() != 0.0 {
+            return Err("plant wants FX FY FW FH N LX LY LW LH with N a whole number".into());
+        }
+        let rect = |i: usize| Rect {
+            x: v[i],
+            y: v[i + 1],
+            w: v[i + 2],
+            h: v[i + 3],
+        };
+        Ok(Plant {
+            flash: rect(0),
+            flash_frames: v[4] as u32,
+            last: rect(5),
+        })
+    }
+
+    /// Draws frame `n` (0 = the first frame the plant is on screen); returns 1 while flashing,
+    /// 2 once settled (the overlay logs it in `frames.tsv`).
+    pub fn draw(&self, n: u32, c: &mut dyn Canvas) -> u8 {
+        if n < self.flash_frames {
+            draw_test_window(&self.flash, c);
+            1
+        } else {
+            draw_test_window(&self.last, c);
+            2
+        }
+    }
 }
 
 /// One whole overlay frame as an image.
@@ -242,15 +308,54 @@ mod tests {
     }
 
     #[test]
-    fn stage_is_plain_background_so_the_overlay_never_looks_like_a_flash() {
+    fn everything_outside_the_masked_parts_is_plain_background() {
+        // Catches a drawn element (marker, strip, ladder, text) that the mask does not cover:
+        // it would change between frames or differ from the stage and read as a flash.
+        for (w, h) in [(1920, 1080), (1366, 768), (960, 540), (2880, 1800)] {
+            let layout = Layout::new(w, h);
+            let a = render(&layout, FrameCode { counter: 1, hz: 60 });
+            let b = render(&layout, FrameCode { counter: 2, hz: 60 });
+            for y in (0..h as usize).step_by(3) {
+                for x in (0..w as usize).step_by(3) {
+                    if layout.is_masked(x as f64 + 0.5, y as f64 + 0.5) {
+                        continue;
+                    }
+                    assert_eq!(a.get(x, y), BACKGROUND, "{w}x{h} at {x},{y}");
+                    assert_eq!(b.get(x, y), BACKGROUND, "{w}x{h} at {x},{y}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_plant_flashes_for_its_frames_then_settles() {
+        let p = Plant::parse("0 0 400 300 2 760 290 400 300\n").unwrap();
+        assert_eq!(p.flash_frames, 2);
+        assert_eq!(p.last.x, 760.0);
         let layout = Layout::new(1920, 1080);
-        let a = render(&layout, FrameCode { counter: 1, hz: 60 });
-        let b = render(&layout, FrameCode { counter: 2, hz: 60 });
-        let s = layout.stage;
-        for y in (s.y as usize..(s.y + s.h) as usize).step_by(7) {
-            for x in (0..1920).step_by(7) {
-                assert_eq!(a.get(x, y), BACKGROUND);
-                assert_eq!(b.get(x, y), BACKGROUND);
+        let mut img = render(&layout, FrameCode { counter: 1, hz: 60 });
+        assert_eq!(p.draw(1, &mut img), 1);
+        // The header bar at the top-left corner, the screen itself plain stage at the final place.
+        assert_eq!(img.get(5, 5), [0x2B, 0x30, 0x36]);
+        assert_eq!(img.get(800, 400), BACKGROUND);
+        let mut img = render(&layout, FrameCode { counter: 1, hz: 60 });
+        assert_eq!(p.draw(2, &mut img), 2);
+        assert_eq!(img.get(5, 5), BACKGROUND);
+        assert_eq!(img.get(1100, 560), [0xEC, 0xEE, 0xF0]);
+        // A wrong count of numbers, a fraction of a frame, or a word is refused.
+        assert!(Plant::parse("0 0 400 300 1").is_err());
+        assert!(Plant::parse("0 0 400 300 1.5 760 290 400 300").is_err());
+        assert!(Plant::parse("0 0 400 300 x 760 290 400 300").is_err());
+    }
+
+    #[test]
+    fn the_top_left_quarter_is_plain_background() {
+        // Windows usually flash first at 0,0; layout version 1 drew a marker there.
+        let layout = Layout::new(1920, 1080);
+        let img = render(&layout, FrameCode { counter: 7, hz: 60 });
+        for y in 0..540 {
+            for x in 0..780 {
+                assert_eq!(img.get(x, y), BACKGROUND, "at {x},{y}");
             }
         }
     }

@@ -1,0 +1,36 @@
+plant-topleft-a-001-1798668721321: flash 1 screen frames flashed (misplaced); only 1.25 clean phone frames per screen frame: under 2, a one-frame flash can be missed
+plant-clean-001-1798668741342: clean 118 screen frames in the judged range were not seen cleanly (118 of them only in torn pictures); a flash could hide there; only 1.22 clean phone frames per screen frame: under 2, a one-frame flash can be missed
+chrome-cold-001-1798668761346: flash 2 screen frames flashed (content)
+plant-topleft-b-001-1798668782130: flash 2 screen frames flashed (misplaced); only 1.19 clean phone frames per screen frame: under 2, a one-frame flash can be missed
+chrome-warm-001-1798668801296: flash 1 screen frames flashed (content)
+vscode-001-1798668821137: flash 1 screen frames flashed (content)
+calculator-001-1798668841796: clean 20 screen frames in the judged range were not seen cleanly (17 of them only in torn pictures); a flash could hide there
+plant-topleft-a-002-1798668862081: flash 3 screen frames flashed (misplaced); only 1.24 clean phone frames per screen frame: under 2, a one-frame flash can be missed
+plant-clean-002-1798668881851: clean 114 screen frames in the judged range were not seen cleanly (114 of them only in torn pictures); a flash could hide there; only 1.31 clean phone frames per screen frame: under 2, a one-frame flash can be missed
+chrome-cold-002-1798668902741: flash 1 screen frames flashed (content)
+plant-topleft-b-002-1798668923290: flash 1 screen frames flashed (content); only 1.25 clean phone frames per screen frame: under 2, a one-frame flash can be missed
+chrome-warm-002-1798668942938: flash 2 screen frames flashed (content)
+vscode-002-1798668963294: flash 1 screen frames flashed (content)
+calculator-002-1798668983653: clean 44 screen frames in the judged range were not seen cleanly (41 of them only in torn pictures); a flash could hide there
+plant-topleft-a-003-1798669003087: flash 1 screen frames flashed (content); only 1.23 clean phone frames per screen frame: under 2, a one-frame flash can be missed
+plant-clean-003-1798669022964: clean 127 screen frames in the judged range were not seen cleanly (124 of them only in torn pictures); a flash could hide there; only 1.30 clean phone frames per screen frame: under 2, a one-frame flash can be missed
+chrome-cold-003-1798669043378: flash 1 screen frames flashed (content)
+plant-topleft-b-003-1798669063670: clean 130 screen frames in the judged range were not seen cleanly (128 of them only in torn pictures); a flash could hide there; only 1.12 clean phone frames per screen frame: under 2, a one-frame flash can be missed
+chrome-warm-003-1798669083512: flash 2 screen frames flashed (content)
+vscode-003-1798669103878: cannot_judge the window was still changing at the end of the clip (220 pixels differ between counters 23720 and 23722); film longer
+calculator-003-1798669124349: clean 32 screen frames in the judged range were not seen cleanly (30 of them only in torn pictures); a flash could hide there
+plant-topleft-a-004-1798669145215: clean 131 screen frames in the judged range were not seen cleanly (131 of them only in torn pictures); a flash could hide there; only 1.24 clean phone frames per screen frame: under 2, a one-frame flash can be missed
+plant-clean-004-1798669165848: clean 132 screen frames in the judged range were not seen cleanly (130 of them only in torn pictures); a flash could hide there; only 1.17 clean phone frames per screen frame: under 2, a one-frame flash can be missed
+chrome-cold-004-1798669185391: flash 2 screen frames flashed (content)
+plant-topleft-b-004-1798669205244: clean 1 screen frames looked like the open animation at the final place (not counted); 123 screen frames in the judged range were not seen cleanly (123 of them only in torn pictures); a flash could hide there; only 1.20 clean phone frames per screen frame: under 2, a one-frame flash can be missed
+chrome-warm-004-1798669224931: clean 53 screen frames in the judged range were not seen cleanly (41 of them only in torn pictures); a flash could hide there
+vscode-004-1798669246459: flash 1 screen frames flashed (content)
+calculator-004-1798669266470: clean 31 screen frames in the judged range were not seen cleanly (31 of them only in torn pictures); a flash could hide there
+plant-topleft-a-005-1798669285726: flash 1 screen frames flashed (misplaced, content); only 1.18 clean phone frames per screen frame: under 2, a one-frame flash can be missed
+plant-clean-005-1798669305158: clean 130 screen frames in the judged range were not seen cleanly (128 of them only in torn pictures); a flash could hide there; only 1.25 clean phone frames per screen frame: under 2, a one-frame flash can be missed
+chrome-cold-005-1798669324772: flash 2 screen frames flashed (content)
+plant-topleft-b-005-1798669344867: flash 3 screen frames flashed (misplaced); only 1.16 clean phone frames per screen frame: under 2, a one-frame flash can be missed
+chrome-warm-005-1798669364030: flash 2 screen frames flashed (content)
+vscode-005-1798669384182: flash 1 screen frames flashed (content)
+calculator-005-1798669405260: clean 51 screen frames in the judged range were not seen cleanly (25 of them only in torn pictures); a flash could hide there
+35 clips judged, 20 flash; see round2/verdicts.jsonl

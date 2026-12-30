@@ -2033,3 +2033,32 @@ All 10 analysis cases and both `ffmpeg` cases pass. `truth-rig synth` then `trut
 **What it means.** The rig can be used as soon as the phone is on the tripod. Until then no flash rate here comes from a camera, and the thresholds (40 levels, 0.2% of the stage, 5% of the window) are untested on real clips.
 
 **Not run.** The phone and the app on a phone; the overlay on GNOME and on the old laptop's screen; real clips; the flash watch's real records (its branch is not merged); X11, XWayland, other GNOME versions.
+
+### 6.64 The flash truth rig's first filmed session (2026-12-31)
+
+Branch `exp/flash-truth-session` (from `feat/flash-truth-rig`), worktree only; nothing was installed. Old laptop (ASUS VivoBook, Intel Core i7-10510U, 8 threads, 7.1 GiB, Ubuntu 26.04.1, GNOME Shell 50.1 Wayland, 1920x1080 at 59.977 Hz). Phone: Galaxy A55 (SM-A556E), Samsung Camera 17.0.00.82 in Slow motion, 1280x720 at about 200 pictures per second, over Wi-Fi `adb`. spawn-at under test: the installed DEV BUILD 0.2.4. Record: `docs/evidence/flash-truth-session-01/`.
+
+**Question.** With a real camera, is a planted one-frame flash at the top-left corner found, and do real apps flash when spawn-at opens them?
+
+**Changes to the rig (MEASURED by tests).** Real clips needed 8 fixes: one strip may read a picture; markers are followed in every picture; soft decoding of the frame code; groups need support instead of a two-strip read; torn pictures never serve as before or final; `--luma` and `--shift-px 1` for moire and 1 px shifts; brightness scaled by both strips' reference cells; the runner wakes the phone, checks the camera is in front and idle, and confirms each recording from the camera's log.
+
+**Clips (MEASURED).** 94 of 94 filmed with the recording confirmed, pulled, checked by sha256 and deleted from the phone: 9 in the proof run, 50 in the long session, 35 in round 2.
+
+**Round 2 (MEASURED, 5 s clips, `--luma --shift-px 1`).**
+
+| App | Clips | flash | clean | cannot judge |
+| :-- | --: | --: | --: | --: |
+| Planted flash at 0,0, 1 frame | 10 | 7 (each at the planted frame) | 3 | 0 |
+| Planted clean | 5 | 0 | 5 | 0 |
+| Chrome, new profile | 5 | 5 (content) | 0 | 0 |
+| Chrome, same profile | 5 | 4 (content) | 1 | 0 |
+| VS Code | 5 | 4 (content) | 0 | 1 |
+| GNOME Calculator | 5 | 0 | 5 | 0 |
+
+No real-app frame was misplaced (0 of 20 clips). The Chrome and VS Code "content" frames are 1 or 2 screen frames of the app's own first paint at the final place (proof pictures in `data/round2/`).
+
+**Long session (MEASURED).** Its 20 planted clips drew nothing (a quoting bug in the plan) and became static-screen checks: 20 of 20 `no_window` after the brightness fix. The fixture window, before that fix: 29 of 30 clean, 1 cannot judge; after it: 29 of 30 clean, 1 flash (content: one frame of the fixture's own first paint at the final place, none misplaced).
+
+**What it means.** The rig works end to end with the phone. The analysis finds 7 of 10 planted flashes, so a "clean" from it is not yet proof. spawn-at did not put a real window in a wrong place in any clip. Chrome and VS Code draw one or two frames of their own before they settle.
+
+**Not run.** The flash watch (not installed, so not graded); XWayland (Chrome and VS Code ran native Wayland); X11; other GNOME versions; the new laptop; the rig's own phone app.

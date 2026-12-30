@@ -1,0 +1,4 @@
+02:51:48 camera Voice commands: ON -> OFF (undo: Camera > Settings > Shooting methods > Voice commands ON)
+03:13:41 camera Voice commands: OFF -> ON (restored)
+03:41:15 camera Voice commands: ON -> OFF for round 2 (undo: Shooting methods > Voice commands ON)
+03:55:09 camera Voice commands: OFF -> ON (restored after round 2)
