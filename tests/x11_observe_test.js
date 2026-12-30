@@ -146,15 +146,29 @@ test('a watch logs start, marks, each signal with sizes, and ends 500 ms after t
     assert.equal(host.logs.length, n);
 });
 
-test('the window going away ends the watch at once and disconnects everything', () => {
+// On 'unmanaged' Mutter has destroyed the actor already (GNOME 50.1, x11-blank-frame-07): its three
+// handlers went with it, and a disconnect on it printed "already disposed". Only the window's own
+// handler is disconnected; the stand-in host keeps the actor's three, as nothing removed them.
+test('the window going away ends the watch at once, disconnects the window and leaves the destroyed actor alone', () => {
     const host = makeHost();
     const obs = new X11Observer(host);
     obs.start(WIN, ACTOR, 'X11');
     host.fire('unmanaged');
     assert.equal(host.logs.at(-1).tag, 'X11_OBS_END');
     assert.match(host.logs.at(-1).extra, /reason=unmanaged/);
-    assert.equal(host.connected.size, 0);
+    const left = [...host.connected.values()];
+    assert.deepEqual(left.map(c => c.signal), ['damaged', 'first-frame', 'thawed']);
+    assert.ok(left.every(c => c.target === ACTOR));
+    assert.equal(host.calls.filter(c => c === 'safeDisconnect').length, 1);
     assert.equal(obs.activeCount, 0);
+});
+
+test('an end for any other reason still disconnects the actor too', () => {
+    const host = makeHost();
+    const obs = new X11Observer(host);
+    obs.start(WIN, ACTOR, 'X11');
+    obs.stopAll('disabled');
+    assert.equal(host.connected.size, 0);
 });
 
 test('disabling the extension ends every watch', () => {
@@ -194,7 +208,9 @@ test('logging switched off mid-watch: emissions are silent, the end still discon
     obs.mark(WIN, 'commit_resolved');
     host.fire('unmanaged');
     assert.equal(host.logs.length, n);
-    assert.equal(host.connected.size, 0);
+    // the window's handler is gone; the actor's three are left to the actor's destruction
+    assert.ok([...host.connected.values()].every(c => c.target === ACTOR));
+    assert.equal(obs.activeCount, 0);
 });
 
 test('a host that throws never throws into the emission, and the watch can still end', () => {

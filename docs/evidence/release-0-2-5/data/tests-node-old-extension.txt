@@ -1,0 +1,27 @@
+✖ cloak: an actor destroyed while cloaked is forgotten and never touched again (5.150384ms)
+✖ cloak: forget() destroys the snapshot clone and needs nothing from the actor (1.092116ms)
+✖ pulse: a window that closes during the first wait is not refocused (10.152945ms)
+✖ pulse: a window that resized and then closed during the settle wait is not cloaked or refocused (14.314738ms)
+✖ closed window: an X11 window that closes during the texture gate is not moved, revealed or touched (8.178271ms)
+✖ closed window: Mutter's own state is enough (no state, no unmanaged handler of ours) (12.497763ms)
+✖ closed window: a native Wayland window that closes before it answers the size request is not moved (6.658644ms)
+✖ closed window: closing during the Uncloak frame wait stops the reveal (4.75872ms)
+✖ the window going away ends the watch at once, disconnects the window and leaves the destroyed actor alone (8.022548ms)
+ℹ tests 305
+ℹ suites 0
+ℹ pass 296
+ℹ fail 9
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1642.410678
+✖ failing tests:
+✖ cloak: an actor destroyed while cloaked is forgotten and never touched again (5.150384ms)
+✖ cloak: forget() destroys the snapshot clone and needs nothing from the actor (1.092116ms)
+✖ pulse: a window that closes during the first wait is not refocused (10.152945ms)
+✖ pulse: a window that resized and then closed during the settle wait is not cloaked or refocused (14.314738ms)
+✖ closed window: an X11 window that closes during the texture gate is not moved, revealed or touched (8.178271ms)
+✖ closed window: Mutter's own state is enough (no state, no unmanaged handler of ours) (12.497763ms)
+✖ closed window: a native Wayland window that closes before it answers the size request is not moved (6.658644ms)
+✖ closed window: closing during the Uncloak frame wait stops the reveal (4.75872ms)
+✖ the window going away ends the watch at once, disconnects the window and leaves the destroyed actor alone (8.022548ms)

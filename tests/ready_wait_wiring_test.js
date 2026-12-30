@@ -147,6 +147,13 @@ function createWindow({ kind = 'wayland', start = [400, 300], resizable = true, 
                     handler.callback();
             }
         },
+        /** Delivers `signal` (e.g. 'unmanaged') to the handlers connected for it, like Mutter. */
+        emit(signal) {
+            for (const handler of [...handlers.values()]) {
+                if (handler.signal === signal)
+                    handler.callback();
+            }
+        },
         connectedSignals: connected,
         handlerCount: () => handlers.size,
     };
@@ -882,4 +889,124 @@ test('texture gate: disabling the extension mid-wait does not run the rest of th
     // the gate's timers go with the extension (disable drops every timer), so the batch never resumes
     await Promise.race([done, new Promise(resolve => setTimeout(resolve, 50))]);
     assert.equal(rig.emitted.some(e => e.name === 'SpawnClaimed'), false);
+});
+
+// ---------------------------------------------------------------------------------------------
+// 6. A window that closes while the batch holds it (x11-blank-frame-07). Moving a window Mutter
+//    has unmanaged aborts GNOME Shell 50.1 in meta_window_get_workspaces, so the batch must stop
+//    at its next step: no move, no reveal, no SpawnClaimed, and no touch of the destroyed actor.
+// ---------------------------------------------------------------------------------------------
+
+// What Mutter does when a held window closes: the actor is destroyed ('destroy'), then
+// meta_window_unmanage takes the window off its workspace and monitor and emits 'unmanaged'
+// (with `signal: false`, only the state changes, for a window that has no 'unmanaged' handler).
+// Every later read or write of the actor is recorded in the returned list.
+function closeWindow(window, actor, { signal = true } = {}) {
+    const touched = [];
+    actor.emit('destroy');
+    Object.defineProperty(actor, 'opacity', {
+        get: () => { touched.push('get opacity'); return 0; },
+        set: () => { touched.push('set opacity'); },
+        configurable: true,
+    });
+    for (const name of ['connect', 'disconnect', 'remove_all_transitions', 'get_texture']) {
+        actor[name] = () => {
+            touched.push(name);
+            throw new Error(`${name} on a destroyed actor`);
+        };
+    }
+    window.get_workspace = () => null;
+    window.is_on_all_workspaces = () => false;
+    window.get_monitor = () => -1;
+    if (signal)
+        window.emit('unmanaged');
+    return touched;
+}
+
+/** Runs WITH_SIZE on a window that `close(sim, window, actor)` closes; records every move after it. */
+async function runClosing({ kind = 'x11', stale = true, signal = true, closeAt = 100 } = {}) {
+    const rig = makeRig();
+    const window = createWindow({ kind });
+    const actor = createActor();
+    if (stale)
+        actor.setTexture(...STALE);
+    // dispatch gives a window its state (and its 'unmanaged' handler) before the batch
+    rig.ext._getState(window);
+    const moves = [];
+    for (const name of ['move_frame', 'move_resize_frame']) {
+        const real = window[name];
+        window[name] = (...args) => { moves.push({ name, at: rig.sim.now() }); return real(...args); };
+    }
+    let touched = null;
+    rig.sim.at(closeAt, () => { touched = closeWindow(window, actor, { signal }); });
+    await rig.sim.run(rig.ext._runBatch(window, actor, validateInstructions(WITH_SIZE), 'tgt-1'));
+    const result = {
+        logs: rig.logs,
+        tags: rig.logs.map(entry => entry.tag),
+        line: tag => rig.logs.find(entry => entry.tag === tag)?.extra,
+        movesAfterClose: moves.filter(m => m.at >= closeAt),
+        names: rig.emitted.map(entry => entry.name),
+        touched,
+        cloak: rig.ext._cloakManager,
+        actor,
+        end: rig.sim.now(),
+    };
+    rig.ext.disable();
+    return result;
+}
+
+test('closed window: an X11 window that closes during the texture gate is not moved, revealed or touched', async () => {
+    const r = await runClosing({ closeAt: 100 });
+    // the gate stops at its next 4 ms poll without reading the destroyed actor
+    assert.match(r.line('X11_GATE_RESOLVED'), /^reason=window-closed waited_ms=10[0-4]\.0 cap=250 texture=\(na\) buffer=\(na\)$/);
+    assert.equal(r.line('BATCH_WINDOW_CLOSED'), 'before=SetPositionAnchored');
+    assert.equal(r.tags.includes('POSITION_SET'), false);
+    assert.equal(r.tags.includes('UNCLOAK_4D_REVEAL'), false);
+    assert.deepEqual(r.movesAfterClose, []);
+    assert.deepEqual(r.names, []);
+    assert.deepEqual(r.touched, []);
+    assert.equal(r.cloak.cloakedActors.has(r.actor), false);
+    assert.equal(r.cloak.watchdogs.size, 0);
+    assert.equal(r.cloak.stageListenerId, null);
+    // the batch ends at the close, not at the 250 ms cap
+    assert.ok(r.end < 110, `batch ended at ${r.end} ms`);
+});
+
+test('closed window: Mutter\'s own state is enough (no state, no unmanaged handler of ours)', async () => {
+    const r = await runClosing({ closeAt: 100, signal: false });
+    assert.equal(r.line('BATCH_WINDOW_CLOSED'), 'before=SetPositionAnchored');
+    assert.deepEqual(r.movesAfterClose, []);
+    assert.deepEqual(r.names, []);
+    assert.deepEqual(r.touched, []);
+});
+
+test('closed window: a native Wayland window that closes before it answers the size request is not moved', async () => {
+    const r = await runClosing({ kind: 'wayland', stale: false, closeAt: 100 });
+    assert.equal(r.line('BATCH_WINDOW_CLOSED'), 'before=SetPositionAnchored');
+    assert.deepEqual(r.movesAfterClose, []);
+    assert.equal(r.names.includes('SpawnClaimed'), false);
+    assert.deepEqual(r.touched, []);
+});
+
+test('closed window: closing during the Uncloak frame wait stops the reveal', async () => {
+    // texture already right: the gate ends at once, Uncloak waits up to 50 ms for a frame
+    const r = await runClosing({ stale: false, closeAt: 20 });
+    assert.equal(r.line('BATCH_WINDOW_CLOSED'), 'before=Uncloak:after-frame');
+    assert.ok(r.tags.includes('POSITION_SET'), 'placed before the close');
+    assert.equal(r.tags.includes('UNCLOAK_4D_REVEAL'), false);
+    assert.deepEqual(r.movesAfterClose, []);
+    assert.deepEqual(r.names, []);
+    assert.deepEqual(r.touched, []);
+    assert.equal(r.cloak.cloakedActors.has(r.actor), false);
+});
+
+test('closed window: a window on all workspaces (no workspace of its own) is not taken for closed', async () => {
+    const rig = makeRig();
+    const window = createWindow({ kind: 'x11' });
+    window.get_workspace = () => null;
+    window.is_on_all_workspaces = () => true;
+    await rig.sim.run(rig.ext._runBatch(window, createActor(), validateInstructions(WITH_SIZE), 'tgt-1'));
+    assert.equal(rig.logs.some(entry => entry.tag === 'BATCH_WINDOW_CLOSED'), false);
+    assert.deepEqual(rig.emitted.map(entry => entry.name), ['SpawnClaimed']);
+    rig.ext.disable();
 });

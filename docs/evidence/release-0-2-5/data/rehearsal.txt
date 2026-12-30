@@ -1,0 +1,42 @@
+fab3d239bba660defb352cce257fc60f16641577
+== xtask checks
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.06s
+     Running `/home/harsh/Documents/GITHUB PROJECTS/spawn-at-release-wt/target/debug/xtask check-release-version v0.2.5`
+release version check: all 8 versions are 0.2.5, matching the tag v0.2.5
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running `/home/harsh/Documents/GITHUB PROJECTS/spawn-at-release-wt/target/debug/xtask check-release-notes v0.2.5`
+release notes check: docs/release-notes/0.2.5.md exists and is listed in the index
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running `/home/harsh/Documents/GITHUB PROJECTS/spawn-at-release-wt/target/debug/xtask release-notes 0.2.5 /tmp/w11c-sandbox.hEEYmK/release-notes.md`
+release notes: using the CHANGELOG.md section [0.2.5] (33 lines) as the release body
+== cargo test (tag checkout, as release.yml)
+passed 559 failed 0 ignored 0
+== cargo build --release --locked
+   Compiling spawn-at v0.2.5 (/tmp/w11c-sandbox.hEEYmK/repo)
+    Finished `release` profile [optimized] target(s) in 34.26s
+./
+./LICENSE
+./README.md
+./spawn-at
+spawn-at-x86_64-unknown-linux-gnu.tar.gz: OK
+== version of the built binary
+spawn-at 0.2.5
+== install.sh --version v0.2.5 against the built files
+[1;36mResolving specified release 'v0.2.5'...[0m
+
+[1;36mDownloading spawn-at binary (v0.2.5)...[0m
+Checksum verified (SHA256SUMS).
+
+[1;36mExtracting package...[0m
+
+[1;32mLaunching installer...[0m
+
+error: unexpected argument '--rehearsal-stop' found
+
+Usage: spawn-at install [OPTIONS]
+
+For more information, try '--help'.
+install.sh exit status 2
+files left in the stand-in home:
+/      /dev/nvme0n1p4
+sandbox /tmp/w11c-sandbox.hEEYmK removed

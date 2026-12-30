@@ -236,6 +236,37 @@ export default class SpawnAtExtension extends Extension {
         this._try(() => target.disconnect(id));
     }
 
+    isWindowGone(window) {
+        return this._windowGone(window);
+    }
+
+    // True once Mutter has unmanaged `window` (it was closed, destroyed or withdrawn). The
+    // 'unmanaged' handler of _getState puts it in _closedWindows. The second test reads Mutter's
+    // own state, for a window that has no state: get_workspace() is null for a window that is not
+    // on all workspaces only after meta_window_unmanage. From then on any move or work-area call on
+    // the window ends in meta_window_get_workspaces, which aborts the Shell (Mutter 50.1 window.c,
+    // g_assert_not_reached; x11-blank-frame-07). A test double without these methods is not gone.
+    _windowGone(window) {
+        if (!window)
+            return true;
+        if (this._closedWindows?.has(window))
+            return true;
+        const onAll = this._try(() => window.is_on_all_workspaces?.(), undefined);
+        const workspace = this._try(() => window.get_workspace?.(), undefined);
+        return onAll === false && workspace === null;
+    }
+
+    // For a running batch: true when its window has closed. Logs BATCH_WINDOW_CLOSED once, naming
+    // the step the batch stops before, and sets ctx.closed for _runBatch's finally.
+    _batchWindowClosed(ctx, where) {
+        if (!ctx.closed && !this._windowGone(ctx.window))
+            return false;
+        if (!ctx.closed)
+            this.logTime('BATCH_WINDOW_CLOSED', `before=${where}`, ctx.window);
+        ctx.closed = true;
+        return true;
+    }
+
     // Milliseconds on the monotonic clock the shell's logger counts from.
     nowMs() {
         return GLib.get_monotonic_time() / 1000;
@@ -751,6 +782,10 @@ export default class SpawnAtExtension extends Extension {
             for (const op of ops) {
                 if (this._disabled)
                     return;
+                // The window can close while a step waits (WaitForCommit, Uncloak). The rest of
+                // the batch would move a window Mutter no longer manages, so it stops here.
+                if (this._batchWindowClosed(ctx, op.name))
+                    return;
                 this.logTime('BATCH_STEP', `inst=${op.name}`, window);
 
                 switch (op.name) {
@@ -778,7 +813,11 @@ export default class SpawnAtExtension extends Extension {
                 }
             }
         } finally {
-            if (!ctx.revealed) {
+            // A closed window's actor is destroyed: drop our hold on it without reading or
+            // setting its properties (each such access is a "disposed" critical in the journal).
+            if (ctx.closed || this._windowGone(window)) {
+                this._cloakManager?.forget(actor);
+            } else if (!ctx.revealed) {
                 this._uncloak(actor);
                 this._logActorTrace('UNCLOAK', actor, window);
             }
@@ -1030,7 +1069,7 @@ export default class SpawnAtExtension extends Extension {
                     ctx.window);
             } else {
                 await this._focusPulse.execute(ctx);
-                if (this._disabled)
+                if (this._disabled || this._batchWindowClosed(ctx, 'Uncloak:after-pulse'))
                     return;
                 this._cloak(ctx.actor);
             }
@@ -1059,7 +1098,9 @@ export default class SpawnAtExtension extends Extension {
         }
 
         await this._commitLatch.waitForFrames(global.stage, 1, FRAME_WAIT_CEILING_MS);
-        if (this._disabled)
+        // A window closed during the frame wait must not be re-anchored or revealed (_runBatch's
+        // finally drops the hold on its actor).
+        if (this._disabled || this._batchWindowClosed(ctx, 'Uncloak:after-frame'))
             return;
 
         // The 4C check above ran before this frame wait, and the reactive anchor is only armed by
@@ -1072,7 +1113,7 @@ export default class SpawnAtExtension extends Extension {
         let passes = 0;
         while (this._reanchorLateResize(ctx) && ++passes < LATE_RESIZE_MAX_PASSES) {
             await this._commitLatch.waitForFrames(global.stage, 1, FRAME_WAIT_CEILING_MS);
-            if (this._disabled)
+            if (this._disabled || this._batchWindowClosed(ctx, 'Uncloak:after-late-resize'))
                 return;
         }
 

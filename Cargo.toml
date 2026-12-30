@@ -1,6 +1,6 @@
 [package]
 name = "spawn-at"
-version = "0.2.4"
+version = "0.2.5"
 edition = "2021"
 # `std::fs::File::try_lock` (the upgrade lock in src/update.rs) needs Rust 1.89.
 rust-version = "1.89"

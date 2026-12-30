@@ -40,7 +40,9 @@ command and one placement model, with a separate backend for each desktop undern
 
 ## Status
 
-This is the status of v0.2.4.
+This is the status of v0.2.5. It fixes two ways spawn-at could crash GNOME Shell and log you out
+([release notes](/spawn-at/release-notes/0-2-5/)). After upgrading on Wayland, log out and back in.
+The results below were measured before v0.2.5, and each names the version or build it was run on.
 
 - **Supported:** GNOME Shell 46 on Wayland, tested on one machine with one monitor.
 - **Partly tested, with failures:** GNOME Shell 50.1 on Wayland (Ubuntu 26.04). One run of the

@@ -44,11 +44,12 @@ The cause is unknown.
 Sway cannot hold a new window invisible, so a window can show before it is placed. This was not
 measured.
 
-### XWayland and X11 windows can still flash (the old-size frame is fixed for GTK after 0.2.4)
+### XWayland and X11 windows can still flash (the old-size frame is fixed for GTK in 0.2.5)
 
-Status: **partly fixed** after 0.2.4 (not yet in a release). The gate removes the old-size frame for
-GTK programs, but it cannot see a blank frame at the right size, and those still happen. Every
-release up to 0.2.4 has both.
+Status: **partly fixed** in 0.2.5. The gate removes the old-size frame for GTK programs, but it
+cannot see a blank frame at the right size, and those still happen. Every release up to 0.2.4 has
+both. The counts below were measured before 0.2.5 was tagged (CLI of `main` `0984e11`,
+2026-10-30), before the closed-window check below was added to the same code.
 
 The flash on XWayland is the Shell showing a window whose surface texture still has the old size,
 before the program has committed its final-size buffer. The frame is already final at that point, so
@@ -122,9 +123,36 @@ What it does **not** fix, and what it costs:
   Swing, Qt Assistant, Chrome). The numbers are from one session per side, and eog at
   1100 px varied from 3 to 8 of 10 between batches of one earlier session.
 
+### A window that closed while still hidden could abort the Shell
+
+Status: **fixed** in 0.2.5 (closed-window crash). Releases up to 0.2.4 have the same code path.
+
+The extension hides a new X11 or XWayland window while it gets its size, then moves it and shows it.
+If the window closed during that wait (a splash screen, an app that quits at once), the extension
+still moved it. On GNOME Shell 50.1 that move ends in Mutter's `meta_window_get_workspaces`, which
+aborts the Shell, and you are logged out. Since 0.2.5 every step first checks that the window is
+still there.
+
+Measured in a private headless GNOME Shell 50.1 on one laptop, with a test window that closes 50 or
+100 ms after it appears:
+
+| Extension measured | Busy laptop (load 6 to 13) | Idle laptop (load below 2) |
+| :-- | --: | --: |
+| `main` `b6dd398`, before the fix (not a release) | 33 of 40 crashed | 0 of 168 crashed |
+| Release 0.2.4 | not run | 0 of 30 crashed |
+| The fix, `7fa5464`, the same extension files as 0.2.5 | 0 of 40 crashed | 0 of 20 close cases crashed |
+
+That 0.2.4 moves a closed window too is read from its code; no crash of 0.2.4 itself was reproduced.
+
+Not run: a live session, a real screen, Xorg, GNOME 46 and other versions, real apps that close while
+hidden, and the legacy extension (GNOME 42 to 44), which has the same check. When a window closes
+during placement the command ends with a "did not appear within 2s" message, and that wording is
+wrong: the window appeared and then closed. The run records are in
+[pull request #115](https://github.com/harshp2008/spawn-at/pull/115).
+
 ### Closing a focused GTK4 window that runs on XWayland could abort the Shell
 
-Status: **fixed** after 0.2.4 (not yet in a release). Every release up to 0.2.4 has the bug.
+Status: **fixed** in 0.2.5. Releases up to 0.2.4 have the bug.
 
 Until now `spawn` gave the program a startup id of the form `spawn-at-<pid>-<ms>_TIME<ms>`, where
 `<ms>` is the time in milliseconds since 1970 (13 digits). GDK, the GTK display layer, reads the

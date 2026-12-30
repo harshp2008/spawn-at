@@ -50,7 +50,7 @@ Two more variables belong to `install.sh` only: `GITHUB_TOKEN` and `SPAWN_AT_RES
 | 2 | The arguments were refused: a validation error of spawn-at itself (`cli.validate()`), or a parse error of the command line |
 
 The rule behind the table: 0 means the command knows its answer and did what you asked, 1 means it
-could not. `update` follows it from the release after 0.2.4. Two cases still exit 0 although the
+could not. `update` follows it from 0.2.5. Two cases still exit 0 although the
 request was not met (`spawn` with no window, and a state command whose state was not reached); they
 are candidates for a change in 0.3.0, and have not changed yet.
 

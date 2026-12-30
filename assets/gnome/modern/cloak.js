@@ -66,7 +66,36 @@ export class CloakManager {
                     }
                 });
             }
+            // A window that closes while cloaked destroys its actor. Without this the watchdog
+            // and the after-update listener would set opacity on the destroyed actor later.
+            if (!actor._spawnAtDestroyId && typeof actor.connect === 'function')
+                actor._spawnAtDestroyId = actor.connect('destroy', () => this.forget(actor));
         } catch (_e) {}
+    }
+
+    /**
+     * Drops every hold on an actor that is destroyed or about to be, without reading or setting
+     * any of its properties: it leaves the cloaked set, its watchdog is cleared and its snapshot
+     * clone (our own actor) is destroyed.
+     *
+     * @param {object} actor - Clutter.Actor whose window closed
+     */
+    forget(actor) {
+        if (!actor)
+            return;
+        this.cloakedActors.delete(actor);
+        if (this.watchdogs.has(actor)) {
+            this.timers.clearTimeout(this.watchdogs.get(actor));
+            this.watchdogs.delete(actor);
+        }
+        const clone = this.snapshots.get(actor);
+        if (clone) {
+            try {
+                clone.destroy?.();
+            } catch (_e) {}
+            this.snapshots.delete(actor);
+        }
+        this.maybeDisconnectStageListener();
     }
 
     /**
@@ -89,6 +118,10 @@ export class CloakManager {
             if (actor._spawnAtOpacityId && typeof actor.disconnect === 'function') {
                 actor.disconnect(actor._spawnAtOpacityId);
                 delete actor._spawnAtOpacityId;
+            }
+            if (actor._spawnAtDestroyId && typeof actor.disconnect === 'function') {
+                actor.disconnect(actor._spawnAtDestroyId);
+                delete actor._spawnAtDestroyId;
             }
             actor.remove_all_transitions?.();
             if (typeof actor.set_offscreen_redirect === 'function' && this.Clutter?.OffscreenRedirect)
