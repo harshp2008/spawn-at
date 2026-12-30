@@ -238,7 +238,7 @@ The gaps in the test suite itself are on [Testing and the verify tool](/spawn-at
 - `docs/KNOWLEDGE.md` ("Testing and fixtures", "Gotchas", "Open questions")
 - `docs/DESIGN_RUNNER_SETUP.md`, section 5.5 (what the extension logs per command)
 - `assets/gnome/modern/extension.js` (the workspace lookup, the log calls)
-- `src/commands/spawn.rs` (the test that pins the ignored focus flags) and `src/update.rs` (the
-  release file name is built from the build target; only Linux x86_64 is published)
+- `src/commands/spawn.rs` (the test that pins the ignored focus flags) and `src/update/binary.rs`
+  (the release file name is built from the build target; only Linux x86_64 is published)
 - `docs/TEST_PLAN.md` (the live checks that are still open)
 - `docs/TEST_LOG.md`, section 6.23 (the measured costs)

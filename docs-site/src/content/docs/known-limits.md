@@ -183,7 +183,7 @@ sessions and real X11 applications are listed on [Known shortcomings](/spawn-at/
   the geometry loop)
 - `src/target.rs` (selectors for existing windows)
 - `src/main.rs` (exit codes for invalid options and errors)
-- `src/diagnostics.rs` (the position and size report)
+- `src/diagnostics/evaluate.rs` and `message.rs` (the position and size report)
 - `src/platform/linux/gnome/deploy.rs` (`install` and `uninstall` output)
 - `src/platform/linux/mod.rs` (`disarm` is not forwarded, `disarm_entry` is),
   `src/platform/linux/gnome/driver.rs` (`ENTRY_KEY_PROTOCOL`, `disarm_entry`) and
