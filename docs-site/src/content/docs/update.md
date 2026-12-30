@@ -276,12 +276,15 @@ separate cache file.
 
 ## Sources
 
-- `src/update.rs`: `get_version_display` and `version_display`; `run_update` and `find_candidate`
-  (the lookup and the exit status); `update_menu_options` (the menu); `perform_upgrade`,
-  `lock_upgrade`, `already_installed`, `verify_download`, `WorkDir`, `replace_binary`,
-  `asks_about_session`; `render_update_notice_if_available` and
-  `trigger_background_check_if_needed` (the 24-hour rule); `lookup_is_cached` and `headless_check`
-  (what `--check` saves); `is_v01_to_v02_upgrade` (the 0.1 to 0.2 note)
+- `src/update.rs`: `run_update` and `find_candidate` (the lookup and the exit status);
+  `update_menu_options` (the menu); `perform_upgrade`, `asks_about_session`; `lookup_is_cached`
+  and `headless_check` (what `--check` saves)
+- `src/update/version.rs`: `get_version_display` and `version_display`; `is_v01_to_v02_upgrade`
+  (the 0.1 to 0.2 note)
+- `src/update/binary.rs`: `lock_upgrade`, `already_installed`, `verify_download`, `WorkDir`,
+  `replace_binary`
+- `src/update/notice.rs`: `render_update_notice_if_available`; `src/update/releases.rs`:
+  `trigger_background_check_if_needed` (the 24-hour rule)
 - `src/main.rs`: the notice at the end of `main` and the `Commands::Install` arm
 - `src/platform/update_hooks.rs`; `src/platform/linux/gnome/deploy.rs`: `after_unpack` (the child
   install) and `on_gnome`

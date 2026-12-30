@@ -91,6 +91,12 @@ check and has no record here.
 | :--- | :--- | :--- |
 | [6.54](/spawn-at/experiments/6-54-release-build-and-popup-rerun/) | The updater fixes in a release build, and a popup run twice | Tests pass in a release build; a single-window popup rerun takes 2.2 s, was 4.1 s |
 
+## Upkeep
+
+| ID | Experiment | Verdict |
+| :--- | :--- | :--- |
+| [6.62](/spawn-at/experiments/6-62-december-cleanup/) | Did the December cleanup change what spawn-at does? | No difference in tests or `--help`; not tried on a real desktop |
+
 ## Proposed and not run
 
 | ID | Experiment | State |

@@ -10,26 +10,6 @@ use crate::runner::{
 use crate::schema::{TestDefinition, TestKind};
 
 impl TuiApp {
-    /// Queues all tests in the currently selected category for execution.
-    pub fn run_selected_category(&mut self) {
-        if let Some(test) = self.selected_test() {
-            let cat = test.category().to_string();
-            self.queue.clear();
-            let ids: Vec<String> = self
-                .filtered_tests()
-                .iter()
-                .filter(|t| t.category() == cat)
-                .map(|t| t.id.clone())
-                .collect();
-            let count = ids.len();
-            for id in ids {
-                self.queue.push_back(id);
-            }
-            self.status_message = Some(format!("Running {} tests in category '{}'...", count, cat));
-            self.process_queue_step();
-        }
-    }
-
     /// Queues the currently selected individual test for execution.
     pub fn run_selected(&mut self) {
         if let Some(test) = self.selected_test().cloned() {
@@ -37,16 +17,6 @@ impl TuiApp {
             self.queue.push_back(test.id);
             self.process_queue_step();
         }
-    }
-
-    /// Queues all tests matching current category and mode filters for execution.
-    pub fn run_all_filtered(&mut self) {
-        self.queue.clear();
-        let ids: Vec<String> = self.filtered_tests().iter().map(|t| t.id.clone()).collect();
-        for id in ids {
-            self.queue.push_back(id);
-        }
-        self.process_queue_step();
     }
 
     /// Processes a single step in the execution queue, pausing on human review cases.

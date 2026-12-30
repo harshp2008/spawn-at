@@ -417,18 +417,6 @@ impl ActionTrace {
             None => format!("n/a (no cloak phase for {})", self.command),
         }
     }
-
-    /// One line for the Trace row: the event count and window, or the reason there is no timeline.
-    pub fn headline(&self) -> String {
-        let what = match &self.target {
-            Some(t) => format!("{} on '{}'", self.command, t),
-            None => self.command.clone(),
-        };
-        match self.status.reason() {
-            Some(why) => format!("#{} {}: {}", self.index, what, why),
-            None => format!("#{} {}: {} event(s)", self.index, what, self.events.len()),
-        }
-    }
 }
 
 /// Why the cloak checks are not run for an action that has lines but no cloak phase (`focus`,

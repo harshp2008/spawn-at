@@ -1,3 +1,5 @@
+// Anchor placement in modern anchor.js, the instruction validator, and a copy of the
+// extensions' instruction normalisation.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -152,7 +154,7 @@ test('extension characterization: normalizeInstruction variants', () => {
     assert.equal(normalizeInstruction({}), null);
 });
 
-import { validateInstructions, validateInstruction } from '../assets/gnome/modern/validator.js';
+import { validateInstructions } from '../assets/gnome/modern/validator.js';
 
 test('validator: valid full golden instruction pipeline', () => {
     const raw = [

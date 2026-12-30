@@ -1,3 +1,5 @@
+//! Checks the placement arithmetic against the golden vectors shared with the extension tests.
+
 use spawn_at_core::geometry::{
     apply_anchor, apply_pivot, calculate_rect_from_placement, Anchor, Area, Pivot, PlacementParams,
     Rect,

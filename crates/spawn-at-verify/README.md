@@ -67,7 +67,7 @@ Verification engine, automated test harness, and interactive qualification TUI f
   - `src/runner/action_trace.rs`: Capture of the extension's trace around each action of a version 2 test (journal floor, owned-window filter, settle and poll) and the transform flash check; off unless `RunOptions::action_trace`.
   - `src/trace/action.rs`: What the extension logs per command, the owned-window filter, the per-action timeline and the exact reasons shown when there is none.
   - `src/runner/focus_return.rs`: Returning focus to the recorded terminal (settle, retries, checked) and the `FocusReport` the Result box shows.
-  - `src/runner/owned.rs`: `SetupSession`: the fixture processes and windows a test launched itself, owned through their `Child` handles and torn down on every path; the `Control` and `ActionRunner` seams.
+  - `src/runner/owned.rs`: `SetupSession`: the fixture processes and windows a test launched itself, owned through their `Child` handles and torn down on every path; the `Control` and `ActionRunner` seams. Window listing, those seams, the Shell's identity and the setup errors are in `src/runner/owned/`.
   - `src/runner/models.rs`: Execution status models, human verdicts, and options.
   - `src/runner/validation.rs`: Expectation validation, output matching, and argument building.
   - `src/runner/tests.rs`: Runner unit tests and model resolution checks.

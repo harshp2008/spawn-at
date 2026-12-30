@@ -1,3 +1,4 @@
+// The extension's per-window state is removed when the window closes, in both copies.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { register } from 'node:module';

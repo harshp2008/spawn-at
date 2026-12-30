@@ -108,7 +108,6 @@ pub fn handle_run(args: RunArgs) {
             dry_run: args.dry_run,
             repeat: args.repeat,
             filter,
-            include_titles: args.include_titles,
             strict_flash: args.strict_flash,
             flash_threshold_ms: args.flash_threshold_ms,
             wire_paint: !args.no_wire_paint,

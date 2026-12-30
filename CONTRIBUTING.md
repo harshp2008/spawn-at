@@ -28,6 +28,22 @@ Outside the crates: `assets/gnome/{modern,legacy}/` holds the GNOME Shell extens
 embedded in the binary. `tests/` holds the Node tests, golden vectors and recorded Sway fixtures.
 `verify/` holds the test specs.
 
+## What is in docs/
+
+| Path | What it holds |
+| :-- | :-- |
+| `docs/KNOWLEDGE.md` | Short facts worth keeping, including dead ends. Search it before investigating |
+| `docs/TEST_LOG.md` | Every measurement and test run, in order, written down as it happened |
+| `docs/evidence/<run-name>/` | One folder per run: `README.md`, `findings.md` in plain English, raw data in `data/`. `docs/evidence/INDEX.md` lists every run |
+| `docs/experiments/` | Records of long unattended work sessions |
+| `docs/DESIGN_*.md`, `docs/CODE_LAYOUT.md` | How a part is designed, and where the code is |
+| `docs/CONFIG.md`, `docs/behavior-notes.md`, `docs/legacy-gnome.md` | Settings, placement behaviour and GNOME 42-44 |
+| `docs/release-notes/` | One page per release |
+
+A run goes in `docs/evidence/` with a row in its index, not loose in `docs/`. A new top-level
+`docs/*.md` file must be listed in `crates/xtask/src/docs_mirror.rs` (mirrored to the site or left
+out on purpose), or the docs build fails.
+
 ## Design principles
 
 1. Geometry knows no window manager. All coordinate math, cursor offsets, monitor boundaries and

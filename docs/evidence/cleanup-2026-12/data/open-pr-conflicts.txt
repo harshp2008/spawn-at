@@ -1,0 +1,17 @@
+PR 102 docs/post-merge-cleanup: no new conflicts
+PR 103 docs/design-native-wayland: no new conflicts
+PR 104 fix/qt-wayland-size: no new conflicts
+PR 105 docs/x11-blank-frame-record: no new conflicts
+PR 106 fix/x11-blank-frame-wait: no new conflicts
+PR 107 docs/x11-xwatch-helper: no new conflicts
+PR 108 docs/x11-xwatch-helper-02: no new conflicts
+PR 110 docs/ux-audit-2026-12-24: no new conflicts
+PR 111 exp/x11-marker-03: no new conflicts
+PR 112 feat/x11-marker-gate: docs/CODE_LAYOUT.md 
+PR 113 feat/flash-diagnostics: docs/CODE_LAYOUT.md 
+PR 115 exp/x11-longhold-crash-04: no new conflicts
+PR 116 feat/flash-firebase: docs/CODE_LAYOUT.md 
+PR 118 feat/flash-truth-rig: docs/CODE_LAYOUT.md 
+PR 119 exp/flash-detector-check-05: no new conflicts
+PR 120 spawn-at-zero-flash: docs/CODE_LAYOUT.md 
+PR 121 spawn-at-release-025: no new conflicts

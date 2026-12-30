@@ -107,15 +107,6 @@ pub struct FocusReport {
 }
 
 impl FocusReport {
-    /// A report for a window that could not be recorded.
-    pub fn none_found(note: impl Into<String>) -> Self {
-        Self {
-            recorded_note: note.into(),
-            not_sent: "no terminal window recorded".into(),
-            ..Default::default()
-        }
-    }
-
     /// The lines shown in the Result panel: the recorded terminal, the commands, the result.
     pub fn lines(&self) -> Vec<String> {
         let mut out = Vec::new();

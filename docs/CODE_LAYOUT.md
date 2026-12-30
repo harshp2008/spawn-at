@@ -30,26 +30,32 @@ Outside the crates: `assets/gnome/{modern,legacy}/` (the GNOME Shell extensions,
 <!-- site: table -->
 | File | Module doc (first `//!` line of the file) |
 | :--- | :--- |
+| `build.rs` | Build script: hands the build target and the version strings, taken from the git tag, to the program as compile-time variables. |
 | `src/cli/args.rs` | CLI Argument Structs and Definitions |
 | `src/cli/mod.rs` | Command Line Interface Definitions |
-| `src/cli/tests.rs` | no module header |
+| `src/cli/tests.rs` | Tests of command line parsing and of the checks `validate` makes after it. |
 | `src/commands/config.rs` | `spawn-at config`: show, get, set, unset, path and reset for the user's settings. |
 | `src/commands/focus.rs` | Window Focus Command Handlers |
 | `src/commands/lifecycle.rs` | Window Lifecycle State Command Handlers |
 | `src/commands/mod.rs` | Command Handlers |
 | `src/commands/query.rs` | Compositor State Query Command Handlers |
+| `src/commands/query/tests.rs` | Tests of `spawn-at query`: the tables, the JSON shape and the stale-extension warning. |
 | `src/commands/spawn.rs` | Spawn Command Handler |
+| `src/commands/state_command_tests.rs` | Tests for `run_focus`, `run_defocus`, `run_maximize`, `run_minimize`, `run_restore` and `apply_focus_policy` (audit proposal P1, gaps 1, 2 and 6 in `docs/TEST_COVERAGE_AUDIT.md`). |
+| `src/commands/tests.rs` | Tests of the command layer with a fake backend: matching windows, waiting for them and the commands that act on an existing window. |
 | `src/commands/transform.rs` | Window Transformation Command Handler |
 | `src/config.rs` | Configuration Manager |
 | `src/diagnostics.rs` | Centralized Diagnostics Layer |
+| `src/diagnostics/evaluate.rs` | Judging the final geometry of a window against what was asked for. |
+| `src/diagnostics/message.rs` | The typed diagnostic messages and their wording, including how a requested position is put into words. |
+| `src/diagnostics/tests.rs` | Tests of the diagnostic messages: their exact text, their level and when each one is raised. |
 | `src/main.rs` | spawn-at: Modular Zero-Flicker Window Placement Engine |
 | `src/platform/capability.rs` | What a backend can do, and narrow views of the backend trait. |
 | `src/platform/escalate.rs` | Platform Privilege Escalation |
-| `src/platform/install_notice.rs` | The notice printed before an install on a platform spawn-at has not been run on, and the confirmation that goes with it. |
 | `src/platform/host.rs` | What the operating system decides: bin dirs, autostart path, executable test, detaching a child. |
+| `src/platform/install_notice.rs` | The notice printed before an install on a platform spawn-at has not been run on, and the confirmation that goes with it. |
 | `src/platform/installer.rs` | OS-Level Binary Installer & Uninstaller |
 | `src/platform/linux/config_store.rs` | The config file on Linux: where it is and how it is read and written. |
-| `src/platform/linux/host.rs` | The Linux Host: the values the installer, the update check and the launcher always used. |
 | `src/platform/linux/gnome/args.rs` | Command-line flags of the GNOME install and uninstall steps. |
 | `src/platform/linux/gnome/dbus.rs` | The session-bus interface of the spawn-at GNOME Shell extension, as a zbus proxy. |
 | `src/platform/linux/gnome/deploy.rs` | Deploying and removing the GNOME Shell extension (`install` / `uninstall`), the embedded extension files, and the session reload helpers. |
@@ -61,7 +67,9 @@ Outside the crates: `assets/gnome/{modern,legacy}/` (the GNOME Shell extensions,
 | `src/platform/linux/gnome/mod.rs` | GNOME Compositor Backend & Extension Driver |
 | `src/platform/linux/gnome/needs_logout.rs` | The "log out to finish" follow-up of a headless update: one desktop notification and a marker file that `spawn` reads. |
 | `src/platform/linux/gnome/tests.rs` | Unit tests of the GNOME backend: the install and uninstall flag defaults, the Shell version parser, the embedded extension file lists against `assets/gnome`, the legacy and modern D-Bus XML, and `GnomeWaylandDriver` against stub services on the session bus (close, layout, windows, claims, capabilities, provisioner). |
+| `src/platform/linux/gnome/tests_control.rs` | D-Bus stub tests for the window-control wrappers of `GnomeWaylandDriver`: `focus_window`, `defocus_window`, `set_window_state`, `transform_window` and `move_window` (audit proposal P2, gap 4). |
 | `src/platform/linux/gnome/tests_entry.rs` | D-Bus stub tests for the keyed arm of `GnomeWaylandDriver`: `arm` against an extension at protocol 7 (`ArmSpawnEntry`) and at protocol 6 (only `ArmSpawn`), and `disarm_entry`. |
+| `src/platform/linux/host.rs` | The Linux Host: the values the installer, the update check and the launcher always used. |
 | `src/platform/linux/mod.rs` | Everything Linux-specific: the three drivers (`gnome`, `sway`, `x11`), the backend choice (`registry`), the Linux [`host::NativeHost`] and config store, and [`LinuxBackend`], the one value the commands hold on this OS. |
 | `src/platform/linux/process_tree.rs` | Process Tree Introspection Helpers |
 | `src/platform/linux/registry.rs` | Which Linux backend a session gets: the choice that `LinuxBackend::bootstrap` always made, as a pure function |
@@ -81,17 +89,23 @@ Outside the crates: `assets/gnome/{modern,legacy}/` (the GNOME Shell extensions,
 | `src/platform/linux/x11/tests.rs` | Native X11 Driver Tests |
 | `src/platform/linux/xdg.rs` | Linux XDG Desktop Entry & Wayland App ID Resolver |
 | `src/platform/mod.rs` | Platform & Compositor Driver Abstraction Layer |
+| `src/platform/non_linux.rs` | Stand-in for `platform::linux` on operating systems spawn-at does not support yet. |
 | `src/platform/null_backend.rs` | The backend of an operating system spawn-at does not support. |
 | `src/platform/provisioner.rs` | Setup and teardown of what a backend needs on the machine (for GNOME: the Shell extension). |
 | `src/platform/session_actions.rs` | What ends a run: logging out, or reloading the shell. |
 | `src/platform/update_hooks.rs` | What `spawn-at update` needs to know about the desktop. |
-| `src/platform/non_linux.rs` | Stand-in for `platform::linux` on operating systems spawn-at does not support yet. |
 | `src/platform/upgrade.rs` | Detects an existing spawn-at install and plans what `spawn-at install` does about it: install over it, do nothing, or a clean install that removes the old binary, extension and autostart entry first. |
 | `src/prompts.rs` | Every dialoguer prompt and item list of the program, in one place, with a guard test. |
 | `src/session.rs` | The end of a run: the question about logging out (or reloading the X11 Shell), the advice about it, and the log-out itself. |
+| `src/session/tests.rs` | Tests of the end-of-run question (log out or reload), and source guards that keep it in one place. |
 | `src/target.rs` | Window Target Resolution Engine |
 | `src/ui.rs` | Layout of the installer's terminal output: every block of output (a `=== ... ===` section or a plain group of lines) is separated from the previous one by exactly one blank line, and the output neither starts nor ends with a blank line. |
 | `src/update.rs` | Update Manager & Release Checker |
+| `src/update/binary.rs` | Replacing the installed program safely: the asset name of this target, the upgrade lock, the one-rename swap, the checksum check and the temporary work directory. |
+| `src/update/notice.rs` | The "update available" box printed after a command, and the rules for showing it. |
+| `src/update/releases.rs` | Asking GitHub for releases, the types of its answer, and the once-a-day background check. |
+| `src/update/tests.rs` | Tests of `spawn-at update`: version text, choosing a release, checksum, lock, swap and the update notice. |
+| `src/update/version.rs` | What this build calls itself, how release versions and channels compare, and which release of a list is an update. |
 
 ### spawn-at-core (`crates/spawn-at-core/`)
 
@@ -100,13 +114,14 @@ Outside the crates: `assets/gnome/{modern,legacy}/` (the GNOME Shell extensions,
 | :--- | :--- |
 | `crates/spawn-at-core/src/driver.rs` | Declarative Compositor Driver Abstraction |
 | `crates/spawn-at-core/src/geometry.rs` | Pure Mathematical Geometry Engine |
+| `crates/spawn-at-core/src/geometry/tests.rs` | Tests of the placement arithmetic: anchors, pivots, clamping, margins, areas and monitors. |
 | `crates/spawn-at-core/src/lib.rs` | spawn-at-core |
 | `crates/spawn-at-core/src/ready_wait.rs` | Ready-wait state machine |
 | `crates/spawn-at-core/src/resize_report.rs` | Resize report |
 | `crates/spawn-at-core/src/settings.rs` | User settings: schema, validation, defaults, precedence and the `config` commands |
 | `crates/spawn-at-core/src/settings/tests.rs` | no module header |
 | `crates/spawn-at-core/src/wait_override.rs` | Per-spawn override of the resize wait |
-| `crates/spawn-at-core/tests/golden_placement.rs` | no module header |
+| `crates/spawn-at-core/tests/golden_placement.rs` | Checks the placement arithmetic against the golden vectors shared with the extension tests. |
 | `crates/spawn-at-core/tests/ready_wait_vectors.rs` | Runs every golden script in `tests/ready_wait_vectors/scripts/` through the Rust ready-wait machine with the virtual-clock driver described in that directory's README, and compares the outcome with the script's `expect`. |
 
 ### xtask (`crates/xtask/`)
@@ -119,12 +134,15 @@ Outside the crates: `assets/gnome/{modern,legacy}/` (the GNOME Shell extensions,
 | `crates/xtask/src/compiler_docs.rs` | Compiler-backed documentation check: collects rustc's `missing_docs` warnings. |
 | `crates/xtask/src/doc_coverage.rs` | `check-doc-coverage`: text scan for undocumented items, merged with the compiler lint. |
 | `crates/xtask/src/docs_check.rs` | `docs-check-src`: checks the markdown of the site (`docs-site/src/content/docs`) and the Starlight config before the site is built. |
+| `crates/xtask/src/docs_check/tests.rs` | Tests of the docs source checks: forbidden words, front matter, table directives and links. |
 | `crates/xtask/src/docs_cli.rs` | `docs-cli-reference`: writes one Starlight page per `spawn-at` command from the built binary's own `--help` output, and fails if a command that `--help` lists has no page. |
 | `crates/xtask/src/docs_dates.rs` | `docs-dates`: writes the dates that every documentation page shows, read from git. |
 | `crates/xtask/src/docs_html.rs` | `docs-check-html`: checks the assembled site (Astro output plus `api/`) without any network access. |
 | `crates/xtask/src/docs_images.rs` | The image rules of `docs-check-src`: a reference needs an existing file in `docs-site/public/img/`, alt text and no address on another site; reports the size of the folder and the placeholders. |
+| `crates/xtask/src/docs_mirror.rs` | `docs-mirror`: writes selected `docs/*.md` files as pages of the site's "Project documents" section (`docs-site/src/content/docs/project/`) at build time, so `docs/` stays the only copy. |
 | `crates/xtask/src/docs_site.rs` | `docs-site`: builds the whole documentation site the way CI does, and checks it. |
 | `crates/xtask/src/docs_warn.rs` | The readability warnings of `docs-check-src` (rules W1 to W16 of the writing rules): one summary line per rule, never a failure. |
+| `crates/xtask/src/docs_warn/tests.rs` | Tests of the readability warnings (W1 to W16) on small made-up pages. |
 | `crates/xtask/src/main.rs` | xtask: Internal developer and CI tooling for spawn-at. |
 | `crates/xtask/src/release.rs` | The release checks that `.github/workflows/release.yml` runs: `check-release-version` (the tag, the four `Cargo.toml` files and the four `Cargo.lock` entries agree) and `release-notes` (the `CHANGELOG.md` section of a version). |
 | `crates/xtask/tests/burn_cpu_test.rs` | Runs the built `xtask` binary's `burn-cpu` subcommand as a user would. |
@@ -134,6 +152,7 @@ Outside the crates: `assets/gnome/{modern,legacy}/` (the GNOME Shell extensions,
 <!-- site: table -->
 | File | Module doc (first `//!` line of the file) |
 | :--- | :--- |
+| `crates/spawn-at-verify/src/backend.rs` | Which `spawn-at` backend a run is aimed at, and what follows from it (`docs/DESIGN_RUNNER_SETUP.md` section 4). |
 | `crates/spawn-at-verify/src/bin/fixture.rs` | Standalone GUI test fixture window application (`winit` + `softbuffer`). |
 | `crates/spawn-at-verify/src/bin/fixture/behaviour.rs` | Hostile-app behaviours of the fixture, as pure decisions (harness only; never in the product). |
 | `crates/spawn-at-verify/src/bin/fixture/font.rs` | Bitmap font table (10x16) generated from DejaVu Sans Mono Bold. |
@@ -180,13 +199,26 @@ Outside the crates: `assets/gnome/{modern,legacy}/` (the GNOME Shell extensions,
 | `crates/spawn-at-verify/src/report/models.rs` | Session report and qualification summary data structures. |
 | `crates/spawn-at-verify/src/report/redaction.rs` | Title redaction, privacy filtering, and timestamp formatting utilities. |
 | `crates/spawn-at-verify/src/report/tests.rs` | Unit tests for report structures, redaction, and formatting. |
+| `crates/spawn-at-verify/src/runner/action_trace.rs` | Capture of the extension's trace for the actions of a version 2 test, and the transform flash check built on it (`docs/DESIGN_RUNNER_SETUP.md` section 5, `verify/README.md` "What is traced"). |
+| `crates/spawn-at-verify/src/runner/action_trace_tests.rs` | Tests of the per-action trace capture of version 2 tests (`action_trace.rs`) with a fake journal that is written to while the fake actions run, a fake extension switch that counts its calls, and a stand-in fixture script that writes the fixture's paint events when told to. |
 | `crates/spawn-at-verify/src/runner/engine.rs` | Test runner execution engine, repeat loops, and process orchestration. |
 | `crates/spawn-at-verify/src/runner/executor.rs` | Single-test execution, process invocation, log capture, and attribution. |
+| `crates/spawn-at-verify/src/runner/executor_v2.rs` | Execution of a version 2 test: launch its own fixture windows, act on them by their recorded ids, assert, tear down (`docs/DESIGN_RUNNER_SETUP.md`). |
+| `crates/spawn-at-verify/src/runner/executor_v2_tests.rs` | Tests of the version 2 executor (`docs/DESIGN_RUNNER_SETUP.md` sections 2 and 3) with a fake compositor, a fake action runner and real fake-fixture child processes (`test_support.rs`). |
 | `crates/spawn-at-verify/src/runner/flash.rs` | Flash check of one run: where the fixture writes its events, how long the run watches after the reveal, and how the extension's log, the fixture's events and the clock anchor become a [`FlashInfo`]. |
 | `crates/spawn-at-verify/src/runner/flash_tests.rs` | Wiring of the flash check: the journal slice, the fixture's event text and the anchor brackets become a result; the event directory is private to a run; a flash passes or fails the run depending on `--strict-flash`. |
+| `crates/spawn-at-verify/src/runner/focus_return.rs` | Giving focus back to the window that had it before a test (the TUI's terminal), with a record of every step so a run on a real desktop can say exactly what happened. |
+| `crates/spawn-at-verify/src/runner/focus_return_tests.rs` | Tests of the focus return (`focus_return.rs`) against an in-memory compositor whose behaviour is scripted: it honours a `focus`, ignores the first ones, or a window grabs focus back. |
 | `crates/spawn-at-verify/src/runner/mod.rs` | Test execution engine, results aggregation, and validation checks. |
 | `crates/spawn-at-verify/src/runner/models.rs` | Outcome models, execution options, and verdict resolution rules for test runs. |
+| `crates/spawn-at-verify/src/runner/owned.rs` | Windows and processes a version 2 test launches itself (`docs/DESIGN_RUNNER_SETUP.md` section 3). |
+| `crates/spawn-at-verify/src/runner/owned/control.rs` | The two seams a setup session works through: asking the compositor (list, close) and running a test action, with their real implementations on the `spawn-at` under test. |
+| `crates/spawn-at-verify/src/runner/owned/error.rs` | Why setting a test up failed, and the words for it. |
+| `crates/spawn-at-verify/src/runner/owned/listing.rs` | Reading the window list `spawn-at query windows --json` prints. |
+| `crates/spawn-at-verify/src/runner/owned/shell.rs` | Which GNOME Shell process is running, so a restart during a test is noticed. |
+| `crates/spawn-at-verify/src/runner/owned_tests.rs` | Tests of the ownership and teardown machinery (`docs/DESIGN_RUNNER_SETUP.md` section 3). |
 | `crates/spawn-at-verify/src/runner/resize_expect_tests.rs` | `[expect.resize]`: the ready-wait outcome a spec declares, read from the CLI's `--json`. |
+| `crates/spawn-at-verify/src/runner/test_support.rs` | Fakes shared by the tests of the setup machinery and of the version 2 executor: a shell script standing in for the fixture, an in-memory `spawn-at query windows` / `close` / `focus`, and an action runner that answers from a closure. |
 | `crates/spawn-at-verify/src/runner/tests.rs` | Unit tests for test runner execution, parsing, and verdict resolution. |
 | `crates/spawn-at-verify/src/runner/trace_capture_tests.rs` | Runs `execute_single_test` against `/bin/echo` and a fake extension to check that logging is enabled before each run, and that a missing trace is recorded with its reason. |
 | `crates/spawn-at-verify/src/runner/validation.rs` | Expectation verification, output matching, and action argument building. |
@@ -196,6 +228,9 @@ Outside the crates: `assets/gnome/{modern,legacy}/` (the GNOME Shell extensions,
 | `crates/spawn-at-verify/src/schema/suite.rs` | Test suite definition schema models. |
 | `crates/spawn-at-verify/src/schema/tests.rs` | Unit tests for schema models and matrix expansion rules. |
 | `crates/spawn-at-verify/src/schema/types.rs` | Core declarative TOML schema data models. |
+| `crates/spawn-at-verify/src/schema/v2.rs` | Load-time rules for version 2 specs (`docs/DESIGN_RUNNER_SETUP.md` section 2.3). |
+| `crates/spawn-at-verify/src/schema/v2_tests.rs` | Tests of the version 2 load-time rules (`docs/DESIGN_RUNNER_SETUP.md` section 2.3). |
+| `crates/spawn-at-verify/src/trace/action.rs` | The extension's trace of one action of a version 2 test (a command on an existing window): what each spawn-at command makes the extension log, which of the journal's lines belong to the windows the runner launched itself, and the timeline built from them. |
 | `crates/spawn-at-verify/src/trace/analyser.rs` | Trace invariant analysis, lifecycle verification, and timing budget checks. |
 | `crates/spawn-at-verify/src/trace/flash.rs` | Flash detection: was the window shown before it was ready, or did it change after the reveal? |
 | `crates/spawn-at-verify/src/trace/mod.rs` | Trace log event parser, lifecycle state machine, and budget checks. |
@@ -214,16 +249,19 @@ Outside the crates: `assets/gnome/{modern,legacy}/` (the GNOME Shell extensions,
 | `crates/spawn-at-verify/src/tui/app/mod.rs` | Interactive TUI application architecture (state, input, execution queue, clipboard). |
 | `crates/spawn-at-verify/src/tui/app/queue.rs` | Execution queue processing, test running, and human review verdict recording. |
 | `crates/spawn-at-verify/src/tui/app/state.rs` | TUI state models, interactive app state, and selection navigation. |
+| `crates/spawn-at-verify/src/tui/events.rs` | Input handling for the event loop: read everything already pending, apply it in order with scroll bursts merged and accelerated, then draw once. |
 | `crates/spawn-at-verify/src/tui/logging.rs` | Extension Logging State Detection & Restoration Guard. |
 | `crates/spawn-at-verify/src/tui/mod.rs` | Terminal User Interface (TUI) Module for spawn-at-verify. |
 | `crates/spawn-at-verify/src/tui/render.rs` | Headless rendering of the detail drawer for recorded real runs. |
 | `crates/spawn-at-verify/src/tui/views/builder.rs` | Drawer content line assembly builder. |
 | `crates/spawn-at-verify/src/tui/views/constants.rs` | Drawer layout sizing constants and column offsets. |
+| `crates/spawn-at-verify/src/tui/views/drawer/action_trace_rows.rs` | RESULT rows and TIMELINE of a version 2 result: what the extension logged for each action of the test (`ActionTrace`), in place of the version 1 rows that describe a `spawn` slice. |
 | `crates/spawn-at-verify/src/tui/views/drawer/geometry_section.rs` | Drawer GEOMETRY section rendering: expected (oracle) vs actual placement with a verdict. |
 | `crates/spawn-at-verify/src/tui/views/drawer/header_section.rs` | Drawer header section rendering (Title, ID, Mode, Description). |
 | `crates/spawn-at-verify/src/tui/views/drawer/info_sections.rs` | Drawer informational sections: WHAT TO LOOK FOR, SPEC and OUTPUT (each a separate function so the drawer can order them). |
 | `crates/spawn-at-verify/src/tui/views/drawer/mod.rs` | Drawer widget rendering and content assembly. |
 | `crates/spawn-at-verify/src/tui/views/drawer/result_section.rs` | Drawer RESULT section rendering (Verdict, Cloak duration, provisional timing budget). |
+| `crates/spawn-at-verify/src/tui/views/drawer/timeline_blocks.rs` | The event blocks of a TIMELINE: an event-name line with its offset right-aligned as `+N.N ms`, then indented, column-aligned key/value rows, with one blank row between events. |
 | `crates/spawn-at-verify/src/tui/views/drawer/timeline_format.rs` | Formatting, parsing, and key humanisation for drawer timeline events. |
 | `crates/spawn-at-verify/src/tui/views/drawer/timeline_section.rs` | Drawer TIMELINE section rendering. |
 | `crates/spawn-at-verify/src/tui/views/footer.rs` | TUI bottom footer bars and responsive keybinding grids. |
@@ -244,16 +282,24 @@ Outside the crates: `assets/gnome/{modern,legacy}/` (the GNOME Shell extensions,
 <!-- site: table -->
 | File | Module doc (first `//!` line of the file) |
 | :--- | :--- |
+| `crates/spawn-at-verify/tests/action_trace_test.rs` | The per-action trace of a version 2 test: the owner's real journal lines for a transform and a focus of an existing window, the filter that keeps only runner-owned windows, the window of an action, and the reason shown when there is no timeline. |
+| `crates/spawn-at-verify/tests/catalog_golden_test.rs` | Golden of the original catalog: the 45 version 1 specs of `verify/` after matrix expansion, serialized, and which of them each suite selects. |
 | `crates/spawn-at-verify/tests/category_library_test.rs` | Headless test verifying category schema, loader validation, and library coverage. |
 | `crates/spawn-at-verify/tests/cli_exit_codes_test.rs` | The `run` exit codes are documented in `run --help` and match the summary policy. |
-| `crates/spawn-at-verify/tests/fixture_test.rs` | no module header |
+| `crates/spawn-at-verify/tests/fixture_test.rs` | Runs the built `fixture` test window as a program: its arguments, exit codes and output. |
 | `crates/spawn-at-verify/tests/flash_test.rs` | Flash detection on synthetic traces: the extension's log lines and the fixture's event file are written by hand so every timing in the assertions is a number in the test. |
 | `crates/spawn-at-verify/tests/oracle_cross_check.rs` | Cross-check test comparing spawn-at-verify independent geometric oracle with spawn-at-core geometry engine across the full anchor x pivot matrix, including offset-origin and negative-origin workareas. |
+| `crates/spawn-at-verify/tests/panic_hook_test.rs` | The TUI's panic hook gives the terminal back before the panic message prints. |
 | `crates/spawn-at-verify/tests/preflight_tools_test.rs` | `run` prints an install hint on stderr when the optional X11 tools are not on PATH. |
 | `crates/spawn-at-verify/tests/render_test.rs` | `spawn-at-verify render`: recorded real cases only, correct case selected, nothing wider than the requested width, and the window-scoped timeline of the real delay-500 recording. |
+| `crates/spawn-at-verify/tests/run_signal_test.rs` | `spawn-at-verify run` ends cleanly on Ctrl-C, SIGTERM and SIGHUP (`docs/DESIGN_RUNNER_SETUP.md` section 3.4). |
+| `crates/spawn-at-verify/tests/run_sway_guard_test.rs` | `run` aimed at Sway (`SPAWN_AT_BACKEND=sway`) from a GNOME user's shell (`docs/DESIGN_RUNNER_SETUP.md` section 4.3): |
+| `crates/spawn-at-verify/tests/suite_wiring_test.rs` | Consistency between the suites in `verify/suites/*.toml`, the category alias list inside `SuiteDefinition::matches` (`src/schema/suite.rs`) and the specs under `verify/` (audit proposal P9, gap 7 in `docs/TEST_COVERAGE_AUDIT.md`). |
 | `crates/spawn-at-verify/tests/trace_analyser_test.rs` | Comprehensive test suite for the trace event parser and lifecycle verification engine. |
 | `crates/spawn-at-verify/tests/trace_state_test.rs` | `assess_trace` must tell "analysed" from "no trace captured": an empty or foreign log slice is never a clean trace. |
 | `crates/spawn-at-verify/tests/trace_window_scope_test.rs` | Regression tests: the analyser and `TestResult` must measure the window the fixture named in stdout, never a leftover window from an earlier run that the whole-second log slice picked up. |
+| `crates/spawn-at-verify/tests/tui/action_trace_display.rs` | How a version 2 result shows the extension's per-action trace: RESULT rows, TIMELINE, the Result panel and the markdown report. |
+| `crates/spawn-at-verify/tests/tui/action_trace_render.rs` | The per-action timeline is drawn by the same parser and block renderer as the spawn timeline: golden text of the owner's real transform and focus lines, one layout for both paths, value humanising, the pid in the header, blank rows between events, wrapping at the spawn width, and the Trace-row wording. |
 | `crates/spawn-at-verify/tests/tui/app_flow.rs` | App workflow integration tests (initialization, navigation, filtering, verdicts). |
 | `crates/spawn-at-verify/tests/tui/category_counts.rs` | Category heading counts in the tests list: only a final Pass counts as passed; tests that wait for a human verdict and failed tests are shown separately. |
 | `crates/spawn-at-verify/tests/tui/drawer_content.rs` | Drawer content ordering, formatting, geometry table, and timeline tests. |
@@ -261,14 +307,20 @@ Outside the crates: `assets/gnome/{modern,legacy}/` (the GNOME Shell extensions,
 | `crates/spawn-at-verify/tests/tui/drawer_keys_clipboard.rs` | Drawer keybindings, shortcuts help modal, and clipboard copy/save tests. |
 | `crates/spawn-at-verify/tests/tui/drawer_labels.rs` | Drawer-wide shared label column: width rule, cap, truncation and wrapped continuation. |
 | `crates/spawn-at-verify/tests/tui/drawer_order.rs` | Drawer section order, anchor/margin de-duplication and the auto-test verdict row. |
+| `crates/spawn-at-verify/tests/tui/drawer_scroll.rs` | The details drawer of a long spec (the real transform timeline: 16 event blocks) scrolled far past its end, with the keys the TUI handles (there is no mouse capture): the offset must be clamped to what the content allows, the content must still be drawn, scrolling back must work, Escape must close the drawer, and a resize while scrolled must clamp again. |
 | `crates/spawn-at-verify/tests/tui/drawer_trace.rs` | RESULT section when the log slice holds no trace for the window: "not analysed", never a clean mark, and never the run's wall-clock duration passed off as a cloak time. |
 | `crates/spawn-at-verify/tests/tui/drawer_workarea.rs` | Which workarea the geometry check trusts: the probe is primary, the extension's logged bounds are a cross-check, and the RESULT section says so. |
 | `crates/spawn-at-verify/tests/tui/flash.rs` | "PASS (flash)" in the TUI: its own symbol and colour in the list, its own verdict and rows in the drawer, a flash count on the category heading. |
+| `crates/spawn-at-verify/tests/tui/focus_chain_sway.rs` | The whole focus-return chain against a real compositor: a private headless Sway. |
 | `crates/spawn-at-verify/tests/tui/footer_widths.rs` | Keys bar completeness at every width: no shortcut action may silently disappear. |
 | `crates/spawn-at-verify/tests/tui/golden_invariants.rs` | Responsive golden file assertions and drawer grid invariant tests. |
 | `crates/spawn-at-verify/tests/tui/layout_responsive.rs` | Responsive layout and breakpoint rendering integration tests. |
 | `crates/spawn-at-verify/tests/tui/mod.rs` | Common test harness helpers and submodule declarations for TUI test suite. |
 | `crates/spawn-at-verify/tests/tui/polish.rs` | UI polish, padding, spacing, and characterization specification tests. |
+| `crates/spawn-at-verify/tests/tui/scroll_work.rs` | Scrolling work, counted (draws, content rebuilds, rows moved), never timed: a burst of queued wheel events (they reach the TUI as Up/Down key presses) is read as one frame, applied in order with the acceleration, and drawn once; the drawer's content is rebuilt only when something it shows changed. |
+| `crates/spawn-at-verify/tests/tui/sidebar_order.rs` | The category order of the Tests sidebar, built from the real `verify/` catalog (not a list made up here). |
+| `crates/spawn-at-verify/tests/tui/v2_flow.rs` | Version 2 specs in the TUI (`docs/DESIGN_RUNNER_SETUP.md` sections 3.4 and 6), headless: the drawer shows the setup, the extra actions and the checks; an Auto test closes its window at once; a Both test keeps its fixture window until the verdict, and Ctrl-C closes it too. |
+| `crates/spawn-at-verify/tests/tui/verdict_feedback.rs` | Verdict feedback and focus return, headless: a verdict key shows in the next frame while the window is still being closed, teardown trouble is a warning and never a verdict, Esc records nothing, `r` starts over, the selected row's marker stays visible in every state, and the terminal gets focus back after the automatic part of a Both test. |
 | `crates/spawn-at-verify/tests/tui_test.rs` | Integration test suite for the spawn-at-verify TUI interface. |
 
 ### GNOME extension (`assets/gnome/`)
@@ -300,17 +352,31 @@ Outside the crates: `assets/gnome/{modern,legacy}/` (the GNOME Shell extensions,
 <!-- site: table -->
 | File | Module doc (first `//!` line of the file) |
 | :--- | :--- |
-| `tests/cloak_test.js` | no module header |
+| `tests/cloak_test.js` | The window cloak (modern cloak.js): a window hidden during placement is always shown again, also on a timeout, on disable() and when its actor is destroyed. |
+| `tests/config_cli_test.rs` | `spawn-at config` as a user runs it: the built binary, a temporary `XDG_CONFIG_HOME`, no compositor needed. |
 | `tests/dispatcher_test.js` | no module header |
-| `tests/extension_test.js` | no module header |
+| `tests/extension_test.js` | Anchor placement in modern anchor.js, the instruction validator, and a copy of the extensions' instruction normalisation. |
 | `tests/gi_loader.js` | Node.js ESM custom loader to stub `gi://` and `resource:///` imports for unit/integration testing. |
-| `tests/golden_anchor_test.js` | no module header |
-| `tests/late_resize_test.js` | no module header |
+| `tests/golden_anchor_test.js` | The modern and legacy anchor.js against the golden placement vectors the Rust tests also read. |
+| `tests/install_checksum_test.js` | install.sh's check of the download against the release's SHA256SUMS. |
+| `tests/install_notice_cli_test.rs` | The untested-platform notice of `spawn-at install`, through the built binary. |
+| `tests/install_unsupported_test.js` | install.sh on a desktop spawn-at does not support, with and without --allow-unsupported. |
+| `tests/late_resize_test.js` | A window that resizes after it was uncloaked for the first time is corrected before the reveal, at most twice. |
+| `tests/launch_key_test.js` | The launch key: a new window claims its own spawn's entry by its startup id. |
 | `tests/legacy_dispatcher_test.js` | no module header |
+| `tests/no_tty_cli_test.rs` | A menu on a terminal that has no keyboard, through the built binary. |
+| `tests/pulse_closed_window_test.js` | The focus pulse (pulse.js) leaves a window alone when it closes during one of the waits. |
 | `tests/ready_wait_test.js` | no module header |
 | `tests/ready_wait_wiring_test.js` | no module header |
-| `tests/stale_arm_test.js` | no module header |
+| `tests/records_test.js` | Which tables of the documentation site are drawn as records (docs-site's records integration). |
+| `tests/stale_arm_test.js` | A spawn that found no window withdraws its entry (DisarmEntry), so a later window is not placed by it. |
+| `tests/sway_backend_cli_test.rs` | `SPAWN_AT_BACKEND=sway` through the built binary, against a tiny stand-in for the Sway IPC socket in a temporary directory. |
+| `tests/unsupported_desktop_cli_test.rs` | A desktop spawn-at does not support is an error, not a silent switch to X11. |
+| `tests/update_cli_test.rs` | `spawn-at update` run as the built binary against a stand-in `curl`. |
+| `tests/version_cli_test.rs` | `spawn-at -V` and `--version` through the built binary. |
 | `tests/wait_override_test.js` | no module header |
+| `tests/window_control_test.js` | Node tests for the extension's DefocusWindow and SetWindowState D-Bus handlers, and for the active-workspace limit of _findWindow that both rely on (audit proposal P3, gaps 1, 2 and 14 in docs/TEST_COVERAGE_AUDIT.md). |
+| `tests/window_state_leak_test.js` | The extension's per-window state is removed when the window closes, in both copies. |
 | `tests/x11_observe_test.js` | no module header |
 
 ## Specs read by `spawn-at-verify`

@@ -2009,3 +2009,17 @@ Branch `spawn-at-release-crashfix` (draft pull request #117), worktree only; not
 **Release rehearsal (MEASURED).** `HEAD` copied to a throwaway repository and tagged `v0.2.5` there: 559 `spawn-at` tests passed, the release build prints `spawn-at 0.2.5`, and `install.sh` with a stand-in `curl` verified the checksum of the built archive. Dry run of `release.yml`, run 51861812388: success, publish step skipped.
 
 **Not run.** The published files of 0.2.5 (none exist); the crash itself (the counts are from `x11-blank-frame-07`, pull request #115); an install, upgrade or log-out; other GNOME versions; Xorg; the legacy extension.
+
+### 6.62 Does the December cleanup change behaviour? (2026-12-30)
+
+Branch `cleanup/2026-12` from `origin/main` `adc23bc` (v0.2.5); the last code commit is `0bc9894`. Worktree only; nothing was installed and no GNOME Shell was started. Laptop: Intel Core i7-10510U, 8 threads, 7.1 GiB, Ubuntu 26.04.1, rustc 1.99.1, node 22.22.1 (tests) and 24.22.0 (site). Model Claude Sonnet 5.6. Tests ran in a temporary home folder on a private D-Bus session with no display. Output in `docs/evidence/cleanup-2026-12/data/`.
+
+**Changes (READ).** Unused code and two wrapper scripts removed; the tests of 8 files moved into their own files; `update.rs`, `diagnostics.rs` and the test tool's `owned.rs` split; comments added; the code layout page and source lists updated.
+
+**Tests (MEASURED).** `spawn-at`, `spawn-at-core` and `xtask`: 772 passed before, 771 after, 0 failed. `spawn-at-verify`: 639 passed, 0 failed, 5 ignored, before and after. Node: 305 of 305, before and after. `fmt` and `clippy` clean.
+
+**Behaviour checks (MEASURED).** Test names of 32 test programs: 1416 before, 1415 after; the one gone is `test_macos_windows_stubs`. 32 `--help` texts and the hashes of 132 fixture and golden files are the same. The site built: 117 pages, no broken internal link.
+
+**Found (MEASURED).** `tests/install_unsupported_test.js` leaves 14 folders in `/tmp` per run. Moving inline tests into `tests.rs` broke a source guard test; fixed in the moving commit.
+
+**Not run.** Any real desktop, extension, X11 or Sway; the 5 ignored tests; Windows and macOS builds on this laptop; other GNOME versions.

@@ -1,3 +1,4 @@
+// The launch key: a new window claims its own spawn's entry by its startup id.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { register } from 'node:module';

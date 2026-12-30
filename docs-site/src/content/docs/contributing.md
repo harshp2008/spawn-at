@@ -29,7 +29,7 @@ All of this lives in `src/platform/` and `spawn-at-core`.
 | :--- | :--- |
 | `Driver` (core) | `arm(Batch)` before the program starts, and `disarm` and `disarm_entry`. The platform-neutral heart; the spawn pipeline never sees D-Bus or X11 |
 | `CompositorBackend` | Extends `Driver` with setup and teardown, capability flags, queries (windows, monitors, work areas, pointer) and actions (transform, state, focus, close, `post_spawn`). Most methods default to "unsupported", so a new backend can start small |
-| `Capabilities` (a struct), `WindowQuery`, `WindowControl`, `ReadySignal` (traits) | What a backend can do, and narrow views of the trait (`src/platform/capability.rs`) |
+| `Capabilities` (a struct), `WindowQuery` (a trait) | What a backend can do, and the window-reading view of the trait (`src/platform/capability.rs`) |
 | `Provisioner` | Install and uninstall of whatever a backend needs on the machine (for GNOME, the extension) |
 | `Host` | Per-OS services: binary directories, the autostart path, the executable test, detaching a child |
 | `SessionActions`, `UpdateHooks` | Log out or reload the shell; the desktop-specific steps of `spawn-at update` |

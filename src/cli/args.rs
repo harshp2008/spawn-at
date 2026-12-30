@@ -12,6 +12,7 @@
 use clap::{Args, Subcommand};
 use spawn_at_core::geometry::{Anchor, Area, Pivot};
 
+// The subcommands of `spawn-at query`. Plain `//`: a `///` here could change the `--help` text.
 #[derive(Subcommand, Debug, Clone, PartialEq, Eq)]
 pub enum QueryCommands {
     /// Fetch and print layout of monitors, work areas, and insets
@@ -240,6 +241,7 @@ impl GeometryArgs {
     }
 }
 
+// Everything `spawn-at spawn` takes: geometry, focus and wait options, and the command to start.
 #[derive(Args, Debug, Clone, Default)]
 pub struct SpawnArgs {
     #[command(flatten)]
@@ -378,6 +380,7 @@ impl SpawnArgs {
     }
 }
 
+// Everything `spawn-at transform` takes: which window, the new geometry and the focus options.
 #[derive(Args, Debug, Clone, Default, PartialEq, Eq)]
 pub struct TransformArgs {
     // Selectors (at least one required)
@@ -574,6 +577,7 @@ pub struct CloseArgs {
 }
 
 impl CloseArgs {
+    /// `close` needs at least one selector; see [`WindowTargetArgs::validate`].
     pub fn validate(&self) -> Result<(), String> {
         self.target.validate()
     }
@@ -602,6 +606,7 @@ pub struct MaximizeArgs {
 }
 
 impl MaximizeArgs {
+    /// `maximize` needs at least one selector; see [`WindowTargetArgs::validate`].
     pub fn validate(&self) -> Result<(), String> {
         self.target.validate()
     }
@@ -624,6 +629,7 @@ pub struct RestoreArgs {
 }
 
 impl RestoreArgs {
+    /// `restore` needs at least one selector; see [`WindowTargetArgs::validate`].
     pub fn validate(&self) -> Result<(), String> {
         self.target.validate()
     }
@@ -643,6 +649,7 @@ pub struct MinimizeArgs {
 }
 
 impl MinimizeArgs {
+    /// `minimize` needs at least one selector; see [`WindowTargetArgs::validate`].
     pub fn validate(&self) -> Result<(), String> {
         self.target.validate()
     }

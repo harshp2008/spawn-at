@@ -132,8 +132,8 @@ is the temp directory, is on
 - `src/config.rs`: `autostart_desktop_path`, `install_login_autostart_entry` (the entry and its
   content) and the function that removes it, the only non-test `remove_file` in that file
   (`src/main.rs` has none)
-- `src/update.rs`: `perform_upgrade`, `WorkDir` (the work directory and its removal),
-  `replace_binary` (the staging file), `upgrade_lock_path` and `lock_upgrade`
+- `src/update.rs`: `perform_upgrade`; `src/update/binary.rs`: `WorkDir` (the work directory and its
+  removal), `replace_binary` (the staging file), `upgrade_lock_path` and `lock_upgrade`
 - `install.sh`: lines 132-133 (`mktemp -d` and the `EXIT` trap)
 - `assets/gnome/modern`, `assets/gnome/legacy` (file lists and `metadata.json`)
 - `docs/TEST_LOG.md`, line 364 (`enabled-extensions` seen in a test)
