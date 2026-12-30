@@ -2057,7 +2057,7 @@ Branch `exp/flash-truth-session` (from `feat/flash-truth-rig`), worktree only; n
 
 No real-app frame was misplaced (0 of 20 clips). The Chrome and VS Code "content" frames are 1 or 2 screen frames of the app's own first paint at the final place (proof pictures in `data/round2/`).
 
-**Long session (MEASURED).** Its 20 planted clips drew nothing (a quoting bug in the plan) and became static-screen checks: 20 of 20 `no_window` after the brightness fix. The fixture window, before that fix: 29 of 30 clean, 1 cannot judge.
+**Long session (MEASURED).** Its 20 planted clips drew nothing (a quoting bug in the plan) and became static-screen checks: 20 of 20 `no_window` after the brightness fix. The fixture window, before that fix: 29 of 30 clean, 1 cannot judge; after it: 29 of 30 clean, 1 flash (content: one frame of the fixture's own first paint at the final place, none misplaced).
 
 **What it means.** The rig works end to end with the phone. The analysis finds 7 of 10 planted flashes, so a "clean" from it is not yet proof. spawn-at did not put a real window in a wrong place in any clip. Chrome and VS Code draw one or two frames of their own before they settle.
 

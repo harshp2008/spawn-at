@@ -172,8 +172,13 @@ cold and warm, VS Code, GNOME Calculator) with blank windows.
   20 of 20 gave the true `no_window` (`data/long/verdicts-static-after-fix.jsonl`).
 - The fixture window, before the brightness fix: centre clean 10 of 10, left clean 10 of 10,
   top-left clean 9 of 10 and 1 cannot_judge. No clip saw every screen frame cleanly (17 to 23
-  frames per clip only in torn pictures or not seen). The re-analysis with the fix had not finished
-  when this was written (see "To do").
+  frames per clip only in torn pictures or not seen).
+- The same 30 clips after the brightness fix (MEASURED, finished 04:20,
+  `data/long/verdicts-fixture-after-fix.jsonl`): centre clean 9 of 10 and flash 1 of 10, left clean
+  10 of 10, top-left clean 10 of 10. The one flash (fixture-center-005, counter 21034, kind content)
+  is the fixture's own first paint: for one frame the window shows its text with no dark blue
+  background, then the background fills in (`data/long/fixture-center-005-flash-marked-final.png`).
+  It is at the final place, not misplaced. The earlier analysis had called this clip clean.
 
 ### Round 2 (03:41 to 03:53, 35 clips, 5 s each; MEASURED, `data/round2/`)
 
@@ -243,7 +248,6 @@ ended at 0.55. QUIET was set for each filmed round.
 - XWayland: Chrome and VS Code were forced to native Wayland (choice 8).
 - X11, other GNOME versions, the new laptop.
 - The rig's own phone app (Plan A).
-- The long session's fixture clips re-analysed with the brightness fix (still running when written).
 
 ## Not sure
 
