@@ -3,23 +3,18 @@
 //! [`Capabilities`] is plain data a backend returns from `CompositorBackend::capabilities`; the
 //! default of that method fills it from the three `supports_*` methods. [`HelperNeed`] and
 //! [`HelperStatus`] compare the protocol version a backend reports with what a command needs.
-//! [`WindowQuery`], [`WindowControl`] and [`ReadySignal`] are the narrow parts of
-//! [`CompositorBackend`]; every `CompositorBackend` is all three through the blanket impls
-//! below, so a backend implements one trait only. Code that only reads windows can take a
-//! `WindowQuery` bound and a test double needs no more than that.
+//! [`WindowQuery`] is the window-reading part of [`CompositorBackend`]; every
+//! `CompositorBackend` is one through the blanket impl below, so a backend implements one
+//! trait only. Code that only reads windows can take a `WindowQuery` bound.
 //!
-//! This module holds no I/O and no display-server code: the blanket impls only forward to
+//! This module holds no I/O and no display-server code: the blanket impl only forwards to
 //! `CompositorBackend`.
 //!
-//! The methods of the narrow traits have the names of the `CompositorBackend` methods they
-//! forward to; do not `use` them next to `CompositorBackend` (the call would be ambiguous), name
-//! them in a bound instead.
+//! The methods of `WindowQuery` have the names of the `CompositorBackend` methods they
+//! forward to; do not `use` it next to `CompositorBackend` (the call would be ambiguous), name
+//! it in a bound instead.
 
-use super::{
-    ClaimSubscription, CompositorBackend, DriverError, MonitorLayout, Rect, WindowMetadata,
-    WindowState,
-};
-use spawn_at_core::geometry::PlacementParams;
+use super::{CompositorBackend, DriverError, Rect, WindowMetadata};
 
 /// What a backend can do. Returned by `CompositorBackend::capabilities`; the default is built
 /// from the `supports_*` methods, so a backend that only has those keeps its behavior.
@@ -99,60 +94,12 @@ impl HelperStatus {
     }
 }
 
-/// Reading windows, monitors and the pointer. The blanket impl forwards each method to the
-/// `CompositorBackend` method of the same name, defaults included.
-// Only `get_windows` and `get_window_rect` are asked through this view (by the wait helpers in
-// `commands/mod.rs`); the other methods are unused through it.
-#[allow(dead_code)]
+/// Reading windows: the list and one window's rectangle. The blanket impl forwards each method
+/// to the `CompositorBackend` method of the same name, defaults included.
 #[async_trait::async_trait]
 pub trait WindowQuery: Send + Sync {
     async fn get_windows(&self) -> Result<Vec<WindowMetadata>, DriverError>;
     async fn get_window_rect(&self, id: u64) -> Result<Rect, DriverError>;
-    async fn get_monitors(&self) -> Result<Vec<Rect>, DriverError>;
-    async fn get_workareas(&self) -> Result<Vec<Rect>, DriverError>;
-    async fn get_layout(&self) -> Result<MonitorLayout, DriverError>;
-    async fn get_cursor_position(&self) -> Result<(i32, i32), DriverError>;
-    fn resolve_id(&self, command: &[String], explicit_class: Option<&str>) -> String;
-}
-
-/// Acting on windows: placing, state, focus, close. The blanket impl forwards each method to the
-/// `CompositorBackend` method of the same name.
-// No code asks for this narrow view (grep for `WindowControl`).
-#[allow(dead_code)]
-#[async_trait::async_trait]
-pub trait WindowControl: Send + Sync {
-    async fn transform_window(
-        &self,
-        target_id: &str,
-        params: PlacementParams,
-        current_w: u32,
-        current_h: u32,
-    ) -> Result<(), DriverError>;
-    async fn set_window_state(
-        &self,
-        target_id: &str,
-        state: WindowState,
-    ) -> Result<(), DriverError>;
-    async fn focus_window(&self, target_id: &str) -> Result<(), DriverError>;
-    async fn defocus_window(
-        &self,
-        target_id: &str,
-        mode: &str,
-        destination: &str,
-    ) -> Result<(), DriverError>;
-    async fn close_window(&self, target_id: &str) -> Result<(), DriverError>;
-}
-
-/// Knowing when an armed window was placed. The blanket impl forwards to
-/// `CompositorBackend::prepare_claim_wait`.
-// No code asks for this narrow view (grep for `ReadySignal`).
-#[allow(dead_code)]
-#[async_trait::async_trait]
-pub trait ReadySignal: Send + Sync {
-    async fn prepare_claim_wait(
-        &self,
-        target_id: &str,
-    ) -> Result<Option<Box<dyn ClaimSubscription>>, DriverError>;
 }
 
 #[async_trait::async_trait]
@@ -162,65 +109,6 @@ impl<T: CompositorBackend + ?Sized> WindowQuery for T {
     }
     async fn get_window_rect(&self, id: u64) -> Result<Rect, DriverError> {
         CompositorBackend::get_window_rect(self, id).await
-    }
-    async fn get_monitors(&self) -> Result<Vec<Rect>, DriverError> {
-        CompositorBackend::get_monitors(self).await
-    }
-    async fn get_workareas(&self) -> Result<Vec<Rect>, DriverError> {
-        CompositorBackend::get_workareas(self).await
-    }
-    async fn get_layout(&self) -> Result<MonitorLayout, DriverError> {
-        CompositorBackend::get_layout(self).await
-    }
-    async fn get_cursor_position(&self) -> Result<(i32, i32), DriverError> {
-        CompositorBackend::get_cursor_position(self).await
-    }
-    fn resolve_id(&self, command: &[String], explicit_class: Option<&str>) -> String {
-        CompositorBackend::resolve_id(self, command, explicit_class)
-    }
-}
-
-#[async_trait::async_trait]
-impl<T: CompositorBackend + ?Sized> WindowControl for T {
-    async fn transform_window(
-        &self,
-        target_id: &str,
-        params: PlacementParams,
-        current_w: u32,
-        current_h: u32,
-    ) -> Result<(), DriverError> {
-        CompositorBackend::transform_window(self, target_id, params, current_w, current_h).await
-    }
-    async fn set_window_state(
-        &self,
-        target_id: &str,
-        state: WindowState,
-    ) -> Result<(), DriverError> {
-        CompositorBackend::set_window_state(self, target_id, state).await
-    }
-    async fn focus_window(&self, target_id: &str) -> Result<(), DriverError> {
-        CompositorBackend::focus_window(self, target_id).await
-    }
-    async fn defocus_window(
-        &self,
-        target_id: &str,
-        mode: &str,
-        destination: &str,
-    ) -> Result<(), DriverError> {
-        CompositorBackend::defocus_window(self, target_id, mode, destination).await
-    }
-    async fn close_window(&self, target_id: &str) -> Result<(), DriverError> {
-        CompositorBackend::close_window(self, target_id).await
-    }
-}
-
-#[async_trait::async_trait]
-impl<T: CompositorBackend + ?Sized> ReadySignal for T {
-    async fn prepare_claim_wait(
-        &self,
-        target_id: &str,
-    ) -> Result<Option<Box<dyn ClaimSubscription>>, DriverError> {
-        CompositorBackend::prepare_claim_wait(self, target_id).await
     }
 }
 
@@ -294,8 +182,8 @@ mod tests {
         assert_eq!(b.capabilities(), X11Driver.capabilities());
     }
 
-    /// The narrow views forward to the backend: a bound on `WindowQuery` is enough to read
-    /// windows, and the same value is a `WindowControl` and a `ReadySignal`.
+    /// The narrow view forwards to the backend: a bound on `WindowQuery` is enough to read
+    /// windows, from a concrete backend and from a `dyn CompositorBackend`.
     #[tokio::test]
     async fn test_narrow_views_forward_to_the_backend() {
         async fn ids<Q: WindowQuery + ?Sized>(q: &Q) -> Vec<Option<u64>> {
@@ -306,18 +194,9 @@ mod tests {
                 .map(|w| w.id)
                 .collect()
         }
-        async fn unsupported<C: WindowControl + ?Sized>(c: &C) -> bool {
-            c.close_window("x").await.is_err()
-        }
-        async fn no_claim<R: ReadySignal + ?Sized>(r: &R) -> bool {
-            r.prepare_claim_wait("x").await.unwrap().is_none()
-        }
         assert_eq!(ids(&Minimal).await, vec![Some(7)]);
         let as_dyn: &dyn CompositorBackend = &Minimal;
         assert_eq!(ids(as_dyn).await, vec![Some(7)]);
-        assert_eq!(WindowQuery::resolve_id(&Minimal, &[], None), "resolved");
-        assert!(unsupported(&Minimal).await);
-        assert!(no_claim(&Minimal).await);
     }
 }
 
