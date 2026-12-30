@@ -1,6 +1,7 @@
-head 1c5955cf0effc945666a1f10b0865c2a25109b40, 2026-12-30, harsh-patel-asus-vivobook
-12
-1c5955cf0effc945666a1f10b0865c2a25109b40
+Test gate, 2026-12-30, harsh-patel-asus-vivobook, head 1c5955cf0effc945666a1f10b0865c2a25109b40
+Throwaway HOME and XDG_RUNTIME_DIR, no display variables, tests under dbus-run-session.
+At the start: load average 0.87 0.74 0.67; pgrep -c claude: 12.
+
 fmt: exit 0, 1 s
 clippy: exit 0, 67 s
 test-main: exit 0, 76 s
@@ -13,4 +14,3 @@ docs-check-src: exit 0, 0 s
 build-release: exit 0, 103 s
 sandbox /tmp/w11c-sandbox.Oge9zY size: 16K
 sandbox /tmp/w11c-sandbox.Oge9zY removed
-[exited with code 0]

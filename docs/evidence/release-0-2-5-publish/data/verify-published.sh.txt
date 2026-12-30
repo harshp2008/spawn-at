@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# Checks the published v0.2.5 files and the install line, without installing anything.
+# The download runs in a throwaway directory. install.sh runs with an empty environment, a
+# throwaway HOME and runtime directory, no D-Bus address and no display, and an unknown flag, so
+# the `spawn-at install` it launches stops at argument parsing.
+set -u
+SB=$(mktemp -d /tmp/w11c-sandbox.XXXXXX)
+cleanup() {
+    if findmnt -rn | grep -qF "$SB"; then
+        echo "mount left under $SB; not removing it"
+    else
+        echo "sandbox $SB size: $(du -sh "$SB" | cut -f1)"
+        rm -rf --one-file-system "$SB"
+        echo "sandbox $SB removed"
+    fi
+}
+trap cleanup EXIT
+mkdir -p "$SB/dl" "$SB/x" "$SB/home" "$SB/run" "$SB/tmp"
+chmod 700 "$SB/run"
+
+URL=https://raw.githubusercontent.com/harshp2008/spawn-at/main/install.sh
+
+echo "== published files"
+gh release download v0.2.5 -R harshp2008/spawn-at -D "$SB/dl" || exit 1
+(cd "$SB/dl" && cat SHA256SUMS && sha256sum -c SHA256SUMS && tar -tzf spawn-at-x86_64-unknown-linux-gnu.tar.gz)
+tar -xzf "$SB/dl/spawn-at-x86_64-unknown-linux-gnu.tar.gz" -C "$SB/x" || exit 1
+
+echo "== version printed by the published binary"
+env -i PATH=/usr/bin:/bin HOME="$SB/home" XDG_RUNTIME_DIR="$SB/run" "$SB/x/spawn-at" -V
+
+echo "== closed-window check inside the published binary (count of matching lines)"
+echo "_batchWindowClosed: $(strings "$SB/x/spawn-at" | grep -c '_batchWindowClosed')"
+echo "BATCH_WINDOW_CLOSED: $(strings "$SB/x/spawn-at" | grep -c 'BATCH_WINDOW_CLOSED')"
+
+echo "== what install.sh from main picks with no version"
+curl -fsSL "$URL" -o "$SB/install.sh" || exit 1
+env -i PATH=/usr/bin:/bin HOME="$SB/home" XDG_RUNTIME_DIR="$SB/run" TMPDIR="$SB/tmp" \
+    SPAWN_AT_RESOLVE_ONLY=1 bash "$SB/install.sh"
+
+for tag in v0.2.5 v0.2.4; do
+    echo "== install.sh --version $tag, stopped at argument parsing"
+    env -i PATH=/usr/bin:/bin HOME="$SB/home" XDG_RUNTIME_DIR="$SB/run" TMPDIR="$SB/tmp" \
+        XDG_CURRENT_DESKTOP=GNOME XDG_SESSION_TYPE=wayland \
+        setsid -w bash "$SB/install.sh" --version "$tag" --rehearsal-stop </dev/null 2>&1
+    echo "install.sh exit status $?"
+done
+
+echo "== files left in the stand-in home"
+(cd "$SB/home" && find . -mindepth 1 | head -20)
+echo "(end of list)"
