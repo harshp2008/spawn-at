@@ -14,6 +14,7 @@
 //! - A [`SetupSession`] tears everything down in `Drop`, so a failed setup, a timeout, a panic and
 //!   every early return end the same way.
 
+use super::focus_return;
 use crate::oracle::Rect;
 use crate::schema::v2::{self, Bindings};
 use std::os::unix::fs::DirBuilderExt;
@@ -24,6 +25,15 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+mod control;
+mod error;
+mod listing;
+mod shell;
+pub use control::*;
+pub use error::*;
+pub use listing::*;
+pub use shell::*;
+
 /// Crash backstop passed to every Auto fixture (`--exit-after-ms`): a SIGKILLed runner leaves a
 /// fixture that ends itself (same value as `build_action_command_args`).
 pub const EXIT_AFTER_AUTO_MS: u64 = 10_000;
@@ -33,177 +43,6 @@ pub const EXIT_AFTER_HUMAN_MS: u64 = 300_000;
 
 /// Counter that makes each session's private directory and run tag unique within the process.
 static SESSION_SEQ: AtomicUsize = AtomicUsize::new(0);
-
-/// One window as `spawn-at query windows --json` lists it.
-#[derive(Debug, Clone, PartialEq)]
-pub struct WindowInfo {
-    /// Compositor window id.
-    pub id: u64,
-    /// Process id the backend reports for the window, when it reports one.
-    pub pid: Option<u64>,
-    /// Window title.
-    pub title: String,
-    /// Wayland application id, if any.
-    pub app_id: Option<String>,
-    /// Window class, if any.
-    pub class: Option<String>,
-    /// Frame rectangle, when all four numbers are listed.
-    pub rect: Option<Rect>,
-    /// The window has keyboard focus.
-    pub focused: bool,
-    /// The window is maximized.
-    pub maximized: bool,
-    /// The window is minimized.
-    pub minimized: bool,
-}
-
-/// Parses the JSON array printed by `spawn-at query windows --json`.
-pub fn parse_windows(json: &[u8]) -> Result<Vec<WindowInfo>, String> {
-    let parsed: serde_json::Value =
-        serde_json::from_slice(json).map_err(|e| format!("cannot parse the window list: {e}"))?;
-    let list = parsed
-        .as_array()
-        .ok_or_else(|| "the window list is not a JSON array".to_string())?;
-    let mut out = Vec::new();
-    for w in list {
-        let Some(id) = w.get("id").and_then(|v| v.as_u64()) else {
-            continue;
-        };
-        let num = |k: &str| w.get(k).and_then(|v| v.as_i64());
-        let rect = match (num("x"), num("y"), num("w"), num("h")) {
-            (Some(x), Some(y), Some(ww), Some(hh)) => Some(Rect::new(
-                i32::try_from(x).unwrap_or(0),
-                i32::try_from(y).unwrap_or(0),
-                u32::try_from(ww).unwrap_or(0),
-                u32::try_from(hh).unwrap_or(0),
-            )),
-            _ => None,
-        };
-        let text = |k: &str| w.get(k).and_then(|v| v.as_str()).map(str::to_string);
-        let flag = |k: &str| w.get(k).and_then(|v| v.as_bool()).unwrap_or(false);
-        out.push(WindowInfo {
-            id,
-            pid: w.get("pid").and_then(|v| v.as_u64()),
-            title: text("title").unwrap_or_default(),
-            app_id: text("app_id"),
-            class: text("class"),
-            rect,
-            focused: flag("focused"),
-            maximized: flag("maximized"),
-            minimized: flag("minimized"),
-        });
-    }
-    Ok(out)
-}
-
-/// What the session may ask of the compositor: list windows, close one by id. A trait so the
-/// tests can use an in-memory fake; the real one runs the `spawn-at` under test.
-pub trait Control: Send + Sync {
-    /// The current windows. An error is an error: a failed query is never read as "no windows".
-    fn windows(&self) -> Result<Vec<WindowInfo>, String>;
-    /// Asks the window with this id to close; true when the command succeeded.
-    fn close(&self, id: u64) -> bool;
-    /// Gives the window with this id keyboard focus; true when the command succeeded. Used only
-    /// to put focus back on the window that had it before the test (design 3.6).
-    fn focus(&self, id: u64) -> bool;
-    /// Like [`Control::focus`], with the exit code and message for the focus-return report. The
-    /// default knows only success or failure.
-    fn focus_detail(&self, id: u64) -> super::focus_return::FocusCommand {
-        let ok = self.focus(id);
-        super::focus_return::FocusCommand {
-            exit_code: Some(if ok { 0 } else { 1 }),
-            message: String::new(),
-        }
-    }
-}
-
-/// Runs one `spawn-at` action of a test. A trait so tests can answer without a binary.
-pub trait ActionRunner: Send + Sync {
-    /// Runs `spawn-at <args>` and returns its output; an error means it could not be run or timed out.
-    fn run(
-        &self,
-        args: &[String],
-        timeout: Duration,
-    ) -> Result<crate::process::ProcessOutput, String>;
-}
-
-/// [`ActionRunner`] over the `spawn-at` binary under test, with the user's config file kept out.
-pub struct CliActions {
-    /// Path of the `spawn-at` binary.
-    pub bin: PathBuf,
-}
-
-impl ActionRunner for CliActions {
-    fn run(
-        &self,
-        args: &[String],
-        timeout: Duration,
-    ) -> Result<crate::process::ProcessOutput, String> {
-        let mut cmd = Command::new(&self.bin);
-        cmd.args(args);
-        crate::no_config::isolate(&mut cmd);
-        crate::process::execute_with_timeout(cmd, timeout)
-    }
-}
-
-/// [`Control`] over the `spawn-at` binary under test.
-pub struct CliControl {
-    /// Path of the `spawn-at` binary.
-    pub bin: PathBuf,
-}
-
-impl Control for CliControl {
-    fn windows(&self) -> Result<Vec<WindowInfo>, String> {
-        let mut cmd = Command::new(&self.bin);
-        cmd.args(["query", "windows", "--json"]);
-        crate::no_config::isolate(&mut cmd);
-        let out = crate::process::execute_with_timeout(cmd, Duration::from_secs(5))
-            .map_err(|e| format!("query windows: {e}"))?;
-        if out.exit_code != Some(0) {
-            return Err(format!(
-                "query windows failed (exit {:?}): {}",
-                out.exit_code,
-                String::from_utf8_lossy(&out.stderr).trim()
-            ));
-        }
-        parse_windows(&out.stdout)
-    }
-
-    fn close(&self, id: u64) -> bool {
-        let mut cmd = Command::new(&self.bin);
-        cmd.args(["close", "--id", &id.to_string(), "--no-wait"]);
-        crate::no_config::isolate(&mut cmd);
-        matches!(
-            crate::process::execute_with_timeout(cmd, Duration::from_secs(5)),
-            Ok(out) if out.exit_code == Some(0)
-        )
-    }
-
-    fn focus(&self, id: u64) -> bool {
-        self.focus_detail(id).exit_code == Some(0)
-    }
-
-    fn focus_detail(&self, id: u64) -> super::focus_return::FocusCommand {
-        let mut cmd = Command::new(&self.bin);
-        cmd.args(["focus", "--id", &id.to_string(), "--no-wait"]);
-        crate::no_config::isolate(&mut cmd);
-        match crate::process::execute_with_timeout(cmd, Duration::from_millis(1500)) {
-            Ok(out) => super::focus_return::FocusCommand {
-                exit_code: out.exit_code,
-                message: String::from_utf8_lossy(&out.stderr)
-                    .lines()
-                    .find(|l| !l.trim().is_empty())
-                    .unwrap_or("")
-                    .trim()
-                    .to_string(),
-            },
-            Err(e) => super::focus_return::FocusCommand {
-                exit_code: None,
-                message: e,
-            },
-        }
-    }
-}
 
 /// Waits and grace periods of a session. The defaults are the design's; tests shorten them.
 #[derive(Debug, Clone, Copy)]
@@ -253,132 +92,6 @@ pub struct SetupRequest {
     /// Environment for `command` (`v2::SETUP_ENV`).
     pub env: std::collections::BTreeMap<String, String>,
 }
-
-/// The identity of the GNOME Shell process: its pid and the start time in `/proc/<pid>/stat`
-/// (clock ticks after boot), so a new process that got the same pid is a different Shell.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct ShellId {
-    /// Process id.
-    pub pid: u32,
-    /// Field 22 of `/proc/<pid>/stat`.
-    pub start: u64,
-}
-
-/// Field 22 (start time) of a `/proc/<pid>/stat` line. The command name is field 2, in
-/// parentheses, and may hold spaces and `)`, so counting starts after the last `)`: the next field
-/// is the state (field 3), so the start time is the 20th word after it.
-pub fn parse_stat_start(stat: &str) -> Option<u64> {
-    let rest = &stat[stat.rfind(')')? + 1..];
-    rest.split_whitespace().nth(19)?.parse().ok()
-}
-
-/// The GNOME Shell of this user: the one process named `gnome-shell` owned by the current user.
-/// `None` when there is none, or several (it does not guess), or `/proc` can not be read.
-pub fn read_shell_id() -> Option<ShellId> {
-    use std::os::unix::fs::MetadataExt;
-    // SAFETY: geteuid(2) has no preconditions and cannot fail.
-    let me = unsafe { libc::geteuid() };
-    let mut found = Vec::new();
-    for entry in std::fs::read_dir("/proc").ok()?.flatten() {
-        let Some(pid) = entry
-            .file_name()
-            .to_str()
-            .and_then(|n| n.parse::<u32>().ok())
-        else {
-            continue;
-        };
-        let dir = entry.path();
-        let Ok(comm) = std::fs::read_to_string(dir.join("comm")) else {
-            continue;
-        };
-        if comm.trim() != "gnome-shell" {
-            continue;
-        }
-        if std::fs::metadata(&dir).map(|m| m.uid()).ok() != Some(me) {
-            continue;
-        }
-        let start = std::fs::read_to_string(dir.join("stat"))
-            .ok()
-            .and_then(|s| parse_stat_start(&s));
-        if let Some(start) = start {
-            found.push(ShellId { pid, start });
-        }
-    }
-    match found.as_slice() {
-        [one] => Some(*one),
-        _ => None,
-    }
-}
-
-/// Why a setup failed. Always an `Error` result, never a `Fail`: nothing about the product was
-/// judged.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum SetupError {
-    /// The fixture binary is not there.
-    FixtureMissing(PathBuf),
-    /// The process could not be started.
-    LaunchFailed(String),
-    /// The process ended before its window appeared.
-    ExitedEarly {
-        /// Exit code, or `None` when a signal ended it.
-        code: Option<i32>,
-        /// What it wrote to standard error.
-        stderr: String,
-    },
-    /// No window with the unique title within the wait limit.
-    NoWindow(Duration),
-    /// More than one window carries the unique title. None of them is touched.
-    Ambiguous(Vec<u64>),
-    /// The one window with the title belongs to another process.
-    PidMismatch {
-        /// The pid of the child the runner started.
-        expected: u64,
-        /// The pid the window list gives.
-        got: u64,
-    },
-    /// `query windows` failed.
-    QueryFailed(String),
-    /// The run was interrupted (Ctrl-C, SIGTERM) while waiting.
-    Interrupted,
-    /// The request itself broke a rule (a flag the runner owns).
-    BadRequest(String),
-}
-
-impl std::fmt::Display for SetupError {
-    /// The text that follows "setup failed: " in the test result.
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            SetupError::FixtureMissing(p) => write!(
-                f,
-                "fixture binary not found at {}; run `cargo build -p spawn-at-verify --bin fixture --features fixture`",
-                p.display()
-            ),
-            SetupError::LaunchFailed(e) => write!(f, "could not start the fixture: {e}"),
-            SetupError::ExitedEarly { code, stderr } => write!(
-                f,
-                "the fixture exited (code {code:?}) before its window appeared: {}",
-                stderr.trim()
-            ),
-            SetupError::NoWindow(d) => write!(
-                f,
-                "no window with the fixture's unique title appeared within {} ms",
-                d.as_millis()
-            ),
-            SetupError::Ambiguous(ids) => write!(
-                f,
-                "ambiguous: windows {ids:?} all carry the fixture's unique title; none of them was touched"
-            ),
-            SetupError::PidMismatch { expected, got } => write!(
-                f,
-                "the window with the fixture's unique title belongs to pid {got}, not to the fixture the runner started (pid {expected}); it was not touched"
-            ),
-            SetupError::QueryFailed(e) => write!(f, "{e}"),
-            SetupError::Interrupted => write!(f, "interrupted"),
-            SetupError::BadRequest(e) => write!(f, "{e}"),
-        }
-    }
-}
-
 /// One fixture process and, once found, its window.
 struct OwnedFixture {
     name: String,
