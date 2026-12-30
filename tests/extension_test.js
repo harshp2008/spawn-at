@@ -152,7 +152,7 @@ test('extension characterization: normalizeInstruction variants', () => {
     assert.equal(normalizeInstruction({}), null);
 });
 
-import { validateInstructions, validateInstruction } from '../assets/gnome/modern/validator.js';
+import { validateInstructions } from '../assets/gnome/modern/validator.js';
 
 test('validator: valid full golden instruction pipeline', () => {
     const raw = [
