@@ -1,3 +1,4 @@
+// install.sh's check of the download against the release's SHA256SUMS.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';

@@ -1,3 +1,4 @@
+// install.sh on a desktop spawn-at does not support, with and without --allow-unsupported.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';

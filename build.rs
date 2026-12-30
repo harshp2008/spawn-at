@@ -1,3 +1,6 @@
+//! Build script: hands the build target and the version strings, taken from the git tag, to the
+//! program as compile-time variables.
+
 use std::process::Command;
 
 fn main() {

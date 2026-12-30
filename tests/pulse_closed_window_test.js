@@ -1,3 +1,4 @@
+// The focus pulse (pulse.js) leaves a window alone when it closes during one of the waits.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { register } from 'node:module';
