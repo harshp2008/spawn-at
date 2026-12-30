@@ -1,3 +1,5 @@
+//! Tests of the docs source checks: forbidden words, front matter, table directives and links.
+
 use super::*;
 
 /// `todo` as a word is forbidden but `autodocs`/`mastodon` are not; `harsh` as a word is

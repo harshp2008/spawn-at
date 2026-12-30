@@ -5,6 +5,7 @@
 
 use serde::{Deserialize, Serialize};
 
+/// Which window a command means. Every field that is set must match.
 #[derive(Debug, Clone, Default)]
 pub struct WindowSelector {
     pub id: Option<u64>,
@@ -15,6 +16,9 @@ pub struct WindowSelector {
 }
 
 impl WindowSelector {
+    /// True when `window` passes every set field: id, pid and focus exactly; class whole or by
+    /// its last dot-separated part; title as a substring; class and title ignore case. A
+    /// selector with nothing set matches every window.
     pub fn matches(&self, window: &WindowMetadata) -> bool {
         // 0. ID match: Exact
         if let Some(id) = self.id {
@@ -59,12 +63,14 @@ impl WindowSelector {
     }
 }
 
+/// A window's position relative to the area named in [`WindowMetadata::area`].
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Default)]
 pub struct RelPosition {
     pub x: i32,
     pub y: i32,
 }
 
+/// One open window as a backend reports it. The field names are the JSON of `query windows`.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Default)]
 pub struct WindowMetadata {
     #[serde(default)]

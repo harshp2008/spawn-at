@@ -1,3 +1,5 @@
+//! Tests of the readability warnings (W1 to W16) on small made-up pages.
+
 use super::*;
 
 fn page(body: &str) -> String {

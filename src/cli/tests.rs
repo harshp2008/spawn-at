@@ -1,3 +1,5 @@
+//! Tests of command line parsing and of the checks `validate` makes after it.
+
 use super::*;
 use clap::{CommandFactory, Parser};
 use spawn_at_core::geometry::{Anchor, Area, Pivot};

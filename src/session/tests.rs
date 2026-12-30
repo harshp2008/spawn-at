@@ -1,3 +1,6 @@
+//! Tests of the end-of-run question (log out or reload), and source guards that keep it in one
+//! place.
+
 use super::*;
 use crate::ui::Layout;
 use std::io::Write;

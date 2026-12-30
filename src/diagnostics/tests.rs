@@ -1,3 +1,5 @@
+//! Tests of the diagnostic messages: their exact text, their level and when each one is raised.
+
 use super::*;
 use spawn_at_core::geometry::{calculate_rect_from_placement, Anchor, Area, PlacementParams, Rect};
 

@@ -1,3 +1,5 @@
+//! Tests of the placement arithmetic: anchors, pivots, clamping, margins, areas and monitors.
+
 use super::*;
 
 #[test]

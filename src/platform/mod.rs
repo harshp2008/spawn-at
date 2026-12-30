@@ -112,6 +112,7 @@ pub enum InstallScope {
     System,
 }
 
+// Everything `spawn-at install` takes.
 #[derive(Args, Debug, Clone, Default)]
 pub struct InstallArgs {
     #[arg(long, value_enum, default_value_t = InstallScope::User)]
@@ -140,6 +141,7 @@ pub struct InstallArgs {
     pub backend: BackendInstallArgs,
 }
 
+// Everything `spawn-at uninstall` takes.
 #[derive(Args, Debug, Clone, Default)]
 pub struct UninstallArgs {
     #[arg(long, value_enum, default_value_t = InstallScope::User)]

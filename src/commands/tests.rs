@@ -1,3 +1,6 @@
+//! Tests of the command layer with a fake backend: matching windows, waiting for them and the
+//! commands that act on an existing window.
+
 use super::*;
 use crate::cli::{MaximizeArgs, TransformArgs, WindowTargetArgs};
 use crate::platform::linux::x11::X11Driver;

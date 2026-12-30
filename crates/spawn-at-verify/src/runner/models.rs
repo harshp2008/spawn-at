@@ -333,7 +333,8 @@ pub struct RunOptions {
     pub filter: TestFilter,
     /// Maximum duration permitted for individual action steps.
     pub step_timeout: std::time::Duration,
-    /// Maximum duration permitted for an entire test case.
+    /// Meant as the limit for a whole test case. Nothing reads it today, so no such limit is
+    /// applied.
     pub test_timeout: std::time::Duration,
     /// Fail a run that passed on placement but flashed (`--strict-flash`). Off by default: the
     /// run then keeps its pass and is reported as "PASS (flash)".

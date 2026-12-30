@@ -481,6 +481,7 @@ pub fn disables_smartypants(config: &str) -> bool {
         .any(|l| !l.trim_start().starts_with("//") && l.contains("smartypants: false"))
 }
 
+/// Adds every `.md` file under `dir`, subfolders included, to `out`.
 pub(crate) fn markdown_files(dir: &Path, out: &mut Vec<PathBuf>) -> std::io::Result<()> {
     for entry in fs::read_dir(dir)? {
         let path = entry?.path();

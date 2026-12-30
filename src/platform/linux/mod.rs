@@ -120,6 +120,7 @@ pub struct LinuxBackend {
 }
 
 impl LinuxBackend {
+    /// Test only: a backend around the given driver.
     #[cfg(test)]
     pub fn new(driver: Box<dyn CompositorBackend>) -> Self {
         Self { driver }

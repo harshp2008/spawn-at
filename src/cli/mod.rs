@@ -28,6 +28,8 @@ use clap::{Parser, Subcommand};
     long_about = "A high-performance Linux window positioning engine supporting mathematically \
                   perfect, zero-flicker cold-starts and dynamic transformations under GNOME Wayland."
 )]
+// The whole command line. The `about` texts above are what `--help` prints, so this note is a
+// plain `//`.
 pub struct Cli {
     /// Do not wait for compositor to apply changes before exiting
     #[arg(long, global = true, help_heading = "Behavior", display_order = 5)]

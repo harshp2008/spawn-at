@@ -227,10 +227,12 @@ pub struct Session {
 }
 
 impl Session {
+    /// Nothing recorded yet.
     pub const fn new() -> Self {
         Session { pending: None }
     }
 
+    /// Remembers what [`Session::finish`] has to ask about; a later call replaces an earlier one.
     pub fn record(&mut self, pending: Pending) {
         self.pending = Some(pending);
     }

@@ -5,6 +5,7 @@
 
 use std::io::IsTerminal;
 
+/// How serious a message is; it picks the label and its colour.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DiagnosticLevel {
     Info,
@@ -12,6 +13,8 @@ pub enum DiagnosticLevel {
     Error,
 }
 
+/// How much colour the output stream can show: none, the basic ANSI set, 256 colours or
+/// 24-bit.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ColorCapability {
     Disabled,
@@ -92,6 +95,8 @@ thread_local! {
         const { std::cell::RefCell::new(None) };
 }
 
+/// Test only: from now on keep this thread's messages in memory, for
+/// [`take_captured_diagnostics`].
 #[cfg(test)]
 pub fn start_capturing_diagnostics() {
     DIAGNOSTIC_SINK.with(|sink| {
@@ -99,6 +104,8 @@ pub fn start_capturing_diagnostics() {
     });
 }
 
+/// Test only: the messages kept since [`start_capturing_diagnostics`], and capture stops.
+/// `None` when it was not started.
 #[cfg(test)]
 pub fn take_captured_diagnostics() -> Option<Vec<(DiagnosticLevel, String)>> {
     DIAGNOSTIC_SINK.with(|sink| sink.borrow_mut().take())
@@ -148,6 +155,7 @@ mod message;
 pub use evaluate::*;
 pub use message::*;
 
+/// Prints one [`Diagnostic`] with the label of its level.
 pub fn render_diagnostic(diag: &Diagnostic) {
     render_diagnostic_message(diag.level(), &diag.message_body());
 }

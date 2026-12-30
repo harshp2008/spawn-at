@@ -1,3 +1,5 @@
+//! Tests of `spawn-at query`: the tables, the JSON shape and the stale-extension warning.
+
 use super::*;
 use crate::platform::DriverError;
 use crate::target::WindowMetadata;

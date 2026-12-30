@@ -1,3 +1,6 @@
+//! Runs the built `fixture` test window as a program: its arguments, exit codes and output.
+//! The tests that open a window are ignored unless a display is there.
+
 use std::path::PathBuf;
 use std::process::Command;
 use std::time::{Duration, Instant};

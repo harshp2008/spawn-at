@@ -60,6 +60,7 @@ impl RequestedPlacement {
     }
 }
 
+/// Something to tell the user about where a window ended up.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Diagnostic {
     /// Window mapped/transformed successfully at target position and size.
@@ -118,6 +119,8 @@ pub enum Diagnostic {
 }
 
 impl Diagnostic {
+    /// The level to print this with. A position that was not reached is only information when
+    /// the window was clamped to the workarea or the area is `unbounded`.
     pub fn level(&self) -> DiagnosticLevel {
         match self {
             Diagnostic::PlacedSuccess { .. } => DiagnosticLevel::Info,
@@ -140,6 +143,7 @@ impl Diagnostic {
         }
     }
 
+    /// The words of the message, without the `[spawn-at]` label.
     pub fn message_body(&self) -> String {
         match self {
             Diagnostic::PlacedSuccess {
@@ -326,11 +330,13 @@ impl Diagnostic {
         }
     }
 
+    /// Test only: the whole line as it would be printed with the given colour support.
     #[cfg(test)]
     pub fn format_message_with_capability(&self, cap: ColorCapability) -> String {
         format_message_with_capability(self.level(), &self.message_body(), cap)
     }
 
+    /// Test only: the whole line with the colour support detected right now.
     #[cfg(test)]
     pub fn format_message(&self) -> String {
         self.format_message_with_capability(detect_color_capability())

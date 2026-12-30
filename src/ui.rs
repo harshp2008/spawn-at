@@ -49,6 +49,7 @@ pub struct Layout {
 }
 
 impl Layout {
+    /// A layout with no block printed yet.
     pub const fn new() -> Self {
         Layout { started: false }
     }

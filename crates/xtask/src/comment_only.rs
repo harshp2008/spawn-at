@@ -122,6 +122,8 @@ fn compute_diff(base: &[String], curr: &[String], file_name: &str) -> Vec<String
     }
 }
 
+/// `check-comment-only`: looks at the `.rs` files under `target_dir` that differ from
+/// `base_commit` and exits with status 1 when a change is not only in comments.
 pub(crate) fn run_check_comment_only(base_commit: &str, target_dir: &str) {
     println!(
         "==> Checking that changes since {} in {} are comment-only...",

@@ -1,3 +1,6 @@
+//! Tests of `spawn-at update`: version text, choosing a release, checksum, lock, swap and the
+//! update notice.
+
 use super::binary::expected_sha256;
 use super::version::version_display;
 use super::*;
