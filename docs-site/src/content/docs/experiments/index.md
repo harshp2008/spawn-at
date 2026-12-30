@@ -91,6 +91,12 @@ check and has no record here.
 | :--- | :--- | :--- |
 | [6.54](/spawn-at/experiments/6-54-release-build-and-popup-rerun/) | The updater fixes in a release build, and a popup run twice | Tests pass in a release build; a single-window popup rerun takes 2.2 s, was 4.1 s |
 
+## Releases
+
+| ID | Experiment | Verdict |
+| :--- | :--- | :--- |
+| [6.61](/spawn-at/experiments/6-61-release-0-2-5-published/) | Is the published 0.2.5 the build that was tested? | Yes for the files; 0.2.5 was not run on a desktop |
+
 ## Proposed and not run
 
 | ID | Experiment | State |

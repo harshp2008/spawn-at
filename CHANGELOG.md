@@ -12,7 +12,7 @@ Patch release. It fixes two ways spawn-at could crash GNOME Shell and log you ou
 
 **After upgrading on GNOME Wayland, log out and back in.** The GNOME extension changed. Its protocol number did not (7), but the running Shell keeps the old code until you log in again.
 
-To go back: `curl -fsSL https://raw.githubusercontent.com/harshp2008/spawn-at/main/install.sh | bash -s -- --version v0.2.4`, then log out and back in. 0.2.4 has neither fix.
+To go back: `curl -fsSL https://raw.githubusercontent.com/harshp2008/spawn-at/main/install.sh | bash -s -- --version v0.2.4`, then log out and back in. 0.2.4 has neither fix. Added 2026-12-30: the installer then asks what to do, and its default keeps 0.2.5; choose "Downgrade in place".
 
 ### Changed
 

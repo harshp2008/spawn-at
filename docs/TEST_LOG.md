@@ -2009,3 +2009,17 @@ Branch `spawn-at-release-crashfix` (draft pull request #117), worktree only; not
 **Release rehearsal (MEASURED).** `HEAD` copied to a throwaway repository and tagged `v0.2.5` there: 559 `spawn-at` tests passed, the release build prints `spawn-at 0.2.5`, and `install.sh` with a stand-in `curl` verified the checksum of the built archive. Dry run of `release.yml`, run 51861812388: success, publish step skipped.
 
 **Not run.** The published files of 0.2.5 (none exist); the crash itself (the counts are from `x11-blank-frame-07`, pull request #115); an install, upgrade or log-out; other GNOME versions; Xorg; the legacy extension.
+
+### 6.61 Releasing 0.2.5: what was published (2026-12-30)
+
+Branch `spawn-at-release-025`. Started 20:16 IST. Laptop: Intel Core i7-10510U, 8 threads, 7.1 GiB, Ubuntu 26.04.1, GNOME Shell 50.1, rustc 1.99.1, node 22.22.1. Model Claude Sonnet 5.6. Output in `docs/evidence/release-0-2-5-publish/`. Numbers 6.59 and 6.60 are used on other branches. Nothing was installed and no GNOME Shell was started.
+
+**State.** 0.2.5 is released. Pull request #117 was merged as `adc23bc` and tagged `v0.2.5`. Published at 15:04 UTC.
+
+**Tests before the merge (MEASURED, `1c5955c`).** 1411 Rust tests passed, 0 failed, 5 ignored; 305 of 305 node tests; `fmt` and `clippy` clean. `release.yml` dry run 52773832730 passed.
+
+**The published files (MEASURED).** `release.yml` run 52776104754 passed. The archive matches `SHA256SUMS`. The binary prints `spawn-at 0.2.5` and holds the names of the closed-window check. `install.sh` from `main` with no version picks `v0.2.5`. With `--version v0.2.5` it verified the checksum and was stopped before installing.
+
+**Going back (READ, `src/platform/upgrade.rs` at `v0.2.4`).** 0.2.4's installer asks when 0.2.5 is present, and its default keeps 0.2.5. Choose "Downgrade in place".
+
+**Not run.** An install, upgrade, downgrade or log-out; a GNOME Shell of any kind; `gh release edit v0.2.4 --latest`.

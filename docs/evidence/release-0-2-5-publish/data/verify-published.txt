@@ -1,0 +1,51 @@
+== published files
+4d48d00ead1541067c4a433d066cb33a672a7a2f614ca10f6895c550e8e321ab  spawn-at-x86_64-unknown-linux-gnu.tar.gz
+spawn-at-x86_64-unknown-linux-gnu.tar.gz: OK
+./
+./LICENSE
+./spawn-at
+./README.md
+== version printed by the published binary
+spawn-at 0.2.5
+== closed-window check inside the published binary (count of matching lines)
+_batchWindowClosed: 9
+BATCH_WINDOW_CLOSED: 4
+== what install.sh from main picks with no version
+Fetching latest stable release info...
+v0.2.5
+== install.sh --version v0.2.5, stopped at argument parsing
+Resolving specified release 'v0.2.5'...
+
+Downloading spawn-at binary (v0.2.5)...
+Checksum verified (SHA256SUMS).
+
+Extracting package...
+
+Launching installer...
+
+error: unexpected argument '--rehearsal-stop' found
+
+Usage: spawn-at install [OPTIONS]
+
+For more information, try '--help'.
+install.sh exit status 2
+== install.sh --version v0.2.4, stopped at argument parsing
+Resolving specified release 'v0.2.4'...
+
+Downloading spawn-at binary (v0.2.4)...
+Release v0.2.4 publishes no SHA256SUMS; the download is not verified.
+
+Extracting package...
+
+Launching installer...
+
+error: unexpected argument '--rehearsal-stop' found
+
+Usage: spawn-at install [OPTIONS]
+
+For more information, try '--help'.
+install.sh exit status 2
+== files left in the stand-in home
+(end of list)
+sandbox /tmp/w11c-sandbox.sCIw5U size: 12M
+sandbox /tmp/w11c-sandbox.sCIw5U removed

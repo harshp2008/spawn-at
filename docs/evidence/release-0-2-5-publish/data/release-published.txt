@@ -1,0 +1,18 @@
+release.yml run 52776104754, push of v0.2.5, head adc23bc6c5227778d9361b9523961cf0bdf41f80, completed/success
+Set up job: success
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1: success
+Install Rust toolchain: success
+Check that the tag matches every crate version: success
+Check that the release has its notes page: success
+Run Tests: success
+Build Release Binary: success
+Package Binary: success
+Write SHA256SUMS: success
+Take the release notes from CHANGELOG.md: success
+Dry run ends here: skipped
+Publish the release: success
+Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1: success
+Complete job: success
+published 2026-12-30T15:04:24Z, prerelease false, draft false, https://github.com/harshp2008/spawn-at/releases/tag/v0.2.5
+SHA256SUMS 107 bytes sha256:3d2760c1d5c43374c3da9a721b57001df9903f5f58bf584ac5475f2b35a21103
+spawn-at-x86_64-unknown-linux-gnu.tar.gz 2930646 bytes sha256:4d48d00ead1541067c4a433d066cb33a672a7a2f614ca10f6895c550e8e321ab

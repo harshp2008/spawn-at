@@ -68,6 +68,8 @@ How to use it: read the table of contents, then only the section you need. An en
 - A tag release can be rehearsed with no tag in the repo: `git archive HEAD` into a temp repo, tag it there, run the `release.yml` steps, then `install.sh --version` with a stand-in `curl` and an unknown extra flag, so `spawn-at install` stops at argument parsing. `docs/evidence/release-0-2-5/`, 2026-12-26.
 - `v*` tags cannot be deleted or moved (ruleset "protect release tags"), so a bad release is rolled back with `gh release edit v<old> --latest`, which `install.sh` and `update` follow for the stable channel. `main` needs a pull request with `check`, `check-other-os` and `docs` green. READ (`gh api repos/.../rulesets`), not tried. 2026-12-26.
 - The closed-window crash counts (33 of 40, `x11-blank-frame-07`) are from `main` `b6dd398`, not from a release: the 0.2.4 tag ran only idle (0 of 30), and that it crashes too is read from its code. `docs/evidence/release-0-2-5/`, 2026-12-26.
+- Going back a version with `install.sh --version <old>` asks in a terminal, and the default keeps the newer one ("Downgrade in place" is the second item), so every rollback instruction must say so. READ `src/platform/upgrade.rs` (`plan`), not run. 2026-12-30.
+- A published release is checked without installing by `docs/evidence/release-0-2-5-publish/data/verify-published.sh.txt`. 2026-12-30.
 - Before merging a "records" branch, check it for code: `git diff --stat origin/main...<branch> -- . ':!docs' ':!docs-site'`. #111 is labelled docs only and also carries `wait.x11_settle_ms`. 2026-12-26.
 
 ## GNOME and Wayland behavior
