@@ -66,6 +66,12 @@ A window moves only when you ask: with neither `--anchor` nor `-p`/`-o`, no move
 `--size` alone only resizes. Centring along an axis is `origin + floor((area - window) / 2)`; an odd
 remainder puts the extra pixel on the right or bottom.
 
+On `transform`, `--pivot` with `--size` and neither `--anchor` nor `-p`/`-o` resizes around that
+point of the window: `center` keeps the centre where it is, `bottom-right` keeps that corner.
+
+A window may straddle two monitors. spawn-at then prints an `INFO` line naming them and does not
+change the coordinates.
+
 ### Example
 
 For a screen of 1920x1080, a work area of 1920x1040 starting at (0, 40), and the default margin of 16:
@@ -144,7 +150,7 @@ protocol. No screen capture was done. The rule and its limits are on
 
 ## Sources
 
-- `README.md` ("How it works", "More internals", "How well it works", "Coordinate Model", "-p vs Anchors")
+- `README.md` ("How it works", "More internals", "How well it works", "Coordinate Model")
 - `docs/behavior-notes.md`, sections 1 to 4 (areas, anchors, unbounded rules, monitor defaults)
 - `docs/CONFIG.md` ("First slice")
 - `docs/DESIGN_PLATFORMS.md`, section 4 (reveal control is GNOME-only)

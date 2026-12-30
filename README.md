@@ -154,7 +154,7 @@ The numbers and method are on the [Findings](https://harshp2008.github.io/spawn-
 
 | Key | Default | Allowed | What it does |
 | :--- | :--- | :--- | :--- |
-| `wait.cap_ms` | not sent (the extension's own default: 250 ms from this release, 150 ms before) | whole milliseconds, 1 to 1500 | The longest the extension waits for an app to answer a size request before it shows the window anyway. |
+| `wait.cap_ms` | not sent (the extension's own default: 250 ms, since v0.2.0) | whole milliseconds, 1 to 1500 | The longest the extension waits for an app to answer a size request before it shows the window anyway. |
 | `wait.strategy` | `auto` | `auto`, `legacy`, `ready-wait` | Which rule waits for the resized window. `auto` lets the extension choose; `legacy` is the original 30 ms quiet rule; `ready-wait` is the newer wait on GNOME Wayland. |
 | `spawn.window_timeout_ms` | 2000 | whole milliseconds, 200 to 60000 | How long `spawn` waits for the new window to appear before it warns that it did not (applies to the extension's claim and again to the fallback poll). |
 
@@ -249,23 +249,10 @@ cargo build --release && ./target/release/spawn-at install
 
 ## Contributing a backend
 
-Compositors sit behind the `CompositorBackend` trait in [`src/platform/mod.rs`](src/platform/mod.rs). The core of it:
-
-```rust
-#[async_trait::async_trait]
-pub trait CompositorBackend: Driver + Send + Sync {
-    fn name(&self) -> &'static str;  // required, no default
-    fn resolve_id(&self, command: &[String], explicit_class: Option<&str>) -> String;  // required, no default
-    async fn get_cursor_position(&self) -> Result<(i32, i32), DriverError>;  // has a default
-    async fn get_workareas(&self) -> Result<Vec<Rect>, DriverError>;  // has a default
-    async fn transform_window(&self, target_id: &str, params: PlacementParams, current_w: u32, current_h: u32) -> Result<(), DriverError>;  // has a default
-    // ...plus focus, state, query and post_spawn methods, all with defaults
-}
-```
-
-The required methods are `name`, `resolve_id` and `Driver::arm` (from `spawn-at-core`). Every other method has a default, and most defaults report the operation as unsupported, so a backend overrides only what it can do.
-
-Add a module under `src/platform/linux/` and register it in `LinuxBackend::bootstrap()`.
+A compositor is one backend behind the `CompositorBackend` trait in
+[`src/platform/mod.rs`](src/platform/mod.rs). The steps to add one are on the
+[Contributing](https://harshp2008.github.io/spawn-at/contributing/#adding-a-backend) page of the
+documentation site; [CONTRIBUTING.md](CONTRIBUTING.md) has the rules for a change.
 
 <details>
 <summary><strong>CLI reference</strong></summary>
@@ -302,40 +289,13 @@ Run `spawn-at --help` or `spawn-at <command> --help` for the full list.
 
 ### Coordinate Model
 
-`--area` sets the coordinate space; `--anchor` / `--pivot` choose the reference point; `-p` / `-o` is the offset/position; `--clamp`, `-m`, and `--mt`/`--mb`/`--ml`/`--mr` bound the result.
-
-- **`--area workarea` (default)**: The usable work area of the target monitor (excluding top bar, docks, panels). `-p` / `-o` is relative to that area's raw top-left corner `(wa.x, wa.y)`. Clamped inside the work area minus margins.
-- **`--area screen`**: The full physical rectangle of the target monitor `(screen.x, screen.y)`. `-p` / `-o` is relative to that monitor's raw top-left corner. Clamped inside the screen rectangle minus margins.
-- **`--area unbounded`**: The global desktop layout across all monitors (the exact same coordinate space as `GEOMETRY` in `query windows`). `-p` / `-o` are absolute global coordinates. No margin, no border, and no clamp.
-  - Allowed with `unbounded`: `-p` / `-o`, `--pivot`, `--size`, `--anchor cursor`.
-  - Rejected with a clear error: any other `--anchor`, `--clamp`, `-m` / `--mt` / `--mb` / `--ml` / `--mr`, `--monitor`.
-  - Windows straddling monitors are allowed by Mutter; `spawn-at` prints an `INFO` diagnostic naming the straddled monitors without modifying coordinates.
-
-#### Concrete Examples
-
-Assuming a display with screen `1920x1080@(0,0)`, work area `1920x1040@(0,40)` (top bar height 40px), and default margin 16:
-- `spawn-at spawn -p 700 300 app` &rarr; screen `(700, 340)` (offset relative to work area top-left `(0, 40)`).
-- `spawn-at spawn --area screen -p 700 300 app` &rarr; screen `(700, 300)` (offset relative to screen top-left `(0, 0)`).
-- `spawn-at spawn --area unbounded -p 700 300 app` &rarr; screen `(700, 300)` (absolute desktop coordinate).
-- `spawn-at spawn -p 0 0 app` &rarr; screen `(16, 56)` (requested `(0, 0)` in work area; clamped to margin `16px` &rarr; `(0+16, 40+16)`).
-
-#### `-p` vs Anchors
-
-- **Without `--anchor`**: The reference point is the area's **raw top-left corner** (no margin added to the requested position). Margins still define the clamping boundary. Default pivot is `top-left`.
-- **With `--anchor`**: Anchor points include margins (e.g. `top-left` anchor is positioned at `(wa.x + ml, wa.y + mt)`). `-p` / `-o` acts as an offset from that anchored reference point.
-- **`--pivot`**: Defines which point of the window aligns with the target position or anchor (`top-left`, `top-right`, `bottom-left`, `bottom-right`, `center`).
-
-Centering and rounding rule: Centering along an axis is computed as `origin + floor((area_size - window_size) / 2)`. An odd remainder puts the extra pixel on the right/bottom.
-
-Placement defaults: A window moves only when requested.
-- Neither `--anchor` nor `-p`/`-o` given: no move instruction is sent. With `--size` alone: resize only (on transform the window keeps its top-left; on spawn the app opens where it opens, resized).
-- `-p` / `-o` without `--anchor`: position relative to the reference area; pivot defaults to `top-left`.
-- `-p` / `-o` with `--anchor`: offset from the anchor point.
-- `--pivot` without `--anchor` and without `-p`/`-o` on `transform`: resize around that point of the window (center keeps center fixed, bottom-right keeps that corner fixed); no move otherwise.
-- Default pivots: When `--pivot` is omitted, each anchor defaults to its matching alignment point (`center` -> `center`, `top` -> top-center, `bottom` -> bottom-center, `left` -> left-center, `right` -> right-center, corners -> matching corner, `cursor` -> `top-left`).
-- Clamping applies by default after any move or resize (if the result leaves the area, clamped inside with an INFO note; `--clamp false` disables).
-
-Margins and centering: Edge and center anchors center along their axis relative to the **whole reference area** (not the margin-inset area). Directional margins (`--mt`, `--mb`, `--ml`, `--mr`) offset the anchored boundary edge. Clamping subsequently enforces all directional margins if the window dimensions exceed the available inset bounds.
+`--area` picks what a position is counted from: `workarea` (the default: the monitor without its
+bars and docks), `screen` (the whole monitor) or `unbounded` (the global desktop, with no margin
+and no clamp). `--anchor` and `--pivot` choose the reference points, `-p` / `-o` is the position or
+the offset from the anchor, and `--clamp` and the margins bound the result. For example, on a
+1920x1080 screen with a 40 px top bar, `spawn-at spawn -p 700 300 app` puts the window at
+(700, 340). The full rules and examples are on the
+[Concepts](https://harshp2008.github.io/spawn-at/concepts/#where-a-window-goes) page.
 
 </details>
 
