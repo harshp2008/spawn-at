@@ -129,6 +129,7 @@ fn a_session_is_analysed_and_the_watch_graded() {
                 clip: Some(format!("{run_id}/phone.mp4")),
                 recording_unix_ms: Some(launch_ms - 800),
                 error: None,
+                ..PhoneOutcome::default()
             },
         });
     }

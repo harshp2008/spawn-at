@@ -3,9 +3,15 @@
 //!
 //! It writes into `--log-dir`:
 //! - `overlay.json`: screen size and refresh rate (rewritten if the size changes);
-//! - `frames.tsv`: one line per presented frame, `counter<TAB>unix_ms<TAB>mono_us`, taken just
-//!   before the frame is handed to the compositor. The runner's launch time is in the same
-//!   wall clock, so the analysis can find the frame counter of a launch.
+//! - `frames.tsv`: one line per presented frame, `counter<TAB>unix_ms<TAB>mono_us<TAB>plant`,
+//!   taken just before the frame is handed to the compositor. The runner's launch time is in the
+//!   same wall clock, so the analysis can find the frame counter of a launch. `plant` is 0, or 1
+//!   while a planted test window flashes and 2 once it settled.
+//!
+//! A planted test window checks the rig end to end with a known truth: while the file `plant`
+//! exists in `--log-dir` with `FX FY FW FH N LX LY LW LH` in it, the overlay draws a window-like
+//! rectangle at FX,FY (FWxFH) for N frames, then at LX,LY (LWxLH), until the file is removed.
+//! A new text in the file starts a new plant.
 //!
 //! On Wayland, `pre_present_notify` makes winit wait for the compositor's frame callback before
 //! the next redraw, so the counter steps once per frame the compositor asked for (at most once
@@ -22,7 +28,7 @@ use std::time::Instant;
 use clap::Parser;
 use spawn_at_verify::truth::code::FrameCode;
 use spawn_at_verify::truth::layout::{Layout, OverlayInfo, LAYOUT_VERSION};
-use spawn_at_verify::truth::render::{draw_dynamic, draw_static, U32Canvas};
+use spawn_at_verify::truth::render::{draw_dynamic, draw_static, Plant, U32Canvas};
 use spawn_at_verify::truth::session::unix_ms;
 
 /// Command-line arguments of the overlay.
@@ -90,7 +96,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let hz = args.hz.or(monitor_hz).unwrap_or(0);
     let mut frames =
         std::io::BufWriter::new(std::fs::File::create(args.log_dir.join("frames.tsv"))?);
-    writeln!(frames, "# counter\tunix_ms\tmono_us")?;
+    writeln!(frames, "# counter\tunix_ms\tmono_us\tplant")?;
+    // The planted test window: the file's text (to notice a new plant), the plant, and how
+    // many frames it has been on screen.
+    let mut plant: Option<(String, Plant, u32)> = None;
     let start = Instant::now();
     let mut counter: u64 = 0;
     let mut base: Vec<u32> = Vec::new();
@@ -172,13 +181,40 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     return;
                 };
                 buffer.copy_from_slice(&base);
+                // A planted test window, while `plant` exists in the log folder.
+                let plant_path = args.log_dir.join("plant");
+                match std::fs::read_to_string(&plant_path) {
+                    Ok(text) => {
+                        if plant.as_ref().map(|(t, _, _)| t != &text).unwrap_or(true) {
+                            match Plant::parse(&text) {
+                                Ok(p) => plant = Some((text, p, 0)),
+                                Err(e) => {
+                                    eprintln!("truth-overlay: plant: {e}");
+                                    plant = None;
+                                }
+                            }
+                        }
+                    }
+                    Err(_) => plant = None,
+                }
+                let mut plant_state = 0u8;
+                if let Some((_, p, n)) = plant.as_mut() {
+                    let mut c = U32Canvas {
+                        w: size.0 as usize,
+                        h: size.1 as usize,
+                        buf: &mut buffer,
+                    };
+                    plant_state = p.draw(*n, &mut c);
+                    *n += 1;
+                }
                 window.pre_present_notify();
                 let _ = writeln!(
                     frames,
-                    "{}\t{}\t{}",
+                    "{}\t{}\t{}\t{}",
                     code.counter,
                     unix_ms(),
-                    start.elapsed().as_micros()
+                    start.elapsed().as_micros(),
+                    plant_state
                 );
                 if buffer.present().is_err() {
                     eprintln!("truth-overlay: present failed");

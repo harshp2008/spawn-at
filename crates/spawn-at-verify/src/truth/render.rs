@@ -199,6 +199,70 @@ pub fn draw_dynamic(layout: &Layout, code: FrameCode, c: &mut dyn Canvas) {
     draw_text(layout, &format!("#{:08}  {} Hz", code.counter, code.hz), c);
 }
 
+/// A planted test window, drawn by the overlay itself to check the rig end to end: a light body
+/// (#ECEEF0), a dark header bar (#2B3036, a tenth of the height, at least 4 px) and a green
+/// block (#047857) a third wide and half high, the look of the synthetic clips' window.
+pub fn draw_test_window(r: &Rect, c: &mut dyn Canvas) {
+    fill_rect(c, r.x, r.y, r.w, r.h, [0xEC, 0xEE, 0xF0]);
+    fill_rect(c, r.x, r.y, r.w, (r.h / 10.0).max(4.0), [0x2B, 0x30, 0x36]);
+    fill_rect(
+        c,
+        r.x + r.w / 8.0,
+        r.y + r.h / 4.0,
+        r.w / 3.0,
+        r.h / 2.0,
+        [0x04, 0x78, 0x57],
+    );
+}
+
+/// A planted flash: the test window at `flash` for `flash_frames` frames, then at `last`.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Plant {
+    /// Where the window shows while it flashes.
+    pub flash: Rect,
+    /// How many frames it shows there (0: no flash, a clean control).
+    pub flash_frames: u32,
+    /// Where it settles.
+    pub last: Rect,
+}
+
+impl Plant {
+    /// Parses `FX FY FW FH N LX LY LW LH` (screen pixels; N flash frames), the content of the
+    /// overlay's `plant` file.
+    pub fn parse(s: &str) -> Result<Plant, String> {
+        let v: Vec<f64> = s
+            .split_whitespace()
+            .map(|t| t.parse::<f64>().map_err(|_| format!("not a number: {t}")))
+            .collect::<Result<_, _>>()?;
+        if v.len() != 9 || v[4] < 0.0 || v[4].fract() != 0.0 {
+            return Err("plant wants FX FY FW FH N LX LY LW LH with N a whole number".into());
+        }
+        let rect = |i: usize| Rect {
+            x: v[i],
+            y: v[i + 1],
+            w: v[i + 2],
+            h: v[i + 3],
+        };
+        Ok(Plant {
+            flash: rect(0),
+            flash_frames: v[4] as u32,
+            last: rect(5),
+        })
+    }
+
+    /// Draws frame `n` (0 = the first frame the plant is on screen); returns 1 while flashing,
+    /// 2 once settled (the overlay logs it in `frames.tsv`).
+    pub fn draw(&self, n: u32, c: &mut dyn Canvas) -> u8 {
+        if n < self.flash_frames {
+            draw_test_window(&self.flash, c);
+            1
+        } else {
+            draw_test_window(&self.last, c);
+            2
+        }
+    }
+}
+
 /// One whole overlay frame as an image.
 pub fn render(layout: &Layout, code: FrameCode) -> RgbImage {
     let mut img = RgbImage::filled(layout.width as usize, layout.height as usize, BACKGROUND);
@@ -261,6 +325,27 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn a_plant_flashes_for_its_frames_then_settles() {
+        let p = Plant::parse("0 0 400 300 2 760 290 400 300\n").unwrap();
+        assert_eq!(p.flash_frames, 2);
+        assert_eq!(p.last.x, 760.0);
+        let layout = Layout::new(1920, 1080);
+        let mut img = render(&layout, FrameCode { counter: 1, hz: 60 });
+        assert_eq!(p.draw(1, &mut img), 1);
+        // The header bar at the top-left corner, the screen itself plain stage at the final place.
+        assert_eq!(img.get(5, 5), [0x2B, 0x30, 0x36]);
+        assert_eq!(img.get(800, 400), BACKGROUND);
+        let mut img = render(&layout, FrameCode { counter: 1, hz: 60 });
+        assert_eq!(p.draw(2, &mut img), 2);
+        assert_eq!(img.get(5, 5), BACKGROUND);
+        assert_eq!(img.get(1100, 560), [0xEC, 0xEE, 0xF0]);
+        // A wrong count of numbers, a fraction of a frame, or a word is refused.
+        assert!(Plant::parse("0 0 400 300 1").is_err());
+        assert!(Plant::parse("0 0 400 300 1.5 760 290 400 300").is_err());
+        assert!(Plant::parse("0 0 400 300 x 760 290 400 300").is_err());
     }
 
     #[test]

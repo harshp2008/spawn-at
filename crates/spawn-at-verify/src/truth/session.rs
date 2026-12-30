@@ -70,6 +70,11 @@ pub struct Plan {
     /// Who records.
     #[serde(default)]
     pub phone: PhoneMode,
+    /// With `phone = "samsung"`: delete each clip from the phone once its copy on the laptop
+    /// has the same SHA-256 (see `delete_checked`). Off by default: the camera folder holds the
+    /// owner's own photos and videos too.
+    #[serde(default)]
+    pub delete_phone_clips: bool,
     /// The apps.
     #[serde(rename = "app")]
     pub apps: Vec<AppPlan>,
@@ -129,6 +134,15 @@ pub struct PhoneOutcome {
     pub recording_unix_ms: Option<u64>,
     /// What went wrong.
     pub error: Option<String>,
+    /// The clip's path on the phone.
+    #[serde(default)]
+    pub phone_file: Option<String>,
+    /// True when the clip was deleted from the phone after its copy was checked.
+    #[serde(default)]
+    pub deleted_from_phone: bool,
+    /// Why it was not deleted, when the plan asked for it.
+    #[serde(default)]
+    pub delete_error: Option<String>,
 }
 
 /// One line of `runs.jsonl`.
@@ -315,6 +329,56 @@ fn samsung_newest(adb: &Adb) -> Result<Option<String>, String> {
         .map(str::to_string))
 }
 
+/// True for Samsung camera video names: `YYYYMMDD_HHMMSS.mp4`, 8 digits, `_`, 6 digits.
+pub fn is_camera_clip_name(name: &str) -> bool {
+    let Some(stem) = name.strip_suffix(".mp4") else {
+        return false;
+    };
+    stem.len() == 15
+        && stem.bytes().enumerate().all(|(i, b)| {
+            if i == 8 {
+                b == b'_'
+            } else {
+                b.is_ascii_digit()
+            }
+        })
+}
+
+/// Deletes the rig's own clip `remote` from the phone, only when all of these hold: its file
+/// name is the camera's `YYYYMMDD_HHMMSS.mp4`, the phone says it was last changed no earlier
+/// than 2 s before this run started recording (`started_s`, Unix seconds), so it cannot be an
+/// older video of the owner's, and the phone's SHA-256 of it equals the SHA-256 of the copy
+/// `local` (the laptop's `sha256sum` program). Anything else, or any error, keeps the file.
+fn delete_checked(adb: &Adb, remote: &str, local: &Path, started_s: u64) -> Result<(), String> {
+    let name = remote.rsplit('/').next().unwrap_or("");
+    if !is_camera_clip_name(name) || remote != format!("{SAMSUNG_CAMERA_DIR}/{name}") {
+        return Err(format!("not deleted: {name} is not a camera clip name"));
+    }
+    let mtime: u64 = adb
+        .run(&["shell", "stat", "-c", "%Y", remote])?
+        .trim()
+        .parse()
+        .map_err(|_| "not deleted: cannot read its time".to_string())?;
+    if started_s == 0 || mtime + 2 < started_s {
+        return Err(format!(
+            "not deleted: changed at {mtime}, before this run started at {started_s}"
+        ));
+    }
+    let first_word = |s: &str| s.split_whitespace().next().unwrap_or("").to_string();
+    let phone = first_word(&adb.run(&["shell", "sha256sum", remote])?);
+    let out = Command::new("sha256sum")
+        .arg(local)
+        .output()
+        .map_err(|e| format!("not deleted: sha256sum: {e}"))?;
+    let laptop = first_word(&String::from_utf8_lossy(&out.stdout));
+    if phone.len() != 64 || phone != laptop {
+        return Err(format!(
+            "not deleted: phone sha256 {phone:?} differs from the copy's {laptop:?}"
+        ));
+    }
+    adb.run(&["shell", "rm", remote]).map(|_| ())
+}
+
 fn press_volume_down(adb: &Adb) -> Result<String, String> {
     adb.run(&["shell", "input", "keyevent", "KEYCODE_VOLUME_DOWN"])
 }
@@ -462,17 +526,34 @@ pub fn run_one(plan: &Plan, app: &AppPlan, rep: u32, adb: &Adb, out: &Path) -> R
                     .unwrap_or_else(|| Err("phone: no new file in DCIM/Camera within 10 s".into()))
                 })
                 .and_then(|name| {
+                    let remote = format!("{SAMSUNG_CAMERA_DIR}/{name}");
+                    // The camera may still be writing: wait until the size holds for 0.5 s.
+                    let mut last = None;
+                    poll(Duration::from_secs(10), || {
+                        let size = adb.run(&["shell", "stat", "-c", "%s", &remote]).ok();
+                        if size.is_some() && size == last {
+                            return Some(());
+                        }
+                        last = size;
+                        std::thread::sleep(Duration::from_millis(400));
+                        None
+                    });
                     let local = run_dir.join("phone.mp4");
-                    adb.run(&[
-                        "pull",
-                        &format!("{SAMSUNG_CAMERA_DIR}/{name}"),
-                        &local.to_string_lossy(),
-                    ])
+                    adb.run(&["pull", &remote, &local.to_string_lossy()])
+                        .map(|_| remote)
                 });
             match collected {
-                Ok(_) => {
+                Ok(remote) => {
                     record.phone.ok = true;
                     record.phone.clip = Some(format!("{run_id}/phone.mp4"));
+                    record.phone.phone_file = Some(remote.clone());
+                    if plan.delete_phone_clips {
+                        let started_s = record.phone.recording_unix_ms.unwrap_or(0) / 1000;
+                        match delete_checked(adb, &remote, &run_dir.join("phone.mp4"), started_s) {
+                            Ok(()) => record.phone.deleted_from_phone = true,
+                            Err(e) => record.phone.delete_error = Some(e),
+                        }
+                    }
                 }
                 Err(e) => record.phone.error = Some(e),
             }
@@ -565,6 +646,24 @@ pub fn read_runs(path: &Path) -> Result<Vec<RunRecord>, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_camera_video_names_may_be_deleted() {
+        // The delete step must never match a photo, a screenshot or a renamed file.
+        assert!(is_camera_clip_name("20261231_013234.mp4"));
+        for bad in [
+            "20261231_013234.heic",
+            "20261231_013234.mp4.tmp",
+            "20261231-013234.mp4",
+            "2026123_013234.mp4",
+            "20261231_0132345.mp4",
+            "my_video.mp4",
+            "../20261231_013234.mp4",
+            "",
+        ] {
+            assert!(!is_camera_clip_name(bad), "{bad}");
+        }
+    }
 
     #[test]
     fn status_last_line_wins() {
