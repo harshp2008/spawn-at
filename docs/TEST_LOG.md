@@ -2002,6 +2002,8 @@ Branch `spawn-at-release-crashfix` (draft pull request #117), worktree only; not
 
 **State.** 0.2.5 is not released. The session's permission check refused the command that would have merged #114 into `main`. No tag was made and nothing was published.
 
+**Update, 2026-12-30.** The owner asked for the release, and run `spawn-at-release-025` took this branch on. Its record is `docs/experiments/2026-12-30-release-0-2-5-publish.md`. The rest of this entry is as it stood on 2026-12-26.
+
 **Tests (MEASURED, `fab3d23`).** 1411 Rust tests passed, 0 failed, 5 ignored; 305 of 305 node tests; `fmt`, `clippy` and `docs-site` clean. Against the extension of `main` `b6dd398`, 9 of the node tests fail (8 new, 1 changed).
 
 **Release rehearsal (MEASURED).** `HEAD` copied to a throwaway repository and tagged `v0.2.5` there: 559 `spawn-at` tests passed, the release build prints `spawn-at 0.2.5`, and `install.sh` with a stand-in `curl` verified the checksum of the built archive. Dry run of `release.yml`, run 51861812388: success, publish step skipped.

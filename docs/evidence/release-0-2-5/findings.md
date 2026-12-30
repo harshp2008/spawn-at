@@ -2,6 +2,10 @@
 
 ## In one place
 
+Update, 2026-12-30: the owner asked for the release, and run `spawn-at-release-025` took this branch
+on. Its record is `docs/experiments/2026-12-30-release-0-2-5-publish.md`. The text below is as it
+stood on 2026-12-26.
+
 0.2.5 is built and tested on a branch. It is not released. The command that would have merged the
 crash fix into `main` was refused by the permission check of the session, so nothing reached `main`,
 no tag was made and nothing was published. People still get 0.2.4, which has the crash.

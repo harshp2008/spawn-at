@@ -6,7 +6,7 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
-## [0.2.5] - 2026-12-26
+## [0.2.5] - 2026-12-30
 
 Patch release. It fixes two ways spawn-at could crash GNOME Shell and log you out (both are under "Fixed" below), and collects the work merged since 0.2.4.
 
