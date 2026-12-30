@@ -1,4 +1,9 @@
+use super::binary::expected_sha256;
+use super::version::version_display;
 use super::*;
+use crate::diagnostics::ColorCapability;
+use std::ffi::OsString;
+use std::path::PathBuf;
 
 /// A release build prints exactly `spawn-at <tag>` on one line, with the `-dirty` suffix
 /// `build.rs` adds to a modified tag build. This is the text Win11Clip's installer matches with

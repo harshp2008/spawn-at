@@ -79,12 +79,18 @@ mod tests {
         );
     }
 
-    /// `update.rs` (the part before its tests) reads no desktop environment variable and names no
-    /// compositor module: that is the hooks' job.
+    /// The update module (`update.rs` and its production files) reads no desktop environment
+    /// variable and names no compositor module: that is the hooks' job.
     #[test]
     fn test_update_rs_names_no_desktop() {
-        let src = include_str!("../update.rs");
-        let production = src.split("#[cfg(test)]").next().unwrap();
+        let src = concat!(
+            include_str!("../update.rs"),
+            include_str!("../update/binary.rs"),
+            include_str!("../update/notice.rs"),
+            include_str!("../update/releases.rs"),
+            include_str!("../update/version.rs"),
+        );
+        let production = src;
         assert!(!production.contains("XDG_CURRENT_DESKTOP"));
         assert!(!production.contains("platform::linux"));
         assert!(production.contains("platform::update_hooks()"));
