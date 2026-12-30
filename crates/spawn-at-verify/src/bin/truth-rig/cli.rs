@@ -90,6 +90,16 @@ enum Cmd {
         /// The overlay's --log-dir (overlay.json and frames.tsv).
         #[arg(long)]
         overlay_dir: PathBuf,
+        /// Difference (0 to 255 after normalisation) that counts as a change.
+        #[arg(long, default_value_t = 40)]
+        threshold: u8,
+        /// Compare brightness only, ignoring colour-only changes such as moire.
+        #[arg(long)]
+        luma: bool,
+        /// Shift tolerance in stage pixels (480 wide): a pixel is foreign only if it differs
+        /// from every pixel this close in the before and the final picture.
+        #[arg(long, default_value_t = 0)]
+        shift_px: usize,
     },
     /// Grade the flash watch's records against the session's truth verdicts.
     Grade {
@@ -226,8 +236,17 @@ pub fn main() -> ExitCode {
         Cmd::AnalyseSession {
             session,
             overlay_dir,
+            threshold,
+            luma,
+            shift_px,
         } => {
-            let all = analyse_session(&session, &overlay_dir, &Options::default())?;
+            let opts = Options {
+                threshold,
+                luma,
+                shift_px,
+                ..Options::default()
+            };
+            let all = analyse_session(&session, &overlay_dir, &opts)?;
             let flashes = all.values().filter(|v| v.verdict == "flash").count();
             println!(
                 "{} clips judged, {} flash; see {}",

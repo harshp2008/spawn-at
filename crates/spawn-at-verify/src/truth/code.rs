@@ -115,6 +115,64 @@ pub fn decode_levels(levels: &[f32; CELLS]) -> Result<FrameCode, CodeError> {
     FrameCode::from_bits(&bits).ok_or(CodeError::BadCrc)
 }
 
+/// Cells [`decode_levels_soft`] may try flipping: the least certain ones.
+pub const SOFT_CANDIDATES: usize = 4;
+
+/// Like [`decode_levels`], but when the strict read fails it tries flipping one of the
+/// [`SOFT_CANDIDATES`] least certain cells (those closest to half-way), and takes the result
+/// when exactly one candidate passes the CRC. Every other data cell must still be clearly
+/// black or white (under 30% or over 70% of the way). Returns the code and how many cells were
+/// flipped (0 or 1).
+///
+/// Why: on the old laptop's panel a cell going from white to black is still grey a whole frame
+/// later, and the lowest counter bit changes on every frame, so the strict read never saw an
+/// even frame (93 of 185 screen frames of a real clip, all odd). With one flip allowed, all 185
+/// were read, and 1 of 1093 reads was off the expected sequence (MEASURED on clip
+/// plant-topleft-002 of the session flash-truth-session-01).
+pub fn decode_levels_soft(levels: &[f32; CELLS]) -> Result<(FrameCode, u32), CodeError> {
+    let strict = decode_levels(levels);
+    let err = match strict {
+        Ok(c) => return Ok((c, 0)),
+        Err(CodeError::LowContrast) => return Err(CodeError::LowContrast),
+        Err(e) => e,
+    };
+    let black = levels[0];
+    let white = levels[1];
+    let t: Vec<f32> = (0..DATA_BITS)
+        .map(|i| (levels[i + 2] - black) / (white - black))
+        .collect();
+    let mut order: Vec<usize> = (0..DATA_BITS).collect();
+    order.sort_by(|a, b| (t[*a] - 0.5).abs().total_cmp(&(t[*b] - 0.5).abs()));
+    if order[SOFT_CANDIDATES..]
+        .iter()
+        .any(|i| (0.3..=0.7).contains(&t[*i]))
+    {
+        return Err(err);
+    }
+    let mut bits = [false; DATA_BITS];
+    for (bit, v) in bits.iter_mut().zip(&t) {
+        *bit = *v > 0.5;
+    }
+    let mut found: Option<FrameCode> = FrameCode::from_bits(&bits);
+    let mut count = usize::from(found.is_some());
+    let mut flips = 0;
+    for &i in &order[..SOFT_CANDIDATES] {
+        let mut b = bits;
+        b[i] = !b[i];
+        if let Some(c) = FrameCode::from_bits(&b) {
+            if found != Some(c) {
+                count += 1;
+                found = Some(c);
+                flips = 1;
+            }
+        }
+    }
+    match (count, found) {
+        (1, Some(c)) => Ok((c, flips)),
+        _ => Err(err),
+    }
+}
+
 /// The strip's cell levels as drawn (0 black, 255 white), for tests and the synthetic clips.
 pub fn strip_levels(code: FrameCode) -> [f32; CELLS] {
     let mut levels = [0.0; CELLS];
@@ -128,6 +186,31 @@ pub fn strip_levels(code: FrameCode) -> [f32; CELLS] {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn soft_decoding_recovers_one_grey_cell_and_refuses_more() {
+        let code = FrameCode {
+            counter: 0x00_1234,
+            hz: 60,
+        };
+        let mut levels = strip_levels(code);
+        assert_eq!(decode_levels_soft(&levels), Ok((code, 0)));
+        // The lowest counter bit (cell 2 + 23) is 0 here; a slow panel leaves it at 60% grey.
+        levels[2 + 23] = 0.6 * 255.0;
+        assert!(decode_levels(&levels).is_err());
+        assert_eq!(decode_levels_soft(&levels), Ok((code, 1)));
+        // A second cell at 55% grey outside the candidates' reach makes it ambiguous or too
+        // uncertain: never a guess with two cells changed.
+        let mut two = levels;
+        for i in [2, 2 + 23, 2 + 30, 2 + 35, 2 + 38] {
+            two[i] = 0.5 * 255.0;
+        }
+        assert!(decode_levels_soft(&two).is_err());
+        // Low contrast is never rescued.
+        let mut flat = levels;
+        flat[1] = 20.0;
+        assert_eq!(decode_levels_soft(&flat), Err(CodeError::LowContrast));
+    }
 
     #[test]
     fn crc8_matches_the_smbus_check_value() {
