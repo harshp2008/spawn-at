@@ -109,7 +109,8 @@ other 12 get no new conflict. This was checked for text conflicts only; no merge
 
 - Anything on a real desktop: no install, no GNOME Shell, no extension, no X11 or Sway.
 - The five ignored tests (four need a display, one needs a private Sway).
-- Builds for Windows and macOS on this laptop. The pull request's checks run them.
+- Builds for Windows and macOS on this laptop. The `check-other-os` check of pull request #122
+  built them and passed on `12d36c0` (MEASURED by GitHub, not on this laptop).
 - Other GNOME versions.
 
 ## Not sure
