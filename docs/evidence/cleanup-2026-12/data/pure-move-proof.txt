@@ -1,0 +1,6 @@
+# sorted test names per binary, before (adc23bc) and after (0bc9894): the whole difference
+test-name files: 32, names: 1415, help files: 32, hashed files: 132
+diff -r scratch/proof/base/tests/spawn_at__src_main.rs scratch/proof/final/tests/spawn_at__src_main.rs
+188d187
+< platform::installer::tests::test_macos_windows_stubs: test
+diff exit status: 1

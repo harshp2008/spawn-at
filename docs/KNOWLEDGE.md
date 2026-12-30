@@ -210,6 +210,8 @@ Measured with Chrome 153 and Linux fallback fonts, 2026-10-19 to 2026-10-21.
 - A test that runs `update` must set `DBUS_SESSION_BUS_ADDRESS` to a dead path: the log-out notice goes over the session bus (`tests/update_cli_test.rs`). 2026-12-24.
 - A new `CompositorBackend` method with a default must also be forwarded by `LinuxBackend` (`src/platform/linux/mod.rs`), or the default runs in the real CLI (as `opens_one_window` would). 2026-12-24.
 - The extension never matches windows by title; only the CLI's "reused window" check does, and it needs class, app id or an exact title (`find_reused_window`). The claim wait is followed by a second wait of the same length, cut to 200 ms only when the app's desktop entry has `SingleMainWindow` or `X-GNOME-SingleWindow` (#92). 2026-12-24.
+- Guard tests read the sources and cut each file at its first `#[cfg(test)]` (`session/tests.rs` `test_source_guards`, `prompts.rs`): keep that line out of the top of a scanned file, and test code in a `tests.rs` file has none, so a guard must skip it by name. 2026-12-30.
+- `cargo test` of the node file `tests/install_unsupported_test.js` leaves 14 `spawn-at-install-test-*` folders in `/tmp` per run; give test runs their own `TMPDIR`. 2026-12-30.
 
 ## Dead ends
 
@@ -218,6 +220,7 @@ Measured with Chrome 153 and Linux fallback fonts, 2026-10-19 to 2026-10-21.
 - The X11 flicker experiments (pixel probe, pre-map resize, hold-the-cloak, sync counter, `LD_PRELOAD` shim) are not in the tree, but the commits are in the history of `main`. The last of them is `673e6f2` (2026-10-14), an ancestor of `origin/main` (`git merge-base --is-ancestor`, checked 2026-10-21), and `x11_probe.js` and `x11_premap.js` are deleted from `assets`. Data: `docs/TEST_LOG.md`, 6.23 to 6.35.
 - The GLib-CRITICAL that `ccc84dd` says a plain `DESKTOP_STARTUP_ID` caused in GTK3 apps was not reproduced. In a private headless Shell, eog and mousepad (GTK3), on X11 and on Wayland, printed the same stderr with the pre-`ccc84dd` nanosecond id, a plain `spawn-at-<pid>-<ms>`, `_TIME0`, the long `_TIME<ms>` id and no id: eog nothing, mousepad two `g_strjoinv` CRITICALs in every case, also with no id (not caused by the id). So the `_TIME` part is kept only as a harmless token, not because a missing one is known to break anything. Recorded 2026-10-29.
 - The XWayland flash rate of the old rule on the test window depends on the login: 1 of 10 (`TEST_LOG.md` 6.17), 9 of 10 and 10 of 10 (6.18). The log's explanation is a hypothesis, and it says to treat XWayland as flashing. **Do not quote 1 of 10 alone.**
+- Finding unused code here: the `dead_code` report of the code graph and plain `cargo clippy` both list nothing (public items look used). What worked: in a throwaway copy, make `spawn-at-verify`'s library private and compile it from `main.rs`. Without an entry point the same trick calls everything unused. 2026-12-30.
 
 ## Open questions
 

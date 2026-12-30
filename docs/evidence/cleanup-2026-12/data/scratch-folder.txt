@@ -1,0 +1,27 @@
+# scratch/ in the main checkout (git ignores it). Nothing was deleted. 2026-12-30
+484M	scratch
+248M	scratch/xflash03
+158M	scratch/xflash02
+40M	scratch/baseline_platform
+11M	scratch/pkg3b
+8.8M	scratch/fix
+4.4M	scratch/b2
+3.2M	scratch/smart-dist
+2.9M	scratch/srv404
+2.9M	scratch/srv
+1.9M	scratch/docs-shots
+368K	scratch/step11
+252K	scratch/mut
+248K	scratch/step1
+136K	scratch/wp3
+136K	scratch/docs-pr95
+112K	scratch/TEST_PLAN.new
+96K	scratch/old-reference
+92K	scratch/prompts
+76K	scratch/step3
+68K	scratch/test-node.log
+52K	scratch/test-verify.log
+52K	scratch/mod_base.rs
+52K	scratch/g2.out
+48K	scratch/test-main-crates.log
+48K	scratch/sway_verify

@@ -1,0 +1,41 @@
+# final: cargo test -p spawn-at -p spawn-at-core -p xtask
+spawn_at src/main.rs 509 passed 0 failed 0 ignored
+config_cli_test tests/config_cli_test.rs 10 passed 0 failed 0 ignored
+install_notice_cli_test tests/install_notice_cli_test.rs 7 passed 0 failed 0 ignored
+no_tty_cli_test tests/no_tty_cli_test.rs 1 passed 0 failed 0 ignored
+sway_backend_cli_test tests/sway_backend_cli_test.rs 19 passed 0 failed 0 ignored
+unsupported_desktop_cli_test tests/unsupported_desktop_cli_test.rs 3 passed 0 failed 0 ignored
+update_cli_test tests/update_cli_test.rs 8 passed 0 failed 0 ignored
+version_cli_test tests/version_cli_test.rs 1 passed 0 failed 0 ignored
+spawn_at_core src/lib.rs 60 passed 0 failed 0 ignored
+golden_placement tests/golden_placement.rs 2 passed 0 failed 0 ignored
+ready_wait_vectors tests/ready_wait_vectors.rs 2 passed 0 failed 0 ignored
+xtask src/main.rs 147 passed 0 failed 0 ignored
+burn_cpu_test tests/burn_cpu_test.rs 2 passed 0 failed 0 ignored
+spawn_at_core doc 0 passed 0 failed 0 ignored
+# final: cargo test -p spawn-at-verify --features tui,fixture
+spawn_at_verify src/lib.rs 355 passed 0 failed 0 ignored
+fixture src/bin/fixture.rs 22 passed 0 failed 0 ignored
+spawn_at_verify src/main.rs 0 passed 0 failed 0 ignored
+action_trace_test tests/action_trace_test.rs 12 passed 0 failed 0 ignored
+catalog_golden_test tests/catalog_golden_test.rs 1 passed 0 failed 0 ignored
+category_library_test tests/category_library_test.rs 5 passed 0 failed 0 ignored
+cli_exit_codes_test tests/cli_exit_codes_test.rs 7 passed 0 failed 0 ignored
+fixture_test tests/fixture_test.rs 4 passed 0 failed 4 ignored
+flash_test tests/flash_test.rs 20 passed 0 failed 0 ignored
+oracle_cross_check tests/oracle_cross_check.rs 5 passed 0 failed 0 ignored
+panic_hook_test tests/panic_hook_test.rs 1 passed 0 failed 0 ignored
+preflight_tools_test tests/preflight_tools_test.rs 1 passed 0 failed 0 ignored
+render_test tests/render_test.rs 13 passed 0 failed 0 ignored
+run_signal_test tests/run_signal_test.rs 5 passed 0 failed 0 ignored
+run_sway_guard_test tests/run_sway_guard_test.rs 4 passed 0 failed 0 ignored
+suite_wiring_test tests/suite_wiring_test.rs 6 passed 0 failed 0 ignored
+trace_analyser_test tests/trace_analyser_test.rs 21 passed 0 failed 0 ignored
+trace_state_test tests/trace_state_test.rs 6 passed 0 failed 0 ignored
+trace_window_scope_test tests/trace_window_scope_test.rs 6 passed 0 failed 0 ignored
+tui_test tests/tui_test.rs 145 passed 0 failed 1 ignored
+spawn_at_verify doc 0 passed 0 failed 0 ignored
+# final: node --test tests/*.js
+# tests 305
+# pass 305
+# fail 0
