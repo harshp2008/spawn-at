@@ -143,6 +143,9 @@ pub struct PhoneOutcome {
     /// Why it was not deleted, when the plan asked for it.
     #[serde(default)]
     pub delete_error: Option<String>,
+    /// Samsung mode: the camera's own log showed it recording after the start press.
+    #[serde(default)]
+    pub recording_confirmed: bool,
 }
 
 /// One line of `runs.jsonl`.
@@ -382,6 +385,53 @@ fn delete_checked(adb: &Adb, remote: &str, local: &Path, started_s: u64) -> Resu
 /// The package of Samsung's own camera app.
 pub const SAMSUNG_CAMERA_PACKAGE: &str = "com.sec.android.app.camera";
 
+/// Dumps the phone's screen layout to a temporary file in adb's own folder, prints it and
+/// removes the file.
+const UI_DUMP: &str = "uiautomator dump /data/local/tmp/truth-rig-ui.xml >/dev/null 2>&1; \
+     cat /data/local/tmp/truth-rig-ui.xml 2>/dev/null; rm -f /data/local/tmp/truth-rig-ui.xml";
+
+/// True when a screen layout dump shows Samsung's camera idle: its "Start recording" button.
+pub fn camera_is_idle(ui_dump: &str) -> bool {
+    ui_dump.contains(SAMSUNG_CAMERA_PACKAGE) && ui_dump.contains("content-desc=\"Start recording\"")
+}
+
+/// True when the camera's log (`adb logcat -v epoch -s RecordingManager:I`) shows a change to
+/// the RECORDING state at or after `since_s` (seconds since 1970).
+pub fn log_shows_recording(log: &str, since_s: f64) -> bool {
+    log.lines()
+        .filter(|l| l.contains("changeRecordingState") && l.trim_end().ends_with("-> RECORDING"))
+        .filter_map(|l| l.split_whitespace().next()?.parse::<f64>().ok())
+        .any(|t| t >= since_s)
+}
+
+/// Waits up to 4 s for the camera's log to show that recording started at or after `since_ms`.
+fn confirm_recording(adb: &Adb, since_ms: u64) -> Result<(), String> {
+    let since_s = since_ms as f64 / 1000.0;
+    // Phone and laptop clocks agree to within a second (both use the network time); read
+    // from 2 s before the press.
+    let from = format!("{:.3}", since_s - 2.0);
+    let deadline = Instant::now() + Duration::from_secs(4);
+    loop {
+        let log = adb.run(&[
+            "logcat",
+            "-d",
+            "-v",
+            "epoch",
+            "-t",
+            &from,
+            "-s",
+            "RecordingManager:I",
+        ])?;
+        if log_shows_recording(&log, since_s - 1.0) {
+            return Ok(());
+        }
+        if Instant::now() >= deadline {
+            return Err("phone: the camera did not start recording within 4 s of the press".into());
+        }
+        std::thread::sleep(Duration::from_millis(300));
+    }
+}
+
 /// True when `dumpsys window` output says Samsung's camera has the focus.
 pub fn camera_has_focus(dumpsys_window: &str) -> bool {
     dumpsys_window
@@ -399,7 +449,17 @@ fn samsung_ready(adb: &Adb) -> Result<(), String> {
     std::thread::sleep(Duration::from_millis(300));
     let out = adb.run(&["shell", "dumpsys", "window"])?;
     if camera_has_focus(&out) {
-        return Ok(());
+        // In front, but it may already be recording: its voice commands started 3 recordings
+        // on their own on 2026-12-31 after hearing "Record Video", and a press then would stop
+        // that recording instead of starting ours. The idle viewfinder shows a "Start
+        // recording" button; while recording, the dump shows none (or fails).
+        let ui = adb.run(&["shell", UI_DUMP])?;
+        if camera_is_idle(&ui) {
+            return Ok(());
+        }
+        return Err(
+            "phone: Samsung's camera is not idle (already recording, or a menu is open)".into(),
+        );
     }
     let focus = out
         .lines()
@@ -494,13 +554,19 @@ pub fn run_one(plan: &Plan, app: &AppPlan, rep: u32, adb: &Adb, out: &Path) -> R
             }
         },
         PhoneMode::Samsung => {
+            let pressed_at = std::cell::Cell::new(0u64);
             match samsung_ready(adb)
                 .and_then(|_| samsung_newest(adb))
-                .and_then(|b| press_volume_down(adb).map(|_| b))
+                .and_then(|b| {
+                    pressed_at.set(unix_ms());
+                    press_volume_down(adb).map(|_| b)
+                })
+                .and_then(|b| confirm_recording(adb, pressed_at.get()).map(|_| b))
             {
                 Ok(before) => {
                     samsung_before = before;
                     phone.recording_unix_ms = Some(unix_ms());
+                    phone.recording_confirmed = true;
                     true
                 }
                 Err(e) => {
@@ -695,6 +761,32 @@ mod tests {
         assert!(!camera_has_focus(
             "  mFocusedApp=com.sec.android.app.camera\n  mCurrentFocus=null"
         ));
+    }
+
+    #[test]
+    fn the_camera_is_idle_only_with_its_start_button() {
+        let idle =
+            r#"<node package="com.sec.android.app.camera" content-desc="Start recording" />"#;
+        assert!(camera_is_idle(idle));
+        // Recording: the button is a stop button; another app in front: not the camera.
+        assert!(!camera_is_idle(
+            r#"<node package="com.sec.android.app.camera" content-desc="Stop" />"#
+        ));
+        assert!(!camera_is_idle(
+            r#"<node package="com.anthropic.aibo" content-desc="Start recording" />"#
+        ));
+        assert!(!camera_is_idle(""));
+    }
+
+    #[test]
+    fn recording_is_confirmed_only_by_a_change_after_the_press() {
+        // Lines as `adb logcat -v epoch -s RecordingManager:I` printed them on 2026-12-31.
+        let log = "         1798665286.848 17838  9250 I RecordingManager: changeRecordingState : STARTING -> RECORDING\n\
+                   1798665356.415 17838  9250 I RecordingManager: changeRecordingState : RECORDING -> STOPPING\n\
+                   1798665357.423 17838  9250 I RecordingManager: changeRecordingState : PREPARING -> PREPARED\n";
+        assert!(log_shows_recording(log, 1798665286.0));
+        // A recording that started before the press does not count, nor does "RECORDING ->".
+        assert!(!log_shows_recording(log, 1798665290.0));
     }
 
     #[test]

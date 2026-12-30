@@ -58,11 +58,21 @@ case "$1" in
         n=$(cat "$PHONE/presses" 2>/dev/null || echo 0); n=$((n+1)); echo $n > "$PHONE/presses"
         mkdir -p "$PHONE/DCIM/Camera"
         if [ $n -eq 2 ]; then printf 'slowmo' > "$PHONE/DCIM/Camera/20261226_new.mp4"; fi ;;
+      uiautomator*)
+        n=$(cat "$PHONE/presses" 2>/dev/null || echo 0)
+        if [ '{mode}' != samsung-busy ] && [ $((n % 2)) -eq 0 ]; then
+          echo '<node package="com.sec.android.app.camera" content-desc="Start recording" />'
+        fi ;;
       ls*)
         set -- $1; ls -t "$(map "$3")" 2>/dev/null ;;
       cat*)
         set -- $1; cat "$(map "$2")" 2>/dev/null ;;
     esac ;;
+  logcat)
+    n=$(cat "$PHONE/presses" 2>/dev/null || echo 0)
+    if [ $((n % 2)) -eq 1 ]; then
+      echo "$(date +%s).500 1 2 I RecordingManager: changeRecordingState : STARTING -> RECORDING"
+    fi ;;
   pull)
     cp "$(map "$2")" "$3" ;;
 esac
@@ -183,9 +193,37 @@ fn samsung_mode_presses_twice_and_pulls_the_new_file() {
 fn samsung_mode_does_not_press_or_launch_when_the_camera_is_closed() {
     // Catches a run that presses volume-down on the launcher (only the volume changes, no
     // clip) and then launches the app unfilmed.
-    let sb = Sandbox::new("samsung-closed");
+    refuses_without_pressing("samsung-closed", "not in front");
+}
+
+#[test]
+fn samsung_mode_does_not_press_or_launch_when_the_camera_is_already_recording() {
+    // Catches a run whose start press would stop a recording the camera started by itself
+    // (its voice commands did so 3 times on 2026-12-31), so the clip and the run disagree.
+    refuses_without_pressing("samsung-busy", "not idle");
+}
+
+#[test]
+fn samsung_mode_confirms_the_recording_from_the_camera_log() {
+    let sb = Sandbox::new("samsung-confirm");
     let adb = Adb {
-        program: fake_adb(&sb.dir, "samsung-closed"),
+        program: fake_adb(&sb.dir, "samsung"),
+        serial: None,
+    };
+    std::fs::create_dir_all(sb.dir.join("phone/DCIM/Camera")).unwrap();
+    let (mut plan, text) = plan("phone = \"samsung\"");
+    plan.reps = 1;
+    plan.apps.truncate(1);
+    let runs = run_plan(&plan, &text, &adb, &sb.dir.join("session")).unwrap();
+    assert!(runs[0].phone.recording_confirmed, "{:?}", runs[0]);
+    let log = std::fs::read_to_string(sb.dir.join("adb.log")).unwrap();
+    assert!(log.contains("logcat -d -v epoch"), "{log}");
+}
+
+fn refuses_without_pressing(mode: &str, why: &str) {
+    let sb = Sandbox::new(mode);
+    let adb = Adb {
+        program: fake_adb(&sb.dir, mode),
         serial: None,
     };
     let (mut plan, text) = plan("phone = \"samsung\"");
@@ -198,7 +236,7 @@ fn samsung_mode_does_not_press_or_launch_when_the_camera_is_closed() {
     ];
     let runs = run_plan(&plan, &text, &adb, &sb.dir.join("session")).unwrap();
     let err = runs[0].phone.error.as_deref().unwrap_or("");
-    assert!(err.contains("not in front"), "{err}");
+    assert!(err.contains(why), "{err}");
     assert_eq!(runs[0].launch_unix_ms, 0);
     assert!(!sb.dir.join("launched").exists());
     let log = std::fs::read_to_string(sb.dir.join("adb.log")).unwrap();
