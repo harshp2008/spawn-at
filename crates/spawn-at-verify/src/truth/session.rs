@@ -379,6 +379,39 @@ fn delete_checked(adb: &Adb, remote: &str, local: &Path, started_s: u64) -> Resu
     adb.run(&["shell", "rm", remote]).map(|_| ())
 }
 
+/// The package of Samsung's own camera app.
+pub const SAMSUNG_CAMERA_PACKAGE: &str = "com.sec.android.app.camera";
+
+/// True when `dumpsys window` output says Samsung's camera has the focus.
+pub fn camera_has_focus(dumpsys_window: &str) -> bool {
+    dumpsys_window
+        .lines()
+        .filter(|l| l.contains("mCurrentFocus="))
+        .any(|l| l.contains(SAMSUNG_CAMERA_PACKAGE))
+}
+
+/// Wakes the phone's screen and checks that Samsung's camera is the focused app, before a
+/// volume-down press that should start recording. On the launcher, volume-down would only
+/// change the volume, and the clip would be lost; a phone left waiting on a tripod dims and its
+/// camera app may close itself.
+fn samsung_ready(adb: &Adb) -> Result<(), String> {
+    adb.run(&["shell", "input", "keyevent", "KEYCODE_WAKEUP"])?;
+    std::thread::sleep(Duration::from_millis(300));
+    let out = adb.run(&["shell", "dumpsys", "window"])?;
+    if camera_has_focus(&out) {
+        return Ok(());
+    }
+    let focus = out
+        .lines()
+        .find(|l| l.contains("mCurrentFocus="))
+        .unwrap_or("no focused window")
+        .trim()
+        .to_string();
+    Err(format!(
+        "phone: Samsung's camera is not in front ({focus}); open it in Slow motion"
+    ))
+}
+
 fn press_volume_down(adb: &Adb) -> Result<String, String> {
     adb.run(&["shell", "input", "keyevent", "KEYCODE_VOLUME_DOWN"])
 }
@@ -461,7 +494,10 @@ pub fn run_one(plan: &Plan, app: &AppPlan, rep: u32, adb: &Adb, out: &Path) -> R
             }
         },
         PhoneMode::Samsung => {
-            match samsung_newest(adb).and_then(|b| press_volume_down(adb).map(|_| b)) {
+            match samsung_ready(adb)
+                .and_then(|_| samsung_newest(adb))
+                .and_then(|b| press_volume_down(adb).map(|_| b))
+            {
                 Ok(before) => {
                     samsung_before = before;
                     phone.recording_unix_ms = Some(unix_ms());
@@ -646,6 +682,20 @@ pub fn read_runs(path: &Path) -> Result<Vec<RunRecord>, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_camera_must_have_the_focus_before_volume_down() {
+        // The launcher line is the one this phone printed at 02:28 on 2026-12-31 with the
+        // camera closed; volume-down there would change the volume instead of recording.
+        let launcher = "  mCurrentFocus=Window{d370424 u0 com.anthropic.aibo/com.anthropic.claude.aibo.app.AiboLauncherActivity}";
+        assert!(!camera_has_focus(launcher));
+        let camera = "  mCurrentFocus=Window{1a2b u0 com.sec.android.app.camera/com.sec.android.app.camera.Camera}";
+        assert!(camera_has_focus(camera));
+        // The package named elsewhere (an earlier focus or a recent task) does not count.
+        assert!(!camera_has_focus(
+            "  mFocusedApp=com.sec.android.app.camera\n  mCurrentFocus=null"
+        ));
+    }
 
     #[test]
     fn only_camera_video_names_may_be_deleted() {
