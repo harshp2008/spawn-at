@@ -1,5 +1,5 @@
 use super::*;
-use spawn_at_core::geometry::Anchor;
+use spawn_at_core::geometry::{calculate_rect_from_placement, Anchor, Area, PlacementParams, Rect};
 
 fn sample_workarea() -> Rect {
     Rect {
