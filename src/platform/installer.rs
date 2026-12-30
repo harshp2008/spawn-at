@@ -11,29 +11,6 @@ use std::fs;
 use std::io;
 use std::path::PathBuf;
 
-/// The macOS install path as text: `~/.local/bin/spawn-at` for user scope, `/usr/local/bin/spawn-at`
-/// for system scope. Not used by the install code (that is Linux only); only the test below calls
-/// it, which is why it has `allow(dead_code)`.
-#[allow(dead_code)]
-fn macos_destination_info(scope: InstallScope) -> &'static str {
-    match scope {
-        InstallScope::User => "~/.local/bin/spawn-at",
-        InstallScope::System => "/usr/local/bin/spawn-at",
-    }
-}
-
-/// The Windows install path as text: `%LOCALAPPDATA%\Programs\spawn-at\spawn-at.exe` for user
-/// scope, `%ProgramFiles%\spawn-at\spawn-at.exe` for system scope. Not used by the install code
-/// (that is Linux only); only the test below calls it. Nothing in this file edits PATH or the
-/// registry.
-#[allow(dead_code)]
-fn windows_destination_info(scope: InstallScope) -> &'static str {
-    match scope {
-        InstallScope::User => r"%LOCALAPPDATA%\Programs\spawn-at\spawn-at.exe",
-        InstallScope::System => r"%ProgramFiles%\spawn-at\spawn-at.exe",
-    }
-}
-
 /// Returns target installation directory (Linux: `$HOME/.local/bin` or `/usr/local/bin`); the
 /// values belong to the OS, see `platform::host`.
 fn get_target_dir(scope: InstallScope) -> Result<PathBuf, String> {
@@ -419,19 +396,5 @@ mod tests {
             cur,
         );
         assert_eq!(unknown.unwrap(), PathBuf::from(TMP_EXE));
-    }
-
-    #[test]
-    fn test_macos_windows_stubs() {
-        assert_eq!(
-            macos_destination_info(InstallScope::User),
-            "~/.local/bin/spawn-at"
-        );
-        assert_eq!(
-            macos_destination_info(InstallScope::System),
-            "/usr/local/bin/spawn-at"
-        );
-        assert!(windows_destination_info(InstallScope::User).contains("LOCALAPPDATA"));
-        assert!(windows_destination_info(InstallScope::System).contains("ProgramFiles"));
     }
 }
