@@ -1,0 +1,28 @@
+     Running unittests src/main.rs (target/debug/deps/spawn_at-1b6fcc120a771e34)
+test result: ok. 510 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.20s
+     Running tests/config_cli_test.rs (target/debug/deps/config_cli_test-eb20006d458ef56f)
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests/install_notice_cli_test.rs (target/debug/deps/install_notice_cli_test-36ed8331644586e1)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/no_tty_cli_test.rs (target/debug/deps/no_tty_cli_test-f690831904b69e57)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/sway_backend_cli_test.rs (target/debug/deps/sway_backend_cli_test-a5d666c051e9fab2)
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+     Running tests/unsupported_desktop_cli_test.rs (target/debug/deps/unsupported_desktop_cli_test-e7e340cf3fd95fa1)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/update_cli_test.rs (target/debug/deps/update_cli_test-a168b8816be71df9)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.44s
+     Running tests/version_cli_test.rs (target/debug/deps/version_cli_test-9b809ee6a1062ce8)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (target/debug/deps/spawn_at_core-f2ea81d10a70f4b6)
+test result: ok. 60 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/golden_placement.rs (target/debug/deps/golden_placement-db7228c7da21486d)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/ready_wait_vectors.rs (target/debug/deps/ready_wait_vectors-f732746548ec3845)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/main.rs (target/debug/deps/xtask-cb2f462cd11e8d71)
+test result: ok. 147 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
+     Running tests/burn_cpu_test.rs (target/debug/deps/burn_cpu_test-d041d13c889fc17c)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+   Doc-tests spawn_at_core
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
