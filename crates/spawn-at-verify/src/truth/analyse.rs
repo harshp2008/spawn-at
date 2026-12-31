@@ -689,7 +689,9 @@ fn largest_component(mask: &[bool], w: usize, h: usize) -> Option<(usize, usize,
 /// least-squares fit over the grown box `grown`. A pixel is missed when the model is more than
 /// `t` off and the pixel is foreign (`foreign`: differs from both "before" and "final") or the
 /// model puts a window where the frame shows none. The share is the missed pixels after a 3x3
-/// erosion, out of the box's area. Returns the best fit.
+/// erosion, out of the box's area. When no single step leaves at most `enough` unexplained,
+/// pairs of bottom-centre steps up to 0.30 apart are tried, one of them within 0.03 of the best
+/// single step. Returns the best fit.
 #[allow(clippy::too_many_arguments)]
 fn opening_fit(
     frame: &[u8],
@@ -701,6 +703,7 @@ fn opening_fit(
     win: (usize, usize, usize, usize),
     grown: (usize, usize, usize, usize),
     t: u8,
+    enough: f64,
 ) -> OpeningFit {
     let (x0, y0, x1, y1) = win;
     let (gx0, gy0, gx1, gy1) = grown;
@@ -768,22 +771,6 @@ fn opening_fit(
             m
         })
         .collect();
-    // Which candidates to try, alone or as a pair: one camera picture can hold two steps of
-    // GNOME's animation (the camera sees the top of the screen about a frame early), so a
-    // bottom-centre candidate may be mixed with one up to 0.30 further on.
-    let mut combos: Vec<(usize, Option<usize>)> =
-        (0..candidates.len()).map(|i| (i, None)).collect();
-    for i in 0..candidates.len() {
-        for j in i + 1..candidates.len() {
-            let (a, b) = (&candidates[i], &candidates[j]);
-            if a.0 == OpeningModel::BottomCentre
-                && b.0 == OpeningModel::BottomCentre
-                && b.1 - a.1 <= 0.30 + 1e-9
-            {
-                combos.push((i, Some(j)));
-            }
-        }
-    }
     let mut best = OpeningFit {
         model: OpeningModel::Centre,
         scale: 1.0,
@@ -792,8 +779,9 @@ fn opening_fit(
         ghost: 0.0,
         share: f64::INFINITY,
     };
-    let mut miss = vec![false; sw * sh];
-    for (i, j) in combos {
+    // The misses of one try, over the grown box only (nothing outside it can miss).
+    let mut miss = vec![false; gw * gh];
+    let mut try_combo = |i: usize, j: Option<usize>, best: &mut OpeningFit| {
         // Least squares for frame - before = sum of weights times (regressor), the regressors
         // being the scaled window(s) and the previous picture; weights kept in 0..1.
         let mut regs: Vec<&[f32]> = vec![&warped[i]];
@@ -803,35 +791,83 @@ fn opening_fit(
         regs.push(&q);
         let weights = least_squares_01(&regs, &d);
         let thr = t as f32;
-        miss.iter_mut().for_each(|m| *m = false);
+        let w32: Vec<f32> = weights.iter().map(|w| *w as f32).collect();
         for y in gy0..=gy1 {
             for x in gx0..=gx1 {
-                let k = ((y - gy0) * gw + (x - gx0)) * 3;
+                let l = (y - gy0) * gw + (x - gx0);
+                let k = l * 3;
                 let (mut off, mut drawn) = (false, false);
                 for c in 0..3 {
-                    let pred: f32 = regs
-                        .iter()
-                        .zip(&weights)
-                        .map(|(r, w)| r[k + c] * *w as f32)
-                        .sum();
+                    let mut pred = 0f32;
+                    for (r, w) in regs.iter().zip(&w32) {
+                        pred += r[k + c] * w;
+                    }
                     off |= (d[k + c] - pred).abs() > thr;
                     drawn |= pred.abs() > thr;
                 }
-                let i = y * sw + x;
-                miss[i] = off && (foreign[i] || drawn);
+                miss[l] = off && (foreign[y * sw + x] || drawn);
             }
         }
-        let share = erode(&miss, sw, sh).iter().filter(|m| **m).count() as f64 / box_px;
+        // The same count as `erode` over the whole stage: a pixel counts when it and its 8
+        // neighbours miss; pixels on the stage's edge never count.
+        let mut kept = 0usize;
+        for y in gy0.max(1)..=gy1.min(sh.saturating_sub(2)) {
+            for x in gx0.max(1)..=gx1.min(sw.saturating_sub(2)) {
+                let all = (0..3).all(|dy| {
+                    (0..3).all(|dx| {
+                        let (yy, xx) = (y + dy - 1, x + dx - 1);
+                        yy >= gy0
+                            && yy <= gy1
+                            && xx >= gx0
+                            && xx <= gx1
+                            && miss[(yy - gy0) * gw + (xx - gx0)]
+                    })
+                });
+                kept += all as usize;
+            }
+        }
+        let share = kept as f64 / box_px;
         if share < best.share {
-            let ghost = *weights.last().unwrap_or(&0.0);
-            best = OpeningFit {
+            *best = OpeningFit {
                 model: candidates[i].0,
                 scale: candidates[i].1,
                 scale2: j.map(|j| candidates[j].1),
                 alpha: weights[0],
-                ghost,
+                ghost: *weights.last().unwrap_or(&0.0),
                 share,
             };
+        }
+        share
+    };
+    // Each candidate alone first.
+    let mut best_bottom = (f64::INFINITY, 0usize);
+    let models: Vec<OpeningModel> = candidates.iter().map(|c| c.0).collect();
+    for (i, model) in models.into_iter().enumerate() {
+        let share = try_combo(i, None, &mut best);
+        if model == OpeningModel::BottomCentre && share < best_bottom.0 {
+            best_bottom = (share, i);
+        }
+    }
+    if best.share <= enough {
+        return best;
+    }
+    // Then pairs: one camera picture can hold two steps of GNOME's animation (the camera sees
+    // the top of the screen about a frame early), so a bottom-centre step may be mixed with
+    // one up to 0.30 further on. Only pairs with a member within 0.03 of the best single
+    // bottom-centre step are tried, to keep the search small.
+    if best_bottom.0.is_finite() {
+        let bi = best_bottom.1;
+        let bottom: Vec<usize> = (0..candidates.len())
+            .filter(|i| candidates[*i].0 == OpeningModel::BottomCentre)
+            .collect();
+        for &i in &bottom {
+            for &j in &bottom {
+                let (pi, pj) = (candidates[i].1, candidates[j].1);
+                let near = |k: usize| (candidates[k].1 - candidates[bi].1).abs() <= 0.03 + 1e-9;
+                if pj > pi + 1e-9 && pj - pi <= 0.30 + 1e-9 && (near(i) || near(j)) {
+                    try_combo(i, Some(j), &mut best);
+                }
+            }
         }
     }
     best
@@ -1328,20 +1364,30 @@ pub fn analyse(
                     win,
                     (bx0, by0, bx1, by1),
                     t,
+                    opts.content_share,
                 )
             };
             // The after-image may only come from a frame that was not a flash itself: otherwise
-            // the second frame of a 2-frame black flash is "explained" by the first.
-            let (a, b) = if prev_flash {
-                let none = before.stage.clone();
-                (fit_on(&g.stage, &none), fit_on(&g.composed(sw, sh), &none))
+            // the second frame of a 2-frame black flash is "explained" by the first. The
+            // composed view is tried only when the middle picture is not explained.
+            let none = before.stage.clone();
+            let prev_main: &[u8] = if prev_flash {
+                &none
             } else {
-                (
-                    fit_on(&g.stage, &groups[gi - 1].stage),
-                    fit_on(&g.composed(sw, sh), &groups[gi - 1].composed(sw, sh)),
-                )
+                &groups[gi - 1].stage
             };
-            let fit = if b.share < a.share { b } else { a };
+            let mut fit = fit_on(&g.stage, prev_main);
+            if fit.share > opts.content_share {
+                let prev_comp = if prev_flash {
+                    none.clone()
+                } else {
+                    groups[gi - 1].composed(sw, sh)
+                };
+                let b = fit_on(&g.composed(sw, sh), &prev_comp);
+                if b.share < fit.share {
+                    fit = b;
+                }
+            }
             // GNOME's animation only grows: a frame whose progress is clearly below that of an
             // earlier animation frame is not explained by it.
             let grows = fit.model != OpeningModel::BottomCentre || fit.scale + 0.05 >= last_p;
