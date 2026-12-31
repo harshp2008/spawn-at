@@ -11,7 +11,9 @@
 //! A planted test window checks the rig end to end with a known truth: while the file `plant`
 //! exists in `--log-dir` with `FX FY FW FH N LX LY LW LH` in it, the overlay draws a window-like
 //! rectangle at FX,FY (FWxFH) for N frames, then at LX,LY (LWxLH), until the file is removed.
-//! A new text in the file starts a new plant.
+//! An optional tenth word, `black` or `white`, fills FX,FY (FWxFH) with that colour for the N
+//! frames instead (a blank frame; at the final box it is a `content` flash). A new text in the
+//! file starts a new plant.
 //!
 //! On Wayland, `pre_present_notify` makes winit wait for the compositor's frame callback before
 //! the next redraw, so the counter steps once per frame the compositor asked for (at most once
