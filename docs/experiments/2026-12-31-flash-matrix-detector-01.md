@@ -72,12 +72,12 @@ Evidence folder: `docs/evidence/flash-matrix-detector-01/`.
 - 13:22 full re-judge of the 155 saved clips started at nice 15 (paused during filming).
 - 13:23 the cast's DMABuf path does not start (5 of 5 tries, both with and without a DMABuf caps
   filter); only the copied path works, at about 41 pictures a second at 1920x1080.
-- 13:26 to 13:34 live desktop checks, read-only except one Firefox window: the installed spawn-at
+- 13:24 to 13:28 live desktop checks, read-only except two short Firefox windows: the installed spawn-at
   is still DEV BUILD 0.2.4 (`777867c-dirty`); the live XWayland answers; the phone answers over
   Wi-Fi adb (Galaxy A55, on its charger, 100%, `zen_mode` 0, 4.1 GB free). Snap Firefox has its
   own `/tmp`, so a profile in `/tmp` gives an error box; in `~/snap/firefox/common/` it opens as
   class `firefox_firefox`, at 1001x626 at the least.
-- 13:36 to 13:44 plans written (session A1, A2, B1, B2 and a 1-clip check for A and B; 430 clips in
+- 13:28 to 13:34 plans written (session A1, A2, B1, B2 and a 1-clip check for A and B; 430 clips in
   all) and a dry run of B1 with the phone off: 16 of 16 launches exit 0, every window closed.
   The second dry run's plants: 1 flashing frame each, then settled.
 
@@ -90,7 +90,7 @@ Evidence folder: `docs/evidence/flash-matrix-detector-01/`.
 
 ### Bugs
 
-1. (Mine, fixed 13:42) The first B1 dry run's plant commands wrote to an unquoted path with a
+1. (Mine, fixed 13:32) The first B1 dry run's plant commands wrote to an unquoted path with a
    space (`.../GITHUB PROJECTS/...`), so the shell wrote a 29-byte file `~/Documents/GITHUB`
    holding the plant line, and no plant was shown. I deleted that file (made 13:29 by the dry run,
    its content the plant line) and moved the overlay folders to
