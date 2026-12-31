@@ -141,6 +141,8 @@ export default defineConfig({
             'experiments/6-42-window-state-leak',
             'experiments/6-54-release-build-and-popup-rerun',
             'experiments/6-59-flash-truth-rig',
+            'experiments/6-64-flash-truth-first-filmed-session',
+            'experiments/6-65-flash-truth-missed-plants',
             'experiments/p8-sway-flicker-not-run',
           ],
         },

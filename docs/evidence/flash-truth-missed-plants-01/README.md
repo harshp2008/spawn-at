@@ -4,7 +4,7 @@ Read `findings.md` first.
 
 | Item | Value |
 | :-- | :-- |
-| When | 2026-12-31, 05:04 to END IST |
+| When | 2026-12-31, 05:04 to about 11:30 IST (a usage-limit pause from about 08:00 to 09:50) |
 | Model | Claude Opus 5.5, unattended queue run `flash-truth-missed-plants`, attempt 1 |
 | Branch | `exp/flash-truth-missed-plants`, from `origin/exp/flash-truth-session` `dad297f` (draft PR #124) |
 | Machine | `harsh-patel-asus-vivobook` (the old laptop): Intel Core i7-10510U, 4 cores, 8 threads, 7.1 GiB RAM |
@@ -22,8 +22,8 @@ excerpts of those clips, and run again on all 85 saved clips. Then a short new r
 | `findings.md` | what was done, every number, bugs, choices and their undo, what was not run |
 | `data/proof/` | proof pictures: labelled phone pictures of the 3 missed clips, and the old "before" views that held the plant |
 | `data/trace/` | per-picture reads of the 3 missed clips: what each strip read, and the plant's brightness |
-| `data/reanalysis/` | verdicts of the saved clips: the old build, the first fix (`6a230af`) and the final build (`9dbfb3d`) |
-| `data/round3/` | round 3 (filmed 06:01 to 06:25): the plan, the load before and after, the 1-clip camera check, and the final verdicts with proof pictures of every flagged clip |
+| `data/reanalysis/` | verdicts of the saved clips: the old build, the first fix (`6a230af`) and the final build (`9dbfb3d`: `round2-verdicts-9dbfb3d.jsonl`, `long-session-verdicts-9dbfb3d.jsonl`); `opening-frames-9dbfb3d.tsv` lists every frame taken as the open animation in all 155 clips (clip, counter, model, scale or progress, fade); 2 VS Code pictures |
+| `data/round3/` | round 3 (filmed 06:01 to 06:25): the plan, the load before and after, the 1-clip camera check, the final verdicts with proof pictures of every flagged clip, and `journal.txt` (the run's journal lines about spawn-at and Shell assertions) |
 | `data/harsh-0603/` | the 4 runs around Harsh's 06:03 sighting: proof pictures, frame tables, and GNOME Shell 50.1's open animation code |
 
 Binaries: `truth-rig` built from `6a230af` judged the first re-run, from `9dbfb3d` the final one.

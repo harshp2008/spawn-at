@@ -8,13 +8,14 @@ GUESS = reasoning, not tested.
 | Part | State |
 | :-- | :-- |
 | 1. Why 3 of 10 planted flashes were missed | done (05:04 to 05:30): one cause for all 3, proof pictures in `data/proof/` |
-| 2. Fix the analysis, tests from the clips | done: commits `755f870`, `c3c4a44`, `6a230af` |
-| 2. Re-run on every saved clip | round 2 done (10 of 10 planted found); long session running, paused 06:00 while filming |
+| 2. Fix the analysis, tests from the clips | done: commits `755f870`, `c3c4a44`, `6a230af`; open animation `7a337fd`, `9dbfb3d` |
+| 2. Re-run on every saved clip | done with `9dbfb3d` (Part 6): 85 old clips |
 | 3. Plan for the next tripod session | done: `docs/DESIGN_FLASH_TRUTH_RIG.md` section 8a, commit `3c1794a` |
-| 5. Short re-film (planted 1- and 2-frame, Chrome, VS Code, Calculator) | 1-clip check done 05:58 (found); 70-clip round 3 filming from 06:01 |
-| 6. Final counts with the version measured | to do |
-| 7. Docs, website, README, PRs | in progress: KNOWLEDGE, site page 6.64 written |
-| 8. `docs/PAUSED.md` | written on branch `docs/spawn-at-paused` (from `main`) |
+| 5. Short re-film (planted 1- and 2-frame, Chrome, VS Code, Calculator) | done 06:01 to 06:25: 70 of 70 clips (Part 5) |
+| Harsh's 06:03 sighting and his 06:08 note on the grow animation | done: the sighting was the rig's own planted flash, caught; growth counted apart (sections below) |
+| 6. Final counts with the version measured | done: Part 5 and Part 6, `9dbfb3d` judging DEV BUILD 0.2.4 |
+| 7. Docs, website, README, PRs | done on this branch: TEST_LOG 6.64 correction and 6.65, site pages 6.64 and 6.65, INDEX, KNOWLEDGE, CHANGELOG. Not merged (see Tracker entry) |
+| 8. `docs/PAUSED.md` | on branch `docs/spawn-at-paused` (from `main`), its own draft PR |
 
 ## What was asked, in short
 
@@ -203,6 +204,65 @@ rule 3 fixed it.
 On the Chrome clip the new rule gives clean with 3 frames taken as the animation: progress 0.53,
 then 0.57 mixed with 0.77, then 0.80 mixed with 0.88.
 
+## Part 6: every saved clip judged with the final build `9dbfb3d` (MEASURED)
+
+Round 2 of FLASH-TRUTH-SESSION-01 (35 clips; `data/reanalysis/round2-verdicts-9dbfb3d.jsonl`):
+
+| App | Clips | Old build | `6a230af` | `9dbfb3d` (final) |
+| :-- | --: | :-- | :-- | :-- |
+| Planted flash at 0,0, 1 frame | 10 | 7 flash, 3 clean | 10 flash (`misplaced`) | 10 flash (`misplaced`) |
+| Planted clean | 5 | 5 clean | 5 clean | 5 clean |
+| Chrome, new profile | 5 | 5 flash (content) | same | 5 clean (open animation in 5) |
+| Chrome, same profile | 5 | 4 flash (content), 1 clean | same | 5 clean (open animation in 4) |
+| VS Code | 5 | 4 flash (content), 1 cannot judge | same | same: 4 flash (content), 1 cannot judge |
+| GNOME Calculator | 5 | 5 clean | 5 clean | 5 clean |
+
+The 4 VS Code frames are VS Code's empty first frame at the final place and size (window buttons
+drawn, the body see-through; `data/reanalysis/round2-vscode-002-flash-15141.jpg` against
+`round2-vscode-002-final-15303.jpg`). They are
+real one-frame flashes of the app, not the animation, and the final build still counts them.
+All 20 clean verdicts of round 2 have frames seen only in torn pictures (`complete` false).
+
+Long session of FLASH-TRUTH-SESSION-01 (50 clips; `data/reanalysis/long-session-verdicts-9dbfb3d.jsonl`):
+
+| What | Clips | `6a230af` | `9dbfb3d` (final) |
+| :-- | --: | :-- | :-- |
+| Test window through spawn-at, 3 places | 30 | 29 clean, 1 flash (`fixture-center-005`, content) | 30 clean |
+| Planted (drew nothing, a plan bug) and planted clean, now static-screen checks | 20 | 20 no window | 20 no window |
+
+`fixture-center-005` changed from flash to clean: its frames 21034 and 21035 are now taken as the
+open animation (centre model, scale 0.70 at fade 0.19, then scale 1.00 at fade 0.59). Frame 21034
+shows the window at its place with its text but without its dark blue body (picture
+`flash-truth-session-01/data/long/fixture-center-005-flash-marked-final.png`).
+
+### Two kinds of "opening" frame, and how they are told apart (MEASURED)
+
+Every frame the final build took as the open animation, in all 155 saved clips, is listed in
+`data/reanalysis/opening-frames-9dbfb3d.tsv` (49 frames). They fall into two groups:
+
+| Group | Apps | Frames | What the fit says |
+| :-- | :-- | --: | :-- |
+| Growing from the bottom centre | Chrome (new and same profile) | 30 | progress 0.50 to 0.90, the steps of GNOME's animation (0.54, 0.79, 0.90) |
+| Full size (scale 0.95 or more) fading in, at its own place | the test window 14, VS Code 2 | 16 | fade 0.21 to 0.76 |
+| Smaller, from the centre | the test window | 3 | scale 0.70; 2 of the 3 at fade 0.00 |
+
+The rule for a flash stays as Harsh asked: a window that shows anywhere outside its final box, at
+any time, is a flash (`misplaced`), whatever it looks like. The opening model is only tried for a
+picture that is inside the window's final box (grown by a margin) and is not already the final
+window. Planted flashes that show elsewhere were caught in 40 of 40 round 3 clips and 10 of 10
+round 2 clips, with the model on.
+
+Open question for the owner: the second group, a full-size window fading in at its place, is
+counted as `opening` (not a flash). Is it a flash? I tried a stricter rule that refuses fits at
+scale 0.97 or more and fits with less than 0.25 total window weight (a synthetic test showed that
+without it a half see-through full-size window is taken as opening). It would turn the 14 test
+window frames, in 15 clips, from clean to flash, and probably the 2 VS Code frames too. I did not
+keep it: Harsh's note counts a window that appears in its own place as not a flash, and changing
+the verdict for 17 clips needs his call. Kept as `scratch/dropped-fullsize-rule.diff`, not
+committed (choice 6). The 5 VS Code frames that stay flashes (round 2: 4, round 3: 1) look the
+same by eye (empty body, at the right place), so this group is not judged the same way every
+time: 2 VS Code frames are taken as opening and 5 are not.
+
 ## Part 5: round 3, filmed 06:01 to 06:25 (MEASURED)
 
 Phone and conditions: the Galaxy A55 on the tripod over Wi-Fi `adb` (192.168.1.3:5555), on its
@@ -241,12 +301,17 @@ it sees the top of the screen early, and the plant fades into the next.
 GNOME's open animation (`opening`, not counted as a flash): Chrome in 9 of 10 clips (15 frames),
 VS Code in 2 of 5 (2 frames), Calculator in 0 of 5, the planted windows in 0 of 50.
 
-Not explained: 2 real-app clips keep one `content` frame each. `chrome-cold-001` frame 4277, the
-first frame the window shows, holds a small and a larger copy at once; the next frame fits the
-animation (progress 0.79). `vscode-005` frame 79685 shows the window faint, at its place, with
-only its top band flagged. Both look like the open animation by eye (GUESS); the model does not
-explain them, with the narrower search of `9dbfb3d` or the full one of `7a337fd` (MEASURED on
-both clips). They stay counted as flashes. Proof: `data/round3/proof/`.
+Still flagged: 2 real-app clips keep one `content` frame each. The model does not explain either,
+with the narrower search of `9dbfb3d` or the full one of `7a337fd` (MEASURED on both clips). Proof:
+`data/round3/proof/`.
+
+- `chrome-cold-001` frame 4277, the first frame the window shows, holds a small and a larger copy
+  at once; the next frame fits the animation (progress 0.79). By eye this is the open animation
+  (GUESS): a false flash of the checker.
+- `vscode-005` frame 79685: the window at its full final size and place, but its body empty and
+  see-through, only the window buttons drawn. By eye this is VS Code's own empty first frame, the
+  same as the 4 VS Code frames of round 2 (below). A real one-frame flash of the app, at the right
+  place; not spawn-at putting it elsewhere.
 
 VS Code `vscode-003` and `vscode-004`: spawn-at printed `Timed out waiting for window to map:
 ... did not appear within 2s`, and no window showed during the clip (about 7.8 s), so there is
@@ -257,8 +322,9 @@ had frames seen only in torn pictures (for example 35 of 37 unseen frames in `ch
 A flash in such a frame could be missed. The planted flashes, which fall in the same kind of
 frames, were all found.
 
-False alarm: 1 frame in 70 clips (`plant2-lowright-a-002`, frame 19069, 75 frames after the plant)
-is the dark camera band of bug 6 at the screen's sides. It did not change a verdict.
+False alarm: 1 frame in the 70 clips (`plant2-lowright-a-002`, frame 19069, 75 frames after the
+plant; picture `data/round3/proof/plant2-lowright-a-002-flash-19069-marked.jpg`) is the dark
+camera band of bug 6 at the screen's sides. It did not change a verdict (the clip had its plant).
 
 ## Bugs found
 
@@ -297,6 +363,25 @@ is the dark camera band of bug 6 at the screen's sides. It did not change a verd
    version) instead of the Edit tool; the diff was checked and then built and tested.
 10. Mine, process: two more one-line `sed -i` edits (the mirror list's length and a count in
    `writing-docs.md`, on branch `docs/spawn-at-paused`); the diff was checked.
+11. Mine, process: one more one-line `sed -i` on a doc comment in `truth/synth.rs` during the
+   dropped stricter rule (choice 6). It garbled the comment; I fixed it with the Edit tool, then
+   the whole change was dropped with `git checkout`, so nothing of it is committed.
+12. The open-animation fit can "explain" a frame with almost no window in it: 3 frames were taken
+   as opening at a window weight of 0.00 to 0.06 (`chrome-warm` once at progress 0.57, the test
+   window twice at scale 0.70; `data/reanalysis/opening-frames-9dbfb3d.tsv`). There the after-image
+   of the previous frame explains the change. Not fixed (it was part of the dropped rule).
+13. The empty, see-through first frame of VS Code is judged both ways: 2 frames `opening`, 5
+   frames `content` flash, by eye the same kind of picture. See Part 6.
+14. VS Code `vscode-003` and `vscode-004` (round 3): spawn-at timed out ("did not appear within
+   2s") and no window showed. Not looked into; the program is not changed by this run.
+15. The installed spawn-at extension wrote one line to the journal during `vscode-001`
+   (06:04:44): `[spawn-at] Window is oversized (801x1139); bottom/right margins ignored to keep
+   top-left reachable.` (`data/round3/journal.txt`). The project rules say to stop on any journal
+   line about spawn-at. I saw it only after filming ended at 06:25, so round 3 went on for 21
+   minutes after it; nothing was opened through spawn-at after 06:25. The line is left for the
+   owner. Same file: 5 `meta_window_set_stack_position_no_sync` assertions (05:56:42 to 06:01:28,
+   each in the second an overlay opened, as noted before); gnome-shell kept the same PID 5127
+   from before the run to 10:55, so no Shell crash or restart.
 
 ## Choices made (and how to undo each)
 
@@ -310,8 +395,16 @@ is the dark camera band of bug 6 at the screen's sides. It did not change a verd
    camera's log (`6ec2f20`). Undo: none needed; nothing was changed on the phone.
 4. My own re-analysis (6 processes, PIDs recorded in the scratchpad's `paused-pids.txt`) was
    paused with SIGSTOP from 06:00 while filming, so the apps open on an idle laptop as in round 2
-   (load 1.78 at the start of filming, it was near 6 with the analysis). Resumed with SIGCONT
-   after filming. Undo: none needed.
+   (load 1.78 at the start of filming, it was near 6 with the analysis). After filming they were
+   stopped (TERM, then CONT, by the recorded PIDs) rather than resumed, and every clip was judged
+   again with the final build (Part 6). Undo: none needed.
+   (Correction 2026-12-31: this line first said they were resumed with SIGCONT.)
+6. A stricter open-animation rule was tried and dropped: refuse fits with a window copy at scale
+   0.97 or more, or with less than 0.25 window weight. A synthetic test of a half see-through
+   full-size window failed without it and passed with it. It would turn 15 test window clips
+   from clean to flash, which Harsh's 06:08 note does not ask for. Kept as
+   `scratch/dropped-fullsize-rule.diff` (not committed; deleted with the worktree). Undo: apply
+   that diff.
 5. The docs-only close-out (`docs/PAUSED.md`, the README note) is on its own branch
    `docs/spawn-at-paused` from `main`, not on this stacked branch, so it can be merged without the
    rig. Undo: close that pull request.
@@ -323,17 +416,48 @@ is the dark camera band of bug 6 at the screen's sides. It did not change a verd
 - FLASH-TRUTH-SESSION-01's findings guessed that the camera caught the plant "mostly in torn
   pictures" and called 3.1%, 3.4% and 6.1% shares "of the stage". Both wrong: the plant was seen
   fully, and those are shares of the window's box. Dated correction added there.
+- "Chrome's own first paint" (TEST_LOG 6.64, site page 6.64, KNOWLEDGE, FLASH-TRUTH-SESSION-01
+  findings and README, the INDEX row, PR #124's text): the Chrome frames are GNOME's open
+  animation. Dated corrections added in each; 6.64 marked "Superseded in part by 6.65".
+- KNOWLEDGE's "none misplaced (0 of 20)" now counts both rounds (0 of 40).
+- The CHANGELOG line "found in 7 of 10 clips, so the analysis is not yet trusted" replaced with
+  the fixed counts.
+- This record's choice 4 said the paused analysis was resumed; it was stopped (dated there).
 
-## Not run (so far)
+## Not run
 
 - The real-display tests (4 in `fixture_test.rs`) and the private Sway test, as always.
 - X11, XWayland, other GNOME versions, the new laptop.
+- The flash watch (not installed, so not graded).
+- Chrome and VS Code under XWayland (both ran as native Wayland windows).
+- Nothing more: the docs site was built on this branch (`cargo xtask docs-site`, exit 0, "site
+  OK: no broken internal link", 1291 HTML files, 11:00).
 
-## Not sure (so far)
+## Not sure
 
 - Whether the fade of the planted window into the next frame (the flash is found as 2 frames) is
   the panel's slow response or the camera's exposure. GUESS: the panel.
+- Whether a full-size window fading in at its place is a flash (Part 6). Left to the owner.
+- Whether `chrome-cold-001` frame 4277 is the animation (GUESS: yes, a false flash).
+- Clean verdicts are not complete: 45 of 46 clean clips of rounds 2 and 3 had frames seen only in
+  torn pictures. A flash at the window's own place in such a frame could be missed. A flash
+  elsewhere is checked per half of a torn picture, which is how the 50 plants were found.
+- The dark camera band (bug 6) could make a clean clip a false flash.
 
 ## Tracker entry
 
-To be written at the end.
+Old laptop (`harsh-patel-asus-vivobook`), 2026-12-31, 05:04 to 11:30 IST, item
+`flash-truth-missed-plants`, attempt 1. Branch `exp/flash-truth-missed-plants`, draft PR #125
+(base `exp/flash-truth-session`, #124).
+
+- Done: the 3 missed plants explained (one cause), fixed with tests from those clips; GNOME's open
+  animation modelled from its source; every saved clip judged again; 70-clip round 3 filmed;
+  final counts with `9dbfb3d` judging spawn-at DEV BUILD 0.2.4 (`777867c-dirty`): planted 50 of
+  50 found, clean plants 15 of 15, Calculator 10 of 10 clean, Chrome 19 of 20 clean, VS Code 2
+  clean, 5 flash (1 empty frame at its place), 2 no window, 1 cannot judge; 0 of 70 real-app and
+  test window clips misplaced. Harsh's 06:03 sighting was the rig's own planted flash
+  `plant1-lowright-a-001`, caught.
+- Not done: no PR merged (the project's rules forbid Claude merging; #118, #124, #125 and the
+  PAUSED PR wait for the owner).
+- For the owner: the spawn-at journal line at 06:04:44 (bug 15); is a full-size fade a flash
+  (Part 6); 2 VS Code timeouts (bug 14).

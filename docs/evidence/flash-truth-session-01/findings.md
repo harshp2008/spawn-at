@@ -179,6 +179,9 @@ cold and warm, VS Code, GNOME Calculator) with blank windows.
   is the fixture's own first paint: for one frame the window shows its text with no dark blue
   background, then the background fills in (`data/long/fixture-center-005-flash-marked-final.png`).
   It is at the final place, not misplaced. The earlier analysis had called this clip clean.
+  Correction (2026-12-31): with the final analysis of FLASH-TRUTH-MISSED-PLANTS-01 (`9dbfb3d`)
+  this clip is clean again: its 2 frames are taken as the open animation (a full-size window
+  fading in at its place). Whether that is right is an open question in that record.
 
 ### Round 2 (03:41 to 03:53, 35 clips, 5 s each; MEASURED, `data/round2/`)
 
@@ -216,6 +219,13 @@ What this shows:
   size around a smaller dark area (GUESS: drawn at its first size before it grew to its minimum,
   970x593). This is the app's own first paint, not spawn-at moving the window. Whether a person
   calls it a flash is for Harsh to judge from the pictures.
+  Correction (2026-12-31, FLASH-TRUTH-MISSED-PLANTS-01): the Chrome frames are not Chrome's first
+  paint. They are GNOME Shell's open animation (the window grows from the bottom centre of its
+  place over 150 ms; read from GNOME 50.1's `windowManager.js`). The fixed analysis counts them as
+  `opening`, and Chrome is 10 of 10 clean. The VS Code frames stay as described, and stay flashes.
+  The 3 missed planted flashes were the analysis taking "before" from a picture of the planted
+  frame; after the fix 10 of 10 are found. See
+  `docs/evidence/flash-truth-missed-plants-01/findings.md`.
 - Size: spawn-at asked for 800x500. Chrome's minimum is 970x593 and VS Code took 801x501;
   Calculator's minimum height is 616 (from the launch log). Each was still centred.
 - The 26 Dec idle-run numbers (VS Code 9 of 40, Chrome opening 1 of 40, Calculator 1 of 80) are

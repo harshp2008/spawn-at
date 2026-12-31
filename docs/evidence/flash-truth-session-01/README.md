@@ -19,6 +19,10 @@ top-left corner for one frame), and in round 2 blank Chrome, VS Code and GNOME C
 opened through spawn-at. The laptop turned each clip into a verdict (flash, clean, no window,
 cannot judge).
 
+Superseded in part by `docs/evidence/flash-truth-missed-plants-01/` (2026-12-31): its analysis
+finds all 10 planted flashes (this run's analysis found 7), and the Chrome frames this run called
+flashes are GNOME's open animation. This run's verdict files are left as they were.
+
 The clips themselves are not in the repository: each is 30 to 120 MB. They stay on the old laptop
 in the worktree's `scratch/long/` only until the worktree is removed; the report says what was kept.
 
