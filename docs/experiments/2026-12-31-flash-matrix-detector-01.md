@@ -236,7 +236,7 @@ Evidence folder: `docs/evidence/flash-matrix-detector-01/`.
 
 ### To do
 
-Rewritten 21:42. Done since 20:19: the VS Code fix, its tests and PR #130 (release 0.2.6, CI and
+Rewritten 21:35. Done since 20:19: the VS Code fix, its tests and PR #130 (release 0.2.6, CI and
 release dry run green); the half-drawn frame and the wait comparison (findings Parts 8 and 9); the
 wait shipped in 0.2.6; ctlB counts (Part 10); docs, README, site page 6.66; phone DND back to 0.
 
