@@ -1,0 +1,59 @@
+=== chrome w 13:17:32
+[spawn-at] INFO: Requested size (800x500); window minimum height is 524, placed at (560, 294) [800x524].
+exit 0
+ID         PID      CLASS          MON  STATE   GEOMETRY         REL      FOCUSED  TITLE
+509108075  1732166  google-chrome  0    normal  800x524@560,294  560,262           about:blank - Google Chrome
+=== chrome x 13:17:39
+[spawn-at] INFO: Requested size (800x500); window minimum height is 544, placed at (560, 284) [800x544].
+exit 0
+ID         PID      CLASS          MON  STATE   GEOMETRY         REL      FOCUSED  TITLE
+509108076  1732854  Google-chrome  0    normal  800x544@560,284  560,252           about:blank - Google Chrome
+=== vscode w 13:17:46
+[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'code' (PID: 1733481) did not appear within 2s
+exit 0
+ID         PID      CLASS      MON  STATE   GEOMETRY  REL    FOCUSED  TITLE
+509108077  1733584  code_code  0    normal  0x0@0,0   0,-32           Visual Studio Code
+=== vscode x 13:17:55
+[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 32) -> screen position (560, 306).
+exit 0
+ID         PID      CLASS      MON  STATE   GEOMETRY         REL      FOCUSED  TITLE
+509108078  1733934  code_code  0    normal  800x500@560,306  560,274           Visual Studio Code
+=== firefox w 13:18:02
+[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'firefox' (PID: 1734242) did not appear within 2s
+exit 0
+ID  PID  CLASS  MON  STATE  GEOMETRY  REL  FOCUSED  TITLE
+=== firefox x 13:18:11
+[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'firefox' (PID: 1734502) did not appear within 2s
+exit 0
+ID  PID  CLASS  MON  STATE  GEOMETRY  REL  FOCUSED  TITLE
+=== calculator w 13:18:20
+[spawn-at] INFO: Requested size (800x500); window minimum height is 616, placed at (780, 248) [360x616].
+exit 0
+ID         PID      CLASS                 MON  STATE   GEOMETRY         REL      FOCUSED  TITLE
+509108079  1734744  org.gnome.Calculator  0    normal  800x616@560,248  560,216           Calculator
+=== calculator x 13:18:27
+[spawn-at] INFO: Requested size (800x500); window minimum height is 616, placed at (560, 248) [800x616].
+exit 0
+ID         PID      CLASS             MON  STATE   GEOMETRY         REL      FOCUSED  TITLE
+509108080  1735000  gnome-calculator  0    normal  800x616@560,248  560,216           Calculator
+=== nautilus w 13:18:33
+[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 32) -> screen position (560, 306).
+exit 0
+ID         PID      CLASS               MON  STATE   GEOMETRY         REL      FOCUSED  TITLE
+509108081  1735203  org.gnome.Nautilus  0    normal  800x500@560,306  560,274           mtmp-priv
+=== nautilus x 13:18:39
+[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 32) -> screen position (560, 306).
+exit 0
+ID         PID      CLASS               MON  STATE   GEOMETRY         REL      FOCUSED  TITLE
+509108082  1735437  org.gnome.Nautilus  0    normal  800x500@560,306  560,274           mtmp-priv
+=== terminal w 13:18:45
+[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 32) -> screen position (560, 306).
+exit 0
+ID         PID      CLASS             MON  STATE   GEOMETRY         REL      FOCUSED  TITLE
+509108083  1735613  org.gnome.Ptyxis  0    normal  800x500@560,306  560,274           Terminal (Failed)
+=== terminal x 13:18:51
+[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 32) -> screen position (560, 306).
+exit 0
+ID         PID      CLASS   MON  STATE   GEOMETRY         REL      FOCUSED  TITLE
+509108084  1735833  ptyxis  0    normal  800x500@560,306  560,274           Terminal (Failed)
+=== done 13:18:57

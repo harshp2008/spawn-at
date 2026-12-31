@@ -1,0 +1,91 @@
+#!/bin/bash
+# Throwaway (scratch/, FLASH-MATRIX-DETECTOR-01): a PRIVATE headless GNOME Shell 50.1 that loads the
+# scratch build's extension (v0.2.5 + flash watch) from a sandbox. It never touches the live session:
+# own D-Bus, own Wayland socket, own Xwayland, keyfile gsettings, sandboxed XDG dirs. It uses the live
+# PipeWire daemon only as a client (PIPEWIRE_RUNTIME_DIR), for the screen-cast viewer.
+# Runs in the foreground until $SB/stop exists or it gets SIGTERM; cleans up on exit.
+# Usage: shell.sh EXT_DIR STATEFILE
+set -u
+EXT_SRC=$1; STATEFILE=$2
+STUB="$(cd "$(dirname "$0")" && pwd)/sysd1stub/target/release/sysd1stub"
+LIVE_RT=/run/user/$(id -u)
+SB=$(mktemp -d /tmp/w11c-sandbox.XXXXXX)
+PIDS=()
+cleanup() {
+  for p in "${PIDS[@]}"; do kill -TERM "$p" 2>/dev/null; done
+  sleep 2
+  for p in "${PIDS[@]}"; do kill -KILL "$p" 2>/dev/null; done
+  if [ -n "$(findmnt -rn | grep -F "$SB")" ]; then echo "mount inside $SB, not deleting" >&2; return; fi
+  du -sh "$SB" > "$STATEFILE.size" 2>&1
+  cp -r "$SB/log" "$STATEFILE.logs" 2>/dev/null
+  cp -r "$SB/state" "$STATEFILE.state" 2>/dev/null
+  rm -rf --one-file-system "$SB"
+  echo "stopped $(date +%T)" >> "$STATEFILE"
+}
+trap 'cleanup' EXIT
+trap 'exit 0' TERM INT
+mkdir -m 0700 "$SB/run"
+mkdir -p "$SB/config/glib-2.0/settings" "$SB/data/gnome-shell/extensions/spawn-at@harsh.local" "$SB/cache" "$SB/state" "$SB/log"
+cp -r "$EXT_SRC"/. "$SB/data/gnome-shell/extensions/spawn-at@harsh.local/"
+(cd "$EXT_SRC" && sha256sum ./*) > "$SB/log/ext-sha256.txt"
+cat > "$SB/config/glib-2.0/settings/keyfile" <<KF
+[org/gnome/shell]
+enabled-extensions=['spawn-at@harsh.local']
+disable-user-extensions=false
+welcome-dialog-last-shown-version='99'
+
+[org/gnome/desktop/notifications]
+show-banners=false
+
+[org/gnome/desktop/session]
+idle-delay=uint32 0
+
+[org/gnome/desktop/interface]
+enable-animations=true
+KF
+cat > "$SB/env" <<EV
+unset SESSION_MANAGER DESKTOP_STARTUP_ID XDG_ACTIVATION_TOKEN XDG_SESSION_ID XDG_SEAT XDG_VTNR \
+      GNOME_DESKTOP_SESSION_ID NOTIFY_SOCKET JOURNAL_STREAM INVOCATION_ID MANAGERPID AT_SPI_BUS_ADDRESS \
+      GNOME_SETUP_DISPLAY SYSTEMD_EXEC_PID DCONF_PROFILE XAUTHORITY MAINPID LISTEN_PID LISTEN_FDS DISPLAY
+export PSH_SB='$SB'
+export XDG_RUNTIME_DIR='$SB/run'
+export XDG_CONFIG_HOME='$SB/config'
+export XDG_DATA_HOME='$SB/data'
+export XDG_CACHE_HOME='$SB/cache'
+export XDG_STATE_HOME='$SB/state'
+export GSETTINGS_BACKEND=keyfile
+export GNOME_SHELL_SESSION_MODE=user
+export XDG_SESSION_TYPE=wayland
+export XDG_CURRENT_DESKTOP=GNOME
+export SPAWN_AT_CONFIG='$SB/none.toml'
+export DBUS_SESSION_BUS_ADDRESS='unix:path=$SB/run/bus'
+export WAYLAND_DISPLAY=w11c-wl
+export PIPEWIRE_RUNTIME_DIR='$LIVE_RT'
+EV
+. "$SB/env"
+dbus-daemon --session --address="unix:path=$SB/run/bus" --nofork --nopidfile > "$SB/log/dbus.log" 2>&1 &
+PIDS+=($!)
+for i in $(seq 50); do [ -S "$SB/run/bus" ] && break; sleep 0.1; done
+[ -S "$SB/run/bus" ] || { echo "private bus did not start" >&2; exit 1; }
+"$STUB" > "$SB/log/sysd1stub.log" 2>&1 &
+PIDS+=($!)
+sleep 0.5
+before=$(ls /tmp/.X11-unix 2>/dev/null | tr '\n' ' ')
+# systemd-run reaches the LIVE user manager only to put the Shell in a memory-limited scope; the
+# Shell itself starts with the private environment (sourced again inside the scope).
+env DBUS_SESSION_BUS_ADDRESS="unix:path=$LIVE_RT/bus" XDG_RUNTIME_DIR="$LIVE_RT" \
+  systemd-run --user --scope --quiet -p MemoryMax=2500M -p MemorySwapMax=0 -- \
+  sh -c '. "$1"; exec gnome-shell --headless --wayland --wayland-display=w11c-wl --virtual-monitor "$2@60"' sh "$SB/env" "${VMON:-1920x1080}" \
+  > "$SB/log/shell.log" 2>&1 &
+SHELL_PID=$!
+PIDS+=($SHELL_PID)
+for i in $(seq 150); do [ -S "$SB/run/w11c-wl" ] && break; sleep 0.1; done
+sleep 2
+kill -0 $SHELL_PID 2>/dev/null || { echo "private shell exited" >&2; tail -20 "$SB/log/shell.log" >&2; exit 2; }
+disp=$(sed -n 's/.*Using public X11 display \(:[0-9]*\).*/\1/p' "$SB/log/shell.log" | head -1)
+auth=$(ls "$SB"/run/.mutter-Xwaylandauth.* 2>/dev/null | head -1)
+[ -n "$disp" ] && echo "export DISPLAY=$disp" >> "$SB/env"
+[ -n "$auth" ] && echo "export XAUTHORITY='$auth'" >> "$SB/env"
+{ echo "sandbox $SB"; echo "shell_pid $SHELL_PID"; echo "started $(date +%T)"; echo "x11 ${disp:-none}"; } > "$STATEFILE"
+while [ ! -e "$SB/stop" ] && kill -0 $SHELL_PID 2>/dev/null; do sleep 1; done
+kill -0 $SHELL_PID 2>/dev/null || echo "shell died $(date +%T)" >> "$STATEFILE"

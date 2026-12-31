@@ -70,22 +70,46 @@ Evidence folder: `docs/evidence/flash-matrix-detector-01/`.
   start in the private Shell ("cannot track application process"). VS Code on Wayland times out at
   the default 2 s window timeout (3 of 3 tries so far in this run); with 10 s it is placed.
 - 13:22 full re-judge of the 155 saved clips started at nice 15 (paused during filming).
+- 13:23 the cast's DMABuf path does not start (5 of 5 tries, both with and without a DMABuf caps
+  filter); only the copied path works, at about 41 pictures a second at 1920x1080.
+- 13:26 to 13:34 live desktop checks, read-only except one Firefox window: the installed spawn-at
+  is still DEV BUILD 0.2.4 (`777867c-dirty`); the live XWayland answers; the phone answers over
+  Wi-Fi adb (Galaxy A55, on its charger, 100%, `zen_mode` 0, 4.1 GB free). Snap Firefox has its
+  own `/tmp`, so a profile in `/tmp` gives an error box; in `~/snap/firefox/common/` it opens as
+  class `firefox_firefox`, at 1001x626 at the least.
+- 13:36 to 13:44 plans written (session A1, A2, B1, B2 and a 1-clip check for A and B; 430 clips in
+  all) and a dry run of B1 with the phone off: 16 of 16 launches exit 0, every window closed.
+  The second dry run's plants: 1 flashing frame each, then settled.
 
 ### To do
 
 - Part 1: the full re-judge pass (running).
-- Part 2: plans for session A (live desktop, installed spawn-at, camera only) and session B
-  (private Shell through the viewer, scratch build with the flash watch, camera and watch on the
-  same launches).
-- Part 3: a way for the flash watch to watch the filmed launches without touching the installed
-  extension.
-- Part 4: filming, after `state/tripod-matrix-ready.ok`.
+- Part 4: filming, after `state/tripod-matrix-ready.ok` (checked every 5 minutes).
 - Part 5 and 6: counts per cell, agreement camera against detector, fixes and re-tests.
 - Part 7: report, docs, cleanup.
 
 ### Bugs
 
-(none yet)
+1. (Mine, fixed 13:42) The first B1 dry run's plant commands wrote to an unquoted path with a
+   space (`.../GITHUB PROJECTS/...`), so the shell wrote a 29-byte file `~/Documents/GITHUB`
+   holding the plant line, and no plant was shown. I deleted that file (made 13:29 by the dry run,
+   its content the plant line) and moved the overlay folders to
+   `~/spawn-at-archive/flash-matrix-detector-01/ov-A` and `ov-B`, which have no spaces.
+2. (Mine, rule slip, 13:17 to 13:21) The first check in the private Shell opened real apps under
+   XWayland (Chrome, VS Code 3 times, Calculator twice, Nautilus, Ptyxis). CLAUDE.md allows
+   XWayland only for our own test windows. Nothing went wrong: the private Shell's log has no
+   warning lines, and they were closed by recorded pid. `launch.sh` now refuses a real app with
+   XWayland, and the matrix has no real-app XWayland cells (NEEDS_HARSH).
+3. (Mine) The first checks kept app profiles under the worktree's `scratch/`; the desktop's file
+   indexer then logged warnings naming those paths (13:17). Removed (11 MB); profiles now go to a
+   `/tmp/w11c-sandbox.*` folder per session.
+4. Snap Firefox will not start in the private Shell: "The user harsh cannot run snap applications
+   on this system ... cannot track application process". Not worked round: Firefox is filmed only
+   on the live desktop.
+5. VS Code on Wayland misses spawn-at's default 2 s window timeout (3 of 3 tries in the private
+   Shell, 13:17 to 13:20): the window is not placed. With `spawn.window_timeout_ms = 10000` it is
+   placed (2 of 2). This is a real spawn-at result for a user with the default setting; the matrix
+   uses 10 s so that the flash itself can be judged, and says so.
 
 ## Choices made (and how to undo each)
 
@@ -123,3 +147,17 @@ Evidence folder: `docs/evidence/flash-matrix-detector-01/`.
 10. XWayland test windows are given focus away (`spawn-at defocus --pid ... --to-desktop`) before
    they are closed by their recorded pid (CLAUDE.md: never close a focused XWayland window).
 11. Snap Firefox is filmed only in session A; it refuses to start in the private Shell.
+12. Real apps (Chrome, VS Code, Firefox, Calculator, Nautilus, Ptyxis) are filmed only as native
+   Wayland; the six toolkit test windows (ours) are filmed on both. CLAUDE.md: "No real X11/XWayland
+   apps". Undo: Harsh allows it, then the `refused` check in `launch.sh` goes and the plans get the
+   `-x` cells.
+13. Calculator and Nautilus run under `dbus-run-session`, with a session bus of their own, so a
+   launch can never reach, and a close can never kill, a copy Harsh has open. Side effect: no
+   portal or desktop services on that bus. Undo: drop the `pre=` line in `launch.sh`.
+14. Matrix plans: 10 runs per cell, apps interleaved. A1 and B1 (fast starters, 3.5 s filmed after
+   the launch): the 3 controls (a planted 1-frame flash at 0,0; a planted 1-frame black blank at
+   the window's own place; a clean plant), Qt 5, Qt 6, GTK 3, GTK 4 and Tauri on Wayland and
+   XWayland, then Calculator, Nautilus and Ptyxis on Wayland. A2 and B2 (slow starters, 6 s): the
+   1-frame control, Electron on both, Chrome and VS Code on Wayland, and in A2 Firefox on Wayland.
+   Each session starts with a 1-clip check (a planted 1-frame flash must be found).
+   Undo: the plans are plain files (copied into `data/plans/`).

@@ -1,0 +1,4 @@
+<!doctype html><html><head><title>spawn-at test Electron</title><style>
+html,body{margin:0;height:100%;background:#1d3b8c}
+#b{position:absolute;left:100px;top:120px;width:300px;height:150px;background:#f2d24b;font:24px sans-serif;display:flex;align-items:center;justify-content:center}
+</style></head><body><div id="b">Electron</div></body></html>

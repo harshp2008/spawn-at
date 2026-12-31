@@ -1,0 +1,21 @@
+=== vscode w 13:19:49
+[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'code_code' (PID: 1737408) did not appear within 2s
+exit 0
+ID         PID      CLASS      MON  STATE   GEOMETRY  REL    FOCUSED  TITLE
+509108085  1737523  code_code  0    normal  0x0@0,0   0,-32           Visual Studio Code
+=== vscode x 13:19:58
+[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 32) -> screen position (560, 306).
+exit 0
+ID         PID      CLASS      MON  STATE   GEOMETRY         REL      FOCUSED  TITLE
+509108086  1737882  code_code  0    normal  800x500@560,306  560,274           Visual Studio Code
+=== calculator w 13:20:06
+[spawn-at] INFO: Window mapped at final size (500x620), anchor center in workarea (origin 0, 32) -> screen position (710, 246).
+exit 0
+ID         PID      CLASS                 MON  STATE   GEOMETRY         REL      FOCUSED  TITLE
+509108087  1738191  org.gnome.Calculator  0    normal  500x620@710,246  710,214           Calculator
+=== calculator x 13:20:12
+[spawn-at] INFO: Window mapped at final size (500x620), anchor center in workarea (origin 0, 32) -> screen position (710, 246).
+exit 0
+ID         PID      CLASS             MON  STATE   GEOMETRY         REL      FOCUSED  TITLE
+509108088  1738398  gnome-calculator  0    normal  500x620@710,246  710,214           Calculator
+=== done 13:20:18

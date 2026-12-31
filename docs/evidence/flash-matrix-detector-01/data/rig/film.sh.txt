@@ -1,0 +1,49 @@
+#!/bin/bash
+# Throwaway (FLASH-MATRIX-DETECTOR-01): film one session. Usage: film.sh NAME PLAN A|B
+# A: live desktop, overlay on the live screen, installed spawn-at.
+# B: private Shell (scratch/prig/state3), overlay inside it, viewer full screen on the live screen,
+#    scratch build with the flash watch.
+set -u
+name=$1; plan=$2; kind=$3
+W="/home/harsh/Documents/GITHUB PROJECTS/spawn-at-flash-matrix-wt"
+FA=/home/harsh/spawn-at-archive/flash-matrix-detector-01
+ADB=$HOME/Android/Sdk/platform-tools/adb
+out="$FA/$name"
+[ -e "$out" ] && { echo "exists: $out" >&2; exit 2; }
+MTMP=$(mktemp -d /tmp/w11c-sandbox.XXXXXX); export MTMP
+pids=()
+cleanup() {
+  for p in "${pids[@]}"; do kill -TERM "$p" 2>/dev/null; done
+  sleep 1
+  if [ -z "$(findmnt -rn | grep -F "$MTMP")" ]; then rm -rf --one-file-system "$MTMP"; fi
+  rm -rf "$HOME/snap/firefox/common/w11c-ff-matrix"
+}
+trap cleanup EXIT
+load() { { date '+%F %T %Z'; uptime; echo "claude processes: $(pgrep -c claude)"; free -m; ps -eo pid,pcpu,rss,etime,comm --sort=-pcpu | head -12; } > "$1"; }
+mkdir -p "$FA"
+load "$FA/$name-load-start.txt"
+export SPAWN_AT_CONFIG="$W/scratch/matrix-config.toml"
+if [ "$kind" = A ]; then
+  . "$W/scratch/live.env"
+  export SPAWN_AT=spawn-at
+  ov="$FA/ov-A"
+  "$W/target/release/truth-overlay" --log-dir "$ov" --hz 60 > "$FA/$name-overlay.log" 2>&1 & pids+=($!)
+else
+  SB=$(awk '/^sandbox/{print $2}' "$W/scratch/prig/state3")
+  [ -d "$SB" ] || { echo "no private Shell" >&2; exit 2; }
+  . "$SB/env"
+  export SPAWN_AT="$W/scratch/fwbuild/target/release/spawn-at"
+  ov="$FA/ov-B"
+  "$W/target/release/truth-overlay" --log-dir "$ov" --hz 60 > "$FA/$name-overlay.log" 2>&1 & pids+=($!)
+  sleep 2
+  gjs "$W/scratch/prig/viewer.js" wayland-0 /run/user/1000 "$FA/$name-viewer.log" > "$FA/$name-viewer.out" 2>&1 & pids+=($!)
+fi
+sleep 4
+"$SPAWN_AT" --version > "$FA/$name-spawn-at-version.txt" 2>&1
+"$W/target/release/truth-rig" run --adb "$ADB" --serial 192.168.1.3:5555 --plan "$plan" --out "$out" > "$FA/$name-rig.log" 2>&1
+rc=$?
+echo "rig exit $rc" >> "$FA/$name-rig.log"
+if [ "$kind" = B ]; then cp "$SB/state/spawn-at/flash-watch/records.jsonl" "$FA/$name-records.jsonl"; fi
+cp -r "$ov" "$FA/$name-ov"
+load "$FA/$name-load-end.txt"
+exit $rc

@@ -1,0 +1,12 @@
+=== vscode w 13:20:47
+[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 32) -> screen position (560, 306).
+exit 0
+ID         PID      CLASS      MON  STATE   GEOMETRY         REL      FOCUSED  TITLE
+509108089  1739437  code_code  0    normal  800x500@560,306  560,274           Visual Studio Code
+killed 1739437
+=== vscode x 13:21:01
+[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 32) -> screen position (560, 306).
+exit 0
+ID         PID      CLASS      MON  STATE   GEOMETRY         REL      FOCUSED  TITLE
+509108090  1740129  code_code  0    normal  800x500@560,306  560,274           Visual Studio Code
+=== done 13:21:08

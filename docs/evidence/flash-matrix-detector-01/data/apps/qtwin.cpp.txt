@@ -1,0 +1,28 @@
+// Throwaway test window for FLASH-MATRIX-DETECTOR-01: 800x500, drawn at once.
+// A dark blue body with a light 300x150 block and a label, so the camera sees it on the grey stage.
+#include <QApplication>
+#include <QWidget>
+#include <QLabel>
+#include <QPalette>
+int main(int argc, char **argv) {
+    QApplication app(argc, argv);
+    app.setDesktopFileName(QString::fromLatin1(TESTAPPID));
+    QWidget w;
+    w.setWindowTitle(QString::fromLatin1("spawn-at test " TESTNAME));
+    QPalette p = w.palette();
+    p.setColor(QPalette::Window, QColor(0x1d, 0x3b, 0x8c));
+    w.setAutoFillBackground(true);
+    w.setPalette(p);
+    QLabel block(&w);
+    block.setGeometry(100, 120, 300, 150);
+    block.setAutoFillBackground(true);
+    QPalette bp = block.palette();
+    bp.setColor(QPalette::Window, QColor(0xf2, 0xd2, 0x4b));
+    bp.setColor(QPalette::WindowText, QColor(0, 0, 0));
+    block.setPalette(bp);
+    block.setText(QString::fromLatin1(TESTNAME));
+    block.setAlignment(Qt::AlignCenter);
+    w.resize(800, 500);
+    w.show();
+    return app.exec();
+}

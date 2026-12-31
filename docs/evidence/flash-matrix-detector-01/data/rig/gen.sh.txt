@@ -1,0 +1,23 @@
+#!/bin/bash
+# Throwaway: write the matrix plans. Usage: gen.sh OUTDIR OVDIR_A OVDIR_B
+set -eu
+A="/home/harsh/Documents/GITHUB PROJECTS/spawn-at-flash-matrix-wt/scratch/apps"
+out=$1; ova=$2; ovb=$3
+plants() { # $1 overlay dir
+  local d=$1
+  printf '\n[[app]]\nname = "plant1-topleft"\nlaunch = ["sh", "-c", "printf '"'"'0 0 400 300 1 760 390 400 300'"'"' > %s/plant"]\nafter = ["rm", "-f", "%s/plant"]\n' "$d" "$d"
+  printf '\n[[app]]\nname = "plant1-black-own"\nlaunch = ["sh", "-c", "printf '"'"'760 390 400 300 1 760 390 400 300 black'"'"' > %s/plant"]\nafter = ["rm", "-f", "%s/plant"]\n' "$d" "$d"
+  printf '\n[[app]]\nname = "plant-clean"\nlaunch = ["sh", "-c", "printf '"'"'0 0 400 300 0 760 390 400 300'"'"' > %s/plant"]\nafter = ["rm", "-f", "%s/plant"]\n' "$d" "$d"
+}
+app() { # name app backend
+  printf '\n[[app]]\nname = "%s"\nlaunch = ["%s/launch.sh", "%s", "%s"]\nafter = ["%s/close.sh", "%s"]\n' "$1" "$A" "$2" "$3" "$A" "$2"
+}
+head() { # comment record_ms
+  printf '# %s\nreps = 10\nlead_ms = 1600\nrecord_ms = %s\nbetween_ms = 1500\nphone = "samsung"\ndelete_phone_clips = true\n' "$1" "$2"
+}
+fast() { for t in qt5 qt6 gtk3 gtk4 tauri; do app "$t-w" $t w; app "$t-x" $t x; done; app calculator-w calculator w; app nautilus-w nautilus w; app terminal-w terminal w; }
+slow() { app electron-w electron w; app electron-x electron x; app chrome-w chrome w; app vscode-w vscode w; "$@"; }
+{ head "FLASH-MATRIX-DETECTOR-01 session A1: live desktop, installed spawn-at; fast starters, 3 controls" 3500; plants "$ova"; fast; } > "$out/plan-A1.toml"
+{ head "FLASH-MATRIX-DETECTOR-01 session A2: live desktop, installed spawn-at; slow starters, 1 control" 6000; plants "$ova" | sed -n 1,5p; slow app firefox-w firefox w; } > "$out/plan-A2.toml"
+{ head "FLASH-MATRIX-DETECTOR-01 session B1: private GNOME Shell through the viewer, scratch build with the flash watch; fast starters, 3 controls" 3500; plants "$ovb"; fast; } > "$out/plan-B1.toml"
+{ head "FLASH-MATRIX-DETECTOR-01 session B2: private GNOME Shell through the viewer; slow starters, 1 control" 6000; plants "$ovb" | sed -n 1,5p; slow true; } > "$out/plan-B2.toml"

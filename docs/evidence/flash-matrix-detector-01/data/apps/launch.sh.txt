@@ -1,0 +1,65 @@
+#!/bin/bash
+# Throwaway (scratch/, FLASH-MATRIX-DETECTOR-01): launch one test app through spawn-at.
+# Usage: launch.sh APP BACKEND   (BACKEND: w = native Wayland, x = XWayland)
+# Env: SPAWN_AT (the spawn-at binary), MTMP (a throwaway folder for profiles and pid files),
+#      CLASS_OVERRIDE (use this -c instead of the table below), SIZE (default "800 500").
+# The app's own pid goes to $MTMP/<APP>.pid (the wrapper sh execs the app, so it is the same pid).
+set -u
+app=$1; be=$2
+A="$(cd "$(dirname "$0")" && pwd)"
+SA=${SPAWN_AT:-spawn-at}
+T=${MTMP:?MTMP not set}
+mkdir -p "$T"
+# Calculator's minimum height is 616 (seen 13:18): give it a size it can take.
+defsize="800 500"; [ "$app" = calculator ] && defsize="500 620"
+# Snap Firefox settles at 1001x626 at the least (seen 13:33).
+[ "$app" = firefox ] && defsize="1000 630"
+read -r W H <<< "${SIZE:-$defsize}"
+pidf="$T/$app.pid"
+rm -f "$pidf"
+# Backend switches. Wayland: GDK/Qt/Ozone told explicitly; XWayland: the X11 variants.
+if [ "$be" = w ]; then
+  gdk=wayland; qt=wayland; oz=wayland; moz=1
+else
+  gdk=x11; qt=xcb; oz=x11; moz=0
+fi
+class=""
+case "$app" in
+  qt5)   class=$([ "$be" = w ] && echo org.spawnat.TestQt5 || echo test-qt5)
+         cmd=(env QT_QPA_PLATFORM=$qt "$A/test-qt5") ;;
+  qt6)   class=$([ "$be" = w ] && echo org.spawnat.TestQt6 || echo test-qt6)
+         cmd=(env QT_QPA_PLATFORM=$qt "$A/test-qt6") ;;
+  gtk3)  class=org.spawnat.TestGtk3; cmd=(env GDK_BACKEND=$gdk gjs "$A/test-gtk3.js") ;;
+  gtk4)  class=org.spawnat.TestGtk4; cmd=(env GDK_BACKEND=$gdk gjs "$A/test-gtk4.js") ;;
+  electron) class=spawnat-test-electron
+         cmd=("$A/electron/node_modules/electron/dist/electron" --no-sandbox --ozone-platform=$oz "$A/electron") ;;
+  tauri) class=spawnat-test-tauri; cmd=(env GDK_BACKEND=$gdk "$A/tauri/target/release/spawnat-test-tauri") ;;
+  chrome) class=google-chrome; rm -rf "$T/chrome"
+         cmd=(google-chrome --user-data-dir="$T/chrome" --window-size=$W,$H --no-first-run --no-default-browser-check --ozone-platform=$oz --new-window about:blank) ;;
+  vscode) class=code_code; rm -rf "$T/code" "$T/code-ext"   # the snap's window class
+         cmd=(/snap/bin/code --user-data-dir "$T/code" --extensions-dir "$T/code-ext" --disable-extensions --skip-welcome --skip-release-notes --ozone-platform=$oz --new-window) ;;
+  # Snap Firefox has its own /tmp, so its throwaway profile lives in its snap folder.
+  # A new profile opens at 1601x972 (seen 13:31), over the overlay's strips: seed a saved size.
+  firefox) class=${FF_CLASS:-firefox_firefox}; FF="$HOME/snap/firefox/common/w11c-ff-matrix"; rm -rf "$FF"; mkdir -p "$FF"
+         printf '{"chrome://browser/content/browser.xhtml":{"main-window":{"screenX":"560","screenY":"306","width":"%s","height":"%s","sizemode":"normal"}}}' "$W" "$H" > "$FF/xulstore.json"
+         printf '%s\n' 'user_pref("browser.aboutwelcome.enabled", false);' 'user_pref("browser.startup.homepage_override.mstone", "ignore");' \
+           'user_pref("startup.homepage_welcome_url", "");' 'user_pref("browser.shell.checkDefaultBrowser", false);' \
+           'user_pref("datareporting.policy.dataSubmissionEnabled", false);' 'user_pref("toolkit.telemetry.reportingpolicy.firstRun", false);' \
+           'user_pref("browser.startup.page", 0);' > "$FF/user.js"
+         cmd=(env MOZ_ENABLE_WAYLAND=$moz GDK_BACKEND=$gdk /snap/bin/firefox --no-remote --profile "$FF" --new-window about:blank) ;;
+  calculator) class=org.gnome.Calculator; cmd=(env GDK_BACKEND=$gdk gnome-calculator) ;;
+  nautilus) class=org.gnome.Nautilus; cmd=(env GDK_BACKEND=$gdk nautilus --new-window "$T") ;;
+  terminal) class=org.gnome.Ptyxis; cmd=(env GDK_BACKEND=$gdk ptyxis --standalone --new-window) ;;
+  *) echo "unknown app $app" >&2; exit 2 ;;
+esac
+class=${CLASS_OVERRIDE:-$class}
+# Real apps run only as native Wayland (CLAUDE.md: no real X11/XWayland apps; our own test
+# windows may use XWayland).
+case "$app" in qt5|qt6|gtk3|gtk4|electron|tauri) ;; *)
+  [ "$be" = w ] || { echo "refused: $app is a real app; XWayland only for our own test windows" >&2; exit 3; } ;;
+esac
+# Single-instance GNOME apps get their own session bus, so a launch can never reach (or the
+# close kill) an instance Harsh has open. spawn-at itself stays on the session's bus.
+pre=()
+case "$app" in calculator|nautilus) pre=(dbus-run-session --) ;; esac
+exec "$SA" spawn --anchor center -s "$W" "$H" -c "$class" -- "${pre[@]}" sh -c 'echo $$ > "$0"; exec "$@"' "$pidf" "${cmd[@]}"
