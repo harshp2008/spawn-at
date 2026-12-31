@@ -1,0 +1,3471 @@
+{
+  "verdict": "flash",
+  "reasons": [
+    "3 screen frames flashed (misplaced)"
+  ],
+  "complete": false,
+  "kinds": [
+    "misplaced"
+  ],
+  "flash_counters": [
+    818,
+    819,
+    1066
+  ],
+  "opening_counters": [],
+  "phone_frames": 1955,
+  "clean_frames": 1269,
+  "one_strip_frames": 1268,
+  "implausible_frames": 0,
+  "late_frames": 0,
+  "torn_only_groups": 21,
+  "refit_frames": 1955,
+  "shifted_frames": 0,
+  "max_drift_px": 3.4052775683717873,
+  "torn_frames": 121,
+  "unreadable_frames": 565,
+  "screen_hz": 60,
+  "phone_frames_per_screen_frame": 2.627329192546584,
+  "clip_fps": 29.720314799315606,
+  "counters_seen": [
+    640,
+    1124
+  ],
+  "launch_counter": 818,
+  "before_counter": 817,
+  "final_counter": 1123,
+  "missing_counters": [
+    1068,
+    1070,
+    1072,
+    1074,
+    1076,
+    1078,
+    1080,
+    1082,
+    1084,
+    1086,
+    1088,
+    1092,
+    1104,
+    1105,
+    1109,
+    1111,
+    1114,
+    1118,
+    1120,
+    1122
+  ],
+  "missing_count": 20,
+  "window_box": [
+    0.35208333333333336,
+    0.05925925925925926,
+    0.6041666666666666,
+    0.6333333333333333
+  ],
+  "frames": [
+    {
+      "counter": 818,
+      "phone_frames": [
+        709,
+        3
+      ],
+      "misplaced": 0.0523477961223104,
+      "content": 0.0,
+      "kinds": [
+        "misplaced"
+      ],
+      "opening": null
+    },
+    {
+      "counter": 819,
+      "phone_frames": [
+        712,
+        4
+      ],
+      "misplaced": 0.04401674318667843,
+      "content": 0.019301519594774726,
+      "kinds": [
+        "misplaced"
+      ],
+      "opening": null
+    },
+    {
+      "counter": 820,
+      "phone_frames": [
+        717,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 821,
+      "phone_frames": [
+        720,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 822,
+      "phone_frames": [
+        725,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 823,
+      "phone_frames": [
+        728,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 824,
+      "phone_frames": [
+        734,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 825,
+      "phone_frames": [
+        736,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 826,
+      "phone_frames": [
+        741,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 827,
+      "phone_frames": [
+        744,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 828,
+      "phone_frames": [
+        749,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 829,
+      "phone_frames": [
+        752,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 830,
+      "phone_frames": [
+        757,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 831,
+      "phone_frames": [
+        760,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 832,
+      "phone_frames": [
+        766,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 833,
+      "phone_frames": [
+        768,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 834,
+      "phone_frames": [
+        773,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 835,
+      "phone_frames": [
+        776,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 836,
+      "phone_frames": [
+        781,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 837,
+      "phone_frames": [
+        784,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 838,
+      "phone_frames": [
+        789,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 839,
+      "phone_frames": [
+        792,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 840,
+      "phone_frames": [
+        797,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 841,
+      "phone_frames": [
+        800,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 842,
+      "phone_frames": [
+        805,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 843,
+      "phone_frames": [
+        808,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 844,
+      "phone_frames": [
+        813,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 845,
+      "phone_frames": [
+        816,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 846,
+      "phone_frames": [
+        821,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 847,
+      "phone_frames": [
+        824,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 848,
+      "phone_frames": [
+        829,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 849,
+      "phone_frames": [
+        833,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 850,
+      "phone_frames": [
+        837,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 851,
+      "phone_frames": [
+        841,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 852,
+      "phone_frames": [
+        845,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 853,
+      "phone_frames": [
+        849,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 854,
+      "phone_frames": [
+        844,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 855,
+      "phone_frames": [
+        857,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 856,
+      "phone_frames": [
+        861,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 857,
+      "phone_frames": [
+        865,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 858,
+      "phone_frames": [
+        869,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 859,
+      "phone_frames": [
+        873,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 860,
+      "phone_frames": [
+        877,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 861,
+      "phone_frames": [
+        881,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 862,
+      "phone_frames": [
+        885,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 863,
+      "phone_frames": [
+        888,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 864,
+      "phone_frames": [
+        894,
+        1
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 865,
+      "phone_frames": [
+        897,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 866,
+      "phone_frames": [
+        901,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 867,
+      "phone_frames": [
+        904,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 868,
+      "phone_frames": [
+        909,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 869,
+      "phone_frames": [
+        911,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 870,
+      "phone_frames": [
+        917,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 871,
+      "phone_frames": [
+        919,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 872,
+      "phone_frames": [
+        925,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 873,
+      "phone_frames": [
+        929,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 874,
+      "phone_frames": [
+        932,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 875,
+      "phone_frames": [
+        936,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 876,
+      "phone_frames": [
+        941,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 877,
+      "phone_frames": [
+        943,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 878,
+      "phone_frames": [
+        948,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 879,
+      "phone_frames": [
+        947,
+        5
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 880,
+      "phone_frames": [
+        957,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 881,
+      "phone_frames": [
+        959,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 882,
+      "phone_frames": [
+        965,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 883,
+      "phone_frames": [
+        967,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 884,
+      "phone_frames": [
+        973,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 885,
+      "phone_frames": [
+        976,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 886,
+      "phone_frames": [
+        980,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 887,
+      "phone_frames": [
+        984,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 888,
+      "phone_frames": [
+        989,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 889,
+      "phone_frames": [
+        991,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 890,
+      "phone_frames": [
+        996,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 891,
+      "phone_frames": [
+        999,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 892,
+      "phone_frames": [
+        1005,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 893,
+      "phone_frames": [
+        1008,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 894,
+      "phone_frames": [
+        1012,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 895,
+      "phone_frames": [
+        1016,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 896,
+      "phone_frames": [
+        1021,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 897,
+      "phone_frames": [
+        1024,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 898,
+      "phone_frames": [
+        1028,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 899,
+      "phone_frames": [
+        1032,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 900,
+      "phone_frames": [
+        1037,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 901,
+      "phone_frames": [
+        1039,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 902,
+      "phone_frames": [
+        1045,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 903,
+      "phone_frames": [
+        1047,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 904,
+      "phone_frames": [
+        1053,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 905,
+      "phone_frames": [
+        1056,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 906,
+      "phone_frames": [
+        1060,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 907,
+      "phone_frames": [
+        1064,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 908,
+      "phone_frames": [
+        1069,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 909,
+      "phone_frames": [
+        1071,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 910,
+      "phone_frames": [
+        1076,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 911,
+      "phone_frames": [
+        1079,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 912,
+      "phone_frames": [
+        1085,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 913,
+      "phone_frames": [
+        1087,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 914,
+      "phone_frames": [
+        1092,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 915,
+      "phone_frames": [
+        1095,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 916,
+      "phone_frames": [
+        1100,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 917,
+      "phone_frames": [
+        1104,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 918,
+      "phone_frames": [
+        1108,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 919,
+      "phone_frames": [
+        1112,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 920,
+      "phone_frames": [
+        1117,
+        1
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 921,
+      "phone_frames": [
+        1118,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 922,
+      "phone_frames": [
+        1124,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 923,
+      "phone_frames": [
+        1122,
+        7
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 924,
+      "phone_frames": [
+        1132,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 925,
+      "phone_frames": [
+        1136,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 926,
+      "phone_frames": [
+        1140,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 927,
+      "phone_frames": [
+        1144,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 928,
+      "phone_frames": [
+        1149,
+        1
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 929,
+      "phone_frames": [
+        1152,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 930,
+      "phone_frames": [
+        1156,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 931,
+      "phone_frames": [
+        1160,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 932,
+      "phone_frames": [
+        1164,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 933,
+      "phone_frames": [
+        1168,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 934,
+      "phone_frames": [
+        1163,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 935,
+      "phone_frames": [
+        1176,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 936,
+      "phone_frames": [
+        1180,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 937,
+      "phone_frames": [
+        1185,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 938,
+      "phone_frames": [
+        1189,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 939,
+      "phone_frames": [
+        1193,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 940,
+      "phone_frames": [
+        1197,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 941,
+      "phone_frames": [
+        1201,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 942,
+      "phone_frames": [
+        1205,
+        6
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 943,
+      "phone_frames": [
+        1213,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 944,
+      "phone_frames": [
+        1217,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 945,
+      "phone_frames": [
+        1219,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 946,
+      "phone_frames": [
+        1225,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 947,
+      "phone_frames": [
+        1227,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 948,
+      "phone_frames": [
+        1233,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 949,
+      "phone_frames": [
+        1236,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 950,
+      "phone_frames": [
+        1241,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 951,
+      "phone_frames": [
+        1243,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 952,
+      "phone_frames": [
+        1249,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 953,
+      "phone_frames": [
+        1251,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 954,
+      "phone_frames": [
+        1257,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 955,
+      "phone_frames": [
+        1259,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 956,
+      "phone_frames": [
+        1265,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 957,
+      "phone_frames": [
+        1267,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 958,
+      "phone_frames": [
+        1273,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 959,
+      "phone_frames": [
+        1275,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 960,
+      "phone_frames": [
+        1282,
+        1
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 961,
+      "phone_frames": [
+        1283,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 962,
+      "phone_frames": [
+        1288,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 963,
+      "phone_frames": [
+        1291,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 964,
+      "phone_frames": [
+        1297,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 965,
+      "phone_frames": [
+        1299,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 966,
+      "phone_frames": [
+        1304,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 967,
+      "phone_frames": [
+        1307,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 968,
+      "phone_frames": [
+        1313,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 969,
+      "phone_frames": [
+        1315,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 970,
+      "phone_frames": [
+        1320,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 971,
+      "phone_frames": [
+        1323,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 972,
+      "phone_frames": [
+        1329,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 973,
+      "phone_frames": [
+        1331,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 974,
+      "phone_frames": [
+        1336,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 975,
+      "phone_frames": [
+        1339,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 976,
+      "phone_frames": [
+        1345,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 977,
+      "phone_frames": [
+        1348,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 978,
+      "phone_frames": [
+        1352,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 979,
+      "phone_frames": [
+        1356,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 980,
+      "phone_frames": [
+        1361,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 981,
+      "phone_frames": [
+        1364,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 982,
+      "phone_frames": [
+        1368,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 983,
+      "phone_frames": [
+        1372,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 984,
+      "phone_frames": [
+        1377,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 985,
+      "phone_frames": [
+        1380,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 986,
+      "phone_frames": [
+        1384,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 987,
+      "phone_frames": [
+        1388,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 988,
+      "phone_frames": [
+        1393,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 989,
+      "phone_frames": [
+        1396,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 990,
+      "phone_frames": [
+        1400,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 991,
+      "phone_frames": [
+        1404,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 992,
+      "phone_frames": [
+        1409,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 993,
+      "phone_frames": [
+        1411,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 994,
+      "phone_frames": [
+        1416,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 995,
+      "phone_frames": [
+        1419,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 996,
+      "phone_frames": [
+        1425,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 997,
+      "phone_frames": [
+        1428,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 998,
+      "phone_frames": [
+        1432,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 999,
+      "phone_frames": [
+        1436,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1000,
+      "phone_frames": [
+        1441,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1001,
+      "phone_frames": [
+        1443,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1002,
+      "phone_frames": [
+        1448,
+        10
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1003,
+      "phone_frames": [
+        1458,
+        1
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1004,
+      "phone_frames": [
+        1460,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1005,
+      "phone_frames": [
+        1464,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1006,
+      "phone_frames": [
+        1468,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1007,
+      "phone_frames": [
+        1472,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1008,
+      "phone_frames": [
+        1477,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1009,
+      "phone_frames": [
+        1480,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1010,
+      "phone_frames": [
+        1484,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1011,
+      "phone_frames": [
+        1488,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1012,
+      "phone_frames": [
+        1492,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1013,
+      "phone_frames": [
+        1495,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1014,
+      "phone_frames": [
+        1500,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1015,
+      "phone_frames": [
+        1502,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1016,
+      "phone_frames": [
+        1508,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1017,
+      "phone_frames": [
+        1512,
+        10
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1018,
+      "phone_frames": [
+        1524,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1019,
+      "phone_frames": [
+        1528,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1020,
+      "phone_frames": [
+        1532,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1021,
+      "phone_frames": [
+        1535,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1022,
+      "phone_frames": [
+        1540,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1023,
+      "phone_frames": [
+        1542,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.00015995734470807785,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1024,
+      "phone_frames": [
+        1549,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1025,
+      "phone_frames": [
+        1552,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.00010663822980538523,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1026,
+      "phone_frames": [
+        1556,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.00015995734470807785,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1027,
+      "phone_frames": [
+        1560,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.00010663822980538523,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1028,
+      "phone_frames": [
+        1564,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.00026659557451346307,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1029,
+      "phone_frames": [
+        1566,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.00026659557451346307,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1030,
+      "phone_frames": [
+        1572,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.000053319114902692615,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1031,
+      "phone_frames": [
+        1574,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.000053319114902692615,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1032,
+      "phone_frames": [
+        1580,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.00015995734470807785,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1033,
+      "phone_frames": [
+        1584,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.00015995734470807785,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1034,
+      "phone_frames": [
+        1588,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.000053319114902692615,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1035,
+      "phone_frames": [
+        1591,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.000053319114902692615,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1036,
+      "phone_frames": [
+        1596,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.000053319114902692615,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1037,
+      "phone_frames": [
+        1598,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.00021327645961077046,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1038,
+      "phone_frames": [
+        1604,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.000053319114902692615,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1039,
+      "phone_frames": [
+        1606,
+        5
+      ],
+      "misplaced": 0.0,
+      "content": 0.000053319114902692615,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1040,
+      "phone_frames": [
+        1612,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.000053319114902692615,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1041,
+      "phone_frames": [
+        1614,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.000053319114902692615,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1042,
+      "phone_frames": [
+        1620,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.000053319114902692615,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1043,
+      "phone_frames": [
+        1622,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.000053319114902692615,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1044,
+      "phone_frames": [
+        1628,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.00015995734470807785,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1045,
+      "phone_frames": [
+        1631,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.00015995734470807785,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1046,
+      "phone_frames": [
+        1635,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.00015995734470807785,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1047,
+      "phone_frames": [
+        1639,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.00010663822980538523,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1048,
+      "phone_frames": [
+        1644,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.00010663822980538523,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1049,
+      "phone_frames": [
+        1646,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1050,
+      "phone_frames": [
+        1652,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.00010663822980538523,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1051,
+      "phone_frames": [
+        1654,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.00015995734470807785,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1052,
+      "phone_frames": [
+        1660,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.00015995734470807785,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1053,
+      "phone_frames": [
+        1663,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.00015995734470807785,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1054,
+      "phone_frames": [
+        1667,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1055,
+      "phone_frames": [
+        1671,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1056,
+      "phone_frames": [
+        1676,
+        6
+      ],
+      "misplaced": 0.0,
+      "content": 0.000053319114902692615,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1057,
+      "phone_frames": [
+        1683,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1058,
+      "phone_frames": [
+        1687,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.00026659557451346307,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1059,
+      "phone_frames": [
+        1691,
+        3
+      ],
+      "misplaced": 0.000010135100894929408,
+      "content": 0.0004265529192215409,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1060,
+      "phone_frames": [
+        1696,
+        2
+      ],
+      "misplaced": 0.000010135100894929408,
+      "content": 0.00021327645961077046,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1061,
+      "phone_frames": [
+        1699,
+        3
+      ],
+      "misplaced": 0.00003040530268478823,
+      "content": 0.00021327645961077046,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1062,
+      "phone_frames": [
+        1703,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0003199146894161557,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1063,
+      "phone_frames": [
+        1707,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0003199146894161557,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1064,
+      "phone_frames": [
+        1712,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.000053319114902692615,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1065,
+      "phone_frames": [
+        1715,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.000053319114902692615,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1066,
+      "phone_frames": [
+        1719,
+        4
+      ],
+      "misplaced": 0.03482420667497745,
+      "content": 0.00026659557451346307,
+      "kinds": [
+        "misplaced"
+      ],
+      "opening": null
+    },
+    {
+      "counter": 1067,
+      "phone_frames": [
+        1727,
+        1
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1068,
+      "phone_frames": [
+        1728,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1069,
+      "phone_frames": [
+        1731,
+        1
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1070,
+      "phone_frames": [
+        1735,
+        6
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1071,
+      "phone_frames": [
+        1743,
+        1
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1072,
+      "phone_frames": [
+        1744,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1073,
+      "phone_frames": [
+        1746,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1074,
+      "phone_frames": [
+        1752,
+        5
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1075,
+      "phone_frames": [
+        1754,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1076,
+      "phone_frames": [
+        1760,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1077,
+      "phone_frames": [
+        1762,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1078,
+      "phone_frames": [
+        1768,
+        5
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1079,
+      "phone_frames": [
+        1770,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1080,
+      "phone_frames": [
+        1776,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1081,
+      "phone_frames": [
+        1778,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1082,
+      "phone_frames": [
+        1784,
+        5
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1083,
+      "phone_frames": [
+        1786,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1084,
+      "phone_frames": [
+        1792,
+        5
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1085,
+      "phone_frames": [
+        1794,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1086,
+      "phone_frames": [
+        1800,
+        5
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1087,
+      "phone_frames": [
+        1802,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1088,
+      "phone_frames": [
+        1808,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1089,
+      "phone_frames": [
+        1810,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1090,
+      "phone_frames": [
+        1817,
+        1
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1091,
+      "phone_frames": [
+        1818,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1092,
+      "phone_frames": [
+        1824,
+        5
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1093,
+      "phone_frames": [
+        1826,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1094,
+      "phone_frames": [
+        1833,
+        1
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1095,
+      "phone_frames": [
+        1834,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1096,
+      "phone_frames": [
+        1841,
+        1
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1097,
+      "phone_frames": [
+        1842,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1098,
+      "phone_frames": [
+        1849,
+        1
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1099,
+      "phone_frames": [
+        1850,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1100,
+      "phone_frames": [
+        1857,
+        1
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1101,
+      "phone_frames": [
+        1858,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1102,
+      "phone_frames": [
+        1865,
+        1
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1103,
+      "phone_frames": [
+        1866,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1104,
+      "phone_frames": [
+        1872,
+        3
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1105,
+      "phone_frames": [
+        1875,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1106,
+      "phone_frames": [
+        1881,
+        1
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1107,
+      "phone_frames": [
+        1885,
+        1
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1108,
+      "phone_frames": [
+        1889,
+        1
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1109,
+      "phone_frames": [
+        1891,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1110,
+      "phone_frames": [
+        1897,
+        1
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1111,
+      "phone_frames": [
+        1899,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1112,
+      "phone_frames": [
+        1905,
+        1
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1113,
+      "phone_frames": [
+        1910,
+        1
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1114,
+      "phone_frames": [
+        1911,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1115,
+      "phone_frames": [
+        1918,
+        1
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1116,
+      "phone_frames": [
+        1921,
+        1
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1117,
+      "phone_frames": [
+        1922,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1118,
+      "phone_frames": [
+        1927,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1119,
+      "phone_frames": [
+        1934,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1120,
+      "phone_frames": [
+        1936,
+        2
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1121,
+      "phone_frames": [
+        1938,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    },
+    {
+      "counter": 1122,
+      "phone_frames": [
+        1943,
+        4
+      ],
+      "misplaced": 0.0,
+      "content": 0.0,
+      "kinds": [],
+      "opening": null
+    }
+  ],
+  "calibration": {
+    "screen_to_phone": [
+      0.5969431769087447,
+      0.02414989599919558,
+      42.572699705750516,
+      -0.009566584192487041,
+      0.6146098350623906,
+      44.32482589236396,
+      -0.000012887341130721661,
+      0.000028674036599664373,
+      1.0
+    ],
+    "markers": [
+      1,
+      2,
+      3
+    ],
+    "residual_px": 1.1918673764247085,
+    "frame": 0
+  },
+  "options": {
+    "stage_width": 480,
+    "threshold": 40,
+    "misplaced_share": 0.002,
+    "content_share": 0.05,
+    "margin": 0.02,
+    "calibration_frames": 12,
+    "allow_opening": true,
+    "luma": true,
+    "shift_px": 1
+  },
+  "proof": [
+    "before-817.png",
+    "final-1123.png",
+    "flash-818.png",
+    "flash-818-marked.png",
+    "flash-819.png",
+    "flash-819-marked.png",
+    "flash-1066.png",
+    "flash-1066-marked.png",
+    "screen-frames.tsv"
+  ]
+}

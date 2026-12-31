@@ -105,6 +105,81 @@ fn a_flash_at_the_top_left_corner_is_found() {
     }
 }
 
+/// The filmed miss, rebuilt: the planted window shows at 0,0 in the frame right after the
+/// launch frame, and the last 2 of 4 pictures of every screen frame see the top half of the
+/// screen a frame early with the top strip unreadable (as the Galaxy A55 saw the old laptop's
+/// panel). Those pictures are filed under the launch frame by the bottom strip.
+fn filmed_lead(scenario: Scenario) -> SynthSpec {
+    SynthSpec {
+        phone_per_screen: 4,
+        appear_after: 1,
+        lead_top: Some((2, 0.5)),
+        flash_rect: Some(Rect {
+            x: 0.0,
+            y: 0.0,
+            w: 200.0,
+            h: 150.0,
+        }),
+        ..spec(scenario)
+    }
+}
+
+fn run_luma(spec: &SynthSpec) -> (SynthClip, Verdict) {
+    let clip = synth_clip(spec);
+    let mut src = MemoryFrames::new(clip.frames.clone());
+    let opts = Options {
+        luma: true,
+        shift_px: 1,
+        ..Options::default()
+    };
+    let v = analyse(
+        &mut src,
+        &Layout::new(spec.screen.0, spec.screen.1),
+        Some(clip.launch_counter),
+        None,
+        &opts,
+        None,
+    )
+    .unwrap();
+    (clip, v)
+}
+
+#[test]
+fn a_top_left_flash_is_found_when_the_camera_sees_the_top_a_frame_early() {
+    // Before the fix, "before" was the launch frame, whose middle picture is one of the early
+    // ones and already holds the planted window. The planted window then did not count as new,
+    // the window's box stretched from 0,0 to the final window, and the clip was called clean
+    // (3 of 10 filmed clips) or, by luck, a `content` flash (3 more).
+    for (name, opts_luma) in [("per channel", false), ("luma, shift 1", true)] {
+        let s = filmed_lead(Scenario::Misplaced);
+        let (clip, v) = if opts_luma { run_luma(&s) } else { run(&s) };
+        assert_eq!(v.verdict, "flash", "{name}: {v:#?}");
+        assert_eq!(v.kinds, vec!["misplaced"], "{name}: {v:#?}");
+        // The launch frame's late pictures already show the planted frame at the top; judging
+        // each half on a picture that read the frame at that end files the flash under the
+        // planted frame itself, not one early.
+        assert_eq!(v.flash_counters, clip.flash_counters, "{name}");
+        assert!(
+            v.before_counter.unwrap() < clip.launch_counter,
+            "{name}: before {:?}, launch {}",
+            v.before_counter,
+            clip.launch_counter
+        );
+        // The box is the final window (x 280..680 of 960), not stretched to the plant.
+        let b = v.window_box.unwrap();
+        assert!((b[0] - 280.0 / 960.0).abs() < 0.01, "{name}: {b:?}");
+    }
+}
+
+#[test]
+fn a_clean_window_stays_clean_when_the_camera_sees_the_top_a_frame_early() {
+    for opts_luma in [false, true] {
+        let s = filmed_lead(Scenario::Clean);
+        let (_, v) = if opts_luma { run_luma(&s) } else { run(&s) };
+        assert_eq!(v.verdict, "clean", "luma {opts_luma}: {v:#?}");
+    }
+}
+
 #[test]
 fn a_drifting_camera_is_followed() {
     // The first real clip drifted about 17 phone pixels sideways in 3.8 s. With one map for the
@@ -208,11 +283,7 @@ fn a_clip_that_starts_after_the_launch_cannot_be_judged() {
     )
     .unwrap();
     assert_eq!(v.verdict, "cannot_judge");
-    assert!(
-        v.reasons[0].contains("starts after the launch"),
-        "{:?}",
-        v.reasons
-    );
+    assert!(v.reasons[0].contains("starts too late"), "{:?}", v.reasons);
 }
 
 #[test]
@@ -283,4 +354,79 @@ fn an_open_animation_at_the_final_place_is_not_a_flash() {
     assert_eq!(v.verdict, "flash", "{v:#?}");
     assert_eq!(v.kinds, vec!["content"]);
     assert_eq!(v.flash_counters, opening);
+}
+
+/// GNOME Shell 50.1's own open animation (`Scenario::GnomeOpening`): 9 screen frames (150 ms at
+/// 60 Hz) of the window growing from its bottom centre and fading in, each keeping 30% of the
+/// frame before. Chrome showed this in every filmed run (FLASH-TRUTH-MISSED-PLANTS-01); the
+/// centre-only model called it a `content` flash.
+#[test]
+fn gnome_open_animation_from_the_bottom_centre_is_not_a_flash() {
+    let s = SynthSpec {
+        flash_frames: 9,
+        shown_frames: 14,
+        ..spec(Scenario::GnomeOpening)
+    };
+    let (clip, v) = run(&s);
+    assert!(clip.flash_counters.is_empty());
+    assert_eq!(v.verdict, "clean", "{v:#?}");
+    assert!(!v.opening_counters.is_empty(), "{v:#?}");
+    assert!(v
+        .frames
+        .iter()
+        .filter(|f| f.kinds == ["opening"])
+        .any(|f| f.opening_model.as_deref() == Some("bottom-centre")));
+    // The same frames are content flashes when the exception is off: they really differ.
+    let mut src = MemoryFrames::new(clip.frames.clone());
+    let off = Options {
+        allow_opening: false,
+        ..Options::default()
+    };
+    let v = analyse(
+        &mut src,
+        &Layout::new(960, 540),
+        Some(clip.launch_counter),
+        None,
+        &off,
+        None,
+    )
+    .unwrap();
+    assert_eq!(v.verdict, "flash", "{v:#?}");
+}
+
+/// A window revealed at its final corner but before its resize (60% of the final width and
+/// height) for 2 frames is a real flash inside the box. The animation models must not explain
+/// it: it is not a scaled copy about the centre or the bottom centre.
+#[test]
+fn a_window_shown_at_the_wrong_size_is_still_a_flash() {
+    let (clip, v) = run(&SynthSpec {
+        flash_frames: 2,
+        ..spec(Scenario::WrongSize)
+    });
+    assert_eq!(v.verdict, "flash", "{v:#?}");
+    assert_eq!(v.kinds, vec!["content"], "{v:#?}");
+    assert_eq!(v.flash_counters, clip.flash_counters);
+    assert!(v.opening_counters.is_empty(), "{v:#?}");
+}
+
+/// What Harsh saw by eye on 31 Dec at about 06:03: a window at the bottom right for a frame,
+/// then at the centre. Wherever it first shows outside the final box, it is `misplaced`, for 1
+/// and 2 frames, with the opening exception on.
+#[test]
+fn a_window_shown_at_the_bottom_right_then_the_centre_is_a_flash() {
+    for n in [1, 2] {
+        let (clip, v) = run(&SynthSpec {
+            flash_frames: n,
+            flash_rect: Some(Rect {
+                x: 700.0,
+                y: 400.0,
+                w: 200.0,
+                h: 120.0,
+            }),
+            ..spec(Scenario::Misplaced)
+        });
+        assert_eq!(v.verdict, "flash", "{n}: {v:#?}");
+        assert_eq!(v.kinds, vec!["misplaced"], "{n}");
+        assert_eq!(v.flash_counters, clip.flash_counters, "{n}");
+    }
 }

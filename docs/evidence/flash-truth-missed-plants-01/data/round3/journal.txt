@@ -1,0 +1,7 @@
+# journalctl -o short-iso --since '2026-12-31 05:04', lines matching spawn-at, gnome-shell critical/assertion, signal, crash (taken 2026-12-31 10:55:58 IST)
+2026-12-31T05:56:42+05:30 harsh-patel-asus-vivobook gnome-shell[5127]: meta_window_set_stack_position_no_sync: assertion 'window->stack_position >= 0' failed
+2026-12-31T05:56:54+05:30 harsh-patel-asus-vivobook gnome-shell[5127]: meta_window_set_stack_position_no_sync: assertion 'window->stack_position >= 0' failed
+2026-12-31T05:57:03+05:30 harsh-patel-asus-vivobook gnome-shell[5127]: meta_window_set_stack_position_no_sync: assertion 'window->stack_position >= 0' failed
+2026-12-31T05:57:16+05:30 harsh-patel-asus-vivobook gnome-shell[5127]: meta_window_set_stack_position_no_sync: assertion 'window->stack_position >= 0' failed
+2026-12-31T06:01:28+05:30 harsh-patel-asus-vivobook gnome-shell[5127]: meta_window_set_stack_position_no_sync: assertion 'window->stack_position >= 0' failed
+2026-12-31T06:04:44+05:30 harsh-patel-asus-vivobook gnome-shell[5127]: [spawn-at] Window is oversized (801x1139); bottom/right margins ignored to keep top-left reachable.

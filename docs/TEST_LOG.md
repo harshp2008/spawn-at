@@ -2062,3 +2062,49 @@ No real-app frame was misplaced (0 of 20 clips). The Chrome and VS Code "content
 **What it means.** The rig works end to end with the phone. The analysis finds 7 of 10 planted flashes, so a "clean" from it is not yet proof. spawn-at did not put a real window in a wrong place in any clip. Chrome and VS Code draw one or two frames of their own before they settle.
 
 **Not run.** The flash watch (not installed, so not graded); XWayland (Chrome and VS Code ran native Wayland); X11; other GNOME versions; the new laptop; the rig's own phone app.
+
+**Correction (2026-12-31, from 6.65).** Two statements above are wrong. (1) The 3 missed planted flashes were the analysis's fault, not the camera's: it took "before" from a picture of the planted frame. After the fix all 10 of 10 are found. (2) The 9 Chrome "content" frames are GNOME's own open animation (the window grows from the bottom centre of its place over 150 ms), not Chrome's first paint; the final rule counts them as `opening`, and Chrome is 10 of 10 clean. The 4 VS Code frames and the fixture frame are what they looked like: the app's window at its place before its body is drawn. Superseded in part by 6.65.
+
+### 6.65 Why the camera missed 3 planted flashes, the fix, and a third filmed round (2026-12-31)
+
+Branch `exp/flash-truth-missed-plants` (stacked on `exp/flash-truth-session`), worktree only; nothing was installed. Old laptop, phone and screen as in 6.64. spawn-at under test: the installed DEV BUILD 0.2.4 (`777867c-dirty`). Analysis build measured: `9dbfb3d`, `--luma --shift-px 1`. Record: `docs/evidence/flash-truth-missed-plants-01/`.
+
+**Question.** Why were 3 of 10 planted flashes missed in 6.64, does a fix find them, and what do real apps show when judged again and filmed again?
+
+**Why they were missed (MEASURED, proof pictures in the record's `data/proof/`).** One cause for all 3. The camera sees the top of the screen about one frame early, so the planted frame showed up in the picture filed under the frame before the launch. The analysis took that picture as "before", so the flash looked like part of the empty screen. Fix: "before" is the last frame before the launch, and the misplaced check also looks at each half of a torn picture.
+
+**GNOME's open animation (READ: GNOME Shell 50.1 `windowManager.js`, `_mapWindow`).** A new window grows from the bottom centre of its place: width from 1% and height from 5% to full size, and from see-through to solid, in 150 ms. On a 60 Hz screen that is about 3 frames, at progress 0.54, 0.79 and 0.90. The analysis now tries this model for a picture inside the window's final box and calls a fit `opening`, not a flash. A window that shows anywhere outside its final box is still a flash.
+
+**Every saved clip judged again with `9dbfb3d` (MEASURED).**
+
+| What | Clips | Before the fix | `9dbfb3d` |
+| :-- | --: | :-- | :-- |
+| Planted flash at 0,0, 1 frame (round 2) | 10 | 7 flash | 10 flash (misplaced) |
+| Planted clean (round 2) | 5 | 5 clean | 5 clean |
+| Chrome (round 2) | 10 | 9 flash (content), 1 clean | 10 clean (opening in 9) |
+| VS Code (round 2) | 5 | 4 flash (content), 1 cannot judge | same |
+| GNOME Calculator (round 2) | 5 | 5 clean | 5 clean |
+| Test window, long session | 30 | 29 clean, 1 flash (content) | 30 clean (opening in 15) |
+| Static screen, long session | 20 | 20 no window | 20 no window |
+
+**Round 3, filmed 06:01 to 06:25 (MEASURED).** 70 of 70 clips filmed, confirmed, pulled, checked by sha256 and deleted from the phone. No other queue run was measuring (checked with `ps`; `QUIET` set for the filming). Load 1.78 at the start, 2.08 at the end.
+
+| What | Clips | Result with `9dbfb3d` |
+| :-- | --: | :-- |
+| Planted flash, 1 frame, at 0,0 and at 1250,540 | 20 | 20 flash (misplaced) |
+| Planted flash, 2 frames, at 0,0 and at 1250,540 | 20 | 20 flash (misplaced) |
+| Planted clean | 10 | 10 clean |
+| GNOME Calculator | 5 | 5 clean |
+| Chrome, new profile | 5 | 4 clean, 1 flash (content, 1 frame) |
+| Chrome, same profile | 5 | 5 clean |
+| VS Code | 5 | 2 clean, 1 flash (content, 1 frame), 2 no window (spawn-at timed out after 2 s) |
+
+Planted flashes found: 40 of 40 in round 3, 50 of 50 in all clips with a plant drawn. Real windows outside their final box: 0 of 40 real-app clips (20 in round 2, 20 in round 3; 2 VS Code clips showed no window) and 0 of 30 test window clips.
+
+**Two kinds of opening (MEASURED, 49 frames in 155 clips).** Chrome: 30 frames growing from the bottom centre, at GNOME's steps. The test window (14 frames) and VS Code (2): a full-size window fading in at its place. The second kind is counted as opening too; 5 other VS Code frames that look the same are counted as flashes. Whether the full-size fade is a flash is left to the owner.
+
+**What the camera proves.** A window drawn outside its final place for one 60 Hz frame is seen: 50 of 50 planted flashes, at both corners, 1 and 2 frames long. spawn-at did not put a real window in a wrong place in any filmed clip.
+
+**What it does not prove.** Clean verdicts are not complete: 45 of 46 clean clips of round 2 and 3 had screen frames seen only in torn pictures, so a flash inside the final box in such a frame could be missed. Two false `misplaced` frames in 71 round 3 clips (the 70 and the check clip) came from a dark camera band at the screen's sides; neither changed a verdict, but in a clean clip one would. The full-size fade at the window's place is not told apart from an app drawing its window empty.
+
+**Not run.** XWayland and X11; other GNOME versions; the new laptop; the flash watch; the 4 real-display tests and the private Sway test.

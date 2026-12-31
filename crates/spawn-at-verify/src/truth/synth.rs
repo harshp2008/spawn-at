@@ -30,6 +30,37 @@ pub enum Scenario {
     /// For `flash_frames` screen frames it grows from 85% about its centre and fades in over the
     /// background, as a desktop open animation does; this is not a flash.
     Opening,
+    /// GNOME Shell 50.1's map animation (`windowManager.js`, `_mapWindow`): for `flash_frames`
+    /// screen frames the window grows from its bottom centre, width `0.01 + 0.99 p` and height
+    /// `0.05 + 0.95 p`, and fades in by `p`, where `p` is Clutter's ease-out-expo of the time
+    /// over 150 ms. Each frame keeps 30% of the previous one, as a slow panel does. Not a flash.
+    GnomeOpening,
+    /// For `flash_frames` screen frames the window is drawn at its final top-left corner but at
+    /// 60% of its final width and height (revealed before the resize), then at its final size.
+    /// A flash inside the final box: `content`.
+    WrongSize,
+}
+
+/// GNOME Shell's open animation at screen frame `k` (1 for the first frame shown) at `hz`:
+/// the progress `p` (Clutter's `EASE_OUT_EXPO` over 150 ms) and the rectangle of the window
+/// scaled about the bottom centre of `w`.
+pub fn gnome_opening(w: Rect, k: usize, hz: f64) -> (f64, Rect) {
+    let t = (k as f64 * 1000.0 / hz / 150.0).min(1.0);
+    let p = if t >= 1.0 {
+        1.0
+    } else {
+        1.0 - 2f64.powf(-10.0 * t)
+    };
+    let (sx, sy) = (0.01 + 0.99 * p, 0.05 + 0.95 * p);
+    (
+        p,
+        Rect {
+            x: w.x + w.w * (1.0 - sx) / 2.0,
+            y: w.y + w.h * (1.0 - sy),
+            w: w.w * sx,
+            h: w.h * sy,
+        },
+    )
 }
 
 /// Everything about one synthetic clip.
@@ -72,6 +103,14 @@ pub struct SynthSpec {
     /// Where [`Scenario::Misplaced`] draws the window while it flashes; `None`: the final size,
     /// 20 px right of and 10 px below the screen's top-left corner.
     pub flash_rect: Option<Rect>,
+    /// `(n, share)`: the last `n` pictures of every screen frame see the top `share` of the
+    /// screen already showing the next frame, with the top frame-code strip caught mid-change
+    /// (an even mix of the two frames, so it does not decode). Such a picture reads only from
+    /// the bottom strip and is filed under the current frame. This is what the Galaxy A55 saw
+    /// on the old laptop's panel (FLASH-TRUTH-SESSION-01, round 2): 2 of about 4 pictures per
+    /// screen frame read "bottom strip c, top strip unreadable" while the planted window at the
+    /// top left was already lit for frame c + 1.
+    pub lead_top: Option<(usize, f64)>,
 }
 
 impl SynthSpec {
@@ -101,6 +140,7 @@ impl SynthSpec {
             seed: 7,
             drift: (0.0, 0.0),
             flash_rect: None,
+            lead_top: None,
         }
     }
 }
@@ -170,6 +210,9 @@ enum Exposure<'a> {
     Blend(&'a RgbImage, f32),
     /// Rolling shutter across a change: screen rows below `cut` come from `next`.
     Torn(&'a RgbImage, f64),
+    /// The panel ahead of the camera at the top: screen rows above `cut` come from `next`, and
+    /// inside `strip` (the top frame-code strip) the two frames are mixed evenly.
+    Lead(&'a RgbImage, f64, Rect),
 }
 
 impl Camera {
@@ -188,6 +231,11 @@ impl Camera {
                     None => room,
                     Some(a) => match exposure {
                         Exposure::Torn(b, cut) if sy >= cut => b.sample(sx, sy).unwrap_or(a),
+                        Exposure::Lead(b, _, strip) if strip.contains(ex, ey) => {
+                            let bb = b.sample(sx, sy).unwrap_or(a);
+                            [0, 1, 2].map(|c| (a[c] + bb[c]) / 2.0)
+                        }
+                        Exposure::Lead(b, cut, _) if sy < cut => b.sample(sx, sy).unwrap_or(a),
                         Exposure::Blend(b, mix) => {
                             let bb = b.sample(sx, sy).unwrap_or(a);
                             [0, 1, 2].map(|c| a[c] * (1.0 - mix) + bb[c] * mix)
@@ -261,6 +309,39 @@ pub fn synth_clip(spec: &SynthSpec) -> SynthClip {
                         *o = (*o as f64 * (1.0 - p) + *n as f64 * p).round() as u8;
                     }
                 }
+                Scenario::GnomeOpening if flashing => {
+                    // The picture of frame k over the bare screen `base`, faded in by p.
+                    let base = img.clone();
+                    let shown = |k: usize| {
+                        let mut out = base.clone();
+                        if k == 0 {
+                            return out;
+                        }
+                        let (p, r) = gnome_opening(w, k, spec.hz as f64);
+                        let mut full = base.clone();
+                        draw_window(&mut full, r);
+                        for (o, n) in out.data.iter_mut().zip(&full.data) {
+                            *o = (*o as f64 * (1.0 - p) + *n as f64 * p).round() as u8;
+                        }
+                        out
+                    };
+                    let k = i - first_show + 1;
+                    let (now, prev) = (shown(k), shown(k - 1));
+                    for ((o, n), q) in img.data.iter_mut().zip(&now.data).zip(&prev.data) {
+                        *o = (*n as f64 * 0.7 + *q as f64 * 0.3).round() as u8;
+                    }
+                }
+                Scenario::WrongSize if flashing => {
+                    flash_counters.push(counter);
+                    draw_window(
+                        &mut img,
+                        Rect {
+                            w: w.w * 0.6,
+                            h: w.h * 0.6,
+                            ..w
+                        },
+                    );
+                }
                 Scenario::WhiteBlank if flashing => {
                     flash_counters.push(counter);
                     img.fill_rect(
@@ -308,6 +389,14 @@ pub fn synth_clip(spec: &SynthSpec) -> SynthClip {
             shot += 1;
             let last_of_frame = k + 1 == spec.phone_per_screen;
             let exposure = match screens.get(i + 1) {
+                Some(next)
+                    if spec
+                        .lead_top
+                        .is_some_and(|(n, _)| k + n >= spec.phone_per_screen) =>
+                {
+                    let share = spec.lead_top.map_or(0.0, |l| l.1);
+                    Exposure::Lead(next, spec.screen.1 as f64 * share, layout.strip_top)
+                }
                 Some(next) if spec.tear_every.is_some_and(|n| shot.is_multiple_of(n)) => {
                     Exposure::Torn(next, spec.screen.1 as f64 / 2.0)
                 }

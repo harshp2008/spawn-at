@@ -18,9 +18,13 @@
 //!    Foreign pixels outside the final window's box (grown by `margin`) mean the window was shown
 //!    somewhere else: `misplaced`. Foreign pixels inside it, over `content_share` of the box, mean
 //!    it showed other content, such as a black or white frame: `content`. Either is a flash.
-//!    Exception: a frame with only `content` that matches the final window scaled about its
-//!    centre (0.70 to 1.00) and faded in over "before" is the desktop's open animation at the
-//!    right place, labelled `opening` and not counted as a flash (`allow_opening`).
+//!    Exception: a frame with only `content` that matches the final window scaled and faded in
+//!    over "before" is the desktop's open animation at the right place, labelled `opening` and
+//!    not counted as a flash (`allow_opening`). Two scalings are tried: about the window's centre
+//!    (0.70 to 1.00), and GNOME Shell's own map animation, which grows the window from its bottom
+//!    centre (`OpeningModel::BottomCentre`); the latter must not shrink from frame to frame. The
+//!    model may add part of the previous frame's picture (the panel's after-image). Anything
+//!    outside the box is never an animation: a window shown elsewhere first stays `misplaced`.
 //! 5. Screen frames that no clean phone frame saw are listed; a clean verdict with any of them in
 //!    the judged range is marked incomplete, since a flash could have been in a missing frame.
 
@@ -213,8 +217,9 @@ fn drift(a: &Homography, b: &Homography, layout: &Layout) -> f64 {
 pub enum FrameRead {
     /// One screen frame, cleanly.
     Clean(FrameCode),
-    /// One screen frame, read from one strip only; the other did not decode.
-    OneStrip(FrameCode),
+    /// One screen frame, read from one strip only (0 the top strip, 1 the bottom one); the
+    /// other did not decode.
+    OneStrip(FrameCode, usize),
     /// The strips show two different screen frames.
     Torn(FrameCode, FrameCode),
     /// Neither strip could be used.
@@ -333,7 +338,8 @@ impl Sampler {
             // window or a desktop banner can cover a strip, and on a slow LCD panel one strip
             // can be caught mid-change while the other has settled. Throwing such pictures
             // away hid whole screen frames (on the first real clip, 755 of 810 pictures).
-            (Ok(a), Err(_)) | (Err(_), Ok(a)) => (FrameRead::OneStrip(a), scale),
+            (Ok(a), Err(_)) => (FrameRead::OneStrip(a, 0), scale),
+            (Err(_), Ok(c)) => (FrameRead::OneStrip(c, 1), scale),
             (t, b) => (FrameRead::Unreadable(t.err(), b.err()), None),
         }
     }
@@ -366,9 +372,14 @@ const KIND_ONE_STRIP: u8 = 0;
 const KIND_TWO_STRIPS: u8 = 1;
 const KIND_TORN: u8 = 2;
 
+/// Which strips of a picture read its group's counter: bit 0 the top strip, bit 1 the bottom.
+const READ_TOP: u8 = 1;
+const READ_BOTTOM: u8 = 2;
+
 /// A picture waiting in its counter's group: phone frame index, the picture, the strip's black
-/// and white levels, the sampler of its tracked map, and its kind.
-type Pending = (usize, RgbImage, f32, f32, Rc<Sampler>, u8);
+/// and white levels, the sampler of its tracked map, its kind, and which strips read the
+/// counter ([`READ_TOP`], [`READ_BOTTOM`]).
+type Pending = (usize, RgbImage, f32, f32, Rc<Sampler>, u8, u8);
 
 /// Adds a closed group's pictures to the verdict's counts: clean (and one-strip) when kept,
 /// implausible when dropped for lack of support. Torn pictures are already counted as torn;
@@ -400,6 +411,32 @@ struct Group {
     /// so it can show a flash but never serves as the before or final reference.
     torn: bool,
     stage: Vec<u8>,
+    /// The views the `misplaced` check judges the top half and the bottom half of the stage
+    /// on: the middle picture whose top strip read this counter, and the middle one whose
+    /// bottom strip did. `None`: the same picture as `stage`, or no such picture.
+    ///
+    /// Why: the camera sees the top of the screen about a frame ahead of the bottom. A picture
+    /// whose bottom strip reads c can already show frame c + 1 at the top, and one whose top
+    /// strip reads c can still show c - 1 at the bottom. Each half is taken from a picture
+    /// that read this frame at that end of the screen.
+    top: Option<Vec<u8>>,
+    bottom: Option<Vec<u8>>,
+}
+
+impl Group {
+    /// The view the `misplaced` check judges stage row `y` on (of `h` rows).
+    fn half(&self, y: usize, h: usize) -> &[u8] {
+        let side = if 2 * y < h { &self.top } else { &self.bottom };
+        side.as_deref().unwrap_or(&self.stage)
+    }
+
+    /// The whole stage (`w` x `h`, RGB) put together from [`Group::half`]: every row from a
+    /// picture that read this frame at that end of the screen.
+    fn composed(&self, w: usize, h: usize) -> Vec<u8> {
+        (0..h)
+            .flat_map(|y| self.half(y, h)[y * w * 3..(y + 1) * w * 3].iter().copied())
+            .collect()
+    }
 }
 
 /// The judgement of one screen frame after the launch.
@@ -415,9 +452,15 @@ pub struct ScreenFrame {
     pub content: f64,
     /// `misplaced`, `content`, both, `opening`, or none.
     pub kinds: Vec<String>,
-    /// For `opening`: the fitted scale and fade.
+    /// For `opening`: the fitted scale (or progress, for `bottom-centre`) and fade.
     #[serde(default)]
     pub opening: Option<[f64; 2]>,
+    /// For `opening`: which animation model explained it, `centre` or `bottom-centre`.
+    #[serde(default)]
+    pub opening_model: Option<String>,
+    /// For `opening`: the weight of the previous frame's picture in the fit (0 to 1).
+    #[serde(default)]
+    pub opening_ghost: Option<f64>,
 }
 
 /// The analysis of one clip.
@@ -566,24 +609,104 @@ fn erode(mask: &[bool], w: usize, h: usize) -> Vec<bool> {
     out
 }
 
-/// How well a frame is explained as the desktop's open animation: the final window scaled about
-/// the centre of its box `win` (inclusive stage pixels) and faded in over `before`. Tries scales
-/// 0.70 to 1.00 in steps of 0.01; for each, the fade `alpha` (0 to 1) is the least-squares fit over
-/// the pixels the scaled window covers. Returns the best (scale, alpha, share), where share is the
-/// part of the box that the model still misses by more than `t` (after a 3x3 erosion), out of the
-/// box's area. Pixels are compared inside `grown` (the box with its margin).
+/// One way a frame can be the desktop's open animation.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum OpeningModel {
+    /// The final window scaled evenly about the centre of its box, 0.70 to 1.00.
+    Centre,
+    /// GNOME Shell's map animation for a normal window (`windowManager.js`, `_mapWindow`, read on
+    /// GNOME Shell 50.1): pivot at the bottom centre (`set_pivot_point(0.5, 1.0)`), width scale
+    /// `0.01 + 0.99 p` and height scale `0.05 + 0.95 p`, opacity `p`, for progress `p`.
+    BottomCentre,
+}
+
+/// The best explanation of a frame as the open animation.
+#[derive(Debug, Clone, Copy)]
+struct OpeningFit {
+    model: OpeningModel,
+    /// The scale (`Centre`) or the progress `p` (`BottomCentre`).
+    scale: f64,
+    /// For a picture that holds two steps of the animation: the later progress.
+    scale2: Option<f64>,
+    /// The fade of the scaled window over "before", 0 to 1.
+    alpha: f64,
+    /// The weight of the previous screen frame's picture (the panel's after-image), 0 to 1.
+    ghost: f64,
+    /// Part of the window's box the model leaves unexplained.
+    share: f64,
+}
+
+/// The bounding box (inclusive) of the largest 4-connected set of `true` pixels in `mask`, or
+/// `None` when it is empty. The settled window is one such set; a dock or panel that changed
+/// elsewhere on the screen is another, and must not move the pivot of the animation model.
+fn largest_component(mask: &[bool], w: usize, h: usize) -> Option<(usize, usize, usize, usize)> {
+    let mut label = vec![false; mask.len()];
+    let mut best: Option<(usize, (usize, usize, usize, usize))> = None;
+    let mut stack = Vec::new();
+    for start in 0..mask.len() {
+        if !mask[start] || label[start] {
+            continue;
+        }
+        let (mut n, mut b) = (0usize, (w, h, 0usize, 0usize));
+        label[start] = true;
+        stack.push(start);
+        while let Some(i) = stack.pop() {
+            let (x, y) = (i % w, i / w);
+            n += 1;
+            b = (b.0.min(x), b.1.min(y), b.2.max(x), b.3.max(y));
+            let mut visit = |j: usize| {
+                if mask[j] && !label[j] {
+                    label[j] = true;
+                    stack.push(j);
+                }
+            };
+            if x > 0 {
+                visit(i - 1);
+            }
+            if x + 1 < w {
+                visit(i + 1);
+            }
+            if y > 0 {
+                visit(i - w);
+            }
+            if y + 1 < h {
+                visit(i + w);
+            }
+        }
+        if best.is_none_or(|(m, _)| n > m) {
+            best = Some((n, b));
+        }
+    }
+    best.map(|(_, b)| b)
+}
+
+/// How well a frame is explained as the desktop's open animation: the final window (its box
+/// `win`, inclusive stage pixels) scaled about a pivot and faded in over `before`, plus some of
+/// the previous screen frame's picture `prev` (a panel that is slow to change keeps an
+/// after-image; the planted window fades over about 1.5 frames). Two models are tried:
+/// [`OpeningModel::Centre`] (scales 0.70 to 1.00) and [`OpeningModel::BottomCentre`] (progress
+/// 0.20 to 1.00), in steps of 0.01. For each, the fade and the after-image weight are the
+/// least-squares fit over the grown box `grown`. A pixel is missed when the model is more than
+/// `t` off and the pixel is foreign (`foreign`: differs from both "before" and "final") or the
+/// model puts a window where the frame shows none. The share is the missed pixels after a 3x3
+/// erosion, out of the box's area. When no single step leaves at most `enough` unexplained,
+/// pairs of bottom-centre steps up to 0.30 apart are tried, one of them within 0.03 of the best
+/// single step. Returns the best fit.
+#[allow(clippy::too_many_arguments)]
 fn opening_fit(
     frame: &[u8],
     before: &[u8],
     fin: &[u8],
+    prev: &[u8],
+    foreign: &[bool],
     (sw, sh): (usize, usize),
     win: (usize, usize, usize, usize),
     grown: (usize, usize, usize, usize),
     t: u8,
-) -> (f64, f64, f64) {
+    enough: f64,
+) -> OpeningFit {
     let (x0, y0, x1, y1) = win;
     let (gx0, gy0, gx1, gy1) = grown;
-    let (cx, cy) = ((x0 + x1) as f64 / 2.0, (y0 + y1) as f64 / 2.0);
     let box_px = ((x1 - x0 + 1) * (y1 - y0 + 1)) as f64;
     let px = |img: &[u8], i: usize| {
         [
@@ -592,57 +715,238 @@ fn opening_fit(
             img[i * 3 + 2] as f64,
         ]
     };
-    let mut best = (1.0, 1.0, f64::INFINITY);
+    let mut candidates = Vec::new();
     for step in 0..=30 {
         let s = 0.70 + step as f64 * 0.01;
-        // Where each grown-box pixel reads the final window from, if the scaled window covers it.
-        let source = |x: usize, y: usize| {
-            let (u, v) = (
-                (cx + (x as f64 - cx) / s).round(),
-                (cy + (y as f64 - cy) / s).round(),
-            );
-            (u >= x0 as f64 && u <= x1 as f64 && v >= y0 as f64 && v <= y1 as f64)
-                .then(|| v as usize * sw + u as usize)
-        };
-        let (mut num, mut den) = (0.0, 0.0);
-        for y in gy0..=gy1 {
-            for x in gx0..=gx1 {
-                if let Some(j) = source(x, y) {
-                    let i = y * sw + x;
-                    let (f, b, w) = (px(frame, i), px(before, i), px(fin, j));
-                    for c in 0..3 {
-                        num += (f[c] - b[c]) * (w[c] - b[c]);
-                        den += (w[c] - b[c]).powi(2);
+        candidates.push((OpeningModel::Centre, s, s, s, 0.5));
+    }
+    for step in 0..=80 {
+        let p = 0.20 + step as f64 * 0.01;
+        candidates.push((
+            OpeningModel::BottomCentre,
+            p,
+            0.01 + 0.99 * p,
+            0.05 + 0.95 * p,
+            1.0,
+        ));
+    }
+    let (gw, gh) = (gx1 - gx0 + 1, gy1 - gy0 + 1);
+    let n = gw * gh * 3;
+    // Per grown-box pixel and channel: frame - before, prev - before.
+    let mut d = vec![0f32; n];
+    let mut q = vec![0f32; n];
+    for y in gy0..=gy1 {
+        for x in gx0..=gx1 {
+            let (i, k) = (y * sw + x, ((y - gy0) * gw + (x - gx0)) * 3);
+            let (f, b, p) = (px(frame, i), px(before, i), px(prev, i));
+            for c in 0..3 {
+                d[k + c] = (f[c] - b[c]) as f32;
+                q[k + c] = (p[c] - b[c]) as f32;
+            }
+        }
+    }
+    // Per candidate: the scaled final window minus before (0 where it does not cover).
+    let px0 = (x0 + x1) as f64 / 2.0;
+    let warped: Vec<Vec<f32>> = candidates
+        .iter()
+        .map(|&(_, _, sx, sy, pivot_y)| {
+            let py0 = y0 as f64 + (y1 - y0) as f64 * pivot_y;
+            let mut m = vec![0f32; n];
+            for y in gy0..=gy1 {
+                for x in gx0..=gx1 {
+                    let (u, v) = (
+                        (px0 + (x as f64 - px0) / sx).round(),
+                        (py0 + (y as f64 - py0) / sy).round(),
+                    );
+                    if u >= x0 as f64 && u <= x1 as f64 && v >= y0 as f64 && v <= y1 as f64 {
+                        let (i, j) = (y * sw + x, v as usize * sw + u as usize);
+                        let (w, b) = (px(fin, j), px(before, i));
+                        let k = ((y - gy0) * gw + (x - gx0)) * 3;
+                        for c in 0..3 {
+                            m[k + c] = (w[c] - b[c]) as f32;
+                        }
                     }
                 }
             }
+            m
+        })
+        .collect();
+    let mut best = OpeningFit {
+        model: OpeningModel::Centre,
+        scale: 1.0,
+        scale2: None,
+        alpha: 1.0,
+        ghost: 0.0,
+        share: f64::INFINITY,
+    };
+    // The misses of one try, over the grown box only (nothing outside it can miss).
+    let mut miss = vec![false; gw * gh];
+    let mut try_combo = |i: usize, j: Option<usize>, best: &mut OpeningFit| {
+        // Least squares for frame - before = sum of weights times (regressor), the regressors
+        // being the scaled window(s) and the previous picture; weights kept in 0..1.
+        let mut regs: Vec<&[f32]> = vec![&warped[i]];
+        if let Some(j) = j {
+            regs.push(&warped[j]);
         }
-        let alpha = if den > 0.0 {
-            (num / den).clamp(0.0, 1.0)
-        } else {
-            0.0
-        };
-        let mut miss = vec![false; sw * sh];
+        regs.push(&q);
+        let weights = least_squares_01(&regs, &d);
+        let thr = t as f32;
+        let w32: Vec<f32> = weights.iter().map(|w| *w as f32).collect();
         for y in gy0..=gy1 {
             for x in gx0..=gx1 {
-                let i = y * sw + x;
-                let (f, b) = (px(frame, i), px(before, i));
-                let pred = match source(x, y) {
-                    Some(j) => {
-                        let w = px(fin, j);
-                        [0, 1, 2].map(|c| b[c] + alpha * (w[c] - b[c]))
+                let l = (y - gy0) * gw + (x - gx0);
+                let k = l * 3;
+                let (mut off, mut drawn) = (false, false);
+                for c in 0..3 {
+                    let mut pred = 0f32;
+                    for (r, w) in regs.iter().zip(&w32) {
+                        pred += r[k + c] * w;
                     }
-                    None => b,
-                };
-                miss[i] = (0..3).any(|c| (f[c] - pred[c]).abs() > t as f64);
+                    off |= (d[k + c] - pred).abs() > thr;
+                    drawn |= pred.abs() > thr;
+                }
+                miss[l] = off && (foreign[y * sw + x] || drawn);
             }
         }
-        let share = erode(&miss, sw, sh).iter().filter(|m| **m).count() as f64 / box_px;
-        if share < best.2 {
-            best = (s, alpha, share);
+        // The same count as `erode` over the whole stage: a pixel counts when it and its 8
+        // neighbours miss; pixels on the stage's edge never count.
+        let mut kept = 0usize;
+        for y in gy0.max(1)..=gy1.min(sh.saturating_sub(2)) {
+            for x in gx0.max(1)..=gx1.min(sw.saturating_sub(2)) {
+                let all = (0..3).all(|dy| {
+                    (0..3).all(|dx| {
+                        let (yy, xx) = (y + dy - 1, x + dx - 1);
+                        yy >= gy0
+                            && yy <= gy1
+                            && xx >= gx0
+                            && xx <= gx1
+                            && miss[(yy - gy0) * gw + (xx - gx0)]
+                    })
+                });
+                kept += all as usize;
+            }
+        }
+        let share = kept as f64 / box_px;
+        if share < best.share {
+            *best = OpeningFit {
+                model: candidates[i].0,
+                scale: candidates[i].1,
+                scale2: j.map(|j| candidates[j].1),
+                alpha: weights[0],
+                ghost: *weights.last().unwrap_or(&0.0),
+                share,
+            };
+        }
+        share
+    };
+    // Each candidate alone first.
+    let mut best_bottom = (f64::INFINITY, 0usize);
+    let models: Vec<OpeningModel> = candidates.iter().map(|c| c.0).collect();
+    for (i, model) in models.into_iter().enumerate() {
+        let share = try_combo(i, None, &mut best);
+        if model == OpeningModel::BottomCentre && share < best_bottom.0 {
+            best_bottom = (share, i);
+        }
+    }
+    if best.share <= enough {
+        return best;
+    }
+    // Then pairs: one camera picture can hold two steps of GNOME's animation (the camera sees
+    // the top of the screen about a frame early), so a bottom-centre step may be mixed with
+    // one up to 0.30 further on. Only pairs with a member within 0.03 of the best single
+    // bottom-centre step are tried, to keep the search small.
+    if best_bottom.0.is_finite() {
+        let bi = best_bottom.1;
+        let bottom: Vec<usize> = (0..candidates.len())
+            .filter(|i| candidates[*i].0 == OpeningModel::BottomCentre)
+            .collect();
+        for &i in &bottom {
+            for &j in &bottom {
+                let (pi, pj) = (candidates[i].1, candidates[j].1);
+                let near = |k: usize| (candidates[k].1 - candidates[bi].1).abs() <= 0.03 + 1e-9;
+                if pj > pi + 1e-9 && pj - pi <= 0.30 + 1e-9 && (near(i) || near(j)) {
+                    try_combo(i, Some(j), &mut best);
+                }
+            }
         }
     }
     best
+}
+
+/// Least squares for `target = sum w_k regs[k]` with every `w_k` kept in 0..=1: the free fit,
+/// then each weight outside the range is fixed at its bound and the rest fitted again (at most
+/// as many rounds as there are weights). A regressor that is all zero gets weight 0.
+fn least_squares_01(regs: &[&[f32]], target: &[f32]) -> Vec<f64> {
+    let m = regs.len();
+    let mut fixed: Vec<Option<f64>> = vec![None; m];
+    for (k, r) in regs.iter().enumerate() {
+        if r.iter().all(|v| *v == 0.0) {
+            fixed[k] = Some(0.0);
+        }
+    }
+    let dot = |a: &[f32], b: &[f32]| {
+        a.iter()
+            .zip(b)
+            .map(|(x, y)| *x as f64 * *y as f64)
+            .sum::<f64>()
+    };
+    for _ in 0..=m {
+        let free: Vec<usize> = (0..m).filter(|k| fixed[*k].is_none()).collect();
+        // target minus the fixed part, projected on the free regressors.
+        let mut a = vec![vec![0.0; free.len()]; free.len()];
+        let mut rhs = vec![0.0; free.len()];
+        for (r, &k) in free.iter().enumerate() {
+            rhs[r] = dot(regs[k], target)
+                - (0..m)
+                    .filter_map(|l| fixed[l].map(|w| w * dot(regs[k], regs[l])))
+                    .sum::<f64>();
+            for (c, &l) in free.iter().enumerate() {
+                a[r][c] = dot(regs[k], regs[l]);
+            }
+        }
+        let sol = solve(a, rhs).unwrap_or_else(|| vec![0.0; free.len()]);
+        let mut out = true;
+        for (r, &k) in free.iter().enumerate() {
+            if !(0.0..=1.0).contains(&sol[r]) {
+                fixed[k] = Some(sol[r].clamp(0.0, 1.0));
+                out = false;
+            }
+        }
+        if out {
+            let mut w: Vec<f64> = fixed.iter().map(|f| f.unwrap_or(0.0)).collect();
+            for (r, &k) in free.iter().enumerate() {
+                w[k] = sol[r];
+            }
+            return w;
+        }
+    }
+    fixed.iter().map(|f| f.unwrap_or(0.0)).collect()
+}
+
+/// Gaussian elimination with partial pivoting; `None` when the system is singular.
+fn solve(mut a: Vec<Vec<f64>>, mut b: Vec<f64>) -> Option<Vec<f64>> {
+    let n = b.len();
+    for col in 0..n {
+        let piv = (col..n).max_by(|i, j| a[*i][col].abs().total_cmp(&a[*j][col].abs()))?;
+        if a[piv][col].abs() < 1e-9 * a[piv][col].abs().max(1.0) || a[piv][col] == 0.0 {
+            return None;
+        }
+        a.swap(col, piv);
+        b.swap(col, piv);
+        for r in col + 1..n {
+            let f = a[r][col] / a[col][col];
+            let pivot_row = a[col].clone();
+            for (x, p) in a[r].iter_mut().zip(&pivot_row).skip(col) {
+                *x -= f * p;
+            }
+            b[r] -= f * b[col];
+        }
+    }
+    let mut x = vec![0.0; n];
+    for r in (0..n).rev() {
+        x[r] = (b[r] - (r + 1..n).map(|c| a[r][c] * x[c]).sum::<f64>()) / a[r][r];
+    }
+    Some(x)
 }
 
 /// Reads all frames and judges the clip. `launch_counter` is the overlay frame during which the
@@ -752,13 +1056,22 @@ pub fn analyse(
             clean
         };
         // The middle picture of the group: the least likely to be exposed across a change.
-        let (_, img, b, w, s, _) = use_pics[use_pics.len() / 2];
+        let main = use_pics[use_pics.len() / 2];
+        let (_, img, b, w, s, _, _) = main;
+        // The middle picture whose `strip` read this counter, if it is not `main`.
+        let side = |strip: u8| {
+            let read: Vec<&Pending> = pics.iter().filter(|p| p.6 & strip != 0).collect();
+            let (i, img, b, w, s, _, _) = read.get(read.len() / 2)?;
+            (*i != main.0).then(|| s.warp(img, *b, *w))
+        };
         groups.push(Group {
             counter,
             first_phone_frame: use_pics[0].0,
             phone_frames: use_pics.len(),
             torn: use_pics.iter().all(|p| p.5 == KIND_TORN),
             stage: s.warp(img, *b, *w),
+            top: side(READ_TOP),
+            bottom: side(READ_BOTTOM),
         });
         true
     };
@@ -787,7 +1100,8 @@ pub fn analyse(
         }
         let (mut read, levels) = sampler.read(&gray);
         // A read of a group that is already closed came too late to be used.
-        if let (FrameRead::Clean(code) | FrameRead::OneStrip(code), Some(c)) = (&read, closed_up_to)
+        if let (FrameRead::Clean(code) | FrameRead::OneStrip(code, _), Some(c)) =
+            (&read, closed_up_to)
         {
             if code.counter <= c {
                 read = FrameRead::Unreadable(None, None);
@@ -795,11 +1109,11 @@ pub fn analyse(
             }
         }
         match read {
-            FrameRead::Clean(code) | FrameRead::OneStrip(code) => {
-                let kind = if matches!(read, FrameRead::Clean(_)) {
-                    KIND_TWO_STRIPS
-                } else {
-                    KIND_ONE_STRIP
+            FrameRead::Clean(code) | FrameRead::OneStrip(code, _) => {
+                let (kind, strips) = match read {
+                    FrameRead::OneStrip(_, 0) => (KIND_ONE_STRIP, READ_TOP),
+                    FrameRead::OneStrip(..) => (KIND_ONE_STRIP, READ_BOTTOM),
+                    _ => (KIND_TWO_STRIPS, READ_TOP | READ_BOTTOM),
                 };
                 if code.hz != 0 {
                     hz_seen = code.hz;
@@ -813,6 +1127,7 @@ pub fn analyse(
                     w,
                     Rc::clone(&sampler),
                     kind,
+                    strips,
                 ));
             }
             // Torn across two adjacent screen frames (the panel and the camera both scan top
@@ -824,7 +1139,8 @@ pub fn analyse(
                 let late = closed_up_to.is_some_and(|x| a.counter.min(c.counter) <= x);
                 if !late {
                     let (b, w) = levels.unwrap_or((0.0, 255.0));
-                    for code in [a, c] {
+                    // `a` is the top strip's read and `c` the bottom one's.
+                    for (code, strips) in [(a, READ_TOP), (c, READ_BOTTOM)] {
                         seen.insert(code.counter);
                         open.entry(code.counter).or_default().push((
                             index,
@@ -833,6 +1149,7 @@ pub fn analyse(
                             w,
                             Rc::clone(&sampler),
                             KIND_TORN,
+                            strips,
                         ));
                     }
                 }
@@ -878,12 +1195,21 @@ pub fn analyse(
 
     // 4. Before, final, window box.
     let (sw, sh) = (sampler.stage_w, sampler.stage_h);
+    // "Before" is the last screen frame before the launch frame, not the launch frame itself. A
+    // picture is filed under the counter of the one strip that read, and the camera sees the top
+    // of the screen about one frame ahead of the bottom (on the filmed clips the top strip read
+    // one more than the bottom in most two-strip pictures). So a picture filed under counter c
+    // by its bottom strip can show frame c + 1 at the top. With "before" at the launch frame L,
+    // such a picture showed frame L + 1, the first one a window can be in: in 3 of 10 filmed
+    // clips (FLASH-TRUTH-SESSION-01, round 2) "before" already held the planted flash at 0,0,
+    // so the flash did not count as new and the clip was called clean. Frame L - 1's pictures
+    // show at most frame L, which is still the screen before the launch.
     let before_idx = match launch_counter {
-        Some(l) => match groups.iter().rposition(|g| g.counter <= l && !g.torn) {
+        Some(l) => match groups.iter().rposition(|g| g.counter < l && !g.torn) {
             Some(i) => i,
             None => {
                 v.reasons.push(format!(
-                    "the clip starts after the launch (first counter {} > launch {l})",
+                    "the clip starts too late: no screen frame before the launch frame was seen (first counter {}, launch {l})",
                     groups[0].counter
                 ));
                 return Ok(v);
@@ -962,6 +1288,13 @@ pub fn analyse(
         x >= bx0 && x <= bx1 && y >= by0 && y <= by1
     };
 
+    // The window itself, for the open animation's pivot: the largest connected part of the
+    // settled change. The box above can also hold a dock that appeared at the screen's edge
+    // (Chrome, round 3 of FLASH-TRUTH-MISSED-PLANTS-01).
+    let win = largest_component(&region, sw, sh).unwrap_or((x0, y0, x1, y1));
+    let mut last_p = 0.0_f64;
+    let mut prev_flash = false;
+
     let mut flagged: Vec<(f64, usize, Vec<bool>)> = Vec::new();
     for (gi, g) in groups
         .iter()
@@ -970,14 +1303,30 @@ pub fn analyse(
         .skip(before_idx + 1)
     {
         let r = opts.shift_px;
-        let changed = diff_mask_near(&g.stage, &before.stage, t, opts.luma, sw, r);
-        let off_final = diff_mask_near(&g.stage, &fin.stage, t, opts.luma, sw, r);
-        let foreign: Vec<bool> = changed
-            .iter()
-            .zip(&off_final)
-            .map(|(a, b)| *a && *b)
+        let foreign_of = |view: &[u8]| {
+            let changed = diff_mask_near(view, &before.stage, t, opts.luma, sw, r);
+            let off_final = diff_mask_near(view, &fin.stage, t, opts.luma, sw, r);
+            let foreign: Vec<bool> = changed
+                .iter()
+                .zip(&off_final)
+                .map(|(a, b)| *a && *b)
+                .collect();
+            erode(&foreign, sw, sh)
+        };
+        // Inside the window's box: the group's middle picture, as always. Outside it: each
+        // half of the stage from a picture that read this frame at that end (`Group::half`).
+        let main = foreign_of(&g.stage);
+        let top = g.top.as_deref().map(foreign_of);
+        let bottom = g.bottom.as_deref().map(foreign_of);
+        let foreign: Vec<bool> = (0..main.len())
+            .map(|i| {
+                let side = if 2 * (i / sw) < sh { &top } else { &bottom };
+                match side {
+                    Some(m) if !in_box(i) => m[i],
+                    _ => main[i],
+                }
+            })
             .collect();
-        let foreign = erode(&foreign, sw, sh);
         let (mut outside, mut inside) = (0usize, 0usize);
         for (i, f) in foreign.iter().enumerate() {
             if *f {
@@ -998,23 +1347,69 @@ pub fn analyse(
             kinds.push("content".to_string());
         }
         let mut opening = None;
+        let mut opening_model = None;
+        let mut opening_ghost = None;
         if opts.allow_opening && kinds == ["content"] {
-            let fit = opening_fit(
-                &g.stage,
-                &before.stage,
-                &fin.stage,
-                (sw, sh),
-                (x0, y0, x1, y1),
-                (bx0, by0, bx1, by1),
-                t,
-            );
-            if fit.2 <= opts.content_share {
-                opening = Some([fit.0, fit.1]);
+            // Fitted twice: on the group's middle picture, and on the stage put together from
+            // pictures that read this frame at each end (the camera sees the top of the screen
+            // about a frame early, so one picture can hold two steps of the animation).
+            let fit_on = |frame: &[u8], prev: &[u8]| {
+                opening_fit(
+                    frame,
+                    &before.stage,
+                    &fin.stage,
+                    prev,
+                    &foreign,
+                    (sw, sh),
+                    win,
+                    (bx0, by0, bx1, by1),
+                    t,
+                    opts.content_share,
+                )
+            };
+            // The after-image may only come from a frame that was not a flash itself: otherwise
+            // the second frame of a 2-frame black flash is "explained" by the first. The
+            // composed view is tried only when the middle picture is not explained.
+            let none = before.stage.clone();
+            let prev_main: &[u8] = if prev_flash {
+                &none
+            } else {
+                &groups[gi - 1].stage
+            };
+            let mut fit = fit_on(&g.stage, prev_main);
+            if fit.share > opts.content_share {
+                let prev_comp = if prev_flash {
+                    none.clone()
+                } else {
+                    groups[gi - 1].composed(sw, sh)
+                };
+                let b = fit_on(&g.composed(sw, sh), &prev_comp);
+                if b.share < fit.share {
+                    fit = b;
+                }
+            }
+            // GNOME's animation only grows: a frame whose progress is clearly below that of an
+            // earlier animation frame is not explained by it.
+            let grows = fit.model != OpeningModel::BottomCentre || fit.scale + 0.05 >= last_p;
+            if fit.share <= opts.content_share && grows {
+                if fit.model == OpeningModel::BottomCentre {
+                    last_p = last_p.max(fit.scale2.unwrap_or(fit.scale));
+                }
+                opening = Some([fit.scale, fit.alpha]);
+                opening_ghost = Some(fit.ghost);
+                opening_model = Some(
+                    match fit.model {
+                        OpeningModel::Centre => "centre",
+                        OpeningModel::BottomCentre => "bottom-centre",
+                    }
+                    .to_string(),
+                );
                 kinds = vec!["opening".to_string()];
                 v.opening_counters.push(g.counter);
             }
         }
-        if kinds.iter().any(|k| k != "opening") {
+        prev_flash = kinds.iter().any(|k| k != "opening");
+        if prev_flash {
             v.flash_counters.push(g.counter);
             for k in &kinds {
                 if !v.kinds.contains(k) {
@@ -1030,6 +1425,8 @@ pub fn analyse(
             content,
             kinds,
             opening,
+            opening_model,
+            opening_ghost,
         });
     }
 
@@ -1106,9 +1503,16 @@ pub fn analyse(
         flagged.sort_by(|a, b| b.0.total_cmp(&a.0));
         for (_, gi, foreign) in flagged.iter().take(6) {
             let g = &groups[*gi];
-            save(&format!("flash-{}.png", g.counter), &g.stage, &mut v.proof)?;
+            // The view as judged: the middle picture inside the window's box, and outside it
+            // the top and bottom halves from their own pictures (`Group::half`).
+            let mut judged = g.stage.clone();
+            for i in (0..sw * sh).filter(|i| !in_box(*i)) {
+                let src = g.half(i / sw, sh);
+                judged[i * 3..i * 3 + 3].copy_from_slice(&src[i * 3..i * 3 + 3]);
+            }
+            save(&format!("flash-{}.png", g.counter), &judged, &mut v.proof)?;
             // The same frame with foreign pixels painted: red outside the window's box, yellow inside.
-            let mut marked = g.stage.clone();
+            let mut marked = judged;
             for (i, f) in foreign.iter().enumerate() {
                 if *f {
                     let c = if in_box(i) {
@@ -1332,7 +1736,8 @@ mod tests {
             (s.y + s.h) as i64,
             [0x90, 0x90, 0x90],
         );
-        assert_eq!(sampler.read(&img.to_gray()).0, FrameRead::OneStrip(code));
+        // Read from strip 1, the bottom one.
+        assert_eq!(sampler.read(&img.to_gray()).0, FrameRead::OneStrip(code, 1));
     }
 
     #[test]

@@ -96,6 +96,8 @@ check and has no record here.
 | ID | Experiment | Verdict |
 | :--- | :--- | :--- |
 | [6.59](/spawn-at/experiments/6-59-flash-truth-rig/) | Can a phone filming the screen say for sure whether a window flashed? | Built; right on 10 of 10 synthetic cases; not yet run with the phone |
+| [6.64](/spawn-at/experiments/6-64-flash-truth-first-filmed-session/) | With a real camera, is a planted flash found, and do real apps flash? | Planted flash found in 7 of 10 (corrected in 6.65); no real window in a wrong place in 20 clips |
+| [6.65](/spawn-at/experiments/6-65-flash-truth-missed-plants/) | Why were 3 planted flashes missed, and does the fix find them? | Fixed: 50 of 50 planted flashes found; 0 of 40 real-app clips show a window in a wrong place |
 
 ## Proposed and not run
 

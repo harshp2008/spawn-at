@@ -179,6 +179,9 @@ cold and warm, VS Code, GNOME Calculator) with blank windows.
   is the fixture's own first paint: for one frame the window shows its text with no dark blue
   background, then the background fills in (`data/long/fixture-center-005-flash-marked-final.png`).
   It is at the final place, not misplaced. The earlier analysis had called this clip clean.
+  Correction (2026-12-31): with the final analysis of FLASH-TRUTH-MISSED-PLANTS-01 (`9dbfb3d`)
+  this clip is clean again: its 2 frames are taken as the open animation (a full-size window
+  fading in at its place). Whether that is right is an open question in that record.
 
 ### Round 2 (03:41 to 03:53, 35 clips, 5 s each; MEASURED, `data/round2/`)
 
@@ -201,6 +204,11 @@ What this shows:
   (the plant is about 5% of the screen), and the third was taken for the open animation. GUESS: the
   plant was on screen for one frame and the camera caught it mostly in torn pictures; plant clips
   give only 1.1 to 1.3 clean pictures per screen frame, against 1.9 to 2.6 for the app clips.
+  Correction 2026-12-31 (FLASH-TRUTH-MISSED-PLANTS-01): the guess was wrong, and the 3.1%, 3.4%
+  and 6.1% are shares of the window's box, not of the stage. The camera saw the plant fully, in 4
+  to 6 pictures each. The analysis missed it because its "before" picture already showed the
+  plant (the camera sees the top of the screen a frame early). Fixed on branch
+  `exp/flash-truth-missed-plants`; superseded by `docs/evidence/flash-truth-missed-plants-01/`.
 - No false flash: 5 of 5 clean plants and 5 of 5 Calculator clips were clean.
 - No window was flagged as misplaced: spawn-at put every real-app window at its final place from
   the first frame the camera saw it (0 of 20 real-app clips with a misplaced frame).
@@ -211,6 +219,13 @@ What this shows:
   size around a smaller dark area (GUESS: drawn at its first size before it grew to its minimum,
   970x593). This is the app's own first paint, not spawn-at moving the window. Whether a person
   calls it a flash is for Harsh to judge from the pictures.
+  Correction (2026-12-31, FLASH-TRUTH-MISSED-PLANTS-01): the Chrome frames are not Chrome's first
+  paint. They are GNOME Shell's open animation (the window grows from the bottom centre of its
+  place over 150 ms; read from GNOME 50.1's `windowManager.js`). The fixed analysis counts them as
+  `opening`, and Chrome is 10 of 10 clean. The VS Code frames stay as described, and stay flashes.
+  The 3 missed planted flashes were the analysis taking "before" from a picture of the planted
+  frame; after the fix 10 of 10 are found. See
+  `docs/evidence/flash-truth-missed-plants-01/findings.md`.
 - Size: spawn-at asked for 800x500. Chrome's minimum is 970x593 and VS Code took 801x501;
   Calculator's minimum height is 616 (from the launch log). Each was still centred.
 - The 26 Dec idle-run numbers (VS Code 9 of 40, Chrome opening 1 of 40, Calculator 1 of 80) are
@@ -251,7 +266,8 @@ ended at 0.55. QUIET was set for each filmed round.
 
 ## Not sure
 
-- Why 3 of 10 planted flashes were missed. The cause given above is a guess.
+- Why 3 of 10 planted flashes were missed. The cause given above is a guess. (Correction
+  2026-12-31: found and fixed, see `docs/evidence/flash-truth-missed-plants-01/`.)
 - What the Chrome and VS Code first-paint frames look like to a person at normal speed.
 - Whether the "bad serial" GNOME lines (now also for Calculator: 5 lines, one per run) matter.
 - Whether the moire pattern hides small changes. Brightness-only comparison reduces it but does not
@@ -259,7 +275,8 @@ ended at 0.55. QUIET was set for each filmed round.
 
 ## Tracker entry
 
-- Run: FLASH-TRUTH-SESSION-01, 2026-12-31 01:26 to END_TIME IST, old laptop, branch
+- Run: FLASH-TRUTH-SESSION-01, 2026-12-31 01:26 to 04:20 IST (Correction 2026-12-31: this said
+  `END_TIME`), old laptop, branch
   `exp/flash-truth-session`.
 - Question: can the filmed screen tell whether a window flashed, per app?
 - Result: the rig works end to end with the phone (94 of 94 clips filmed and confirmed). The planted

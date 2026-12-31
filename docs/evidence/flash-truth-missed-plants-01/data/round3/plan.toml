@@ -1,0 +1,78 @@
+# Round 3 (FLASH-TRUTH-MISSED-PLANTS-01): planted 1- and 2-frame flashes at 0,0 and low right
+# (1250,540), 10 of each; clean plants; real apps with blank throwaway profiles. 14 apps x 5.
+reps = 5
+lead_ms = 1600
+record_ms = 5000
+between_ms = 1500
+phone = "samsung"
+delete_phone_clips = true
+
+[[app]]
+name = "plant1-topleft-a"
+launch = ["sh", "-c", "printf '0 0 400 300 1 760 390 400 300' > /tmp/ftm-ov/plant"]
+after = ["rm", "-f", "/tmp/ftm-ov/plant"]
+
+[[app]]
+name = "plant2-lowright-a"
+launch = ["sh", "-c", "printf '1250 540 400 300 2 760 390 400 300' > /tmp/ftm-ov/plant"]
+after = ["rm", "-f", "/tmp/ftm-ov/plant"]
+
+[[app]]
+name = "plant-clean-a"
+launch = ["sh", "-c", "printf '0 0 400 300 0 760 390 400 300' > /tmp/ftm-ov/plant"]
+after = ["rm", "-f", "/tmp/ftm-ov/plant"]
+
+[[app]]
+name = "chrome-cold"
+launch = ["sh", "-c", "rm -rf /tmp/ftm-chrome-cold && exec spawn-at spawn --anchor center -s 800 500 -- google-chrome --user-data-dir=/tmp/ftm-chrome-cold --window-size=800,500 --no-first-run --no-default-browser-check --ozone-platform=wayland --new-window about:blank"]
+after = ["sh", "-c", "kill $(readlink /tmp/ftm-chrome-cold/SingletonLock | sed 's/.*-//'); sleep 1"]
+
+[[app]]
+name = "plant2-topleft-a"
+launch = ["sh", "-c", "printf '0 0 400 300 2 760 390 400 300' > /tmp/ftm-ov/plant"]
+after = ["rm", "-f", "/tmp/ftm-ov/plant"]
+
+[[app]]
+name = "plant1-lowright-a"
+launch = ["sh", "-c", "printf '1250 540 400 300 1 760 390 400 300' > /tmp/ftm-ov/plant"]
+after = ["rm", "-f", "/tmp/ftm-ov/plant"]
+
+[[app]]
+name = "chrome-warm"
+launch = ["spawn-at", "spawn", "--anchor", "center", "-s", "800", "500", "--", "google-chrome", "--user-data-dir=/tmp/ftm-chrome-warm", "--window-size=800,500", "--no-first-run", "--no-default-browser-check", "--ozone-platform=wayland", "--new-window", "about:blank"]
+after = ["sh", "-c", "kill $(readlink /tmp/ftm-chrome-warm/SingletonLock | sed 's/.*-//'); sleep 1"]
+
+[[app]]
+name = "plant1-topleft-b"
+launch = ["sh", "-c", "printf '0 0 400 300 1 760 390 400 300' > /tmp/ftm-ov/plant"]
+after = ["rm", "-f", "/tmp/ftm-ov/plant"]
+
+[[app]]
+name = "plant2-lowright-b"
+launch = ["sh", "-c", "printf '1250 540 400 300 2 760 390 400 300' > /tmp/ftm-ov/plant"]
+after = ["rm", "-f", "/tmp/ftm-ov/plant"]
+
+[[app]]
+name = "vscode"
+launch = ["spawn-at", "spawn", "--anchor", "center", "-s", "800", "500", "--", "/snap/bin/code", "--user-data-dir", "/tmp/ftm-code", "--extensions-dir", "/tmp/ftm-code-ext", "--disable-extensions", "--skip-welcome", "--skip-release-notes", "--ozone-platform=wayland", "--new-window"]
+after = ["sh", "-c", "kill $(cat /tmp/ftm-code/code.lock); sleep 1"]
+
+[[app]]
+name = "plant2-topleft-b"
+launch = ["sh", "-c", "printf '0 0 400 300 2 760 390 400 300' > /tmp/ftm-ov/plant"]
+after = ["rm", "-f", "/tmp/ftm-ov/plant"]
+
+[[app]]
+name = "plant1-lowright-b"
+launch = ["sh", "-c", "printf '1250 540 400 300 1 760 390 400 300' > /tmp/ftm-ov/plant"]
+after = ["rm", "-f", "/tmp/ftm-ov/plant"]
+
+[[app]]
+name = "plant-clean-b"
+launch = ["sh", "-c", "printf '0 0 400 300 0 760 390 400 300' > /tmp/ftm-ov/plant"]
+after = ["rm", "-f", "/tmp/ftm-ov/plant"]
+
+[[app]]
+name = "calculator"
+launch = ["spawn-at", "spawn", "--anchor", "center", "-s", "500", "560", "--", "gnome-calculator"]
+after = ["spawn-at", "close", "--class", "org.gnome.Calculator"]

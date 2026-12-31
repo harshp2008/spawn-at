@@ -1,0 +1,65 @@
+    async _mapWindow(shellwm, actor) {
+        actor._windowType = actor.meta_window.get_window_type();
+        actor.meta_window.connectObject('notify::window-type', () => {
+            const type = actor.meta_window.get_window_type();
+            if (type === actor._windowType)
+                return;
+            if (type === Meta.WindowType.MODAL_DIALOG ||
+                actor._windowType === Meta.WindowType.MODAL_DIALOG) {
+                const parent = actor.get_meta_window().get_transient_for();
+                if (parent)
+                    this._checkDimming(parent);
+            }
+
+            actor._windowType = type;
+        }, actor);
+        actor.meta_window.connect('unmanaged', window => {
+            const parent = window.get_transient_for();
+            if (parent)
+                this._checkDimming(parent);
+        });
+
+        if (actor.meta_window.is_attached_dialog())
+            this._checkDimming(actor.get_meta_window().get_transient_for());
+
+        const types = [
+            Meta.WindowType.NORMAL,
+            Meta.WindowType.DIALOG,
+            Meta.WindowType.MODAL_DIALOG,
+        ];
+        if (!this._shouldAnimateActor(actor, types)) {
+            shellwm.completed_map(actor);
+            return;
+        }
+
+        switch (this._getAnimationWindowType(actor)) {
+        case Meta.WindowType.NORMAL:
+            actor.set_pivot_point(0.5, 1.0);
+            actor.scale_x = 0.01;
+            actor.scale_y = 0.05;
+            actor.opacity = 0;
+            actor.show();
+            this._mapping.add(actor);
+
+            await this._waitForOverviewToHide();
+            actor.ease({
+                opacity: 255,
+                scale_x: 1,
+                scale_y: 1,
+                duration: SHOW_WINDOW_ANIMATION_TIME,
+                mode: Clutter.AnimationMode.EASE_OUT_EXPO,
+                onStopped: () => this._mapWindowDone(shellwm, actor),
+            });
+            break;
+        case Meta.WindowType.MODAL_DIALOG:
+        case Meta.WindowType.DIALOG:
+            actor.set_pivot_point(0.5, 0.5);
+            actor.scale_y = 0;
+            actor.opacity = 0;
+            actor.show();
+            this._mapping.add(actor);
+
+            await this._waitForOverviewToHide();
+            actor.ease({
+                opacity: 255,
+                scale_x: 1,

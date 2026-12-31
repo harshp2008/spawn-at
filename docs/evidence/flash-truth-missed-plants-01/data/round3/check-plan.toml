@@ -1,0 +1,12 @@
+# One planted clip to check the camera's view before round 3.
+reps = 1
+lead_ms = 1600
+record_ms = 5000
+between_ms = 1500
+phone = "samsung"
+delete_phone_clips = true
+
+[[app]]
+name = "check-plant1-topleft"
+launch = ["sh", "-c", "printf '0 0 400 300 1 760 390 400 300' > /tmp/ftm-ov/plant"]
+after = ["rm", "-f", "/tmp/ftm-ov/plant"]

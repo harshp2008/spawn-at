@@ -4,7 +4,7 @@ Read `findings.md` first.
 
 | Item | Value |
 | :-- | :-- |
-| When | 2026-12-31, 01:26 to END_TIME IST |
+| When | 2026-12-31, 01:26 to 04:20 IST (Correction 2026-12-31: this said `END_TIME`; the end time is from the run's report) |
 | Model | Claude Opus 5.5, unattended queue run `flash-truth-session`, attempt 1 |
 | Branch | `exp/flash-truth-session`, from `origin/feat/flash-truth-rig` `2522ad2` (which is based on `origin/main` `b6dd398`) |
 | Machine | `harsh-patel-asus-vivobook`: ASUS VivoBook X521FL_S533FL, Intel Core i7-10510U (4 cores, 8 threads), 7.1 GiB RAM |
@@ -18,6 +18,10 @@ while windows opened: our own test window, planted flashes (a block the overlay 
 top-left corner for one frame), and in round 2 blank Chrome, VS Code and GNOME Calculator windows
 opened through spawn-at. The laptop turned each clip into a verdict (flash, clean, no window,
 cannot judge).
+
+Superseded in part by `docs/evidence/flash-truth-missed-plants-01/` (2026-12-31): its analysis
+finds all 10 planted flashes (this run's analysis found 7), and the Chrome frames this run called
+flashes are GNOME's open animation. This run's verdict files are left as they were.
 
 The clips themselves are not in the repository: each is 30 to 120 MB. They stay on the old laptop
 in the worktree's `scratch/long/` only until the worktree is removed; the report says what was kept.

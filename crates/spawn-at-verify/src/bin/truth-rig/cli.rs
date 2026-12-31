@@ -24,6 +24,32 @@ struct Cli {
     command: Cmd,
 }
 
+/// How a clip is judged; shared by `analyse` and `analyse-session`.
+#[derive(clap::Args, Debug)]
+struct JudgeArgs {
+    /// Difference (0 to 255 after normalisation) that counts as a change.
+    #[arg(long, default_value_t = 40)]
+    threshold: u8,
+    /// Compare brightness only, ignoring colour-only changes such as moire.
+    #[arg(long)]
+    luma: bool,
+    /// Shift tolerance in stage pixels (480 wide): a pixel is foreign only if it differs
+    /// from every pixel this close in the before and the final picture.
+    #[arg(long, default_value_t = 0)]
+    shift_px: usize,
+}
+
+impl JudgeArgs {
+    fn options(&self) -> Options {
+        Options {
+            threshold: self.threshold,
+            luma: self.luma,
+            shift_px: self.shift_px,
+            ..Options::default()
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, ValueEnum)]
 enum ScenarioArg {
     Clean,
@@ -81,6 +107,8 @@ enum Cmd {
         /// Folder for the proof frames and verdict.json.
         #[arg(long)]
         out: PathBuf,
+        #[command(flatten)]
+        judge: JudgeArgs,
     },
     /// Judge every clip of a session folder made by `run`.
     AnalyseSession {
@@ -90,16 +118,8 @@ enum Cmd {
         /// The overlay's --log-dir (overlay.json and frames.tsv).
         #[arg(long)]
         overlay_dir: PathBuf,
-        /// Difference (0 to 255 after normalisation) that counts as a change.
-        #[arg(long, default_value_t = 40)]
-        threshold: u8,
-        /// Compare brightness only, ignoring colour-only changes such as moire.
-        #[arg(long)]
-        luma: bool,
-        /// Shift tolerance in stage pixels (480 wide): a pixel is foreign only if it differs
-        /// from every pixel this close in the before and the final picture.
-        #[arg(long, default_value_t = 0)]
-        shift_px: usize,
+        #[command(flatten)]
+        judge: JudgeArgs,
     },
     /// Grade the flash watch's records against the session's truth verdicts.
     Grade {
@@ -209,6 +229,7 @@ pub fn main() -> ExitCode {
             overlay_json,
             launch_counter,
             out,
+            judge,
         } => {
             let info: OverlayInfo =
                 serde_json::from_str(&read(&overlay_json)?).map_err(|e| e.to_string())?;
@@ -227,7 +248,7 @@ pub fn main() -> ExitCode {
                 &layout,
                 launch_counter,
                 fps,
-                &Options::default(),
+                &judge.options(),
                 Some(&out),
             )?;
             print_verdict(&v);
@@ -236,16 +257,9 @@ pub fn main() -> ExitCode {
         Cmd::AnalyseSession {
             session,
             overlay_dir,
-            threshold,
-            luma,
-            shift_px,
+            judge,
         } => {
-            let opts = Options {
-                threshold,
-                luma,
-                shift_px,
-                ..Options::default()
-            };
+            let opts = judge.options();
             let all = analyse_session(&session, &overlay_dir, &opts)?;
             let flashes = all.values().filter(|v| v.verdict == "flash").count();
             println!(
