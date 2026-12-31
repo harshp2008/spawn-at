@@ -150,13 +150,30 @@ Evidence folder: `docs/evidence/flash-matrix-detector-01/`.
   own-place rule is tried only on frames judged exactly `content` (READ: `analyse.rs`, the rule in
   `94ff710`), and all 7 such clips were judged again in attempt 1, so no other clip can change.
 
+- 16:03 A1 fully judged (119 counted clips; results in the findings, Part 4). 16:04 check clip
+  over USB: mode SLOW MOTION, the planted flash found, 1353 camera pictures, drift 4.6 px.
+- 16:05 hashed this run's 163 clips so far (`~/spawn-at-archive/stills/clips-sha256.tsv`), copied
+  the marked stills of the 30 flagged A1 clips (`~/spawn-at-archive/stills/flash-matrix-detector-01/`),
+  then deleted A1's 160 judged videos (this run's own files): 16 263 MiB freed, 55 GB free.
+- 16:07 to 16:42 sessions A1x (60 clips) and A2 (60 clips) on the live desktop over USB adb:
+  120 of 120 launches exit 0, every clip pulled and deleted from the phone. QUIET renewed 16:05.
+  All XWayland test windows were placed this time. VS Code (Wayland) was placed at (559, 56)
+  instead of (559, 309) in 10 of 10 runs, with spawn-at's own warning (record, bug 7).
+- 16:43 found Shell journal lines that the project's stop rule covers (record, bug 8), missed
+  until then because my 14:01 check read only the user journal. Live filming had ended. Session B
+  is not filmed: its viewer is a full-screen window on the live desktop. Written to
+  `state/flash-matrix-needs-harsh.txt`. Choice: compare camera and watch per app instead, with
+  the watch in the private headless Shell (no window on the live desktop).
+- 16:45 A1x and A2 judged (2 parts each).
+
 ### To do
 
-- Part 1: done (see the choice above).
-- Part 4: session A1 done; A1x (XWayland again) and A2 (slow starters) on the live desktop; the
-  viewer check (`plan-ctlB.toml`, 9 clips) and then B1 and B2 in the private Shell.
-- Part 5 and 6: counts per cell, agreement camera against detector, fixes and re-tests.
-- Part 7: report, docs, cleanup.
+- Part 4: judge A1x and A2 (running), then hash, keep stills and delete their videos.
+- Part 5: the flash watch per app in the private headless Shell (no viewer), quiet machine.
+- Part 6: camera against watch per app; fix the watch where they disagree and re-test.
+- Session B (launch by launch, viewer on the live screen): waits for Harsh (NEEDS_HARSH).
+- Part 7: report, docs, README, site page, the delete commands Harsh needs to run, cleanup,
+  phone DND back to `zen_mode` 0.
 
 ### Bugs
 
@@ -187,6 +204,20 @@ Evidence folder: `docs/evidence/flash-matrix-detector-01/`.
    These 50 clips are rig failures, not spawn-at results; they are not counted. Fixed by finding
    `/run/user/1000/.mutter-Xwaylandauth.*` in `live.env`; one Qt 5 XWayland test window was then
    placed at (560, 310). The 5 cells are filmed again as session A1x.
+7. (spawn-at v0.2.5, not fixed) VS Code (snap, native Wayland) lands at the top of the screen:
+   spawn-at prints "Window mapped at (559, 56) [801x501] but expected position was (559, 309)" and
+   the live Shell logs "[spawn-at] Window is oversized (801x1139); bottom/right margins ignored to
+   keep top-left reachable" once per launch, 10 of 10 runs (16:24 to 16:41). GUESS: VS Code first
+   maps 1139 pixels tall, the extension clamps the position for that height, and then VS Code
+   shrinks to 801x501 at the clamped spot. The previous run saw the same line once (06:04:44).
+8. (Live Shell journal, stop rule) `meta_window_set_stack_position_no_sync: assertion
+   'window->stack_position >= 0' failed` 12 times since the 13:46 login, at the start of each rig
+   session and check clip and 4 times during A1; the previous boot has it during the earlier
+   camera rounds and attempt 1's viewer (GUESS: the rig's full-screen overlay window causes it).
+   And `JS WARNING: .../spawn-at@harsh.local/extension.js:354:22: Too many arguments to method
+   Meta.Window.unmaximize: expected 0, got 1` at 14:07:36 and 14:50:00 (installed 0.2.5 on GNOME
+   50; READ: GNOME 50's `Meta.Window.unmaximize` takes no argument). The Shell did not crash or
+   restart (PID 2380 all along). NEEDS_HARSH.
 
 ## Choices made (and how to undo each)
 
