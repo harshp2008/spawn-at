@@ -155,17 +155,10 @@ fn a_top_left_flash_is_found_when_the_camera_sees_the_top_a_frame_early() {
         let (clip, v) = if opts_luma { run_luma(&s) } else { run(&s) };
         assert_eq!(v.verdict, "flash", "{name}: {v:#?}");
         assert_eq!(v.kinds, vec!["misplaced"], "{name}: {v:#?}");
-        // The launch frame's late pictures already show the planted frame at the top, so the
-        // flash can be filed one frame early.
-        let planted = clip.flash_counters[0];
-        assert!(
-            v.flash_counters
-                .iter()
-                .any(|c| *c == planted || *c + 1 == planted),
-            "{name}: {:?} vs {:?}",
-            v.flash_counters,
-            clip.flash_counters
-        );
+        // The launch frame's late pictures already show the planted frame at the top; judging
+        // each half on a picture that read the frame at that end files the flash under the
+        // planted frame itself, not one early.
+        assert_eq!(v.flash_counters, clip.flash_counters, "{name}");
         assert!(
             v.before_counter.unwrap() < clip.launch_counter,
             "{name}: before {:?}, launch {}",

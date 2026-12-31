@@ -213,8 +213,9 @@ fn drift(a: &Homography, b: &Homography, layout: &Layout) -> f64 {
 pub enum FrameRead {
     /// One screen frame, cleanly.
     Clean(FrameCode),
-    /// One screen frame, read from one strip only; the other did not decode.
-    OneStrip(FrameCode),
+    /// One screen frame, read from one strip only (0 the top strip, 1 the bottom one); the
+    /// other did not decode.
+    OneStrip(FrameCode, usize),
     /// The strips show two different screen frames.
     Torn(FrameCode, FrameCode),
     /// Neither strip could be used.
@@ -333,7 +334,8 @@ impl Sampler {
             // window or a desktop banner can cover a strip, and on a slow LCD panel one strip
             // can be caught mid-change while the other has settled. Throwing such pictures
             // away hid whole screen frames (on the first real clip, 755 of 810 pictures).
-            (Ok(a), Err(_)) | (Err(_), Ok(a)) => (FrameRead::OneStrip(a), scale),
+            (Ok(a), Err(_)) => (FrameRead::OneStrip(a, 0), scale),
+            (Err(_), Ok(c)) => (FrameRead::OneStrip(c, 1), scale),
             (t, b) => (FrameRead::Unreadable(t.err(), b.err()), None),
         }
     }
@@ -366,9 +368,14 @@ const KIND_ONE_STRIP: u8 = 0;
 const KIND_TWO_STRIPS: u8 = 1;
 const KIND_TORN: u8 = 2;
 
+/// Which strips of a picture read its group's counter: bit 0 the top strip, bit 1 the bottom.
+const READ_TOP: u8 = 1;
+const READ_BOTTOM: u8 = 2;
+
 /// A picture waiting in its counter's group: phone frame index, the picture, the strip's black
-/// and white levels, the sampler of its tracked map, and its kind.
-type Pending = (usize, RgbImage, f32, f32, Rc<Sampler>, u8);
+/// and white levels, the sampler of its tracked map, its kind, and which strips read the
+/// counter ([`READ_TOP`], [`READ_BOTTOM`]).
+type Pending = (usize, RgbImage, f32, f32, Rc<Sampler>, u8, u8);
 
 /// Adds a closed group's pictures to the verdict's counts: clean (and one-strip) when kept,
 /// implausible when dropped for lack of support. Torn pictures are already counted as torn;
@@ -400,6 +407,24 @@ struct Group {
     /// so it can show a flash but never serves as the before or final reference.
     torn: bool,
     stage: Vec<u8>,
+    /// The views the `misplaced` check judges the top half and the bottom half of the stage
+    /// on: the middle picture whose top strip read this counter, and the middle one whose
+    /// bottom strip did. `None`: the same picture as `stage`, or no such picture.
+    ///
+    /// Why: the camera sees the top of the screen about a frame ahead of the bottom. A picture
+    /// whose bottom strip reads c can already show frame c + 1 at the top, and one whose top
+    /// strip reads c can still show c - 1 at the bottom. Each half is taken from a picture
+    /// that read this frame at that end of the screen.
+    top: Option<Vec<u8>>,
+    bottom: Option<Vec<u8>>,
+}
+
+impl Group {
+    /// The view the `misplaced` check judges stage row `y` on (of `h` rows).
+    fn half(&self, y: usize, h: usize) -> &[u8] {
+        let side = if 2 * y < h { &self.top } else { &self.bottom };
+        side.as_deref().unwrap_or(&self.stage)
+    }
 }
 
 /// The judgement of one screen frame after the launch.
@@ -752,13 +777,22 @@ pub fn analyse(
             clean
         };
         // The middle picture of the group: the least likely to be exposed across a change.
-        let (_, img, b, w, s, _) = use_pics[use_pics.len() / 2];
+        let main = use_pics[use_pics.len() / 2];
+        let (_, img, b, w, s, _, _) = main;
+        // The middle picture whose `strip` read this counter, if it is not `main`.
+        let side = |strip: u8| {
+            let read: Vec<&Pending> = pics.iter().filter(|p| p.6 & strip != 0).collect();
+            let (i, img, b, w, s, _, _) = read.get(read.len() / 2)?;
+            (*i != main.0).then(|| s.warp(img, *b, *w))
+        };
         groups.push(Group {
             counter,
             first_phone_frame: use_pics[0].0,
             phone_frames: use_pics.len(),
             torn: use_pics.iter().all(|p| p.5 == KIND_TORN),
             stage: s.warp(img, *b, *w),
+            top: side(READ_TOP),
+            bottom: side(READ_BOTTOM),
         });
         true
     };
@@ -787,7 +821,8 @@ pub fn analyse(
         }
         let (mut read, levels) = sampler.read(&gray);
         // A read of a group that is already closed came too late to be used.
-        if let (FrameRead::Clean(code) | FrameRead::OneStrip(code), Some(c)) = (&read, closed_up_to)
+        if let (FrameRead::Clean(code) | FrameRead::OneStrip(code, _), Some(c)) =
+            (&read, closed_up_to)
         {
             if code.counter <= c {
                 read = FrameRead::Unreadable(None, None);
@@ -795,11 +830,11 @@ pub fn analyse(
             }
         }
         match read {
-            FrameRead::Clean(code) | FrameRead::OneStrip(code) => {
-                let kind = if matches!(read, FrameRead::Clean(_)) {
-                    KIND_TWO_STRIPS
-                } else {
-                    KIND_ONE_STRIP
+            FrameRead::Clean(code) | FrameRead::OneStrip(code, _) => {
+                let (kind, strips) = match read {
+                    FrameRead::OneStrip(_, 0) => (KIND_ONE_STRIP, READ_TOP),
+                    FrameRead::OneStrip(..) => (KIND_ONE_STRIP, READ_BOTTOM),
+                    _ => (KIND_TWO_STRIPS, READ_TOP | READ_BOTTOM),
                 };
                 if code.hz != 0 {
                     hz_seen = code.hz;
@@ -813,6 +848,7 @@ pub fn analyse(
                     w,
                     Rc::clone(&sampler),
                     kind,
+                    strips,
                 ));
             }
             // Torn across two adjacent screen frames (the panel and the camera both scan top
@@ -824,7 +860,8 @@ pub fn analyse(
                 let late = closed_up_to.is_some_and(|x| a.counter.min(c.counter) <= x);
                 if !late {
                     let (b, w) = levels.unwrap_or((0.0, 255.0));
-                    for code in [a, c] {
+                    // `a` is the top strip's read and `c` the bottom one's.
+                    for (code, strips) in [(a, READ_TOP), (c, READ_BOTTOM)] {
                         seen.insert(code.counter);
                         open.entry(code.counter).or_default().push((
                             index,
@@ -833,6 +870,7 @@ pub fn analyse(
                             w,
                             Rc::clone(&sampler),
                             KIND_TORN,
+                            strips,
                         ));
                     }
                 }
@@ -979,14 +1017,30 @@ pub fn analyse(
         .skip(before_idx + 1)
     {
         let r = opts.shift_px;
-        let changed = diff_mask_near(&g.stage, &before.stage, t, opts.luma, sw, r);
-        let off_final = diff_mask_near(&g.stage, &fin.stage, t, opts.luma, sw, r);
-        let foreign: Vec<bool> = changed
-            .iter()
-            .zip(&off_final)
-            .map(|(a, b)| *a && *b)
+        let foreign_of = |view: &[u8]| {
+            let changed = diff_mask_near(view, &before.stage, t, opts.luma, sw, r);
+            let off_final = diff_mask_near(view, &fin.stage, t, opts.luma, sw, r);
+            let foreign: Vec<bool> = changed
+                .iter()
+                .zip(&off_final)
+                .map(|(a, b)| *a && *b)
+                .collect();
+            erode(&foreign, sw, sh)
+        };
+        // Inside the window's box: the group's middle picture, as always. Outside it: each
+        // half of the stage from a picture that read this frame at that end (`Group::half`).
+        let main = foreign_of(&g.stage);
+        let top = g.top.as_deref().map(foreign_of);
+        let bottom = g.bottom.as_deref().map(foreign_of);
+        let foreign: Vec<bool> = (0..main.len())
+            .map(|i| {
+                let side = if 2 * (i / sw) < sh { &top } else { &bottom };
+                match side {
+                    Some(m) if !in_box(i) => m[i],
+                    _ => main[i],
+                }
+            })
             .collect();
-        let foreign = erode(&foreign, sw, sh);
         let (mut outside, mut inside) = (0usize, 0usize);
         for (i, f) in foreign.iter().enumerate() {
             if *f {
@@ -1115,9 +1169,16 @@ pub fn analyse(
         flagged.sort_by(|a, b| b.0.total_cmp(&a.0));
         for (_, gi, foreign) in flagged.iter().take(6) {
             let g = &groups[*gi];
-            save(&format!("flash-{}.png", g.counter), &g.stage, &mut v.proof)?;
+            // The view as judged: the middle picture inside the window's box, and outside it
+            // the top and bottom halves from their own pictures (`Group::half`).
+            let mut judged = g.stage.clone();
+            for i in (0..sw * sh).filter(|i| !in_box(*i)) {
+                let src = g.half(i / sw, sh);
+                judged[i * 3..i * 3 + 3].copy_from_slice(&src[i * 3..i * 3 + 3]);
+            }
+            save(&format!("flash-{}.png", g.counter), &judged, &mut v.proof)?;
             // The same frame with foreign pixels painted: red outside the window's box, yellow inside.
-            let mut marked = g.stage.clone();
+            let mut marked = judged;
             for (i, f) in foreign.iter().enumerate() {
                 if *f {
                     let c = if in_box(i) {
@@ -1341,7 +1402,8 @@ mod tests {
             (s.y + s.h) as i64,
             [0x90, 0x90, 0x90],
         );
-        assert_eq!(sampler.read(&img.to_gray()).0, FrameRead::OneStrip(code));
+        // Read from strip 1, the bottom one.
+        assert_eq!(sampler.read(&img.to_gray()).0, FrameRead::OneStrip(code, 1));
     }
 
     #[test]
