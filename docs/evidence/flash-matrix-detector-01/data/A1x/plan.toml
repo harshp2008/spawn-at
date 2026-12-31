@@ -1,0 +1,37 @@
+# FLASH-MATRIX-DETECTOR-01 session A1x: live desktop, installed spawn-at; the XWayland cells again (A1's had no X auth), 1 control
+reps = 10
+lead_ms = 1600
+record_ms = 3500
+between_ms = 1500
+phone = "samsung"
+delete_phone_clips = true
+[[app]]
+name = "plant1-topleft"
+launch = ["sh", "-c", "printf '0 0 400 300 1 760 390 400 300' > /home/harsh/spawn-at-archive/flash-matrix-detector-01/ov-A/plant"]
+after = ["rm", "-f", "/home/harsh/spawn-at-archive/flash-matrix-detector-01/ov-A/plant"]
+
+
+[[app]]
+name = "qt5-x"
+launch = ["/home/harsh/Documents/GITHUB PROJECTS/spawn-at-flash-matrix-wt/scratch/apps/launch.sh", "qt5", "x"]
+after = ["/home/harsh/Documents/GITHUB PROJECTS/spawn-at-flash-matrix-wt/scratch/apps/close.sh", "qt5"]
+
+[[app]]
+name = "qt6-x"
+launch = ["/home/harsh/Documents/GITHUB PROJECTS/spawn-at-flash-matrix-wt/scratch/apps/launch.sh", "qt6", "x"]
+after = ["/home/harsh/Documents/GITHUB PROJECTS/spawn-at-flash-matrix-wt/scratch/apps/close.sh", "qt6"]
+
+[[app]]
+name = "gtk3-x"
+launch = ["/home/harsh/Documents/GITHUB PROJECTS/spawn-at-flash-matrix-wt/scratch/apps/launch.sh", "gtk3", "x"]
+after = ["/home/harsh/Documents/GITHUB PROJECTS/spawn-at-flash-matrix-wt/scratch/apps/close.sh", "gtk3"]
+
+[[app]]
+name = "gtk4-x"
+launch = ["/home/harsh/Documents/GITHUB PROJECTS/spawn-at-flash-matrix-wt/scratch/apps/launch.sh", "gtk4", "x"]
+after = ["/home/harsh/Documents/GITHUB PROJECTS/spawn-at-flash-matrix-wt/scratch/apps/close.sh", "gtk4"]
+
+[[app]]
+name = "tauri-x"
+launch = ["/home/harsh/Documents/GITHUB PROJECTS/spawn-at-flash-matrix-wt/scratch/apps/launch.sh", "tauri", "x"]
+after = ["/home/harsh/Documents/GITHUB PROJECTS/spawn-at-flash-matrix-wt/scratch/apps/close.sh", "tauri"]

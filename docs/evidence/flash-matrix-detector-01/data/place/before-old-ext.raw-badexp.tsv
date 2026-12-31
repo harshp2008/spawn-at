@@ -1,0 +1,11 @@
+cell	rep	clock	rc	x	y	w	h	exp_x	exp_y	dx	dy	warning
+vscode:w	1	20:01:26	0	560	140	800	500	-400	-250	960	390	Window mapped at (560, 140) [800x500] but expected position was (560, 306). Window was not positioned at target
+vscode:w	2	20:01:37	0	560	140	800	500	-400	-250	960	390	Window mapped at (560, 140) [800x500] but expected position was (560, 306). Window was not positioned at target
+vscode:w	3	20:01:46	0	560	140	800	500	-400	-250	960	390	Window mapped at (560, 140) [800x500] but expected position was (560, 306). Window was not positioned at target
+vscode:w	4	20:01:56	0	560	140	800	500	-400	-250	960	390	Window mapped at (560, 140) [800x500] but expected position was (560, 306). Window was not positioned at target
+vscode:w	5	20:02:05	0	560	140	800	500	-400	-250	960	390	Window mapped at (560, 140) [800x500] but expected position was (560, 306). Window was not positioned at target
+vscode:w	6	20:02:14	0	560	140	800	500	-400	-250	960	390	Window mapped at (560, 140) [800x500] but expected position was (560, 306). Window was not positioned at target
+vscode:w	7	20:02:23	0	560	140	800	500	-400	-250	960	390	Window mapped at (560, 140) [800x500] but expected position was (560, 306). Window was not positioned at target
+vscode:w	8	20:02:33	0	560	140	800	500	-400	-250	960	390	Window mapped at (560, 140) [800x500] but expected position was (560, 306). Window was not positioned at target
+vscode:w	9	20:02:42	0	560	140	800	500	-400	-250	960	390	Window mapped at (560, 140) [800x500] but expected position was (560, 306). Window was not positioned at target
+vscode:w	10	20:02:52	0	560	140	800	500	-400	-250	960	390	Window mapped at (560, 140) [800x500] but expected position was (560, 306). Window was not positioned at target

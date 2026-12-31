@@ -1,0 +1,21 @@
+#!/usr/bin/env gjs
+// Throwaway test window for FLASH-MATRIX-DETECTOR-01: GTK 3, 800x500, drawn at once.
+imports.gi.versions.Gtk = '3.0';
+const { Gtk, GLib } = imports.gi;
+GLib.set_prgname('org.spawnat.TestGtk3');
+const css = new Gtk.CssProvider();
+const rule = 'window, window.background { background: #1d3b8c; } .block { background: #f2d24b; color: black; }';
+css.load_from_data(rule);
+const app = new Gtk.Application({ application_id: 'org.spawnat.TestGtk3', flags: 32 /* NON_UNIQUE */ });
+app.connect('activate', () => {
+    Gtk.StyleContext.add_provider_for_screen(imports.gi.Gdk.Screen.get_default(), css, 800);
+    const w = new Gtk.ApplicationWindow({ application: app, title: 'spawn-at test GTK3', default_width: 800, default_height: 500 });
+    const fixed = new Gtk.Fixed();
+    const block = new Gtk.Label({ label: 'GTK3' });
+    block.get_style_context().add_class('block');
+    block.set_size_request(300, 150);
+    fixed.put(block, 100, 120);
+    w.add(fixed);
+    w.show_all();
+});
+app.run([]);

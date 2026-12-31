@@ -1,0 +1,7 @@
+cell	runs	flash	flash_misplaced	flash_content	opening	clean	no_window	spawn_timeout	cannot_judge	clean_incomplete
+plant1-topleft	10	10	10	0	0	0	0	0	0	0
+qt5-x	10	0	0	0	0	10	0	0	0	10
+qt6-x	10	1	0	1	0	9	0	0	0	9
+gtk3-x	10	0	0	0	0	10	0	0	0	10
+gtk4-x	10	0	0	0	0	10	0	0	0	10
+tauri-x	10	10	0	10	0	0	0	0	0	0

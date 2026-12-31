@@ -1,0 +1,48 @@
+#!/bin/bash
+# Throwaway (FLASH-MATRIX-DETECTOR-01, Harsh 20:03): no wait vs a wait for the app's full-size
+# buffer vs fixed 33 and 50 ms waits before the reveal, in the PRIVATE headless Shell with the
+# scratch extension (scratch/fixext, REVEAL_WAIT). Measures the flash watch's flags per launch
+# and the time the wait added. Resumable: a mode whose folder has done.txt is skipped.
+# Usage: revealcmp.sh STATEFILE OUTDIR REPS "mode mode ..." "app:be app:be ..."
+set -u
+ST=$1; OUT=$2; REPS=$3; MODES=$4; CELLS=$5
+W="/home/harsh/Documents/GITHUB PROJECTS/spawn-at-flash-matrix-wt"
+A="$W/scratch/apps"
+SB=$(awk '/^sandbox/{print $2}' "$ST"); [ -d "$SB" ] || { echo "no private Shell" >&2; exit 2; }
+. "$SB/env"
+export SPAWN_AT="$W/scratch/fwbuild/target/release/spawn-at"
+export SPAWN_AT_CONFIG="$W/scratch/matrix-config.toml"
+REC="$SB/state/spawn-at/flash-watch/records.jsonl"
+LOG="$SB/state/spawn-at/session.log"
+mkdir -p "$OUT"
+yes | "$SPAWN_AT" flash-watch on > "$OUT/watch-on.txt" 2>&1
+gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell/Extensions/SpawnAt \
+  --method org.gnome.Shell.Extensions.SpawnAt.SetLogging true > /dev/null
+for mode in $MODES; do
+  D="$OUT/${mode/:/-}"
+  [ -f "$D/done.txt" ] && continue
+  mkdir -p "$D"
+  printf '%s' "$mode" > "$SB/state/spawn-at/reveal-mode"
+  r0=$( [ -f "$REC" ] && wc -l < "$REC" || echo 0 )
+  l0=$( [ -f "$LOG" ] && wc -l < "$LOG" || echo 0 )
+  uptime > "$D/load-start.txt"
+  for r in $(seq "$REPS"); do
+    for c in $CELLS; do
+      app=${c%:*}; be=${c#*:}; name="$app-$be"
+      grep -q "\"run_id\":\"$name-$(printf %03d "$r")\"" "$D/runs.jsonl" 2>/dev/null && continue
+      export MTMP=$(mktemp -d /tmp/w11c-sandbox.XXXXXX)
+      t0=$(date +%s%3N)
+      "$A/launch.sh" "$app" "$be" > "$D/$name-$r.out" 2>&1; rc=$?
+      case "$app" in electron|chrome|vscode) sleep 4 ;; *) sleep 2.5 ;; esac
+      "$A/close.sh" "$app" >> "$D/$name-$r.out" 2>&1
+      printf '{"run_id":"%s-%03d","app":"%s","rep":%d,"launch_unix_ms":%s,"exit_code":%d}\n' "$name" "$r" "$name" "$r" "$t0" "$rc" >> "$D/runs.jsonl"
+      sleep 1
+      [ -z "$(findmnt -rn | grep -F "$MTMP")" ] && rm -rf --one-file-system "$MTMP"
+    done
+  done
+  tail -n +$((r0 + 1)) "$REC" > "$D/records.jsonl"
+  tail -n +$((l0 + 1)) "$LOG" | grep -E 'REVEAL_WAIT|SET_SIZE_REQUEST|UNCLOAK_4D_REVEAL' > "$D/wait-lines.txt"
+  uptime > "$D/load-end.txt"
+  date +%T > "$D/done.txt"
+done
+printf 'none' > "$SB/state/spawn-at/reveal-mode"

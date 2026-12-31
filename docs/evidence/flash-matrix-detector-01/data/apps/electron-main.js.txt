@@ -1,0 +1,8 @@
+// Throwaway test window for FLASH-MATRIX-DETECTOR-01: Electron, 800x500, shown at once.
+const { app, BrowserWindow } = require('electron');
+app.setName('spawnat-test-electron');
+app.whenReady().then(() => {
+  const w = new BrowserWindow({ width: 800, height: 500, backgroundColor: '#1d3b8c', title: 'spawn-at test Electron' });
+  w.loadFile('index.html');
+});
+app.on('window-all-closed', () => app.quit());

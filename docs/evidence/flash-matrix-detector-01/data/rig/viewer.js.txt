@@ -1,0 +1,75 @@
+#!/usr/bin/env gjs
+// Throwaway (scratch/, FLASH-MATRIX-DETECTOR-01): shows the private Shell's monitor full screen on
+// the LIVE screen, so the camera can film it. Runs with the PRIVATE bus in DBUS_SESSION_BUS_ADDRESS:
+// it asks the private Mutter for a screen cast of its monitor (org.gnome.Mutter.ScreenCast), then
+// starts gst-launch-1.0 on the live Wayland display to show the PipeWire stream. A gst that exits
+// within 3 s of its start is started again (up to 5 tries): the node is not always ready at once.
+// Args: LIVE_WAYLAND_DISPLAY LIVE_XDG_RUNTIME_DIR LOGFILE. Env: SINK=fake (measure only), PIPE.
+imports.gi.versions.GLibUnix = '2.0';
+const { Gio, GLib, GLibUnix } = imports.gi;
+const [liveWl, liveRt, logFile] = ARGV;
+const log = msg => {
+    const line = `${GLib.DateTime.new_now_local().format('%T.%f')} ${msg}\n`;
+    const s = Gio.File.new_for_path(logFile).append_to(Gio.FileCreateFlags.NONE, null);
+    s.write_all(line, null);
+    s.close(null);
+};
+const bus = Gio.bus_get_sync(Gio.BusType.SESSION, null);
+const call = (path, iface, method, args, type) => bus.call_sync('org.gnome.Mutter.ScreenCast', path,
+    iface, method, args, type ? new GLib.VariantType(type) : null, Gio.DBusCallFlags.NONE, -1, null);
+const state = bus.call_sync('org.gnome.Mutter.DisplayConfig', '/org/gnome/Mutter/DisplayConfig',
+    'org.gnome.Mutter.DisplayConfig', 'GetCurrentState', null, null, Gio.DBusCallFlags.NONE, -1, null);
+const connector = state.get_child_value(1).deepUnpack()[0][0][0];
+log(`connector ${connector}`);
+const [session] = call('/org/gnome/Mutter/ScreenCast', 'org.gnome.Mutter.ScreenCast', 'CreateSession',
+    new GLib.Variant('(a{sv})', [{}]), '(o)').deepUnpack();
+const [stream] = call(session, 'org.gnome.Mutter.ScreenCast.Session', 'RecordMonitor',
+    new GLib.Variant('(sa{sv})', [connector, { 'cursor-mode': new GLib.Variant('u', 0) }]), '(o)').deepUnpack();
+const loop = new GLib.MainLoop(null, false);
+let gst = null, tries = 0, stopping = false;
+const sink = GLib.getenv('SINK') === 'fake'
+    ? ['fpsdisplaysink', 'video-sink=fakesink', 'text-overlay=false', 'sync=false', 'signal-fps-measurements=true']
+    : ['waylandsink', 'fullscreen=true', 'sync=false'];
+const pipe = GLib.getenv('PIPE');
+const startGst = node => {
+    tries += 1;
+    const launcher = new Gio.SubprocessLauncher({ flags: Gio.SubprocessFlags.NONE });
+    launcher.unsetenv('DBUS_SESSION_BUS_ADDRESS');
+    launcher.setenv('WAYLAND_DISPLAY', liveWl, true);
+    launcher.setenv('XDG_RUNTIME_DIR', liveRt, true);
+    launcher.unsetenv('PIPEWIRE_RUNTIME_DIR');
+    launcher.unsetenv('DISPLAY');
+    launcher.set_stdout_file_path(`${logFile}.gst`);
+    launcher.set_stderr_file_path(`${logFile}.gst.err`);
+    const tail = pipe ? pipe.split(' ') : ['always-copy=true', '!', 'videoconvert', '!', ...sink];
+    gst = launcher.spawnv(['gst-launch-1.0', '-v', 'pipewiresrc', `path=${node}`, ...tail]);
+    const started = GLib.get_monotonic_time();
+    log(`gst pid ${gst.get_identifier()} try ${tries}`);
+    gst.wait_async(null, () => {
+        const ms = (GLib.get_monotonic_time() - started) / 1000;
+        log(`gst exited after ${ms.toFixed(0)} ms`);
+        if (!stopping && ms < 3000 && tries < 5)
+            GLib.timeout_add(GLib.PRIORITY_DEFAULT, 500, () => { startGst(node); return GLib.SOURCE_REMOVE; });
+        else
+            loop.quit();
+    });
+};
+bus.signal_subscribe('org.gnome.Mutter.ScreenCast', 'org.gnome.Mutter.ScreenCast.Stream',
+    'PipeWireStreamAdded', stream, null, Gio.DBusSignalFlags.NONE, (c, s, p, i, n, params) => {
+        const [node] = params.deepUnpack();
+        log(`node ${node}`);
+        GLib.timeout_add(GLib.PRIORITY_DEFAULT, 300, () => { startGst(node); return GLib.SOURCE_REMOVE; });
+    });
+call(session, 'org.gnome.Mutter.ScreenCast.Session', 'Start', null, null);
+log(`started ${session} ${stream}`);
+const stop = () => {
+    stopping = true;
+    log('stopping');
+    try { call(session, 'org.gnome.Mutter.ScreenCast.Session', 'Stop', null, null); } catch (e) { log(`stop: ${e}`); }
+    if (gst) gst.send_signal(15);
+    GLib.timeout_add(GLib.PRIORITY_DEFAULT, 1000, () => { loop.quit(); return GLib.SOURCE_REMOVE; });
+    return GLib.SOURCE_REMOVE;
+};
+GLibUnix.signal_add(GLib.PRIORITY_DEFAULT, 15, stop);
+GLibUnix.signal_add(GLib.PRIORITY_DEFAULT, 2, stop);
+loop.run();

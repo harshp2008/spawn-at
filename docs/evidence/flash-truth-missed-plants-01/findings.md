@@ -436,6 +436,14 @@ GitHub CI on #125 (`check`, `check-other-os`, `docs`): pass.
 - The CHANGELOG line "found in 7 of 10 clips, so the analysis is not yet trusted" replaced with
   the fixed counts.
 - This record's choice 4 said the paused analysis was resumed; it was stopped (dated there).
+- Correction (2026-12-31, FLASH-MATRIX-DETECTOR-01): Harsh decided (31 Dec 12:15) that a full-size
+  window fading in at its own place for a frame is an opening. The open question in "Two kinds of
+  opening frame" is closed. With the `own-place` rule (`94ff710`) the 5 VS Code frames (round 2:
+  4, round 3: 1) and `chrome-cold-001` frame 4277 are openings, so VS Code is 7 clean, 0 flash, 2 no
+  window, 1 cannot judge of 10, and Chrome 20 of 20 clean. The planted clip judged in the same
+  batch (`plant1-topleft-b-001`) is still a flash. Data:
+  `docs/evidence/flash-matrix-detector-01/data/rejudge/`. Superseded in part by
+  FLASH-MATRIX-DETECTOR-01.
 
 ## Not run
 

@@ -39,6 +39,14 @@ pub enum Scenario {
     /// 60% of its final width and height (revealed before the resize), then at its final size.
     /// A flash inside the final box: `content`.
     WrongSize,
+    /// For `flash_frames` screen frames the window is at its final place and full size, faded in
+    /// over the background by `k / (flash_frames + 1)` at its k-th frame. Not a flash: Harsh's
+    /// rule of 2026-12-31 counts it as the window opening.
+    FadeInPlace,
+    /// For `flash_frames` screen frames only the window's title bar is drawn at its final place;
+    /// the rest of its box still shows the background, as VS Code's first frame did on film
+    /// (buttons drawn, body see-through). Not a flash under the same rule.
+    PartlyDrawn,
 }
 
 /// GNOME Shell's open animation at screen frame `k` (1 for the first frame shown) at `hz`:
@@ -341,6 +349,42 @@ pub fn synth_clip(spec: &SynthSpec) -> SynthClip {
                             ..w
                         },
                     );
+                }
+                Scenario::FadeInPlace if flashing => {
+                    let p = (i - first_show + 1) as f64 / (spec.flash_frames + 1) as f64;
+                    let mut full = img.clone();
+                    draw_window(&mut full, w);
+                    for (o, n) in img.data.iter_mut().zip(&full.data) {
+                        *o = (*o as f64 * (1.0 - p) + *n as f64 * p).round() as u8;
+                    }
+                }
+                Scenario::PartlyDrawn if flashing => {
+                    // Parts at different stages: the green block fully drawn, the title bar
+                    // not yet (background), the rest of the box half see-through (50% mix).
+                    let mut full = img.clone();
+                    draw_window(&mut full, w);
+                    let (x, y, ww, h) = (w.x as i64, w.y as i64, w.w as i64, w.h as i64);
+                    let bar = (h / 10).max(4);
+                    let block = (x + ww / 8, y + h / 4, ww / 3, h / 2);
+                    let iw = img.w as i64;
+                    for py in y.max(0)..(y + h).min(img.h as i64) {
+                        for px in x.max(0)..(x + ww).min(iw) {
+                            let k = ((py * iw + px) * 3) as usize;
+                            let in_block = px >= block.0
+                                && px < block.0 + block.2
+                                && py >= block.1
+                                && py < block.1 + block.3;
+                            for c in 0..3 {
+                                img.data[k + c] = if in_block {
+                                    full.data[k + c]
+                                } else if py < y + bar {
+                                    img.data[k + c]
+                                } else {
+                                    ((img.data[k + c] as u16 + full.data[k + c] as u16) / 2) as u8
+                                };
+                            }
+                        }
+                    }
                 }
                 Scenario::WhiteBlank if flashing => {
                     flash_counters.push(counter);

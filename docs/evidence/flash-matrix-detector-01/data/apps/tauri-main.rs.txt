@@ -1,0 +1,6 @@
+// Throwaway test window for FLASH-MATRIX-DETECTOR-01: Tauri 2, 800x500, shown at once.
+fn main() {
+    tauri::Builder::default()
+        .run(tauri::generate_context!())
+        .expect("tauri test window");
+}

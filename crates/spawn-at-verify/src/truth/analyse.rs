@@ -23,8 +23,11 @@
 //!    not counted as a flash (`allow_opening`). Two scalings are tried: about the window's centre
 //!    (0.70 to 1.00), and GNOME Shell's own map animation, which grows the window from its bottom
 //!    centre (`OpeningModel::BottomCentre`); the latter must not shrink from frame to frame. The
-//!    model may add part of the previous frame's picture (the panel's after-image). Anything
-//!    outside the box is never an animation: a window shown elsewhere first stays `misplaced`.
+//!    model may add part of the previous frame's picture (the panel's after-image). When neither
+//!    scaling fits, a frame whose box holds only colours between "before" and "final" (the window
+//!    at full size at its own place, fading in or partly drawn) is `opening` too, model
+//!    `own-place` (`own_place`, Harsh's rule of 2026-12-31). Anything outside the box is never an
+//!    animation: a window shown elsewhere first stays `misplaced`.
 //! 5. Screen frames that no clean phone frame saw are listed; a clean verdict with any of them in
 //!    the judged range is marked incomplete, since a flash could have been in a missing frame.
 
@@ -65,6 +68,16 @@ pub struct Options {
     /// pixel within this distance in the before and the final picture (see `diff_mask_near`).
     #[serde(default)]
     pub shift_px: usize,
+    /// With `allow_opening`: also call a frame `opening` when the window appears at its own place
+    /// at full size, fading in or partly drawn, with nothing in its box outside the range between
+    /// "before" and "final" (`own_place_share`). Harsh's rule of 2026-12-31: a full-size window
+    /// fading in at its own final place for a frame is an opening, not a flash.
+    #[serde(default = "default_own_place")]
+    pub own_place: bool,
+}
+
+fn default_own_place() -> bool {
+    true
 }
 
 impl Default for Options {
@@ -79,6 +92,7 @@ impl Default for Options {
             allow_opening: true,
             luma: false,
             shift_px: 0,
+            own_place: true,
         }
     }
 }
@@ -452,10 +466,11 @@ pub struct ScreenFrame {
     pub content: f64,
     /// `misplaced`, `content`, both, `opening`, or none.
     pub kinds: Vec<String>,
-    /// For `opening`: the fitted scale (or progress, for `bottom-centre`) and fade.
+    /// For `opening`: the fitted scale (or progress, for `bottom-centre`) and fade. For
+    /// `own-place`: 1.0 and the share of the box the rule explains (1 minus the misses).
     #[serde(default)]
     pub opening: Option<[f64; 2]>,
-    /// For `opening`: which animation model explained it, `centre` or `bottom-centre`.
+    /// For `opening`: which model explained it, `centre`, `bottom-centre` or `own-place`.
     #[serde(default)]
     pub opening_model: Option<String>,
     /// For `opening`: the weight of the previous frame's picture in the fit (0 to 1).
@@ -871,6 +886,67 @@ fn opening_fit(
         }
     }
     best
+}
+
+/// How much of the window's box a frame leaves unexplained as the window appearing at its own
+/// place: every pixel of the grown box `grown` is either not foreign, or lies between "before" and
+/// "final" (each channel, or the BT.601 luma with `luma`, within `[min - t, max + t]` of the two).
+/// That holds for a full-size window fading in, and for one whose parts are drawn while the rest
+/// still shows the desktop behind it (VS Code's first frame: buttons drawn, body see-through). It
+/// does not hold for a black or white blank, unless the final window is itself that dark or light
+/// there. The misses are counted after a 3x3 erosion, out of the box's area, as in
+/// [`opening_fit`].
+#[allow(clippy::too_many_arguments)]
+fn own_place_share(
+    frame: &[u8],
+    before: &[u8],
+    fin: &[u8],
+    foreign: &[bool],
+    (sw, sh): (usize, usize),
+    win: (usize, usize, usize, usize),
+    grown: (usize, usize, usize, usize),
+    t: u8,
+    luma: bool,
+) -> f64 {
+    let (x0, y0, x1, y1) = win;
+    let (gx0, gy0, gx1, gy1) = grown;
+    let box_px = ((x1 - x0 + 1) * (y1 - y0 + 1)) as f64;
+    let (gw, gh) = (gx1 - gx0 + 1, gy1 - gy0 + 1);
+    let y = |p: &[u8]| 0.299 * p[0] as f32 + 0.587 * p[1] as f32 + 0.114 * p[2] as f32;
+    let between = |v: f32, a: f32, b: f32| v >= a.min(b) - t as f32 && v <= a.max(b) + t as f32;
+    let mut miss = vec![false; gw * gh];
+    for yy in gy0..=gy1 {
+        for xx in gx0..=gx1 {
+            let i = yy * sw + xx;
+            if !foreign[i] {
+                continue;
+            }
+            let (f, b, w) = (
+                &frame[i * 3..i * 3 + 3],
+                &before[i * 3..i * 3 + 3],
+                &fin[i * 3..i * 3 + 3],
+            );
+            let inside = if luma {
+                between(y(f), y(b), y(w))
+            } else {
+                (0..3).all(|c| between(f[c] as f32, b[c] as f32, w[c] as f32))
+            };
+            miss[(yy - gy0) * gw + (xx - gx0)] = !inside;
+        }
+    }
+    let mut kept = 0usize;
+    for yy in gy0.max(1)..=gy1.min(sh.saturating_sub(2)) {
+        for xx in gx0.max(1)..=gx1.min(sw.saturating_sub(2)) {
+            let all = (0..3).all(|dy| {
+                (0..3).all(|dx| {
+                    let (a, b) = (yy + dy - 1, xx + dx - 1);
+                    a >= gy0 && a <= gy1 && b >= gx0 && b <= gx1 && miss[(a - gy0) * gw + (b - gx0)]
+                })
+            });
+            kept += all as usize;
+        }
+    }
+    kept as f64 / box_px
 }
 
 /// Least squares for `target = sum w_k regs[k]` with every `w_k` kept in 0..=1: the free fit,
@@ -1406,6 +1482,33 @@ pub fn analyse(
                 );
                 kinds = vec!["opening".to_string()];
                 v.opening_counters.push(g.counter);
+            } else if opts.own_place {
+                // Not a scaled copy: the window at full size at its own place, fading in or with
+                // parts not drawn yet. Tried on the middle picture, then on the composed one.
+                let own = |frame: &[u8]| {
+                    own_place_share(
+                        frame,
+                        &before.stage,
+                        &fin.stage,
+                        &foreign,
+                        (sw, sh),
+                        win,
+                        (bx0, by0, bx1, by1),
+                        t,
+                        opts.luma,
+                    )
+                };
+                let mut share = own(&g.stage);
+                if share > opts.content_share {
+                    share = share.min(own(&g.composed(sw, sh)));
+                }
+                if share <= opts.content_share {
+                    opening = Some([1.0, 1.0 - share]);
+                    opening_ghost = Some(0.0);
+                    opening_model = Some("own-place".to_string());
+                    kinds = vec!["opening".to_string()];
+                    v.opening_counters.push(g.counter);
+                }
             }
         }
         prev_flash = kinds.iter().any(|k| k != "opening");

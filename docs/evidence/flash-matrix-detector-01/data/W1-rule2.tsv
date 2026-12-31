@@ -1,0 +1,170 @@
+qt5-w	qt5-w-001	clean	clean		
+qt5-x	qt5-x-001	clean	clean		
+qt6-w	qt6-w-001	clean	clean		
+qt6-x	qt6-x-001	clean	clean		
+gtk3-w	gtk3-w-001	clean	clean		
+gtk3-x	gtk3-x-001	clean	clean		
+gtk4-w	gtk4-w-001	clean	clean		
+gtk4-x	gtk4-x-001	clean	clean		
+tauri-w	tauri-w-001	flash	flash	0.9998	
+tauri-x	tauri-x-001	clean	clean		
+calculator-w	calculator-w-001	clean	clean		
+nautilus-w	nautilus-w-001	flash	clean	0.0075	
+terminal-w	terminal-w-001	flash	clean	0.0051	
+electron-w	electron-w-001	clean	clean		
+electron-x	electron-x-001	flash	flash	0.9625	
+chrome-w	chrome-w-001	clean	clean		
+vscode-w	vscode-w-001	flash	flash	0.0	true
+qt5-w	qt5-w-002	clean	clean		
+qt5-x	qt5-x-002	clean	clean		
+qt6-w	qt6-w-002	clean	clean		
+qt6-x	qt6-x-002	clean	clean		
+gtk3-w	gtk3-w-002	clean	clean		
+gtk3-x	gtk3-x-002	clean	clean		
+gtk4-w	gtk4-w-002	clean	clean		
+gtk4-x	gtk4-x-002	clean	clean		
+tauri-w	tauri-w-002	flash	flash	0.9998	
+tauri-x	tauri-x-002	clean	clean		
+calculator-w	calculator-w-002	clean	clean		
+nautilus-w	nautilus-w-002	flash	clean	0.0606	
+terminal-w	terminal-w-002	flash	clean	0.0051	
+electron-w	electron-w-002	clean	clean		
+electron-x	electron-x-002	flash	flash	0.9625	
+chrome-w	chrome-w-002	clean	clean		
+vscode-w	vscode-w-002	flash	flash	0.0	true
+qt5-w	qt5-w-003	clean	clean		
+qt5-x	qt5-x-003	clean	clean		
+qt6-w	qt6-w-003	clean	clean		
+qt6-x	qt6-x-003	clean	clean		
+gtk3-w	gtk3-w-003	clean	clean		
+gtk3-x	gtk3-x-003	clean	clean		
+gtk4-w	gtk4-w-003	clean	clean		
+gtk4-x	gtk4-x-003	clean	clean		
+tauri-w	tauri-w-003	flash	flash	0.9998	
+tauri-x	tauri-x-003	clean	clean		
+calculator-w	calculator-w-003	clean	clean		
+nautilus-w	nautilus-w-003	flash	clean	0.0606	
+terminal-w	terminal-w-003	flash	clean	0.0051	
+electron-w	electron-w-003	clean	clean		
+electron-x	electron-x-003	flash	flash	0.9625	
+chrome-w	chrome-w-003	clean	clean		
+vscode-w	vscode-w-003	flash	flash	0.0	true
+qt5-w	qt5-w-004	clean	clean		
+qt5-x	qt5-x-004	clean	clean		
+qt6-w	qt6-w-004	clean	clean		
+qt6-x	qt6-x-004	clean	clean		
+gtk3-w	gtk3-w-004	clean	clean		
+gtk3-x	gtk3-x-004	clean	clean		
+gtk4-w	gtk4-w-004	clean	clean		
+gtk4-x	gtk4-x-004	clean	clean		
+tauri-w	tauri-w-004	flash	flash	0.9998	
+tauri-x	tauri-x-004	clean	clean		
+calculator-w	calculator-w-004	clean	clean		
+nautilus-w	nautilus-w-004	flash	clean	0.0606	
+terminal-w	terminal-w-004	flash	clean	0.0051	
+electron-w	electron-w-004	clean	clean		
+electron-x	electron-x-004	flash	flash	0.9625	
+chrome-w	chrome-w-004	clean	clean		
+vscode-w	vscode-w-004	flash	flash	0.0	true
+qt5-w	qt5-w-005	clean	clean		
+qt5-x	qt5-x-005	clean	clean		
+qt6-w	qt6-w-005	clean	clean		
+qt6-x	qt6-x-005	clean	clean		
+gtk3-w	gtk3-w-005	clean	clean		
+gtk3-x	gtk3-x-005	clean	clean		
+gtk4-w	gtk4-w-005	clean	clean		
+gtk4-x	gtk4-x-005	clean	clean		
+tauri-w	tauri-w-005	flash	flash	0.9998	
+tauri-x	tauri-x-005	clean	clean		
+calculator-w	calculator-w-005	clean	clean		
+nautilus-w	nautilus-w-005	flash	clean	0.0606	
+terminal-w	terminal-w-005	flash	clean	0.0051	
+electron-w	electron-w-005	clean	clean		
+electron-x	electron-x-005	flash	flash	0.9625	
+chrome-w	chrome-w-005	clean	clean		
+vscode-w	vscode-w-005	flash	flash	0.0	true
+qt5-w	qt5-w-006	clean	clean		
+qt5-x	qt5-x-006	clean	clean		
+qt6-w	qt6-w-006	clean	clean		
+qt6-x	qt6-x-006	clean	clean		
+gtk3-w	gtk3-w-006	clean	clean		
+gtk3-x	gtk3-x-006	clean	clean		
+gtk4-w	gtk4-w-006	clean	clean		
+gtk4-x	gtk4-x-006	clean	clean		
+tauri-w	tauri-w-006	flash	flash	0.9998	
+tauri-x	tauri-x-006	clean	clean		
+calculator-w	calculator-w-006	clean	clean		
+nautilus-w	nautilus-w-006	flash	clean	0.0606	
+terminal-w	terminal-w-006	flash	clean	0.0051	
+electron-w	electron-w-006	clean	clean		
+electron-x	electron-x-006	flash	flash	0.9625	
+chrome-w	chrome-w-006	clean	clean		
+vscode-w	vscode-w-006	flash	flash	0.0	true
+qt5-w	qt5-w-007	clean	clean		
+qt5-x	qt5-x-007	clean	clean		
+qt6-w	qt6-w-007	clean	clean		
+qt6-x	qt6-x-007	clean	clean		
+gtk3-w	gtk3-w-007	clean	clean		
+gtk3-x	gtk3-x-007	clean	clean		
+gtk4-w	gtk4-w-007	clean	clean		
+gtk4-x	gtk4-x-007	clean	clean		
+tauri-w	tauri-w-007	flash	flash	0.9998	
+tauri-x	tauri-x-007	clean	clean		
+calculator-w	calculator-w-007	clean	clean		
+nautilus-w	nautilus-w-007	flash	clean	0.0606	
+terminal-w	terminal-w-007	flash	clean	0.0051	
+electron-w	electron-w-007	flash	flash	0.9559	
+electron-x	electron-x-007	flash	flash	0.9625	
+chrome-w	chrome-w-007	clean	clean		
+vscode-w	vscode-w-007	flash	flash	0.0	true
+qt5-w	qt5-w-008	clean	clean		
+qt5-x	qt5-x-008	clean	clean		
+qt6-w	qt6-w-008	clean	clean		
+qt6-x	qt6-x-008	clean	clean		
+gtk3-w	gtk3-w-008	clean	clean		
+gtk3-x	gtk3-x-008	clean	clean		
+gtk4-w	gtk4-w-008	clean	clean		
+gtk4-x	gtk4-x-008	clean	clean		
+tauri-w	tauri-w-008	flash	flash	0.9998	
+tauri-x	tauri-x-008	clean	clean		
+calculator-w	calculator-w-008	clean	clean		
+nautilus-w	nautilus-w-008	flash	clean	0.0606	
+terminal-w	terminal-w-008	flash	clean	0.0051	
+electron-w	electron-w-008	clean	clean		
+electron-x	electron-x-008	flash	flash	0.9625	
+chrome-w	chrome-w-008	clean	clean		
+vscode-w	vscode-w-008	flash	flash	0.0	true
+qt5-w	qt5-w-009	clean	clean		
+qt5-x	qt5-x-009	clean	clean		
+qt6-w	qt6-w-009	clean	clean		
+qt6-x	qt6-x-009	clean	clean		
+gtk3-w	gtk3-w-009	clean	clean		
+gtk3-x	gtk3-x-009	clean	clean		
+gtk4-w	gtk4-w-009	clean	clean		
+gtk4-x	gtk4-x-009	clean	clean		
+tauri-w	tauri-w-009	flash	flash	0.9998	
+tauri-x	tauri-x-009	clean	clean		
+calculator-w	calculator-w-009	clean	clean		
+nautilus-w	nautilus-w-009	flash	clean	0.0606	
+terminal-w	terminal-w-009	flash	clean	0.0051	
+electron-w	electron-w-009	clean	clean		
+electron-x	electron-x-009	flash	flash	0.9625	
+chrome-w	chrome-w-009	clean	clean		
+vscode-w	vscode-w-009	flash	flash	0.0	true
+qt5-w	qt5-w-010	clean	clean		
+qt5-x	qt5-x-010	clean	clean		
+qt6-w	qt6-w-010	clean	clean		
+qt6-x	qt6-x-010	clean	clean		
+gtk3-w	gtk3-w-010	clean	clean		
+gtk3-x	gtk3-x-010	clean	clean		
+gtk4-w	gtk4-w-010	clean	clean		
+gtk4-x	gtk4-x-010	clean	clean		
+tauri-w	tauri-w-010	flash	flash	0.9998	
+tauri-x	tauri-x-010	clean	clean		
+calculator-w	calculator-w-010	clean	clean		
+nautilus-w	nautilus-w-010	flash	clean	0.0606	
+terminal-w	terminal-w-010	flash	clean	0.0051	
+electron-w	electron-w-010	flash	flash	0.9559	
+electron-x	electron-x-010	flash	flash	0.9625	
+chrome-w	chrome-w-010	clean	clean		
+vscode-w	vscode-w-010	flash	flash	0.0	true

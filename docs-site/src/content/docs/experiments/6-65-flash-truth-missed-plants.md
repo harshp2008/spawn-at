@@ -79,6 +79,18 @@ called "opening", while 5 VS Code frames that look the same are called flashes.
 
 - 2026-12-31: 6.64's cause of the 3 misses and its "first paint" for Chrome; see the corrections
   on that page.
+- 2026-12-31 (FLASH-MATRIX-DETECTOR-01): the project owner decided that a full-size window fading in at its
+  own place for a frame is an opening, not a flash. With that rule (`own-place`), the 5 VS Code
+  frames and the 1 Chrome frame counted as flashes above are openings. The planted flash judged in
+  the same batch is still found. New counts: Chrome 20 of 20 clean; VS Code of 10: 7 clean,
+  0 flash, 2 no window, 1 cannot judge; Calculator 10 of 10. The "Not sure" point about the
+  full-size fade is settled.
+- 2026-12-31 ([6.66](/spawn-at/experiments/6-66-flash-matrix/)): "no real app window was shown
+  in a wrong place" was never checked. The rig judges the frames during a launch, not where the
+  window ends up. Round 3's journal has spawn-at's line "Window is oversized (801x1139)" for VS
+  Code: GNOME reported a stale minimum size, and spawn-at placed VS Code for that size. With 0.2.5
+  the same command ended 253 px too high in 10 of 10 launches. Where VS Code ended in round 3 was
+  not recorded. Fixed in 0.2.6.
 
 ## Files
 

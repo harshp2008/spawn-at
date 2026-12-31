@@ -215,7 +215,18 @@ pub fn draw_test_window(r: &Rect, c: &mut dyn Canvas) {
     );
 }
 
-/// A planted flash: the test window at `flash` for `flash_frames` frames, then at `last`.
+/// What a planted flash draws while it flashes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PlantLook {
+    /// The test window (a window shown at another place, or at its own place for a clean control).
+    Window,
+    /// A black rectangle: a blank frame (`content` when at the final place).
+    Black,
+    /// A white rectangle.
+    White,
+}
+
+/// A planted flash: `look` at `flash` for `flash_frames` frames, then the test window at `last`.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Plant {
     /// Where the window shows while it flashes.
@@ -224,18 +235,34 @@ pub struct Plant {
     pub flash_frames: u32,
     /// Where it settles.
     pub last: Rect,
+    /// What it draws while it flashes.
+    pub look: PlantLook,
 }
 
 impl Plant {
-    /// Parses `FX FY FW FH N LX LY LW LH` (screen pixels; N flash frames), the content of the
-    /// overlay's `plant` file.
+    /// Parses `FX FY FW FH N LX LY LW LH [LOOK]` (screen pixels; N flash frames; LOOK `window`,
+    /// the default, `black` or `white`), the content of the overlay's `plant` file.
     pub fn parse(s: &str) -> Result<Plant, String> {
-        let v: Vec<f64> = s
-            .split_whitespace()
+        let mut tokens: Vec<&str> = s.split_whitespace().collect();
+        let look = match tokens.last().copied() {
+            Some("black") => PlantLook::Black,
+            Some("white") => PlantLook::White,
+            Some("window") => PlantLook::Window,
+            _ => {
+                tokens.push("window");
+                PlantLook::Window
+            }
+        };
+        tokens.pop();
+        let v: Vec<f64> = tokens
+            .iter()
             .map(|t| t.parse::<f64>().map_err(|_| format!("not a number: {t}")))
             .collect::<Result<_, _>>()?;
         if v.len() != 9 || v[4] < 0.0 || v[4].fract() != 0.0 {
-            return Err("plant wants FX FY FW FH N LX LY LW LH with N a whole number".into());
+            return Err(
+                "plant wants FX FY FW FH N LX LY LW LH [window|black|white] with N a whole number"
+                    .into(),
+            );
         }
         let rect = |i: usize| Rect {
             x: v[i],
@@ -247,6 +274,7 @@ impl Plant {
             flash: rect(0),
             flash_frames: v[4] as u32,
             last: rect(5),
+            look,
         })
     }
 
@@ -254,7 +282,12 @@ impl Plant {
     /// 2 once settled (the overlay logs it in `frames.tsv`).
     pub fn draw(&self, n: u32, c: &mut dyn Canvas) -> u8 {
         if n < self.flash_frames {
-            draw_test_window(&self.flash, c);
+            let r = &self.flash;
+            match self.look {
+                PlantLook::Window => draw_test_window(r, c),
+                PlantLook::Black => fill_rect(c, r.x, r.y, r.w, r.h, [0, 0, 0]),
+                PlantLook::White => fill_rect(c, r.x, r.y, r.w, r.h, [255, 255, 255]),
+            }
             1
         } else {
             draw_test_window(&self.last, c);
@@ -346,6 +379,29 @@ mod tests {
         assert!(Plant::parse("0 0 400 300 1").is_err());
         assert!(Plant::parse("0 0 400 300 1.5 760 290 400 300").is_err());
         assert!(Plant::parse("0 0 400 300 x 760 290 400 300").is_err());
+        assert_eq!(p.look, PlantLook::Window);
+    }
+
+    /// A blank planted at the window's own place (`... black` or `... white`): the flash rectangle
+    /// is filled with that colour for N frames, then the test window settles there. Used to check
+    /// on real clips that the `own-place` opening rule does not hide a blank frame. A tenth token
+    /// that is not a look is refused, as before.
+    #[test]
+    fn a_black_or_white_plant_fills_its_box_then_settles() {
+        let layout = Layout::new(1920, 1080);
+        for (word, rgb) in [("black", [0u8, 0, 0]), ("white", [255u8, 255, 255])] {
+            let p = Plant::parse(&format!("760 290 400 300 1 760 290 400 300 {word}")).unwrap();
+            assert_eq!(p.flash_frames, 1);
+            let mut img = render(&layout, FrameCode { counter: 1, hz: 60 });
+            assert_eq!(p.draw(0, &mut img), 1);
+            // The title bar row and the body are both the blank colour.
+            assert_eq!(img.get(800, 295), rgb, "{word}");
+            assert_eq!(img.get(1100, 560), rgb, "{word}");
+            let mut img = render(&layout, FrameCode { counter: 1, hz: 60 });
+            assert_eq!(p.draw(1, &mut img), 2);
+            assert_eq!(img.get(1100, 560), [0xEC, 0xEE, 0xF0], "{word}");
+        }
+        assert!(Plant::parse("0 0 400 300 1 760 290 400 300 grey").is_err());
     }
 
     #[test]

@@ -430,3 +430,95 @@ fn a_window_shown_at_the_bottom_right_then_the_centre_is_a_flash() {
         assert_eq!(v.flash_counters, clip.flash_counters, "{n}");
     }
 }
+
+/// Judges `clip` with `opts` instead of the defaults.
+fn run_with(clip: &SynthClip, spec: &SynthSpec, opts: &Options) -> Verdict {
+    let mut src = MemoryFrames::new(clip.frames.clone());
+    analyse(
+        &mut src,
+        &Layout::new(spec.screen.0, spec.screen.1),
+        Some(clip.launch_counter),
+        None,
+        opts,
+        None,
+    )
+    .unwrap()
+}
+
+/// Harsh's rule of 2026-12-31: a full-size window fading in at its own final place is the window
+/// opening, not a flash. 1, 2 and 3 frames of fade (1/2; 1/3, 2/3; 1/4 to 3/4) must give clean
+/// with each fade frame labelled `own-place`; with `own_place` off, the same clip is a `content`
+/// flash, so the frames really differ from both "before" and "final".
+#[test]
+fn a_full_size_window_fading_in_at_its_place_is_an_opening() {
+    for n in [1, 2, 3] {
+        let s = SynthSpec {
+            flash_frames: n,
+            ..spec(Scenario::FadeInPlace)
+        };
+        let (clip, v) = run(&s);
+        assert!(clip.flash_counters.is_empty());
+        assert_eq!(v.verdict, "clean", "{n}: {v:#?}");
+        assert!(!v.opening_counters.is_empty(), "{n}: {v:#?}");
+        assert!(v
+            .frames
+            .iter()
+            .filter(|f| f.kinds == ["opening"])
+            .all(|f| matches!(f.opening_model.as_deref(), Some("own-place" | "centre"))));
+        let off = Options {
+            own_place: false,
+            ..Options::default()
+        };
+        let v = run_with(&clip, &s, &off);
+        // The centre model (scale 1.00) can still explain a fade at full size; when it does not,
+        // the frame must be a content flash.
+        if v.verdict == "flash" {
+            assert_eq!(v.kinds, vec!["content"], "{n}");
+        }
+    }
+}
+
+/// VS Code's first frame on film (FLASH-TRUTH-MISSED-PLANTS-01, 5 frames): the window at its place
+/// with only its top bar drawn and the body still showing the desktop. Under Harsh's rule it is an
+/// opening (`own-place`); with the rule off it is the `content` flash the earlier build reported.
+#[test]
+fn a_window_partly_drawn_at_its_place_is_an_opening() {
+    for n in [1, 2] {
+        let s = SynthSpec {
+            flash_frames: n,
+            ..spec(Scenario::PartlyDrawn)
+        };
+        let (clip, v) = run(&s);
+        assert_eq!(v.verdict, "clean", "{n}: {v:#?}");
+        assert!(v
+            .frames
+            .iter()
+            .any(|f| f.opening_model.as_deref() == Some("own-place")));
+        let off = Options {
+            own_place: false,
+            ..Options::default()
+        };
+        let v = run_with(&clip, &s, &off);
+        assert_eq!(v.verdict, "flash", "{n}: {v:#?}");
+        assert_eq!(v.kinds, vec!["content"], "{n}");
+    }
+}
+
+/// The own-place rule must not swallow real blanks: a black or a white rectangle at the final
+/// place, 1 and 2 frames, stays a `content` flash at the planted frames with the rule on (the
+/// default). Black is darker than both the grey stage and the light window; white is lighter
+/// than the stage, the dark title bar and the green block, so neither lies between them.
+#[test]
+fn black_and_white_blanks_stay_flashes_with_the_own_place_rule() {
+    for scenario in [Scenario::BlackBlank, Scenario::WhiteBlank] {
+        for n in [1, 2] {
+            let (clip, v) = run(&SynthSpec {
+                flash_frames: n,
+                ..spec(scenario)
+            });
+            assert_eq!(v.verdict, "flash", "{scenario:?} {n}: {v:#?}");
+            assert_eq!(v.kinds, vec!["content"], "{scenario:?} {n}");
+            assert_eq!(v.flash_counters, clip.flash_counters, "{scenario:?} {n}");
+        }
+    }
+}

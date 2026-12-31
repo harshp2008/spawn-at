@@ -1,0 +1,18 @@
+2026-12-31 16:42:14 IST
+ 16:42:14 up  2:55,  1 user,  load average: 2.04, 1.50, 1.46
+claude processes: 12
+               total        used        free      shared  buff/cache   available
+Mem:            7232        3983        1002         109        2657        3248
+Swap:           7712        3740        3971
+    PID %CPU   RSS     ELAPSED COMMAND
+   2380 13.7 142272   02:55:50 gnome-shell
+ 183107 10.2 30988       19:12 truth-overlay
+ 223896  7.2 123500      00:31 open-terminal
+   1756  3.7 508244   02:55:51 gortex
+ 224616  2.3 66412       00:12 localsearch-ext
+   5087  2.2 38500    02:55:42 win11-clipboard
+   3658  2.1 76856    02:55:46 localsearch-3
+  13767  2.0 175564   02:46:10 claude
+ 221386  1.4 122016      01:52 open-terminal
+ 160341  1.0  9452       35:55 python
+ 224712  0.8  7300       00:11 systemd-timedat

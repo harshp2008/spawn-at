@@ -1,0 +1,160 @@
+plant1-topleft-001-1798705858478	
+plant1-black-own-001-1798705875739	
+plant-clean-001-1798705892896	
+qt5-w-001-1798705909889	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+qt5-x-001-1798705928442	[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'test-qt5' (PID: 20073) did not appear within 10s 
+qt6-w-001-1798705974111	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+qt6-x-001-1798705991942	[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'test-qt6' (PID: 21000) did not appear within 10s 
+gtk3-w-001-1798706036933	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+gtk3-x-001-1798706054710	[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'org.spawnat.TestGtk3' (PID: 21996) did not appear within 10s 
+gtk4-w-001-1798706100059	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+gtk4-x-001-1798706118160	[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'org.spawnat.TestGtk4' (PID: 22880) did not appear within 10s 
+tauri-w-001-1798706163477	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+tauri-x-001-1798706181468	[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'spawnat-test-tauri' (PID: 23947) did not appear within 10s 
+calculator-w-001-1798706231186	[spawn-at] INFO: Window mapped at final size (500x620), anchor center in workarea (origin 0, 40) -> screen position (710, 250). 
+nautilus-w-001-1798706249077	[spawn-at] INFO: Requested size (800x500); window minimum is 890x550, placed at (515, 285) [890x550]. 
+terminal-w-001-1798706267303	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+plant1-topleft-002-1798706285544	
+plant1-black-own-002-1798706303214	
+plant-clean-002-1798706321091	
+qt5-w-002-1798706339119	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+qt5-x-002-1798706357345	[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'test-qt5' (PID: 27028) did not appear within 10s 
+qt6-w-002-1798706402074	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+qt6-x-002-1798706419676	[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'test-qt6' (PID: 27906) did not appear within 10s 
+gtk3-w-002-1798706464876	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+gtk3-x-002-1798706482416	[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'org.spawnat.TestGtk3' (PID: 28905) did not appear within 10s 
+gtk4-w-002-1798706531290	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+gtk4-x-002-1798706549177	[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'org.spawnat.TestGtk4' (PID: 29850) did not appear within 10s 
+tauri-w-002-1798706595224	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+tauri-x-002-1798706612978	[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'spawnat-test-tauri' (PID: 30903) did not appear within 10s 
+calculator-w-002-1798706658161	[spawn-at] INFO: Window mapped at final size (500x620), anchor center in workarea (origin 0, 40) -> screen position (710, 250). 
+nautilus-w-002-1798706675951	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+terminal-w-002-1798706694069	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+plant1-topleft-003-1798706712397	
+plant1-black-own-003-1798706729747	
+plant-clean-003-1798706747522	
+qt5-w-003-1798706764841	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+qt5-x-003-1798706782977	[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'test-qt5' (PID: 33888) did not appear within 10s 
+qt6-w-003-1798706827740	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+qt6-x-003-1798706846308	[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'test-qt6' (PID: 34770) did not appear within 10s 
+gtk3-w-003-1798706890636	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+gtk3-x-003-1798706908576	[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'org.spawnat.TestGtk3' (PID: 35731) did not appear within 10s 
+gtk4-w-003-1798706952729	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+gtk4-x-003-1798706970234	[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'org.spawnat.TestGtk4' (PID: 36614) did not appear within 10s 
+tauri-w-003-1798707015850	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+tauri-x-003-1798707036912	[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'spawnat-test-tauri' (PID: 37692) did not appear within 10s 
+calculator-w-003-1798707082070	[spawn-at] INFO: Window mapped at final size (500x620), anchor center in workarea (origin 0, 40) -> screen position (710, 250). 
+nautilus-w-003-1798707100091	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+terminal-w-003-1798707117906	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+plant1-topleft-004-1798707135228	
+plant1-black-own-004-1798707152717	
+plant-clean-004-1798707170044	
+qt5-w-004-1798707187759	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+qt5-x-004-1798707205582	[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'test-qt5' (PID: 40628) did not appear within 10s 
+qt6-w-004-1798707249988	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+qt6-x-004-1798707267925	[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'test-qt6' (PID: 41501) did not appear within 10s 
+gtk3-w-004-1798707312454	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+gtk3-x-004-1798707330003	[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'org.spawnat.TestGtk3' (PID: 42460) did not appear within 10s 
+gtk4-w-004-1798707374704	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+gtk4-x-004-1798707393154	[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'org.spawnat.TestGtk4' (PID: 43343) did not appear within 10s 
+tauri-w-004-1798707437283	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+tauri-x-004-1798707455545	[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'spawnat-test-tauri' (PID: 44385) did not appear within 10s 
+calculator-w-004-1798707500086	[spawn-at] INFO: Window mapped at final size (500x620), anchor center in workarea (origin 0, 40) -> screen position (710, 250). 
+nautilus-w-004-1798707518296	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+terminal-w-004-1798707535796	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+plant1-topleft-005-1798707553722	
+plant1-black-own-005-1798707570100	
+plant-clean-005-1798707587309	
+qt5-w-005-1798707604917	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+qt5-x-005-1798707622554	[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'test-qt5' (PID: 47289) did not appear within 10s 
+qt6-w-005-1798707667294	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+qt6-x-005-1798707684614	[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'test-qt6' (PID: 48150) did not appear within 10s 
+gtk3-w-005-1798707731152	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+gtk3-x-005-1798707752429	[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'org.spawnat.TestGtk3' (PID: 49174) did not appear within 10s 
+gtk4-w-005-1798707797097	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+gtk4-x-005-1798707815265	[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'org.spawnat.TestGtk4' (PID: 50055) did not appear within 10s 
+tauri-w-005-1798707860652	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+tauri-x-005-1798707878583	[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'spawnat-test-tauri' (PID: 51104) did not appear within 10s 
+calculator-w-005-1798707923247	[spawn-at] INFO: Window mapped at final size (500x620), anchor center in workarea (origin 0, 40) -> screen position (710, 250). 
+nautilus-w-005-1798707940993	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+terminal-w-005-1798707958603	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+plant1-topleft-006-1798707976634	
+plant1-black-own-006-1798707994554	
+plant-clean-006-1798708012532	
+qt5-w-006-1798708029684	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+qt5-x-006-1798708047617	[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'test-qt5' (PID: 54034) did not appear within 10s 
+qt6-w-006-1798708091357	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+qt6-x-006-1798708109447	[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'test-qt6' (PID: 54872) did not appear within 10s 
+gtk3-w-006-1798708153908	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+gtk3-x-006-1798708172227	[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'org.spawnat.TestGtk3' (PID: 55867) did not appear within 10s 
+gtk4-w-006-1798708216793	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+gtk4-x-006-1798708235550	[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'org.spawnat.TestGtk4' (PID: 56738) did not appear within 10s 
+tauri-w-006-1798708279690	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+tauri-x-006-1798708297374	[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'spawnat-test-tauri' (PID: 57772) did not appear within 10s 
+calculator-w-006-1798708341537	[spawn-at] INFO: Window mapped at final size (500x620), anchor center in workarea (origin 0, 40) -> screen position (710, 250). 
+nautilus-w-006-1798708359391	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+terminal-w-006-1798708377601	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+plant1-topleft-007-1798708395145	
+plant1-black-own-007-1798708412572	
+plant-clean-007-1798708430068	
+qt5-w-007-1798708447463	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+qt5-x-007-1798708470696	[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'test-qt5' (PID: 60751) did not appear within 10s 
+qt6-w-007-1798708515073	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+qt6-x-007-1798708533543	[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'test-qt6' (PID: 61621) did not appear within 10s 
+gtk3-w-007-1798708577998	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+gtk3-x-007-1798708596153	[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'org.spawnat.TestGtk3' (PID: 62716) did not appear within 10s 
+gtk4-w-007-1798708640639	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+gtk4-x-007-1798708659611	[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'org.spawnat.TestGtk4' (PID: 63651) did not appear within 10s 
+tauri-w-007-1798708709841	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+tauri-x-007-1798708730208	[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'spawnat-test-tauri' (PID: 64742) did not appear within 10s 
+calculator-w-007-1798708775359	[spawn-at] INFO: Window mapped at final size (500x620), anchor center in workarea (origin 0, 40) -> screen position (710, 250). 
+nautilus-w-007-1798708793920	[spawn-at] INFO: Requested size (800x500); window minimum is 890x550, placed at (515, 285) [890x550]. 
+terminal-w-007-1798708812312	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+plant1-topleft-008-1798708831265	
+plant1-black-own-008-1798708848348	
+plant-clean-008-1798708866123	
+qt5-w-008-1798708883787	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+qt5-x-008-1798708901724	[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'test-qt5' (PID: 67845) did not appear within 10s 
+qt6-w-008-1798708947241	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+qt6-x-008-1798708965505	[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'test-qt6' (PID: 68717) did not appear within 10s 
+gtk3-w-008-1798709011544	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+gtk3-x-008-1798709029603	[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'org.spawnat.TestGtk3' (PID: 69725) did not appear within 10s 
+gtk4-w-008-1798709074672	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+gtk4-x-008-1798709093163	[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'org.spawnat.TestGtk4' (PID: 70618) did not appear within 10s 
+tauri-w-008-1798709138258	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+tauri-x-008-1798709156475	[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'spawnat-test-tauri' (PID: 71686) did not appear within 10s 
+calculator-w-008-1798709202594	[spawn-at] INFO: Window mapped at final size (500x620), anchor center in workarea (origin 0, 40) -> screen position (710, 250). 
+nautilus-w-008-1798709220897	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+terminal-w-008-1798709239548	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+plant1-topleft-009-1798709257140	
+plant1-black-own-009-1798709274446	
+plant-clean-009-1798709293013	
+qt5-w-009-1798709310955	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+qt5-x-009-1798709329014	[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'test-qt5' (PID: 74777) did not appear within 10s 
+qt6-w-009-1798709373627	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+qt6-x-009-1798709391796	[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'test-qt6' (PID: 75994) did not appear within 10s 
+gtk3-w-009-1798709437531	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+gtk3-x-009-1798709455893	[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'org.spawnat.TestGtk3' (PID: 77357) did not appear within 10s 
+gtk4-w-009-1798709501408	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+gtk4-x-009-1798709519466	[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'org.spawnat.TestGtk4' (PID: 78620) did not appear within 10s 
+tauri-w-009-1798709565542	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+tauri-x-009-1798709583458	[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'spawnat-test-tauri' (PID: 80032) did not appear within 10s 
+calculator-w-009-1798709629596	[spawn-at] INFO: Window mapped at final size (500x620), anchor center in workarea (origin 0, 40) -> screen position (710, 250). 
+nautilus-w-009-1798709647567	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+terminal-w-009-1798709665482	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+plant1-topleft-010-1798709682909	
+plant1-black-own-010-1798709700723	
+plant-clean-010-1798709718454	
+qt5-w-010-1798709736215	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+qt5-x-010-1798709754262	[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'test-qt5' (PID: 83949) did not appear within 10s 
+qt6-w-010-1798709799594	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+qt6-x-010-1798709817998	[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'test-qt6' (PID: 85124) did not appear within 10s 
+gtk3-w-010-1798709863598	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+gtk3-x-010-1798709882263	[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'org.spawnat.TestGtk3' (PID: 86429) did not appear within 10s 
+gtk4-w-010-1798709927385	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+gtk4-x-010-1798709945901	[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'org.spawnat.TestGtk4' (PID: 87657) did not appear within 10s 
+tauri-w-010-1798709991040	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+tauri-x-010-1798710009754	[spawn-at] WARNING: Timed out waiting for window to map: Target window not found: Window matching app hint 'spawnat-test-tauri' (PID: 89025) did not appear within 10s 
+calculator-w-010-1798710057382	[spawn-at] INFO: Window mapped at final size (500x620), anchor center in workarea (origin 0, 40) -> screen position (710, 250). 
+nautilus-w-010-1798710076446	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+terminal-w-010-1798710094164	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 

@@ -1,0 +1,2 @@
+  mCurrentFocus=Window{b3ed769 u0 com.sec.android.app.camera/com.sec.android.app.camera.Camera}
+camera mode: text="SLOW MOTION"
