@@ -161,8 +161,9 @@ What the checker said (binary of `3c1794a`, `--luma --shift-px 1`; `data/harsh-0
 - `plant1-topleft-b-001`: flash, `misplaced` and `content`, counters 9040 and 9041. Caught.
 - `chrome-warm-001`: flash, `content` only, counters 7840 to 7842. Wrong: see below.
 
-Kept: the 4 pulled clips stay in `scratch/round3/session/` (`KEEP.txt` there and in
-`data/harsh-0603/`). Their phone copies had already been deleted by the runner after a checked
+Kept: the 4 pulled clips, with all 70 round 3 clips and their logs, were moved at the end of the
+run to `~/spawn-at-archive/flash-truth-missed-plants-01/round3/` on the old laptop (`KEEP.txt`
+there and in `data/harsh-0603/`). Their phone copies had already been deleted by the runner after a checked
 pull, before the note arrived.
 
 ## GNOME's open animation was called a flash
@@ -258,7 +259,8 @@ scale 0.97 or more and fits with less than 0.25 total window weight (a synthetic
 without it a half see-through full-size window is taken as opening). It would turn the 14 test
 window frames, in 15 clips, from clean to flash, and probably the 2 VS Code frames too. I did not
 keep it: Harsh's note counts a window that appears in its own place as not a flash, and changing
-the verdict for 17 clips needs his call. Kept as `scratch/dropped-fullsize-rule.diff`, not
+the verdict for 17 clips needs his call. Kept as
+`~/spawn-at-archive/flash-truth-missed-plants-01/dropped-fullsize-rule.diff` on the old laptop, not
 committed (choice 6). The 5 VS Code frames that stay flashes (round 2: 4, round 3: 1) look the
 same by eye (empty body, at the right place), so this group is not judged the same way every
 time: 2 VS Code frames are taken as opening and 5 are not.
@@ -325,6 +327,17 @@ frames, were all found.
 False alarm: 1 frame in the 70 clips (`plant2-lowright-a-002`, frame 19069, 75 frames after the
 plant; picture `data/round3/proof/plant2-lowright-a-002-flash-19069-marked.jpg`) is the dark
 camera band of bug 6 at the screen's sides. It did not change a verdict (the clip had its plant).
+
+## Tests on the final head `0d2be3d` (MEASURED, `data/tests-0d2be3d.txt`)
+
+The CI commands, one at a time, 10:57 to 11:03: `cargo fmt --check` ok; workspace clippy with
+`-D warnings` ok; spawn-at 559 passed (510 + 10 + 7 + 1 + 19 + 3 + 8 + 1); spawn-at-core 64 (60 +
+2 + 2); xtask 149 (147 + 2); spawn-at-verify 703 passed and 8 ignored (`truth_analyse_test` 17 in
+215 s in debug; ignored: 4 real-display tests in `fixture_test.rs`, 1 in `tui_test.rs`, and 3 truth
+tests that need ffmpeg, which pass with `--include-ignored` in release: `truth_e2e_test` 2,
+`truth_filmed_test` 1); node 293 of 293. Workspace total: 1475 passed. The project's rules expect
+5 ignored in spawn-at-verify; the 3 more come from the truth rig's branches (#118, #124, this one).
+GitHub CI on #125 (`check`, `check-other-os`, `docs`): pass.
 
 ## Bugs found
 
@@ -403,8 +416,8 @@ camera band of bug 6 at the screen's sides. It did not change a verdict (the cli
    0.97 or more, or with less than 0.25 window weight. A synthetic test of a half see-through
    full-size window failed without it and passed with it. It would turn 15 test window clips
    from clean to flash, which Harsh's 06:08 note does not ask for. Kept as
-   `scratch/dropped-fullsize-rule.diff` (not committed; deleted with the worktree). Undo: apply
-   that diff.
+   `~/spawn-at-archive/flash-truth-missed-plants-01/dropped-fullsize-rule.diff` on the old laptop
+   (not committed; it also holds a findings.md diff of that moment). Undo: apply its code part.
 5. The docs-only close-out (`docs/PAUSED.md`, the README note) is on its own branch
    `docs/spawn-at-paused` from `main`, not on this stacked branch, so it can be merged without the
    rig. Undo: close that pull request.

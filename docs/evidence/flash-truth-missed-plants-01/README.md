@@ -29,4 +29,9 @@ excerpts of those clips, and run again on all 85 saved clips. Then a short new r
 Binaries: `truth-rig` built from `6a230af` judged the first re-run, from `9dbfb3d` the final one.
 
 The clips are not in the repository (30 to 120 MB each). The 4 small excerpts used by the test
-are in `crates/spawn-at-verify/tests/fixtures/truth/`.
+are in `crates/spawn-at-verify/tests/fixtures/truth/`. The 70 round 3 clips (4.4 GB) and the
+overlay's frame log are kept on the old laptop in
+`~/spawn-at-archive/flash-truth-missed-plants-01/round3/`; delete with
+`rm -rf ~/spawn-at-archive/flash-truth-missed-plants-01` once they are no longer wanted. The
+round 2 and long-session clips stay where FLASH-TRUTH-SESSION-01 left them (its worktree's
+`scratch/long/`).
