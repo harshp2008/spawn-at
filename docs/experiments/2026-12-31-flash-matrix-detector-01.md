@@ -109,6 +109,16 @@ Evidence folder: `docs/evidence/flash-matrix-detector-01/`.
   window's own picture, from when it is shown until 1.0 to 1.5 s later. So it cannot see a flash
   away from the window, nor the camera's planted controls (they are not windows). In session B the
   comparison is per real app launch only.
+- 14:13 Harsh asked (via the queue) to delete every rig video once all clips are analysed and
+  counted: on the phone (only the rig's clips) and on this laptop (this run's clips, the 0.2.4 and
+  mixed clips, the earlier flash-truth archives). Keep records, logs, hashes and small stills of
+  real flashes. This replaces the earlier "keep the KEEP clips": their stills and hashes are kept.
+- About 14:15 to 14:50 this session was stopped by the usage limit; filming went on by itself.
+- 15:11 session A1 done: 160 of 160 launches exit 0, 160 clips pulled and deleted from the phone,
+  70 min (26 s a clip). The clips take about 100 MB each (12 GB for 117), so the whole matrix
+  (430 clips, about 43 GB) does not fit above the 15 GB floor (44 GB free at 15:01). Choice: judge
+  each session, keep its hashes and stills, then delete its videos before the next session.
+- 15:12 A1 judged in 2 parallel parts (`scratch/film/split-analyse.sh`, links to the clip folders).
 
 ### To do
 
@@ -139,6 +149,13 @@ Evidence folder: `docs/evidence/flash-matrix-detector-01/`.
    Shell, 13:17 to 13:20): the window is not placed. With `spawn.window_timeout_ms = 10000` it is
    placed (2 of 2). This is a real spawn-at result for a user with the default setting; the matrix
    uses 10 s so that the flash itself can be judged, and says so.
+6. (Mine, fixed 15:20) In session A1 all 50 XWayland launches (Qt 5, Qt 6, GTK 3, GTK 4, Tauri,
+   10 each) timed out: "Timed out waiting for window to map ... did not appear within 10s". Cause:
+   after the 13:45 restart my `scratch/live.env` set `DISPLAY=:0` but no `XAUTHORITY`, and the live
+   XWayland refuses a client without Mutter's auth file (`xdpyinfo`: "Authorization required").
+   These 50 clips are rig failures, not spawn-at results; they are not counted. Fixed by finding
+   `/run/user/1000/.mutter-Xwaylandauth.*` in `live.env`; one Qt 5 XWayland test window was then
+   placed at (560, 310). The 5 cells are filmed again as session A1x.
 
 ## Choices made (and how to undo each)
 
