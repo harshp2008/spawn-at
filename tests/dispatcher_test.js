@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { register } from 'node:module';
+import { computeAnchoredPosition } from '../assets/gnome/modern/anchor.js';
 
 // Register the custom gi:// and resource:/// module loader stub
 register('./gi_loader.js', import.meta.url);
@@ -1529,3 +1530,126 @@ test('dispatcher (modern): disable() leaves skipped effects set clean', async ()
 
 
 
+
+// FLASH-MATRIX-DETECTOR-01 (31 Dec 2026, GNOME 50.1): VS Code's frame was already 800x500, the
+// size spawn-at asked for, while it reported a minimum of 800x832 (private Shell) or 801x1139
+// (live desktop). Centring for the minimum put it at y=140 instead of 306 (work area y=32,
+// height 1048) and at the top (y=56 instead of 309) when the minimum did not fit.
+test('anchor: a stale minimum larger than the frame is ignored once the frame is at the requested size', () => {
+    const bounds = { x: 0, y: 32, width: 1920, height: 1048 };
+    const payload = { screen_anchor_x: 960, screen_anchor_y: 556, pivot_u: 0.5, pivot_v: 0.5 };
+    const frame = { width: 800, height: 500 };
+    const old = computeAnchoredPosition(bounds, frame, [800, 832], payload);
+    assert.equal(old.y, 140, 'without trustFrame the 832 minimum decides (the bug)');
+    const fixed = computeAnchoredPosition(bounds, frame, [800, 832], payload, { trustFrame: true });
+    assert.equal(fixed.x, 560);
+    assert.equal(fixed.y, 306);
+    assert.equal(fixed.effH, 500);
+    assert.equal(fixed.trustedFrame, true);
+    // A frame with no size yet still uses the minimum.
+    const empty = computeAnchoredPosition(bounds, { width: 0, height: 0 }, [800, 832], payload, { trustFrame: true });
+    assert.equal(empty.effH, 832);
+    assert.equal(empty.trustedFrame, false);
+});
+
+test('anchor: the live-desktop minimum 801x1139 no longer sends an 801x501 frame to the top', () => {
+    const bounds = { x: 0, y: 40, width: 1920, height: 1040 };
+    const payload = { screen_anchor_x: 960, screen_anchor_y: 560, pivot_u: 0.5, pivot_v: 0.5 };
+    const frame = { width: 801, height: 501 };
+    const old = computeAnchoredPosition(bounds, frame, [801, 1139], payload);
+    assert.equal(old.oversized, true);
+    assert.equal(old.y, 40);
+    const fixed = computeAnchoredPosition(bounds, frame, [801, 1139], payload, { trustFrame: true });
+    assert.equal(fixed.oversized, false);
+    // spawn-at's own line on the live desktop: "expected position was (559, 309)".
+    assert.equal(fixed.x, 559);
+    assert.equal(fixed.y, 309);
+});
+
+test('dispatcher: _applyAnchoredPosition trusts the frame only when it has the requested size', () => {
+    const ext = new SpawnAtExtension({ path: '/dummy' });
+    ext.enable();
+    const { window } = createMockWindowAndActor();
+    window.move_resize_frame(false, 100, 100, 800, 500);
+    window.get_min_size = () => [800, 832];
+    const payload = { screen_anchor_x: 960, screen_anchor_y: 560, pivot_u: 0.5, pivot_v: 0.5, area: 'workarea' };
+    // Frame at the requested size: placed for 800x500 in the work area (0, 40, 1920x1040).
+    ext._applyAnchoredPosition(window, payload, { clampedSafeSize: { w: 800, h: 500 } });
+    assert.equal(window.get_frame_rect().y, 310);
+    // Frame not at the requested size yet (the toolkit may still grow to its minimum): as before.
+    ext._applyAnchoredPosition(window, payload, { clampedSafeSize: { w: 900, h: 600 } });
+    assert.equal(window.get_frame_rect().y, 560 - 416);
+    // No context (callers without a SetSize step): as before.
+    ext._applyAnchoredPosition(window, payload);
+    assert.equal(window.get_frame_rect().y, 560 - 416);
+    ext.disable();
+});
+
+test('dispatcher: maximize and unmaximize pass the flag only to methods that take it (GNOME 50 takes none)', () => {
+    const ext = new SpawnAtExtension({ path: '/dummy' });
+    const calls = [];
+    // GNOME 50 (Mutter 18): no argument.
+    const w50 = { unmaximize() { calls.push(['50', arguments.length]); }, maximize() { calls.push(['50max', arguments.length]); } };
+    ext._unmaximize(w50);
+    ext._maximize(w50);
+    // GNOME 45 to 49: one flags argument.
+    const w49 = { unmaximize(flags) { calls.push(['49', arguments.length, flags]); } };
+    ext._unmaximize(w49);
+    // No usable length and a method that needs the flag: the bare call throws, then the flag is passed.
+    const wOld = { unmaximize: (...a) => { if (a.length === 0) throw new Error('Expected 1 arguments'); calls.push(['old', a.length]); } };
+    ext._unmaximize(wOld);
+    assert.deepEqual(calls.map(c => c.slice(0, 2)), [['50', 0], ['50max', 0], ['49', 1], ['old', 1]]);
+});
+
+// FLASH-MATRIX-DETECTOR-01: VS Code's frame was at the new 800x500 while its buffer was still the
+// old 1232x842 picture (1200x800 + a 32x42 edge). The reveal must wait for the buffer edge to be
+// 32x42 again around the new frame, only for native Wayland windows, and never past the cap.
+function bufferCtx(window, kindType) {
+    window.get_client_type = () => kindType;
+    return {
+        window,
+        targetW: 800, targetH: 500,
+        preSetSizeFrame: { width: 1200, height: 800 },
+        preSetSizeBuf: { width: 1232, height: 842 },
+    };
+}
+
+test('full-buffer wait: holds a native Wayland window until its buffer is at the new size', async () => {
+    const ext = new SpawnAtExtension({ path: '/dummy' });
+    ext.enable();
+    const { window } = createMockWindowAndActor();
+    window.move_resize_frame(false, 560, 306, 800, 500);
+    let polls = 0;
+    window.get_buffer_rect = () => (polls++ < 3 ? { width: 1232, height: 842 } : { width: 832, height: 542 });
+    const ctx = bufferCtx(window, 0);
+    assert.equal(ext._bufferAtNewSize(ctx), false);
+    await ext._waitForFullBuffer(ctx);
+    assert.equal(ext._bufferAtNewSize(ctx), true);
+    assert.ok(polls >= 4, `polled ${polls} times`);
+    ext.disable();
+});
+
+test('full-buffer wait: never holds an XWayland or X11 window', async () => {
+    const ext = new SpawnAtExtension({ path: '/dummy' });
+    ext.enable();
+    const { window } = createMockWindowAndActor();
+    window.move_resize_frame(false, 560, 306, 800, 500);
+    let polls = 0;
+    window.get_buffer_rect = () => { polls++; return { width: 1232, height: 842 }; };
+    await ext._waitForFullBuffer(bufferCtx(window, 1));
+    assert.equal(polls, 0);
+    ext.disable();
+});
+
+test('full-buffer wait: gives up at the cap when the buffer never reaches the new size', async () => {
+    const ext = new SpawnAtExtension({ path: '/dummy' });
+    ext.enable();
+    const { window } = createMockWindowAndActor();
+    window.move_resize_frame(false, 560, 306, 800, 500);
+    window.get_buffer_rect = () => ({ width: 1232, height: 842 });
+    const t0 = Date.now();
+    await ext._waitForFullBuffer(bufferCtx(window, 0));
+    const ms = Date.now() - t0;
+    assert.ok(ms >= 140 && ms < 2000, `waited ${ms} ms`);
+    ext.disable();
+});

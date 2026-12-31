@@ -6,6 +6,20 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.2.6] - 2026-12-31
+
+Patch release for GNOME 50: VS Code opens where you asked without showing its old picture first, and one log warning is gone.
+
+**After upgrading on GNOME Wayland, log out and back in.** Only the GNOME extension changed. Its protocol number did not (7), but the running Shell keeps the old code until you log in again.
+
+To go back: `curl -fsSL https://raw.githubusercontent.com/harshp2008/spawn-at/main/install.sh | bash -s -- --version v0.2.5`, then log out and back in, and choose "Downgrade in place" when the installer asks.
+
+### Fixed
+
+- **VS Code opened in the wrong place on GNOME 50 Wayland.** Its window already had the size you asked for (800x500), but it reported a larger minimum size (800x832 in a test Shell, 801x1139 on the desktop). spawn-at centred the window for that minimum, so it landed 166 px too high, or pinned to the top of the screen when the minimum did not fit. spawn-at now places the window for its real size once that size is the one it asked for. Measured in 10 of 10 launches on GNOME 50.1 (flash-matrix-detector-01).
+- **VS Code no longer shows its old, larger picture when it appears.** On Wayland, spawn-at now waits before showing a resized window until the app has drawn a picture at the new size, for at most 150 ms. VS Code needed 9 to 17 ms in 10 of 10 launches; Qt 6, Electron, Tauri and GTK 4 were already drawn and waited 0 ms. In a private GNOME Shell 50.1, the built-in flash watch flagged VS Code in 10 of 10 launches without the wait and 0 of 10 with it. XWayland and X11 windows are not changed.
+- **No more "Too many arguments to method Meta.Window.unmaximize" warning in the GNOME 50 log.** GNOME 50 dropped the argument; spawn-at now passes it only to GNOME versions that take it.
+
 ## [0.2.5] - 2026-12-30
 
 Patch release. It fixes two ways spawn-at could crash GNOME Shell and log you out (both are under "Fixed" below), and collects the work merged since 0.2.4.
