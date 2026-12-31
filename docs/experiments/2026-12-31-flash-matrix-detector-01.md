@@ -236,19 +236,22 @@ Evidence folder: `docs/evidence/flash-matrix-detector-01/`.
 
 ### To do
 
-- VS Code fix: after batch in the private Shell (running 20:11), then tests, push, draft PR.
-  The live-desktop re-test needs the fixed extension in the live Shell, which the project rules
-  forbid without Harsh's word (NEEDS_HARSH).
-- Firefox too wide at reveal (10 of 10): cannot run in the private Shell (snap). GUESS: the same
-  early reveal as VS Code's old buffer; measure with the full-frame wait below.
-- Harsh 20:03: find the half-drawn Qt 6 / Electron frame and say what it is; measure a wait for
-  the app's first full-size picture against no wait and a fixed 2 to 3 frame wait. Report first.
-- Harsh 19:45: AI review of every flag (agy), calibrated on the planted flashes; marked pictures
-  with the expected box; one plain review page per run replacing the two old ones.
-- ctlB: 9 viewer control clips judged; counts to write up.
-- Session B (launch by launch, viewer on the live screen): held until Harsh says go.
-- Part 7: report, docs, README, site page, the delete commands Harsh needs to run, cleanup,
-  phone DND back to `zen_mode` 0.
+Rewritten 21:42. Done since 20:19: the VS Code fix, its tests and PR #130 (release 0.2.6, CI and
+release dry run green); the half-drawn frame and the wait comparison (findings Parts 8 and 9); the
+wait shipped in 0.2.6; ctlB counts (Part 10); docs, README, site page 6.66; phone DND back to 0.
+
+- Merge PR #130, pull main, tag `v0.2.6`, watch `release.yml`, install with
+  `spawn-at update --headless`, re-login (Harsh 20:46 gave the go-ahead; Claude Code's permission
+  prompt refused the merge at about 21:12 and it waits on that approval).
+- After the re-login: VS Code 10 of 10 and Firefox 10 of 10 on the live desktop, position by window
+  geometry (no camera), then the filmed re-check (FILMING LEFT line in the progress file).
+- Firefox: if it is still wider than asked with 0.2.6, find out why (it cannot run in the private
+  Shell: snap refuses it).
+- AI review of the app pictures (running 21:29), then the review page rebuilt with the labels.
+- Session B with `FILM_BUILD=scratch/bbuild` (0.2.6 + watch + quarter rule; extension copy
+  `scratch/bext`, hashes `scratch/bext-sha256.txt`), once the phone is back.
+- Stills for the 155 older clips are being made again (21:35) so Harsh can delete those videos;
+  the exact delete commands go in the report.
 
 ### Bugs
 
