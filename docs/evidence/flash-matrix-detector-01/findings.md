@@ -61,5 +61,47 @@ What it means: on the camera, no filmed real-app launch flashed in a wrong place
 and the frames that looked like flashes were the window appearing at its own place. Clean clips are
 still not complete (frames seen only half), as FLASH-TRUTH-MISSED-PLANTS-01 says.
 
-A full pass over all 155 clips, to confirm by measurement that the other 148 do not change, is
-planned for idle time; see the running list.
+A full pass over all 155 clips was started, stopped by the 13:45 restart, and then dropped: the
+rule is tried only on frames judged exactly `content` (READ, `analyse.rs` in `94ff710`), and all 7
+such clips are in the table above, so no other clip can change. This is reasoning from the code,
+not a measurement of the other 148.
+
+## Part 4: the live desktop, installed v0.2.5 (session A1, MEASURED)
+
+What was filmed: Harsh's live desktop (GNOME 50.1, Wayland), the installed `spawn-at 0.2.5`
+(tagged build) and extension 0.2.5, 31 Dec 14:01 to 15:11. Every app opened at 800x500 at the
+centre (Calculator 500x620; Nautilus' smallest size is 890x550, which spawn-at used), 10 times,
+apps taking turns. Scratch config: `window_timeout_ms = 10000`. Camera: Samsung Slow motion,
+1280x720, about 1.34 to 1.41 clean camera pictures per screen frame. Judged with `94ff710`,
+`--luma --shift-px 1`. Load: `data/A1/A1-load-start.txt` and `-end.txt`. Data: `data/A1/`
+(`counts.tsv`, `verdicts-summary.jsonl`, `spawn-at-lines.tsv`, the plan and the rig log).
+
+| Cell | Runs | Flash | Opening only | Clean | Notes |
+| :-- | --: | --: | --: | --: | :-- |
+| Planted 1-frame flash at the corner (control) | 10 | 10 | 0 | 0 | all found |
+| Planted 1-frame black blank at the window's place (control) | 10 | 10 | 0 | 0 | all found |
+| Planted window, no flash (control) | 10 | 0 | 0 | 10 | no false alarm |
+| Qt 5, Wayland | 10 | 0 | 0 | 10 | |
+| Qt 6, Wayland | 10 | 0 | 0 | 10 | |
+| GTK 3, Wayland | 10 | 0 | 0 | 10 | |
+| GTK 4, Wayland | 10 | 0 | 0 | 10 | |
+| Tauri 2, Wayland | 10 | 10 (content) | 0 | 0 | late page draw, see below |
+| GNOME Calculator, Wayland | 10 | 0 | 0 | 10 | |
+| Nautilus, Wayland | 10 | 0 | 7 | 3 | |
+| Ptyxis terminal, Wayland | 10 | 0 | 5 | 5 | |
+
+"Opening only" means the camera saw the window appear at its own place (GNOME's open animation,
+or a fade or partial draw at the final place, Harsh's rule) and nothing else.
+
+Every clean clip is incomplete: some screen frames were seen only in torn pictures, so a one-frame
+flash could hide there. The planted 1-frame flashes were still found 20 of 20.
+
+Tauri: in all 10 runs the window appears at the right place and size with its blue page background,
+and the page's yellow box is drawn 8 to 18 screen frames later (about 130 to 300 ms). The camera
+counts the frames without the box as `content` flashes at the window's own place. Nothing appears
+in a wrong place. It is the web view drawing its page late, not spawn-at showing the window too
+early in a wrong spot. Whether that counts as a flash for Harsh is an open question (NEEDS_HARSH).
+Stills: `~/spawn-at-archive/stills/flash-matrix-detector-01/A1/tauri-w-*`.
+
+The 50 XWayland clips of A1 do not count: my rig gave the X11 test windows no X authority after
+the restart, so no window appeared (record, bug 6). They are filmed again as session A1x.

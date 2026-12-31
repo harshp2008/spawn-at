@@ -1,0 +1,17 @@
+cell	runs	flash	flash_misplaced	flash_content	opening	clean	no_window	spawn_timeout	cannot_judge	clean_incomplete
+plant1-topleft	10	10	10	0	0	0	0	0	0	0
+plant1-black-own	10	10	0	10	0	0	0	0	0	0
+plant-clean	10	0	0	0	0	10	0	0	0	10
+qt5-w	10	0	0	0	0	10	0	0	0	10
+qt5-x	10	0	0	0	0	0	3	10	7	0
+qt6-w	10	0	0	0	0	10	0	0	0	10
+qt6-x	10	0	0	0	0	0	3	10	7	0
+gtk3-w	10	0	0	0	0	10	0	0	0	10
+gtk3-x	10	0	0	0	0	0	2	10	8	0
+gtk4-w	10	0	0	0	0	10	0	0	0	10
+gtk4-x	10	0	0	0	0	0	2	10	8	0
+tauri-w	10	10	0	10	0	0	0	0	0	0
+tauri-x	10	0	0	0	0	0	2	10	8	0
+calculator-w	10	0	0	0	0	10	0	0	0	10
+nautilus-w	10	0	0	0	7	3	0	0	0	10
+terminal-w	10	0	0	0	5	5	0	0	0	10
