@@ -6,6 +6,10 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The project is paused (2026-12-31). `docs/PAUSED.md` (also on the website under Project documents) says what works, what is not built or fixed, and how to pick it up again; the README links to it. The README and the Findings page now give the first phone-camera results (GNOME 50.1, a DEV BUILD of 0.2.4, not v0.2.5). The program, the extension and `install.sh` are unchanged.
+
 ## [0.2.5] - 2026-12-30
 
 Patch release. It fixes two ways spawn-at could crash GNOME Shell and log you out (both are under "Fixed" below), and collects the work merged since 0.2.4.
