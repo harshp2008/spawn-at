@@ -89,17 +89,26 @@ Evidence folder: `docs/evidence/flash-matrix-detector-01/`.
 
 #### Attempt 2 (started 13:56 IST, after the restart)
 
-- 13:56 to 14:05 checked what survived: the worktree, `scratch/` (test windows, plans, scripts,
+- 13:56 to 13:57 checked what survived: the worktree, `scratch/` (test windows, plans, scripts,
   release builds of `truth-rig`, `truth-overlay` and the scratch spawn-at) all survived; the private
   Shell's `/tmp` sandbox did not. Installed: `spawn-at 0.2.5` (a tagged build, not DEV BUILD),
   extension `spawn-at@harsh.local` ACTIVE. Phone on 192.168.1.3:5555, charging, 100%, `zen_mode` 2,
   4.1 GB free.
-- 14:05 timed the analysis on a quiet machine: 27 s per clip, 1.3 GB peak memory (the 1.7 min of
+- 13:57 timed the analysis on a quiet machine: 27 s per clip, 1.3 GB peak memory (the 1.7 min of
   attempt 1 was under load).
-- 14:06 the attempt 1 check clip, judged again: the planted frame (counter 839) is found, plus 16
-  false frames 1 s later at the right edge of the viewer's picture (moire and the camera's exposure
-  following the white window; 145 torn and 137 unreadable frames of 1322). So the viewer path
-  needs its own false-alarm check before session B is filmed in full.
+- 13:58 the attempt 1 check clip, judged again: the planted frame (counter 839) is found, plus 16
+  false frames 1 s later at the right edge of the viewer's picture (GUESS: moire and the camera's
+  exposure following the white window; 145 torn and 137 unreadable frames of 1322). So the viewer
+  path needs its own false-alarm check before session B is filmed in full.
+- 13:59 check clip A (live desktop, installed `spawn-at 0.2.5`): the planted 1-frame flash is found
+  (counters 862 and 863). 1.37 clean camera frames per screen frame, the same as round 3 of
+  FLASH-TRUTH-MISSED-PLANTS-01 (1.36 to 1.41), so the camera is set up as before.
+- 14:01 session A1 started (160 clips, about 17 s each). The journal since the 13:45 login has no
+  Shell warning; the only lines naming spawn-at are the installed updater's "up to date (v0.2.5)".
+- Read (`flash-watch.md` on `feat/flash-diagnostics`): the watch compares small copies of the
+  window's own picture, from when it is shown until 1.0 to 1.5 s later. So it cannot see a flash
+  away from the window, nor the camera's planted controls (they are not windows). In session B the
+  comparison is per real app launch only.
 
 ### To do
 
