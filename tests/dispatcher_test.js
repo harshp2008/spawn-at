@@ -1600,3 +1600,56 @@ test('dispatcher: maximize and unmaximize pass the flag only to methods that tak
     ext._unmaximize(wOld);
     assert.deepEqual(calls.map(c => c.slice(0, 2)), [['50', 0], ['50max', 0], ['49', 1], ['old', 1]]);
 });
+
+// FLASH-MATRIX-DETECTOR-01: VS Code's frame was at the new 800x500 while its buffer was still the
+// old 1232x842 picture (1200x800 + a 32x42 edge). The reveal must wait for the buffer edge to be
+// 32x42 again around the new frame, only for native Wayland windows, and never past the cap.
+function bufferCtx(window, kindType) {
+    window.get_client_type = () => kindType;
+    return {
+        window,
+        targetW: 800, targetH: 500,
+        preSetSizeFrame: { width: 1200, height: 800 },
+        preSetSizeBuf: { width: 1232, height: 842 },
+    };
+}
+
+test('full-buffer wait: holds a native Wayland window until its buffer is at the new size', async () => {
+    const ext = new SpawnAtExtension({ path: '/dummy' });
+    ext.enable();
+    const { window } = createMockWindowAndActor();
+    window.move_resize_frame(false, 560, 306, 800, 500);
+    let polls = 0;
+    window.get_buffer_rect = () => (polls++ < 3 ? { width: 1232, height: 842 } : { width: 832, height: 542 });
+    const ctx = bufferCtx(window, 0);
+    assert.equal(ext._bufferAtNewSize(ctx), false);
+    await ext._waitForFullBuffer(ctx);
+    assert.equal(ext._bufferAtNewSize(ctx), true);
+    assert.ok(polls >= 4, `polled ${polls} times`);
+    ext.disable();
+});
+
+test('full-buffer wait: never holds an XWayland or X11 window', async () => {
+    const ext = new SpawnAtExtension({ path: '/dummy' });
+    ext.enable();
+    const { window } = createMockWindowAndActor();
+    window.move_resize_frame(false, 560, 306, 800, 500);
+    let polls = 0;
+    window.get_buffer_rect = () => { polls++; return { width: 1232, height: 842 }; };
+    await ext._waitForFullBuffer(bufferCtx(window, 1));
+    assert.equal(polls, 0);
+    ext.disable();
+});
+
+test('full-buffer wait: gives up at the cap when the buffer never reaches the new size', async () => {
+    const ext = new SpawnAtExtension({ path: '/dummy' });
+    ext.enable();
+    const { window } = createMockWindowAndActor();
+    window.move_resize_frame(false, 560, 306, 800, 500);
+    window.get_buffer_rect = () => ({ width: 1232, height: 842 });
+    const t0 = Date.now();
+    await ext._waitForFullBuffer(bufferCtx(window, 0));
+    const ms = Date.now() - t0;
+    assert.ok(ms >= 140 && ms < 2000, `waited ${ms} ms`);
+    ext.disable();
+});

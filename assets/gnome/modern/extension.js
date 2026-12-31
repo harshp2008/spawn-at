@@ -38,6 +38,11 @@ const ANCHOR_RETIRE_QUIET_MS = 1000;
 const FRAME_WAIT_CEILING_MS = 50;
 // Most re-anchor checks made right before the reveal; at most one extra frame wait (2 - 1).
 const LATE_RESIZE_MAX_PASSES = 2;
+// Longest wait, before the reveal, for a native Wayland window's buffer to reach the new size
+// (_waitForFullBuffer). Measured need on GNOME 50.1: VS Code 8.9 to 17.4 ms in 10 of 10
+// launches; Qt 6, Electron, Tauri, GTK 4: 0 ms (FLASH-MATRIX-DETECTOR-01).
+const FULL_BUFFER_CAP_MS = 150;
+const FULL_BUFFER_POLL_MS = 4;
 
 export default class SpawnAtExtension extends Extension {
 
@@ -1113,6 +1118,10 @@ export default class SpawnAtExtension extends Extension {
                 ctx.item.focusApplied = true;
         }
 
+        await this._waitForFullBuffer(ctx);
+        if (this._disabled || this._batchWindowClosed(ctx, 'Uncloak:after-buffer'))
+            return;
+
         await this._commitLatch.waitForFrames(global.stage, 1, FRAME_WAIT_CEILING_MS);
         // A window closed during the frame wait must not be re-anchored or revealed (_runBatch's
         // finally drops the hold on its actor).
@@ -1209,6 +1218,46 @@ export default class SpawnAtExtension extends Extension {
         const after = window.get_frame_rect();
         ctx.positionedW = after.width;
         ctx.positionedH = after.height;
+    }
+
+    // True when a native Wayland window's buffer has the same edge around its frame as it had
+    // before SetSize (window shadow and client-side decoration), i.e. the app has committed a
+    // picture at the new size. Mutter moves the frame to the requested size as soon as the app
+    // acknowledges it, but the buffer stays the old picture until the app draws: on GNOME 50.1
+    // VS Code showed frame 800x500 with buffer 1232x842 (the old 1200x800 picture plus its 32x42
+    // edge) at the reveal, 10 of 10 launches. X11 and XWayland buffer rectangles follow the X
+    // window, not the painting, so they say nothing here and are not checked.
+    _bufferAtNewSize(ctx) {
+        const { window } = ctx;
+        const pf = ctx.preSetSizeFrame, pb = ctx.preSetSizeBuf;
+        if (!pf || !pb || typeof window.get_buffer_rect !== 'function')
+            return true;
+        const f = window.get_frame_rect(), b = window.get_buffer_rect();
+        return b.width - f.width === pb.width - pf.width && b.height - f.height === pb.height - pf.height;
+    }
+
+    // Holds the reveal of a resized native Wayland window until _bufferAtNewSize, polling every
+    // FULL_BUFFER_POLL_MS, for at most FULL_BUFFER_CAP_MS. Without it the first shown picture of
+    // VS Code was its old, larger one (the flash watch flagged 10 of 10 launches; 0 of 10 with
+    // the wait). A window already drawn at its new size (every other app measured) waits 0 ms.
+    async _waitForFullBuffer(ctx) {
+        const { window } = ctx;
+        if (ctx.targetW === null || ctx.targetH === null || this._windowKind(window) !== 'NativeWayland')
+            return;
+        if (this._bufferAtNewSize(ctx))
+            return;
+        const t0 = GLib.get_monotonic_time();
+        const elapsedMs = () => (GLib.get_monotonic_time() - t0) / 1000;
+        while (!this._bufferAtNewSize(ctx) && elapsedMs() < FULL_BUFFER_CAP_MS) {
+            await new Promise(resolve => this._addTimer(FULL_BUFFER_POLL_MS, resolve));
+            if (this._disabled || this._batchWindowClosed(ctx, 'Uncloak:buffer-wait'))
+                return;
+        }
+        const f = window.get_frame_rect(), b = window.get_buffer_rect();
+        this.logTime('FULL_BUFFER_WAIT',
+            `reached=${this._bufferAtNewSize(ctx)} waited_ms=${elapsedMs().toFixed(1)} cap=${FULL_BUFFER_CAP_MS} ` +
+            `frame=(${f.width}x${f.height}) bufferRect=(${b.width}x${b.height})`,
+            window);
     }
 
     // Re-anchors a window whose frame size changed since it was last positioned, right before the
