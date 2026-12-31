@@ -130,11 +130,24 @@ Evidence folder: `docs/evidence/flash-matrix-detector-01/`.
 - 15:26 the command guard refused deleting the earlier rig clips (the two older archives and the
   links to them). Not worked round; the exact commands go in the report for Harsh. Their round 3
   clips have no analysis folders left, so their stills must be made again (To do).
+- 15:40 first look at 52 judged A1 clips: planted corner flashes 2 of 2 and planted black blanks
+  5 of 5 found; Qt 5, Qt 6, GTK 3, GTK 4 (Wayland) and Calculator clean; Tauri (Wayland) 5 of 5
+  "content". The Tauri stills show the window at its right place and size with its blue page
+  background, and the page's yellow box drawn 8 to 18 screen frames (about 130 to 300 ms) later:
+  the web view drawing late, not a window in a wrong place (`A1/tauri-w-001-*/analysis/flash-19155.png`
+  against `final-19333.png`).
+- 15:50 stopped the A1 analysis (my two `truth-rig` PIDs) after 113 clips and judged only the
+  47 counted clips left (`A1.rest`), skipping the 41 unjudged XWayland clips of bug 6: they are
+  not counted and would have cost about 20 min.
+- Choice: the full re-judge of the 155 older clips (stopped by the restart) is dropped. The
+  own-place rule is tried only on frames judged exactly `content` (READ: `analyse.rs`, the rule in
+  `94ff710`), and all 7 such clips were judged again in attempt 1, so no other clip can change.
 
 ### To do
 
-- Part 1: the full re-judge pass (running).
-- Part 4: filming, after `state/tripod-matrix-ready.ok` (checked every 5 minutes).
+- Part 1: done (see the choice above).
+- Part 4: session A1 done; A1x (XWayland again) and A2 (slow starters) on the live desktop; the
+  viewer check (`plan-ctlB.toml`, 9 clips) and then B1 and B2 in the private Shell.
 - Part 5 and 6: counts per cell, agreement camera against detector, fixes and re-tests.
 - Part 7: report, docs, cleanup.
 
