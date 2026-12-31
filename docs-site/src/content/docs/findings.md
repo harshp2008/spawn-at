@@ -100,6 +100,12 @@ only half. The work is on draft pull requests #124 and #125, not merged. Record:
 [flash-truth-missed-plants-01](https://github.com/harshp2008/spawn-at/tree/exp/flash-truth-missed-plants/docs/evidence/flash-truth-missed-plants-01)
 (experiment pages 6.64 and 6.65 are on those pull requests).
 
+**Correction (2026-12-31).** Harsh decided that a full-size window appearing at its own final place
+for a frame (fading in, or drawn empty) is the window opening, not a flash. Judged again with that
+rule (draft pull request #128, FLASH-MATRIX-DETECTOR-01), the Chrome frame and the 5 VS Code frames
+in the table above are openings. Chrome: 20 of 20 clean. VS Code of 10: 7 clean, 0 flash, 2 no
+window, 1 cannot judge. The planted flash judged with them was still found.
+
 ## Sway
 
 62 live checks passed on a private headless Sway 1.9, and 15 catalog specs passed. These check
