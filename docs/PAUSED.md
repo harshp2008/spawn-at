@@ -22,7 +22,10 @@ a line marked MEASURED comes from a run whose record is named.
   in spawn-at (MEASURED: `docs/evidence/flash-truth-session-01/` and
   `docs/evidence/flash-truth-missed-plants-01/` on the branches of #124 and #125, analysis build
   `9dbfb3d`). A clean verdict is not proof of no flash at the window's own place: 45 of 46 clean
-  clips had frames the camera saw only in torn pictures.
+  clips had frames the camera saw only in torn pictures. Correction (2026-12-31): under Harsh's rule
+  that a full-size window appearing at its own place is an opening, Chrome is clean in 20 of 20 and
+  VS Code in 7 of 10, with 0 flashes (the other 3: 2 no window, 1 cannot judge). Judged again in
+  draft pull request #128 (FLASH-MATRIX-DETECTOR-01).
 - Install, update and uninstall: `install.sh`, `spawn-at update` (checks the download's SHA-256 since
   v0.2.5, and takes a lock) and `spawn-at uninstall` (READ: `CHANGELOG.md`, 0.2.5).
 - The documentation site: <https://harshp2008.github.io/spawn-at/>.
