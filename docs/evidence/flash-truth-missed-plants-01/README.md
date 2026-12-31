@@ -1,0 +1,27 @@
+# FLASH-TRUTH-MISSED-PLANTS-01: why 3 of 10 planted flashes were missed, the fix, and a re-film
+
+Read `findings.md` first.
+
+| Item | Value |
+| :-- | :-- |
+| When | 2026-12-31, 05:04 to END IST |
+| Model | Claude Opus 5.5, unattended queue run `flash-truth-missed-plants`, attempt 1 |
+| Branch | `exp/flash-truth-missed-plants`, from `origin/exp/flash-truth-session` `dad297f` (draft PR #124) |
+| Machine | `harsh-patel-asus-vivobook` (the old laptop): Intel Core i7-10510U, 4 cores, 8 threads, 7.1 GiB RAM |
+| System | Ubuntu 26.04.1 LTS, kernel 7.0.0-56-generic, GNOME Shell 50.1 (Wayland), one screen 1920x1080 at 60 Hz |
+| Tools | rustc 1.99.1, ffmpeg 8.0.1 |
+| Phone | Samsung Galaxy A55 (SM-A556E), Samsung Camera in Slow motion (1280x720, about 200 pictures/s), Wi-Fi adb |
+| spawn-at under test | the installed `spawn-at` "DEV BUILD 0.2.4" (`~/.local/bin/spawn-at`, commit `777867c-dirty`); nothing installed or changed |
+
+What the run was: the saved clips of FLASH-TRUTH-SESSION-01 were read again picture by picture to
+find why the planted flash was missed in 3 of 10 clips. The analysis was fixed, tested on
+excerpts of those clips, and run again on all 85 saved clips. Then a short new round was filmed.
+
+| File | What it holds |
+| :-- | :-- |
+| `findings.md` | what was done, every number, bugs, choices and their undo, what was not run |
+| `data/proof/` | proof pictures: labelled phone pictures of the 3 missed clips, and the old "before" views that held the plant |
+| `data/trace/` | per-picture reads of the 3 missed clips: what each strip read, and the plant's brightness |
+
+The clips are not in the repository (30 to 120 MB each). The 4 small excerpts used by the test
+are in `crates/spawn-at-verify/tests/fixtures/truth/`.

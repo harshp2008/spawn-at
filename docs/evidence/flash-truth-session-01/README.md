@@ -4,7 +4,7 @@ Read `findings.md` first.
 
 | Item | Value |
 | :-- | :-- |
-| When | 2026-12-31, 01:26 to END_TIME IST |
+| When | 2026-12-31, 01:26 to 04:20 IST (Correction 2026-12-31: this said `END_TIME`; the end time is from the run's report) |
 | Model | Claude Opus 5.5, unattended queue run `flash-truth-session`, attempt 1 |
 | Branch | `exp/flash-truth-session`, from `origin/feat/flash-truth-rig` `2522ad2` (which is based on `origin/main` `b6dd398`) |
 | Machine | `harsh-patel-asus-vivobook`: ASUS VivoBook X521FL_S533FL, Intel Core i7-10510U (4 cores, 8 threads), 7.1 GiB RAM |
