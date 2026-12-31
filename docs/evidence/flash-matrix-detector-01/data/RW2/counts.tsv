@@ -1,0 +1,8 @@
+mode	cell	runs	with_record	flash_shipped	flash_quarter	full_at_start	wait_mean_ms	wait_max_ms
+real	electron-w	10	10	1	0	0	0.0	0.0
+real	electron-x	10	10	10	10	0	0.0	0.0
+real	qt6-w	10	10	0	0	0	0.0	0.0
+real	qt6-x	10	10	0	0	0	0.0	0.0
+real	tauri-w	10	10	10	10	0	0.0	0.0
+real	tauri-x	10	9	0	0	0	0.0	0.0
+real	vscode-w	10	10	0	0	0	0.0	0.0

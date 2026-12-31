@@ -206,6 +206,31 @@ Evidence folder: `docs/evidence/flash-matrix-detector-01/`.
   animation (not scaled; `opening` null). Video deleted at 16:05 after judging, so the raw
   neighbouring pictures are gone; only the marked still is left. GUESS: on XWayland GNOME draws
   the title bar, so GNOME's frame was at the new width before the app's picture was.
+- 20:24 to 20:58 reveal-wait comparison RW1 (Harsh 20:03), private Shell state6, scratch
+  extension `scratch/fixext` with a `REVEAL_WAIT` step whose mode is read from a file in the
+  sandbox: none, buffer (wait until the buffer edge around the frame is the same as before
+  SetSize, at most 300 ms), fixed 33 ms, fixed 50 ms; 7 cells x 10 launches per mode, the flash
+  watch judging (`data/RW1/counts.tsv`). VS Code flagged: none 10, buffer 0 (waited 8.9 to
+  17.4 ms, mean 10.5), fixed 33: 0 (quarter rule; 1 by the shipped rule), fixed 50: 0. Electron
+  XWayland and Tauri Wayland 10 of 10 in every mode. Electron Wayland 1, 0, 0, 0 (quarter rule).
+  Qt 6 both and Tauri XWayland 0 in every mode (the watch does not see their camera flashes).
+  Every cell but VS Code waited 0 ms in buffer mode. My ffmpeg marking ran during part of the
+  first "none" block (load 2.25 at 20:28), so "none" was run again quiet as `none2` (20:51 to
+  20:58, load 0.38 to 1.02): VS Code 9 of 10 (1 launch already had its full picture), the rest
+  the same.
+- 20:46 Harsh: carry it end to end, merge and release (his go-ahead for this work). 20:49 to
+  20:55 on PR #130: `57a5417` release 0.2.6 (versions, CHANGELOG, release notes 0.2.6, site
+  changelog row; `check-release-version v0.2.6` and `check-release-notes v0.2.6` pass), then
+  `797b64f` the full-buffer wait in the real extension (native Wayland only, poll 4 ms, cap
+  150 ms; node 312 of 312). CI green on both; release dry run 52989414791 green on `57a5417`.
+- 20:59 to 21:13 the exact PR code in private Shell state7 (`scratch/fixext2` = scratch build's
+  extension + `origin/main..797b64f`): watch VS Code 0 of 10 flagged, the other 6 cells as in
+  RW1; `FULL_BUFFER_WAIT` logged only for VS Code, 20 of 20 reached, 8.8 to 18.8 ms. Placement
+  58 of 58 on target (VS Code 10, the 16 other cells 3 each), 0 spawn-at warnings.
+- 21:09 orchestrator: the phone is off the tripod, no filming until `state/tripod-matrix-ready.ok`.
+  21:10:06 phone DND back to `zen_mode` 0 (read back 0); banners were never changed.
+- 21:14 merging PR #130 was refused by Claude Code's permission check; not worked round. The
+  merge, tag and live install wait for that approval.
 - Electron XWayland (10 of 10) is another kind: the whole body empty dark grey for 6 to 12 frames,
   title bar drawn, then the page. That is "late content", not half-drawn.
 

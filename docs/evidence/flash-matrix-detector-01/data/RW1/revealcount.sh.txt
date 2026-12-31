@@ -1,0 +1,30 @@
+#!/bin/bash
+# Throwaway (FLASH-MATRIX-DETECTOR-01): count revealcmp.sh results per mode and cell.
+# Pairing: each launch gets the earliest watch record from launch-1500 to launch+3000 ms (as
+# watchcounts.sh; a record can be stamped up to ~0.7 s before the launch timestamp).
+# Flash (shipped rule) = record verdict flash. Flash (quarter rule) = worst frame changed size or
+# share >= 0.25. Wait = REVEAL_WAIT waited_ms, matched to the launch by its log time.
+# Usage: revealcount.sh RW_DIR > counts.tsv
+set -u
+R=$1
+printf 'mode\tcell\truns\twith_record\tflash_shipped\tflash_quarter\tfull_at_start\twait_mean_ms\twait_max_ms\n'
+for D in "$R"/*/; do
+  mode=$(basename "$D")
+  [ -f "$D/runs.jsonl" ] || continue
+  # REVEAL_WAIT lines -> unix ms + waited + fullAtStart
+  waits=$(grep REVEAL_WAIT "$D/wait-lines.txt" | sed -E 's/^\[([^]]*)\].*fullAtStart=([a-z]+).*waited_ms=([0-9.]+).*/\1\t\2\t\3/' |
+    while IFS=$'\t' read -r iso fs w; do printf '%s\t%s\t%s\n' "$(date -d "$iso" +%s%3N)" "$fs" "$w"; done)
+  jq -c . "$D/runs.jsonl" | while read -r run; do
+    t=$(jq -r .launch_unix_ms <<< "$run"); app=$(jq -r .app <<< "$run")
+    rec=$(jq -c --argjson t "$t" 'select(.unix_ms >= $t - 1500 and .unix_ms <= $t + 3000)' "$D/records.jsonl" | head -1)
+    w=$(awk -F'\t' -v t="$t" '$1 >= t && $1 <= t + 15000 {print $2"\t"$3; exit}' <<< "$waits")
+    if [ -n "$rec" ]; then
+      v=$(jq -r .verdict <<< "$rec")
+      q=$(jq -r 'if .verdict=="flash" and ((.worst.size_changed // false) or ((.worst.share // 0) >= 0.25)) then "flash" else "clean" end' <<< "$rec")
+    else v=none; q=none; fi
+    printf '%s\t%s\t%s\t%s\n' "$app" "$v" "$q" "${w:-none	}"
+  done | awk -F'\t' -v mode="$mode" '
+    { n[$1]++; if ($2 != "none") r[$1]++; if ($2 == "flash") s[$1]++; if ($3 == "flash") q[$1]++
+      if ($4 == "true") f[$1]++; if ($5 != "") { sum[$1] += $5; if ($5 > mx[$1]) mx[$1] = $5; wn[$1]++ } }
+    END { for (c in n) printf "%s\t%s\t%d\t%d\t%d\t%d\t%d\t%.1f\t%.1f\n", mode, c, n[c], r[c], s[c], q[c], f[c], (wn[c] ? sum[c] / wn[c] : 0), mx[c] }' | sort -k2,2
+done
