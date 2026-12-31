@@ -139,6 +139,13 @@ Evidence folder: `docs/evidence/flash-matrix-detector-01/`.
 - 15:50 stopped the A1 analysis (my two `truth-rig` PIDs) after 113 clips and judged only the
   47 counted clips left (`A1.rest`), skipping the 41 unjudged XWayland clips of bug 6: they are
   not counted and would have cost about 20 min.
+- 15:51 the orchestrator: Harsh plugged the phone in by USB (serial `RZCX809Y0FT`) and switched
+  the camera to Super slow-mo at about 15:49 to 15:50. No clip was being filmed then (A1 ended
+  15:11; no clip was recorded from 15:48 on), so no clip is affected. Checked 15:51: the camera
+  showed SUPER SLOW-MO. Set back by adb taps (Back, MORE, SLOW MOTION; nothing recorded); a test
+  frame (`scratch`, not kept) shows the whole laptop screen with its top bar, dock and bezel, as
+  before. The film script now uses USB adb (`PHONE`, default `RZCX809Y0FT`) and refuses to film
+  unless the camera's mode label reads SLOW MOTION. A check clip confirms the framing next.
 - Choice: the full re-judge of the 155 older clips (stopped by the restart) is dropped. The
   own-place rule is tried only on frames judged exactly `content` (READ: `analyse.rs`, the rule in
   `94ff710`), and all 7 such clips were judged again in attempt 1, so no other clip can change.
