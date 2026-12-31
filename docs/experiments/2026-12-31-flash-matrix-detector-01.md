@@ -80,6 +80,26 @@ Evidence folder: `docs/evidence/flash-matrix-detector-01/`.
 - 13:28 to 13:34 plans written (session A1, A2, B1, B2 and a 1-clip check for A and B; 430 clips in
   all) and a dry run of B1 with the phone off: 16 of 16 launches exit 0, every window closed.
   The second dry run's plants: 1 flashing frame each, then settled.
+- 13:39 phone Do Not Disturb: `zen_mode` was 0 before; set on (`zen_mode` 2), a test notification
+  did not show (`dnd-check.png` in the archive). Restore to 0 at the end.
+- 13:43 the check clip for session B (1 planted flash through the viewer) was filmed and pulled; at
+  about 13:45 the laptop was restarted (by Harsh, to install v0.2.5), which ended attempt 1.
+  That clip ran on the scratch build `963d4f0-dirty` while the live desktop still had 0.2.4: it is a
+  mixed clip, kept in `~/spawn-at-archive/flash-matrix-detector-01/checkB` and not counted.
+
+#### Attempt 2 (started 13:56 IST, after the restart)
+
+- 13:56 to 14:05 checked what survived: the worktree, `scratch/` (test windows, plans, scripts,
+  release builds of `truth-rig`, `truth-overlay` and the scratch spawn-at) all survived; the private
+  Shell's `/tmp` sandbox did not. Installed: `spawn-at 0.2.5` (a tagged build, not DEV BUILD),
+  extension `spawn-at@harsh.local` ACTIVE. Phone on 192.168.1.3:5555, charging, 100%, `zen_mode` 2,
+  4.1 GB free.
+- 14:05 timed the analysis on a quiet machine: 27 s per clip, 1.3 GB peak memory (the 1.7 min of
+  attempt 1 was under load).
+- 14:06 the attempt 1 check clip, judged again: the planted frame (counter 839) is found, plus 16
+  false frames 1 s later at the right edge of the viewer's picture (moire and the camera's exposure
+  following the white window; 145 torn and 137 unreadable frames of 1322). So the viewer path
+  needs its own false-alarm check before session B is filmed in full.
 
 ### To do
 
