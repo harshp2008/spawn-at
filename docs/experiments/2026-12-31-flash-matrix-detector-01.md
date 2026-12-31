@@ -119,6 +119,17 @@ Evidence folder: `docs/evidence/flash-matrix-detector-01/`.
   (430 clips, about 43 GB) does not fit above the 15 GB floor (44 GB free at 15:01). Choice: judge
   each session, keep its hashes and stills, then delete its videos before the next session.
 - 15:12 A1 judged in 2 parallel parts (`scratch/film/split-analyse.sh`, links to the clip folders).
+  The laptop swaps (1.9 GB free), so each part does about 1 clip a minute: about 80 min for A1.
+- 15:13 the main laptop has no rig archive; its only phone clips are 3 smoke clips of 3.6 MB each
+  in `~/Documents/GITHUB PROJECTS/spawn-at-truthrig-wt/scratch/truth/smoke/{clean,misplaced,white-blank}/phone.mp4`
+  (11 MB). Not touched; listed for Harsh.
+- 15:14 this laptop holds 25 GB of rig clips (unique files; the re-judge folders are hard links to
+  the same files): `~/spawn-at-archive/flash-truth-missed-plants-01/round3/session` (70),
+  `spawn-at-flash-truth-session-wt/scratch/long/{round2,session}` (85), this run's `A1`, `checkA`,
+  `checkB`, plus links in this worktree's `scratch/rejudge`.
+- 15:30 the command guard refused deleting the earlier rig clips (the two older archives and the
+  links to them). Not worked round; the exact commands go in the report for Harsh. Their round 3
+  clips have no analysis folders left, so their stills must be made again (To do).
 
 ### To do
 
