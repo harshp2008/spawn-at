@@ -203,6 +203,63 @@ rule 3 fixed it.
 On the Chrome clip the new rule gives clean with 3 frames taken as the animation: progress 0.53,
 then 0.57 mixed with 0.77, then 0.80 mixed with 0.88.
 
+## Part 5: round 3, filmed 06:01 to 06:25 (MEASURED)
+
+Phone and conditions: the Galaxy A55 on the tripod over Wi-Fi `adb` (192.168.1.3:5555), on its
+charger, Samsung Camera in Slow motion. The camera's view was checked on a 1-clip test at 05:58
+(3 of 3 markers, residual 1.19 px, the planted flash found). The screen never blanks
+(`idle-delay` 0); notification banners stayed off. Other queue runs: only the ClipSync research
+session was open, with no benchmark process under it (checked with `ps` at about 05:45, at 05:59 and at
+06:00); `~/.local/share/work-queue/QUIET` was set for 3 hours from 05:56 and set back to 0 at
+06:26. My own re-analysis was paused with SIGSTOP during filming (choice 4). Load: 1.78 at 06:01,
+2.08 at 06:26 (`data/round3/load-start.txt`, `load-end.txt`), 13 `claude` processes on the laptop.
+spawn-at under test: the installed DEV BUILD 0.2.4 (`777867c-dirty`), as in round 2.
+
+70 of 70 clips filmed with the recording confirmed from the camera's log, pulled, checked by
+sha256 and deleted from the phone (`data/round3/run.log`, `runs.jsonl`). Plan:
+`data/round3/plan.toml` with `reps = 5` (each planted kind appears twice in the plan, as `-a`
+and `-b`, so 10 clips of each). Judged with `9dbfb3d`, `--luma --shift-px 1`
+(`data/round3/verdicts-9dbfb3d.jsonl`, `counts.txt`).
+
+| What | Clips | Result |
+| :-- | --: | :-- |
+| Planted flash, 1 frame, at 0,0 | 10 | 10 flash (`misplaced`), each at the planted frame or one frame either side |
+| Planted flash, 1 frame, at 1250,540 (bottom right) | 10 | 10 flash (`misplaced`), same |
+| Planted flash, 2 frames, at 0,0 | 10 | 10 flash (`misplaced`), same |
+| Planted flash, 2 frames, at 1250,540 | 10 | 10 flash (`misplaced`), same |
+| Planted clean (the window drawn straight at its place) | 10 | 10 clean |
+| GNOME Calculator | 5 | 5 clean |
+| Chrome, new profile | 5 | 4 clean, 1 flash (`content`, 1 frame) |
+| Chrome, same profile | 5 | 5 clean |
+| VS Code | 5 | 2 clean, 1 flash (`content`, 1 frame), 2 no window in the clip |
+
+Planted flashes caught: 40 of 40 (20 of 20 one-frame, 20 of 20 two-frame; checked against the
+frames the overlay logged as planted, `data/round3/planted-frames.tsv`). The planted counters
+were matched within one frame either way: the camera files a plant under the frame before when
+it sees the top of the screen early, and the plant fades into the next.
+
+GNOME's open animation (`opening`, not counted as a flash): Chrome in 9 of 10 clips (15 frames),
+VS Code in 2 of 5 (2 frames), Calculator in 0 of 5, the planted windows in 0 of 50.
+
+Not explained: 2 real-app clips keep one `content` frame each. `chrome-cold-001` frame 4277, the
+first frame the window shows, holds a small and a larger copy at once; the next frame fits the
+animation (progress 0.79). `vscode-005` frame 79685 shows the window faint, at its place, with
+only its top band flagged. Both look like the open animation by eye (GUESS); the model does not
+explain them, with the narrower search of `9dbfb3d` or the full one of `7a337fd` (MEASURED on
+both clips). They stay counted as flashes. Proof: `data/round3/proof/`.
+
+VS Code `vscode-003` and `vscode-004`: spawn-at printed `Timed out waiting for window to map:
+... did not appear within 2s`, and no window showed during the clip (about 7.8 s), so there is
+nothing to judge.
+
+Not every frame seen: of the 26 clean verdicts, 1 had every screen frame seen cleanly. The rest
+had frames seen only in torn pictures (for example 35 of 37 unseen frames in `chrome-cold-003`).
+A flash in such a frame could be missed. The planted flashes, which fall in the same kind of
+frames, were all found.
+
+False alarm: 1 frame in 70 clips (`plant2-lowright-a-002`, frame 19069, 75 frames after the plant)
+is the dark camera band of bug 6 at the screen's sides. It did not change a verdict.
+
 ## Bugs found
 
 1. The miss above (fixed, `755f870`, `6a230af`).
@@ -225,7 +282,20 @@ then 0.57 mixed with 0.77, then 0.80 mixed with 0.88.
    reached the left and right edges for one frame, 3.5% of the area outside the window, with no
    window there. In that clip the planted flash was also found, so the verdict was right, but in a
    clean clip this band alone would make a false "flash". Not fixed in this run (see "Not sure").
-7. Mine, process: two more one-line `sed -i` edits (the mirror list's length and a count in
+7. Mine, speed: the first version of the animation rule (`7a337fd`) tried about 2,500 pairs per
+   frame and eroded a whole-screen mask for each. The two new tests ran for over 8 minutes in a
+   debug build (CI builds tests in debug), and the full re-run took about 47 s per clip. Fixed in
+   `9dbfb3d`: pairs only when no single step fits, near the best one, and the erosion counted in
+   the box. The same 3 Chrome frames get the same fits. truth_analyse_test: 17 passed in 14 s in
+   release (was 68 s) and 349 s in debug (not timed before the change, so the debug cost of the
+   new rule alone is not known). The re-run with `7a337fd` was stopped after about 15 clips and
+   restarted with `9dbfb3d`; only the `9dbfb3d` results are reported.
+8. The docs mirror tests failed on this branch: `KNOWLEDGE.md` had `NEEDS_HARSH` (from
+   `exp/flash-truth-session`, so #124 fails them too) and section 8a of the design doc named the
+   owner. Both reworded (`776f114`).
+9. Mine, process: one file write by `cp` of a prepared copy of `analyse.rs` (the pair-model
+   version) instead of the Edit tool; the diff was checked and then built and tested.
+10. Mine, process: two more one-line `sed -i` edits (the mirror list's length and a count in
    `writing-docs.md`, on branch `docs/spawn-at-paused`); the diff was checked.
 
 ## Choices made (and how to undo each)

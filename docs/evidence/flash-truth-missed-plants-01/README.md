@@ -22,6 +22,11 @@ excerpts of those clips, and run again on all 85 saved clips. Then a short new r
 | `findings.md` | what was done, every number, bugs, choices and their undo, what was not run |
 | `data/proof/` | proof pictures: labelled phone pictures of the 3 missed clips, and the old "before" views that held the plant |
 | `data/trace/` | per-picture reads of the 3 missed clips: what each strip read, and the plant's brightness |
+| `data/reanalysis/` | verdicts of the saved clips: the old build, the first fix (`6a230af`) and the final build (`9dbfb3d`) |
+| `data/round3/` | round 3 (filmed 06:01 to 06:25): the plan, the load before and after, the 1-clip camera check, and the final verdicts with proof pictures of every flagged clip |
+| `data/harsh-0603/` | the 4 runs around Harsh's 06:03 sighting: proof pictures, frame tables, and GNOME Shell 50.1's open animation code |
+
+Binaries: `truth-rig` built from `6a230af` judged the first re-run, from `9dbfb3d` the final one.
 
 The clips are not in the repository (30 to 120 MB each). The 4 small excerpts used by the test
 are in `crates/spawn-at-verify/tests/fixtures/truth/`.

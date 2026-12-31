@@ -1,0 +1,55 @@
+== per app: clips, verdict, kinds (opening clips / opening frames)
+  5  calculator	clean	  (opening in 0 clips, 0 frames)
+  4  chrome-cold	clean	  (opening in 4 clips, 6 frames)
+  1  chrome-cold	flash	content  (opening in 1 clips, 1 frames)
+  5  chrome-warm	clean	  (opening in 4 clips, 8 frames)
+ 10  plant1-lowright	flash	misplaced  (opening in 0 clips, 0 frames)
+  1  plant1-topleft	flash	misplaced+content  (opening in 0 clips, 0 frames)
+  9  plant1-topleft	flash	misplaced  (opening in 0 clips, 0 frames)
+ 10  plant2-lowright	flash	misplaced  (opening in 0 clips, 0 frames)
+ 10  plant2-topleft	flash	misplaced  (opening in 0 clips, 0 frames)
+ 10  plant-clean	clean	  (opening in 0 clips, 0 frames)
+  2  vscode	clean	  (opening in 2 clips, 2 frames)
+  1  vscode	flash	content  (opening in 0 clips, 0 frames)
+  2  vscode	no_window	  (opening in 0 clips, 0 frames)
+== planted clips: planted frames vs flagged
+plant1-lowright-a-001-1798677193320 launch=6640 planted=6641 verdict=flash kinds=misplaced flagged=6640,6641 caught=yes
+plant1-lowright-a-002-1798677480601 launch=23824 planted=23825 verdict=flash kinds=misplaced flagged=23824,23825 caught=yes
+plant1-lowright-a-003-1798677762279 launch=40683 planted=40684 verdict=flash kinds=misplaced flagged=40684,40685 caught=yes
+plant1-lowright-a-004-1798678046828 launch=57600 planted=57601 verdict=flash kinds=misplaced flagged=57600,57601 caught=yes
+plant1-lowright-a-005-1798678333169 launch=74650 planted=74651 verdict=flash kinds=misplaced flagged=74650,74651 caught=yes
+plant1-lowright-b-001-1798677315456 launch=14002 planted=14003 verdict=flash kinds=misplaced flagged=14002,14003 caught=yes
+plant1-lowright-b-002-1798677601639 launch=31181 planted=31182 verdict=flash kinds=misplaced flagged=31181,31182,31183 caught=yes
+plant1-lowright-b-003-1798677886512 launch=48054 planted=48055 verdict=flash kinds=misplaced flagged=48054,48055 caught=yes
+plant1-lowright-b-004-1798678169685 launch=64870 planted=64871 verdict=flash kinds=misplaced flagged=64870,64871 caught=yes
+plant1-lowright-b-005-1798678454335 launch=81844 planted=81845 verdict=flash kinds=misplaced flagged=81844,81845 caught=yes
+plant1-topleft-a-001-1798677093429 launch=696 planted=697 verdict=flash kinds=misplaced flagged=696,697 caught=yes
+plant1-topleft-a-002-1798677378579 launch=17733 planted=17734 verdict=flash kinds=misplaced flagged=17733,17734 caught=yes
+plant1-topleft-a-003-1798677663138 launch=34752 planted=34753 verdict=flash kinds=misplaced flagged=34753,34754 caught=yes
+plant1-topleft-a-004-1798677946845 launch=51616 planted=51617 verdict=flash kinds=misplaced flagged=51616,51617,51618 caught=yes
+plant1-topleft-a-005-1798678231578 launch=68559 planted=68560 verdict=flash kinds=misplaced flagged=68560,68561 caught=yes
+plant1-topleft-b-001-1798677232439 launch=9040 planted=9041 verdict=flash kinds=misplaced+content flagged=9040,9041 caught=yes
+plant1-topleft-b-002-1798677520953 launch=26251 planted=26252 verdict=flash kinds=misplaced flagged=26252,26253 caught=yes
+plant1-topleft-b-003-1798677802289 launch=43090 planted=43091 verdict=flash kinds=misplaced flagged=43091,43092 caught=yes
+plant1-topleft-b-004-1798678086420 launch=59959 planted=59960 verdict=flash kinds=misplaced flagged=59960,59961 caught=yes
+plant1-topleft-b-005-1798678374537 launch=77081 planted=77082 verdict=flash kinds=misplaced flagged=77082,77083 caught=yes
+plant2-lowright-a-001-1798677114043 launch=1904 planted=1905,1906 verdict=flash kinds=misplaced flagged=1904,1905,1906,1907 caught=yes
+plant2-lowright-a-002-1798677398756 launch=18993 planted=18994,18995 verdict=flash kinds=misplaced flagged=18993,18994,18995,19069 caught=yes
+plant2-lowright-a-003-1798677682481 launch=35907 planted=35908,35909 verdict=flash kinds=misplaced flagged=35907,35908,35909 caught=yes
+plant2-lowright-a-004-1798677966470 launch=52804 planted=52807,52808 verdict=flash kinds=misplaced flagged=52806,52807,52808 caught=yes
+plant2-lowright-a-005-1798678251227 launch=69723 planted=69724,69725 verdict=flash kinds=misplaced flagged=69724,69725,69726 caught=yes
+plant2-lowright-b-001-1798677252730 launch=10194 planted=10195,10196 verdict=flash kinds=misplaced flagged=10194,10195,10196,10197 caught=yes
+plant2-lowright-b-002-1798677540503 launch=27409 planted=27410,27411 verdict=flash kinds=misplaced flagged=27409,27410,27411 caught=yes
+plant2-lowright-b-003-1798677823650 launch=44355 planted=44356,44357 verdict=flash kinds=misplaced flagged=44355,44356,44357 caught=yes
+plant2-lowright-b-004-1798678107772 launch=61205 planted=61206,61207 verdict=flash kinds=misplaced flagged=61205,61206,61207 caught=yes
+plant2-lowright-b-005-1798678394634 launch=78284 planted=78285,78286 verdict=flash kinds=misplaced flagged=78284,78285,78286 caught=yes
+plant2-topleft-a-001-1798677172757 launch=5484 planted=5485,5486 verdict=flash kinds=misplaced flagged=5484,5485,5486 caught=yes
+plant2-topleft-a-002-1798677461241 launch=22661 planted=22662,22663 verdict=flash kinds=misplaced flagged=22662,22663,22664 caught=yes
+plant2-topleft-a-003-1798677742194 launch=39493 planted=39494,39495 verdict=flash kinds=misplaced flagged=39494,39495,39496 caught=yes
+plant2-topleft-a-004-1798678027314 launch=56437 planted=56438,56439 verdict=flash kinds=misplaced flagged=56438,56439,56440 caught=yes
+plant2-topleft-a-005-1798678313233 launch=73425 planted=73426,73427 verdict=flash kinds=misplaced flagged=73426,73427,73428 caught=yes
+plant2-topleft-b-001-1798677295977 launch=12780 planted=12781,12782 verdict=flash kinds=misplaced flagged=12780,12781,12782 caught=yes
+plant2-topleft-b-002-1798677582172 launch=29906 planted=29907,29908 verdict=flash kinds=misplaced flagged=29907,29908,29909 caught=yes
+plant2-topleft-b-003-1798677865912 launch=46826 planted=46827,46828 verdict=flash kinds=misplaced flagged=46827,46828,46829 caught=yes
+plant2-topleft-b-004-1798678149057 launch=63697 planted=63698,63699 verdict=flash kinds=misplaced flagged=63698,63699,63700 caught=yes
+plant2-topleft-b-005-1798678433711 launch=80615 planted=80616,80617 verdict=flash kinds=misplaced flagged=80616,80617,80618 caught=yes
