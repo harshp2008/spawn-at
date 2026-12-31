@@ -1,0 +1,60 @@
+plant1-topleft-001-1798714392342	
+electron-w-001-1798714410817	[spawn-at] INFO: Requested size (800x500); window minimum is 801x501, placed at (559, 309) [801x501]. 
+electron-x-001-1798714429747	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+chrome-w-001-1798714448699	[spawn-at] INFO: Requested size (800x500); window minimum height is 530, placed at (560, 295) [800x530]. 
+vscode-w-001-1798714467728	[spawn-at] WARNING: Window mapped at (559, 56) [801x501] but expected position was (559, 309). Final size differs from the requested size (800x500); window was not positioned at target. 
+firefox-w-001-1798714487384	[spawn-at] INFO: Requested size (1000x630); window minimum is 1251x788, placed at (334, 166) [1251x788]. 
+plant1-topleft-002-1798714506275	
+electron-w-002-1798714524248	[spawn-at] INFO: Requested size (800x500); window minimum is 801x501, placed at (559, 309) [801x501]. 
+electron-x-002-1798714543264	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+chrome-w-002-1798714562427	[spawn-at] INFO: Requested size (800x500); window minimum height is 530, placed at (560, 295) [800x530]. 
+vscode-w-002-1798714582035	[spawn-at] WARNING: Window mapped at (559, 56) [801x501] but expected position was (559, 309). Final size differs from the requested size (800x500); window was not positioned at target. 
+firefox-w-002-1798714602929	[spawn-at] INFO: Requested size (1000x630); window minimum height is 677, placed at (460, 221) [1000x677]. 
+plant1-topleft-003-1798714622076	
+electron-w-003-1798714640096	[spawn-at] INFO: Requested size (800x500); window minimum is 801x501, placed at (559, 309) [801x501]. 
+electron-x-003-1798714659210	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+chrome-w-003-1798714678060	[spawn-at] INFO: Requested size (800x500); window minimum height is 530, placed at (560, 295) [800x530]. 
+vscode-w-003-1798714696883	[spawn-at] WARNING: Window mapped at (559, 56) [801x501] but expected position was (559, 309). Final size differs from the requested size (800x500); window was not positioned at target. 
+firefox-w-003-1798714716781	[spawn-at] INFO: Requested size (1000x630); window minimum height is 677, placed at (460, 221) [1000x677]. 
+plant1-topleft-004-1798714735512	
+electron-w-004-1798714753791	[spawn-at] INFO: Requested size (800x500); window minimum is 801x501, placed at (559, 309) [801x501]. 
+electron-x-004-1798714772673	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+chrome-w-004-1798714791475	[spawn-at] INFO: Requested size (800x500); window minimum height is 530, placed at (560, 295) [800x530]. 
+vscode-w-004-1798714810134	[spawn-at] WARNING: Window mapped at (559, 56) [801x501] but expected position was (559, 309). Final size differs from the requested size (800x500); window was not positioned at target. 
+firefox-w-004-1798714830178	[spawn-at] INFO: Requested size (1000x630); window minimum height is 677, placed at (460, 221) [1000x677]. 
+plant1-topleft-005-1798714848910	
+electron-w-005-1798714867229	[spawn-at] INFO: Requested size (800x500); window minimum is 801x501, placed at (559, 309) [801x501]. 
+electron-x-005-1798714886115	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+chrome-w-005-1798714904963	[spawn-at] INFO: Requested size (800x500); window minimum height is 530, placed at (560, 295) [800x530]. 
+vscode-w-005-1798714923547	[spawn-at] WARNING: Window mapped at (559, 56) [801x501] but expected position was (559, 309). Final size differs from the requested size (800x500); window was not positioned at target. 
+firefox-w-005-1798714942613	[spawn-at] INFO: Requested size (1000x630); window minimum height is 677, placed at (460, 221) [1000x677]. 
+plant1-topleft-006-1798714961314	
+electron-w-006-1798714979939	[spawn-at] INFO: Requested size (800x500); window minimum is 801x501, placed at (559, 309) [801x501]. 
+electron-x-006-1798714998984	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+chrome-w-006-1798715017752	[spawn-at] INFO: Requested size (800x500); window minimum height is 530, placed at (560, 295) [800x530]. 
+vscode-w-006-1798715036700	[spawn-at] WARNING: Window mapped at (559, 56) [801x501] but expected position was (559, 309). Final size differs from the requested size (800x500); window was not positioned at target. 
+firefox-w-006-1798715058362	[spawn-at] INFO: Requested size (1000x630); window minimum height is 677, placed at (460, 221) [1000x677]. 
+plant1-topleft-007-1798715077580	
+electron-w-007-1798715096043	[spawn-at] INFO: Requested size (800x500); window minimum is 801x501, placed at (559, 309) [801x501]. 
+electron-x-007-1798715115080	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+chrome-w-007-1798715133848	[spawn-at] INFO: Requested size (800x500); window minimum height is 530, placed at (560, 295) [800x530]. 
+vscode-w-007-1798715152517	[spawn-at] WARNING: Window mapped at (559, 56) [801x501] but expected position was (559, 309). Final size differs from the requested size (800x500); window was not positioned at target. 
+firefox-w-007-1798715172517	[spawn-at] INFO: Requested size (1000x630); window minimum height is 677, placed at (460, 221) [1000x677]. 
+plant1-topleft-008-1798715191412	
+electron-w-008-1798715209889	[spawn-at] INFO: Requested size (800x500); window minimum is 801x501, placed at (559, 309) [801x501]. 
+electron-x-008-1798715228931	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+chrome-w-008-1798715247833	[spawn-at] INFO: Requested size (800x500); window minimum height is 530, placed at (560, 295) [800x530]. 
+vscode-w-008-1798715266771	[spawn-at] WARNING: Window mapped at (559, 56) [801x501] but expected position was (559, 309). Final size differs from the requested size (800x500); window was not positioned at target. 
+firefox-w-008-1798715287014	[spawn-at] INFO: Requested size (1000x630); window minimum height is 677, placed at (460, 221) [1000x677]. 
+plant1-topleft-009-1798715305676	
+electron-w-009-1798715324325	[spawn-at] INFO: Requested size (800x500); window minimum is 801x501, placed at (559, 309) [801x501]. 
+electron-x-009-1798715343208	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+chrome-w-009-1798715362068	[spawn-at] INFO: Requested size (800x500); window minimum height is 530, placed at (560, 295) [800x530]. 
+vscode-w-009-1798715380614	[spawn-at] WARNING: Window mapped at (559, 56) [801x501] but expected position was (559, 309). Final size differs from the requested size (800x500); window was not positioned at target. 
+firefox-w-009-1798715400844	[spawn-at] INFO: Requested size (1000x630); window minimum height is 677, placed at (460, 221) [1000x677]. 
+plant1-topleft-010-1798715419918	
+electron-w-010-1798715438326	[spawn-at] INFO: Requested size (800x500); window minimum is 801x501, placed at (559, 309) [801x501]. 
+electron-x-010-1798715457223	[spawn-at] INFO: Window mapped at final size (800x500), anchor center in workarea (origin 0, 40) -> screen position (560, 310). 
+chrome-w-010-1798715476078	[spawn-at] INFO: Requested size (800x500); window minimum height is 530, placed at (560, 295) [800x530]. 
+vscode-w-010-1798715494883	[spawn-at] WARNING: Window mapped at (559, 56) [801x501] but expected position was (559, 309). Final size differs from the requested size (800x500); window was not positioned at target. 
+firefox-w-010-1798715515251	[spawn-at] INFO: Requested size (1000x630); window minimum height is 677, placed at (460, 221) [1000x677]. 

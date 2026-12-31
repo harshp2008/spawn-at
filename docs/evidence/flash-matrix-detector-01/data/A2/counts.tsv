@@ -1,0 +1,7 @@
+cell	runs	flash	flash_misplaced	flash_content	opening	clean	no_window	spawn_timeout	cannot_judge	clean_incomplete
+plant1-topleft	10	10	10	1	0	0	0	0	0	0
+electron-w	10	0	0	0	2	8	0	0	0	10
+electron-x	10	10	0	10	0	0	0	0	0	0
+chrome-w	10	0	0	0	4	6	0	0	0	10
+vscode-w	10	2	2	2	3	2	0	0	3	5
+firefox-w	10	10	10	9	0	0	0	0	0	0
