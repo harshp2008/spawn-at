@@ -105,3 +105,104 @@ Stills: `~/spawn-at-archive/stills/flash-matrix-detector-01/A1/tauri-w-*`.
 
 The 50 XWayland clips of A1 do not count: my rig gave the X11 test windows no X authority after
 the restart, so no window appeared (record, bug 6). They are filmed again as session A1x.
+
+## Part 5: XWayland and the slow starters, installed v0.2.5 (sessions A1x and A2, MEASURED)
+
+Same desktop, build, camera and judging as Part 4. A1x 16:07 to 16:23, A2 16:23 to 16:42, over
+USB adb. Firefox opened at 1000x630. Data: `data/A1x/`, `data/A2/`.
+
+| Cell | Runs | Flash | Opening only | Clean | Cannot judge | Notes |
+| :-- | --: | --: | --: | --: | --: | :-- |
+| Planted corner flash (control, A1x and A2) | 20 | 20 | 0 | 0 | 0 | all found |
+| Qt 5, XWayland | 10 | 0 | 0 | 10 | 0 | |
+| Qt 6, XWayland | 10 | 1 (content) | 0 | 9 | 0 | one half-drawn frame, Part 8 |
+| GTK 3, XWayland | 10 | 0 | 0 | 10 | 0 | |
+| GTK 4, XWayland | 10 | 0 | 0 | 10 | 0 | |
+| Tauri 2, XWayland | 10 | 10 (content) | 0 | 0 | 0 | late page, as on Wayland |
+| Electron, Wayland | 10 | 0 | 2 | 8 | 0 | |
+| Electron, XWayland | 10 | 10 (content) | 0 | 0 | 0 | empty dark body 6 to 12 frames |
+| Chrome, Wayland | 10 | 0 | 4 | 6 | 0 | |
+| Firefox, Wayland | 10 | 10 (misplaced + content) | 0 | 0 | 0 | wider than asked 3 to 7 frames |
+| VS Code, Wayland | 10 | 2 | 3 | 2 | 3 | and placed wrong in 10 of 10, Part 7 |
+
+## Part 6: the built-in flash watch against the camera, per app (MEASURED)
+
+The watch ran in a private, headless GNOME Shell 50.1 with the scratch build `963d4f0-dirty`
+(0.2.5 plus the flash watch), 17 cells x 10 launches, 17:36 to 17:51, 170 of 170 records paired
+to a launch (`data/W1-rule2.tsv`). These are not the camera's launches: the comparison is per
+app, not per launch. Session B (the same launches seen by both) is not filmed yet.
+
+- Same answer as the camera: 12 of 17 cells with the shipped rule. Extra alarms: Nautilus 10 of
+  10 (changes of 0.75 to 6% of the window), the terminal 10 of 10 (0.5%, a corner), Electron
+  Wayland 2 of 10. Missed: Tauri XWayland 10 of 10, Qt 6 XWayland 1 of 10.
+- With the fix on draft PR #131 (count a change only if it covers a quarter of the window, or
+  the size changed), applied to the same saved records: 14 of 17. Nautilus and the terminal go to
+  0. Electron Wayland stays 2 (those changes cover 96% of the window). The two misses stay.
+- Verdict so far: the watch is right for most apps once small redraws are ignored. It cannot see
+  a misplaced window (by design) and it missed Tauri on XWayland in every launch. GUESS: Tauri's
+  XWayland window is captured after its page is drawn, or the capture misses the early frames.
+
+## Part 7: VS Code's wrong spot, cause and fix (MEASURED)
+
+- Cause: VS Code takes the asked 800x500, but GNOME 50.1 reports a larger minimum size (800x832
+  in the private Shell, 801x1139 on the desktop), and the extension centred the window for that
+  minimum (`data/place/vscode-trace-old-ext.txt`). Without spawn-at VS Code opens normally at
+  1200x800, centred by GNOME.
+- Not new in 0.2.5: the placement code is the same as in 0.2.4 (READ: `git log 777867c..v0.2.5`),
+  and 0.2.4 centred the same command in an earlier camera run. GUESS: whether the stale minimum
+  is read depends on timing.
+- Fix (PR #130, release 0.2.6): place for the frame once it has the asked size. Private Shell,
+  same binary, only the extension changed (`data/place/`):
+
+| Extension | VS Code on target | 16 other cells on target |
+| :-- | --: | --: |
+| 0.2.5 scratch build | 0 of 10 (166 px too high) | 48 of 48 |
+| with the fix | 10 of 10 | 48 of 48 |
+| exact 0.2.6 code (with the wait in Part 9) | 10 of 10 | 48 of 48 |
+
+- Also fixed: GNOME 50's "Too many arguments to method Meta.Window.unmaximize" warning
+  (maximize, restore and transform from maximized: 0 warning lines after).
+- Not run: the live desktop with 0.2.6 (needs the release installed), VS Code on XWayland (the
+  project rules allow XWayland only for our own test windows), GNOME 45 to 49.
+
+## Part 8: the half-drawn Qt 6 frame Harsh pointed at (MEASURED and GUESS)
+
+`qt6-x-001` (A1x), screen frame 2838. It was on screen: 6 camera pictures in a row saw it (about
+25 ms); a torn camera picture lasts one. The window is at its final place and size with the title
+bar drawn, but the top band and the test box of the body are missing, and the title bar is about
+28 px wider than the body. The next frame is almost final. It is not GNOME's open animation (not
+scaled). The video was deleted after judging, so only the marked still is left. GUESS: on
+XWayland GNOME draws the title bar at the new width before the app's own picture catches up.
+This kind gets its own label, `half_drawn`, in the AI review (Part 11).
+
+## Part 9: wait for the first full picture, or a fixed delay? (MEASURED)
+
+Harsh asked (20:03) to measure before adding a fixed 2 to 3 frame delay. Private Shell, the flash
+watch judging, 7 cells x 10 launches per mode, 20:24 to 20:58 (`data/RW1/counts.tsv`):
+
+| Cell | no wait | wait for full-size buffer | fixed 33 ms | fixed 50 ms |
+| :-- | --: | --: | --: | --: |
+| VS Code, Wayland | 10 (9 in the quiet rerun) | 0 | 0 | 0 |
+| Electron, XWayland | 10 | 10 | 10 | 10 |
+| Tauri, Wayland | 10 | 10 | 10 | 10 |
+| Electron, Wayland | 1 | 0 | 0 | 0 |
+| Qt 6 Wayland, Qt 6 XWayland, Tauri XWayland | 0 | 0 | 0 | 0 |
+| Added time | 0 | VS Code 8.9 to 17.4 ms, every other cell 0 | 33 ms each | 50 ms each |
+
+What it means: waiting for the app's first full-size picture removes VS Code's flagged frame at a
+third to a fifth of the cost of a fixed delay, and costs nothing for apps that are already drawn.
+A fixed delay of up to 50 ms does not help the apps whose page comes 100 to 300 ms later (Electron
+on XWayland, Tauri). The wait works only on native Wayland: on XWayland the buffer size follows the
+X window, not the painting, so the Qt 6 half-drawn frame is not covered.
+
+Shipped in 0.2.6 (Harsh 20:46: "ship it if the numbers clearly support it"). The exact 0.2.6 code
+in the private Shell: VS Code 0 of 10 flagged, waits 8.8 to 18.8 ms, only VS Code waited
+(`data/RW2/`). The camera has not seen it yet.
+
+## Part 10: viewer controls for session B (MEASURED)
+
+Nine control clips through the full-screen viewer (private Shell shown on the live screen),
+17:58 to 18:01: black own-place blank 3 of 3 found, clean plant 3 of 3 clean, one-frame corner
+plant 2 of 3 found (1 missed). The viewer gives about 5.5 to 5.8 camera pictures per screen frame.
+GUESS: the viewer shows the private Shell at a lower frame rate, so a one-frame flash can fall
+between viewer frames.
