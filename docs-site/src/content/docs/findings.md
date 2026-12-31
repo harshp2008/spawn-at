@@ -24,6 +24,9 @@ Limits: this is "wire time", the optimistic bound. It says nothing about what th
 a given frame. No one captured pixels. A run with no flash means no late paint was found, not that
 none can happen.
 
+**Correction (2026-12-31).** "No one captured pixels" is true for the measurements on this page up to
+Sway. Since then a phone camera has filmed the screen: see "Filmed with a phone camera" below.
+
 ## GNOME Wayland: the ready-wait against the old rule
 
 Two measurements, same method: the test window anchored bottom-right and asked for a smaller size
@@ -76,6 +79,27 @@ All of the signals tried to detect an X11 client's paint failed on the test wind
 numbers are "possible" almost always because the reveal precedes the paint by construction. The
 table and the numbers are on [X11 and XWayland](/spawn-at/environments/x11-xwayland/).
 
+## Filmed with a phone camera (GNOME 50.1 Wayland)
+
+On 2026-12-31 a phone on a tripod filmed the old laptop's screen in slow motion (about 200 pictures
+a second; the screen shows 60) while spawn-at opened windows. spawn-at was the installed DEV BUILD
+0.2.4 (`777867c-dirty`), not v0.2.5; one monitor; Chrome, VS Code and GNOME Calculator ran as
+native Wayland windows. The rig draws planted flashes itself to check that it can see them.
+
+| What | Clips | Result |
+| :--- | ---: | :--- |
+| Planted flash, 1 or 2 frames, at two corners | 50 | 50 found (after a fix to the analysis; before it, 7 of 10) |
+| GNOME Calculator | 10 | 10 clean |
+| Chrome | 20 | 19 clean, 1 flash of 1 frame at its own place |
+| VS Code | 10 | 2 clean, 5 with 1 frame of an empty window at its own place, 2 no window (spawn-at timed out), 1 cannot judge |
+
+No window was shown in a wrong place in any of the 40 app clips. Chrome's growing first frames are
+GNOME Shell's own open animation, which every window gets; the rig counts them apart. A clean clip
+is not proof of no flash at the window's own place: in 45 of 46 clean clips some frames were seen
+only half. The work is on draft pull requests #124 and #125, not merged. Record:
+[flash-truth-missed-plants-01](https://github.com/harshp2008/spawn-at/tree/exp/flash-truth-missed-plants/docs/evidence/flash-truth-missed-plants-01)
+(experiment pages 6.64 and 6.65 are on those pull requests).
+
 ## Sway
 
 62 live checks passed on a private headless Sway 1.9, and 15 catalog specs passed. These check
@@ -87,7 +111,8 @@ and the harness's flash analysis cannot run there. See [Sway](/spawn-at/environm
 - GNOME versions other than 46; multi-monitor; fractional scaling.
 - Qt and Electron apps; Chrome (never matched).
 - Anything under a different Shell build or a different login than the logs describe.
-- Pixels on screen.
+- Pixels on screen. (Correction 2026-12-31: now filmed once, on GNOME 50.1 with a DEV BUILD; see
+  above. Still not filmed: GNOME 46, X11, XWayland, v0.2.5.)
 
 **Correction (2026-10-31).** The line above says Chrome was never matched. That is wrong. In run 04,
 the texture gate matched in 20 of 20 Chrome runs, after a median of 9 to 13 ms and at most 58 ms.

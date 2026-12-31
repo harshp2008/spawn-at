@@ -29,6 +29,8 @@ one of them can be older than the code.
 - [Comment style](/spawn-at/project/comment-style/)
 - [Knowledge base](/spawn-at/project/knowledge/)
 - [Project history](/spawn-at/project/history/): what changed in the documents and the tests, and when.
+- [Paused](/spawn-at/project/paused/): the project is paused (2026-12-31); what works, what is not
+  built or fixed, and how to pick it up again.
 
 One file in `docs/` is not mirrored, and links to it go to GitHub: the experiment log
 ([`TEST_LOG.md`](https://github.com/harshp2008/spawn-at/blob/main/docs/TEST_LOG.md)). The release
