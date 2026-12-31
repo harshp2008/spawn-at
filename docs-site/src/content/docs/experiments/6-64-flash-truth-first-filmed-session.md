@@ -75,6 +75,12 @@ of its own first paint at the final place).
 ## Corrections
 
 - 2026-12-31: the cause of the 3 missed planted flashes; see the correction at the top.
+- 2026-12-31 ([6.66](/spawn-at/experiments/6-66-flash-matrix/)): "no real app window was shown
+  in a wrong place" was never checked. The rig judges the frames during a launch, not where the
+  window ends up. This run's journal has spawn-at's line "Window is oversized (801x1139)" for VS
+  Code: GNOME reported a stale minimum size, and spawn-at placed VS Code for that size. With 0.2.5
+  the same command ended 253 px too high in 10 of 10 launches. Where VS Code ended in this run was
+  not recorded. Fixed in 0.2.6.
 
 ## Files
 
