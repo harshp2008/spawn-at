@@ -8,6 +8,7 @@
   "reason": null,
   "captures": 3,
   "flash_frames": 0,
+  "minor_frames": 0,
   "first_frame_flash": false,
   "worst": null,
   "frames": [
@@ -15,13 +16,15 @@
       "t_ms": 0,
       "share": 0,
       "size_changed": false,
-      "differs": false
+      "differs": false,
+      "minor": false
     },
     {
       "t_ms": 120,
       "share": 0,
       "size_changed": false,
-      "differs": false
+      "differs": false,
+      "minor": false
     }
   ],
   "dark_share": 0,

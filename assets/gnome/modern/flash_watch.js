@@ -216,6 +216,7 @@ export class FlashWatch {
             reason: result.reason ?? null,
             captures: result.captures,
             flash_frames: result.flashFrames,
+            minor_frames: result.minorFrames ?? 0,
             first_frame_flash: result.firstFrameFlash ?? null,
             worst: result.worst ? {
                 t_ms: round3(result.worst.t),
@@ -225,7 +226,7 @@ export class FlashWatch {
                 size_class: result.worst.sizeClass,
                 bbox: result.worst.bbox,
             } : null,
-            frames: (result.frames ?? []).map(f => ({ t_ms: round3(f.t), share: f.share, size_changed: f.sizeChanged, differs: f.differs })),
+            frames: (result.frames ?? []).map(f => ({ t_ms: round3(f.t), share: f.share, size_changed: f.sizeChanged, differs: f.differs, minor: f.minor ?? false })),
             dark_share: result.darkShare ?? null,
             shrink: result.shrink ?? null,
             quiet: w.quiet ?? null,
