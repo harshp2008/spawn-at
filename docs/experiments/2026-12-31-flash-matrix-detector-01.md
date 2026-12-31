@@ -127,7 +127,7 @@ Evidence folder: `docs/evidence/flash-matrix-detector-01/`.
   the same files): `~/spawn-at-archive/flash-truth-missed-plants-01/round3/session` (70),
   `spawn-at-flash-truth-session-wt/scratch/long/{round2,session}` (85), this run's `A1`, `checkA`,
   `checkB`, plus links in this worktree's `scratch/rejudge`.
-- 15:30 the command guard refused deleting the earlier rig clips (the two older archives and the
+- 15:26 the command guard refused deleting the earlier rig clips (the two older archives and the
   links to them). Not worked round; the exact commands go in the report for Harsh. Their round 3
   clips have no analysis folders left, so their stills must be made again (To do).
 
