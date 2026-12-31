@@ -355,3 +355,78 @@ fn an_open_animation_at_the_final_place_is_not_a_flash() {
     assert_eq!(v.kinds, vec!["content"]);
     assert_eq!(v.flash_counters, opening);
 }
+
+/// GNOME Shell 50.1's own open animation (`Scenario::GnomeOpening`): 9 screen frames (150 ms at
+/// 60 Hz) of the window growing from its bottom centre and fading in, each keeping 30% of the
+/// frame before. Chrome showed this in every filmed run (FLASH-TRUTH-MISSED-PLANTS-01); the
+/// centre-only model called it a `content` flash.
+#[test]
+fn gnome_open_animation_from_the_bottom_centre_is_not_a_flash() {
+    let s = SynthSpec {
+        flash_frames: 9,
+        shown_frames: 14,
+        ..spec(Scenario::GnomeOpening)
+    };
+    let (clip, v) = run(&s);
+    assert!(clip.flash_counters.is_empty());
+    assert_eq!(v.verdict, "clean", "{v:#?}");
+    assert!(!v.opening_counters.is_empty(), "{v:#?}");
+    assert!(v
+        .frames
+        .iter()
+        .filter(|f| f.kinds == ["opening"])
+        .any(|f| f.opening_model.as_deref() == Some("bottom-centre")));
+    // The same frames are content flashes when the exception is off: they really differ.
+    let mut src = MemoryFrames::new(clip.frames.clone());
+    let off = Options {
+        allow_opening: false,
+        ..Options::default()
+    };
+    let v = analyse(
+        &mut src,
+        &Layout::new(960, 540),
+        Some(clip.launch_counter),
+        None,
+        &off,
+        None,
+    )
+    .unwrap();
+    assert_eq!(v.verdict, "flash", "{v:#?}");
+}
+
+/// A window revealed at its final corner but before its resize (60% of the final width and
+/// height) for 2 frames is a real flash inside the box. The animation models must not explain
+/// it: it is not a scaled copy about the centre or the bottom centre.
+#[test]
+fn a_window_shown_at_the_wrong_size_is_still_a_flash() {
+    let (clip, v) = run(&SynthSpec {
+        flash_frames: 2,
+        ..spec(Scenario::WrongSize)
+    });
+    assert_eq!(v.verdict, "flash", "{v:#?}");
+    assert_eq!(v.kinds, vec!["content"], "{v:#?}");
+    assert_eq!(v.flash_counters, clip.flash_counters);
+    assert!(v.opening_counters.is_empty(), "{v:#?}");
+}
+
+/// What Harsh saw by eye on 31 Dec at about 06:03: a window at the bottom right for a frame,
+/// then at the centre. Wherever it first shows outside the final box, it is `misplaced`, for 1
+/// and 2 frames, with the opening exception on.
+#[test]
+fn a_window_shown_at_the_bottom_right_then_the_centre_is_a_flash() {
+    for n in [1, 2] {
+        let (clip, v) = run(&SynthSpec {
+            flash_frames: n,
+            flash_rect: Some(Rect {
+                x: 700.0,
+                y: 400.0,
+                w: 200.0,
+                h: 120.0,
+            }),
+            ..spec(Scenario::Misplaced)
+        });
+        assert_eq!(v.verdict, "flash", "{n}: {v:#?}");
+        assert_eq!(v.kinds, vec!["misplaced"], "{n}");
+        assert_eq!(v.flash_counters, clip.flash_counters, "{n}");
+    }
+}

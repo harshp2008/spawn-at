@@ -18,9 +18,13 @@
 //!    Foreign pixels outside the final window's box (grown by `margin`) mean the window was shown
 //!    somewhere else: `misplaced`. Foreign pixels inside it, over `content_share` of the box, mean
 //!    it showed other content, such as a black or white frame: `content`. Either is a flash.
-//!    Exception: a frame with only `content` that matches the final window scaled about its
-//!    centre (0.70 to 1.00) and faded in over "before" is the desktop's open animation at the
-//!    right place, labelled `opening` and not counted as a flash (`allow_opening`).
+//!    Exception: a frame with only `content` that matches the final window scaled and faded in
+//!    over "before" is the desktop's open animation at the right place, labelled `opening` and
+//!    not counted as a flash (`allow_opening`). Two scalings are tried: about the window's centre
+//!    (0.70 to 1.00), and GNOME Shell's own map animation, which grows the window from its bottom
+//!    centre (`OpeningModel::BottomCentre`); the latter must not shrink from frame to frame. The
+//!    model may add part of the previous frame's picture (the panel's after-image). Anything
+//!    outside the box is never an animation: a window shown elsewhere first stays `misplaced`.
 //! 5. Screen frames that no clean phone frame saw are listed; a clean verdict with any of them in
 //!    the judged range is marked incomplete, since a flash could have been in a missing frame.
 
@@ -425,6 +429,14 @@ impl Group {
         let side = if 2 * y < h { &self.top } else { &self.bottom };
         side.as_deref().unwrap_or(&self.stage)
     }
+
+    /// The whole stage (`w` x `h`, RGB) put together from [`Group::half`]: every row from a
+    /// picture that read this frame at that end of the screen.
+    fn composed(&self, w: usize, h: usize) -> Vec<u8> {
+        (0..h)
+            .flat_map(|y| self.half(y, h)[y * w * 3..(y + 1) * w * 3].iter().copied())
+            .collect()
+    }
 }
 
 /// The judgement of one screen frame after the launch.
@@ -440,9 +452,15 @@ pub struct ScreenFrame {
     pub content: f64,
     /// `misplaced`, `content`, both, `opening`, or none.
     pub kinds: Vec<String>,
-    /// For `opening`: the fitted scale and fade.
+    /// For `opening`: the fitted scale (or progress, for `bottom-centre`) and fade.
     #[serde(default)]
     pub opening: Option<[f64; 2]>,
+    /// For `opening`: which animation model explained it, `centre` or `bottom-centre`.
+    #[serde(default)]
+    pub opening_model: Option<String>,
+    /// For `opening`: the weight of the previous frame's picture in the fit (0 to 1).
+    #[serde(default)]
+    pub opening_ghost: Option<f64>,
 }
 
 /// The analysis of one clip.
@@ -591,24 +609,101 @@ fn erode(mask: &[bool], w: usize, h: usize) -> Vec<bool> {
     out
 }
 
-/// How well a frame is explained as the desktop's open animation: the final window scaled about
-/// the centre of its box `win` (inclusive stage pixels) and faded in over `before`. Tries scales
-/// 0.70 to 1.00 in steps of 0.01; for each, the fade `alpha` (0 to 1) is the least-squares fit over
-/// the pixels the scaled window covers. Returns the best (scale, alpha, share), where share is the
-/// part of the box that the model still misses by more than `t` (after a 3x3 erosion), out of the
-/// box's area. Pixels are compared inside `grown` (the box with its margin).
+/// One way a frame can be the desktop's open animation.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum OpeningModel {
+    /// The final window scaled evenly about the centre of its box, 0.70 to 1.00.
+    Centre,
+    /// GNOME Shell's map animation for a normal window (`windowManager.js`, `_mapWindow`, read on
+    /// GNOME Shell 50.1): pivot at the bottom centre (`set_pivot_point(0.5, 1.0)`), width scale
+    /// `0.01 + 0.99 p` and height scale `0.05 + 0.95 p`, opacity `p`, for progress `p`.
+    BottomCentre,
+}
+
+/// The best explanation of a frame as the open animation.
+#[derive(Debug, Clone, Copy)]
+struct OpeningFit {
+    model: OpeningModel,
+    /// The scale (`Centre`) or the progress `p` (`BottomCentre`).
+    scale: f64,
+    /// For a picture that holds two steps of the animation: the later progress.
+    scale2: Option<f64>,
+    /// The fade of the scaled window over "before", 0 to 1.
+    alpha: f64,
+    /// The weight of the previous screen frame's picture (the panel's after-image), 0 to 1.
+    ghost: f64,
+    /// Part of the window's box the model leaves unexplained.
+    share: f64,
+}
+
+/// The bounding box (inclusive) of the largest 4-connected set of `true` pixels in `mask`, or
+/// `None` when it is empty. The settled window is one such set; a dock or panel that changed
+/// elsewhere on the screen is another, and must not move the pivot of the animation model.
+fn largest_component(mask: &[bool], w: usize, h: usize) -> Option<(usize, usize, usize, usize)> {
+    let mut label = vec![false; mask.len()];
+    let mut best: Option<(usize, (usize, usize, usize, usize))> = None;
+    let mut stack = Vec::new();
+    for start in 0..mask.len() {
+        if !mask[start] || label[start] {
+            continue;
+        }
+        let (mut n, mut b) = (0usize, (w, h, 0usize, 0usize));
+        label[start] = true;
+        stack.push(start);
+        while let Some(i) = stack.pop() {
+            let (x, y) = (i % w, i / w);
+            n += 1;
+            b = (b.0.min(x), b.1.min(y), b.2.max(x), b.3.max(y));
+            let mut visit = |j: usize| {
+                if mask[j] && !label[j] {
+                    label[j] = true;
+                    stack.push(j);
+                }
+            };
+            if x > 0 {
+                visit(i - 1);
+            }
+            if x + 1 < w {
+                visit(i + 1);
+            }
+            if y > 0 {
+                visit(i - w);
+            }
+            if y + 1 < h {
+                visit(i + w);
+            }
+        }
+        if best.is_none_or(|(m, _)| n > m) {
+            best = Some((n, b));
+        }
+    }
+    best.map(|(_, b)| b)
+}
+
+/// How well a frame is explained as the desktop's open animation: the final window (its box
+/// `win`, inclusive stage pixels) scaled about a pivot and faded in over `before`, plus some of
+/// the previous screen frame's picture `prev` (a panel that is slow to change keeps an
+/// after-image; the planted window fades over about 1.5 frames). Two models are tried:
+/// [`OpeningModel::Centre`] (scales 0.70 to 1.00) and [`OpeningModel::BottomCentre`] (progress
+/// 0.20 to 1.00), in steps of 0.01. For each, the fade and the after-image weight are the
+/// least-squares fit over the grown box `grown`. A pixel is missed when the model is more than
+/// `t` off and the pixel is foreign (`foreign`: differs from both "before" and "final") or the
+/// model puts a window where the frame shows none. The share is the missed pixels after a 3x3
+/// erosion, out of the box's area. Returns the best fit.
+#[allow(clippy::too_many_arguments)]
 fn opening_fit(
     frame: &[u8],
     before: &[u8],
     fin: &[u8],
+    prev: &[u8],
+    foreign: &[bool],
     (sw, sh): (usize, usize),
     win: (usize, usize, usize, usize),
     grown: (usize, usize, usize, usize),
     t: u8,
-) -> (f64, f64, f64) {
+) -> OpeningFit {
     let (x0, y0, x1, y1) = win;
     let (gx0, gy0, gx1, gy1) = grown;
-    let (cx, cy) = ((x0 + x1) as f64 / 2.0, (y0 + y1) as f64 / 2.0);
     let box_px = ((x1 - x0 + 1) * (y1 - y0 + 1)) as f64;
     let px = |img: &[u8], i: usize| {
         [
@@ -617,57 +712,205 @@ fn opening_fit(
             img[i * 3 + 2] as f64,
         ]
     };
-    let mut best = (1.0, 1.0, f64::INFINITY);
+    let mut candidates = Vec::new();
     for step in 0..=30 {
         let s = 0.70 + step as f64 * 0.01;
-        // Where each grown-box pixel reads the final window from, if the scaled window covers it.
-        let source = |x: usize, y: usize| {
-            let (u, v) = (
-                (cx + (x as f64 - cx) / s).round(),
-                (cy + (y as f64 - cy) / s).round(),
-            );
-            (u >= x0 as f64 && u <= x1 as f64 && v >= y0 as f64 && v <= y1 as f64)
-                .then(|| v as usize * sw + u as usize)
-        };
-        let (mut num, mut den) = (0.0, 0.0);
-        for y in gy0..=gy1 {
-            for x in gx0..=gx1 {
-                if let Some(j) = source(x, y) {
-                    let i = y * sw + x;
-                    let (f, b, w) = (px(frame, i), px(before, i), px(fin, j));
-                    for c in 0..3 {
-                        num += (f[c] - b[c]) * (w[c] - b[c]);
-                        den += (w[c] - b[c]).powi(2);
+        candidates.push((OpeningModel::Centre, s, s, s, 0.5));
+    }
+    for step in 0..=80 {
+        let p = 0.20 + step as f64 * 0.01;
+        candidates.push((
+            OpeningModel::BottomCentre,
+            p,
+            0.01 + 0.99 * p,
+            0.05 + 0.95 * p,
+            1.0,
+        ));
+    }
+    let (gw, gh) = (gx1 - gx0 + 1, gy1 - gy0 + 1);
+    let n = gw * gh * 3;
+    // Per grown-box pixel and channel: frame - before, prev - before.
+    let mut d = vec![0f32; n];
+    let mut q = vec![0f32; n];
+    for y in gy0..=gy1 {
+        for x in gx0..=gx1 {
+            let (i, k) = (y * sw + x, ((y - gy0) * gw + (x - gx0)) * 3);
+            let (f, b, p) = (px(frame, i), px(before, i), px(prev, i));
+            for c in 0..3 {
+                d[k + c] = (f[c] - b[c]) as f32;
+                q[k + c] = (p[c] - b[c]) as f32;
+            }
+        }
+    }
+    // Per candidate: the scaled final window minus before (0 where it does not cover).
+    let px0 = (x0 + x1) as f64 / 2.0;
+    let warped: Vec<Vec<f32>> = candidates
+        .iter()
+        .map(|&(_, _, sx, sy, pivot_y)| {
+            let py0 = y0 as f64 + (y1 - y0) as f64 * pivot_y;
+            let mut m = vec![0f32; n];
+            for y in gy0..=gy1 {
+                for x in gx0..=gx1 {
+                    let (u, v) = (
+                        (px0 + (x as f64 - px0) / sx).round(),
+                        (py0 + (y as f64 - py0) / sy).round(),
+                    );
+                    if u >= x0 as f64 && u <= x1 as f64 && v >= y0 as f64 && v <= y1 as f64 {
+                        let (i, j) = (y * sw + x, v as usize * sw + u as usize);
+                        let (w, b) = (px(fin, j), px(before, i));
+                        let k = ((y - gy0) * gw + (x - gx0)) * 3;
+                        for c in 0..3 {
+                            m[k + c] = (w[c] - b[c]) as f32;
+                        }
                     }
                 }
             }
+            m
+        })
+        .collect();
+    // Which candidates to try, alone or as a pair: one camera picture can hold two steps of
+    // GNOME's animation (the camera sees the top of the screen about a frame early), so a
+    // bottom-centre candidate may be mixed with one up to 0.30 further on.
+    let mut combos: Vec<(usize, Option<usize>)> =
+        (0..candidates.len()).map(|i| (i, None)).collect();
+    for i in 0..candidates.len() {
+        for j in i + 1..candidates.len() {
+            let (a, b) = (&candidates[i], &candidates[j]);
+            if a.0 == OpeningModel::BottomCentre
+                && b.0 == OpeningModel::BottomCentre
+                && b.1 - a.1 <= 0.30 + 1e-9
+            {
+                combos.push((i, Some(j)));
+            }
         }
-        let alpha = if den > 0.0 {
-            (num / den).clamp(0.0, 1.0)
-        } else {
-            0.0
-        };
-        let mut miss = vec![false; sw * sh];
+    }
+    let mut best = OpeningFit {
+        model: OpeningModel::Centre,
+        scale: 1.0,
+        scale2: None,
+        alpha: 1.0,
+        ghost: 0.0,
+        share: f64::INFINITY,
+    };
+    let mut miss = vec![false; sw * sh];
+    for (i, j) in combos {
+        // Least squares for frame - before = sum of weights times (regressor), the regressors
+        // being the scaled window(s) and the previous picture; weights kept in 0..1.
+        let mut regs: Vec<&[f32]> = vec![&warped[i]];
+        if let Some(j) = j {
+            regs.push(&warped[j]);
+        }
+        regs.push(&q);
+        let weights = least_squares_01(&regs, &d);
+        let thr = t as f32;
+        miss.iter_mut().for_each(|m| *m = false);
         for y in gy0..=gy1 {
             for x in gx0..=gx1 {
+                let k = ((y - gy0) * gw + (x - gx0)) * 3;
+                let (mut off, mut drawn) = (false, false);
+                for c in 0..3 {
+                    let pred: f32 = regs
+                        .iter()
+                        .zip(&weights)
+                        .map(|(r, w)| r[k + c] * *w as f32)
+                        .sum();
+                    off |= (d[k + c] - pred).abs() > thr;
+                    drawn |= pred.abs() > thr;
+                }
                 let i = y * sw + x;
-                let (f, b) = (px(frame, i), px(before, i));
-                let pred = match source(x, y) {
-                    Some(j) => {
-                        let w = px(fin, j);
-                        [0, 1, 2].map(|c| b[c] + alpha * (w[c] - b[c]))
-                    }
-                    None => b,
-                };
-                miss[i] = (0..3).any(|c| (f[c] - pred[c]).abs() > t as f64);
+                miss[i] = off && (foreign[i] || drawn);
             }
         }
         let share = erode(&miss, sw, sh).iter().filter(|m| **m).count() as f64 / box_px;
-        if share < best.2 {
-            best = (s, alpha, share);
+        if share < best.share {
+            let ghost = *weights.last().unwrap_or(&0.0);
+            best = OpeningFit {
+                model: candidates[i].0,
+                scale: candidates[i].1,
+                scale2: j.map(|j| candidates[j].1),
+                alpha: weights[0],
+                ghost,
+                share,
+            };
         }
     }
     best
+}
+
+/// Least squares for `target = sum w_k regs[k]` with every `w_k` kept in 0..=1: the free fit,
+/// then each weight outside the range is fixed at its bound and the rest fitted again (at most
+/// as many rounds as there are weights). A regressor that is all zero gets weight 0.
+fn least_squares_01(regs: &[&[f32]], target: &[f32]) -> Vec<f64> {
+    let m = regs.len();
+    let mut fixed: Vec<Option<f64>> = vec![None; m];
+    for (k, r) in regs.iter().enumerate() {
+        if r.iter().all(|v| *v == 0.0) {
+            fixed[k] = Some(0.0);
+        }
+    }
+    let dot = |a: &[f32], b: &[f32]| {
+        a.iter()
+            .zip(b)
+            .map(|(x, y)| *x as f64 * *y as f64)
+            .sum::<f64>()
+    };
+    for _ in 0..=m {
+        let free: Vec<usize> = (0..m).filter(|k| fixed[*k].is_none()).collect();
+        // target minus the fixed part, projected on the free regressors.
+        let mut a = vec![vec![0.0; free.len()]; free.len()];
+        let mut rhs = vec![0.0; free.len()];
+        for (r, &k) in free.iter().enumerate() {
+            rhs[r] = dot(regs[k], target)
+                - (0..m)
+                    .filter_map(|l| fixed[l].map(|w| w * dot(regs[k], regs[l])))
+                    .sum::<f64>();
+            for (c, &l) in free.iter().enumerate() {
+                a[r][c] = dot(regs[k], regs[l]);
+            }
+        }
+        let sol = solve(a, rhs).unwrap_or_else(|| vec![0.0; free.len()]);
+        let mut out = true;
+        for (r, &k) in free.iter().enumerate() {
+            if !(0.0..=1.0).contains(&sol[r]) {
+                fixed[k] = Some(sol[r].clamp(0.0, 1.0));
+                out = false;
+            }
+        }
+        if out {
+            let mut w: Vec<f64> = fixed.iter().map(|f| f.unwrap_or(0.0)).collect();
+            for (r, &k) in free.iter().enumerate() {
+                w[k] = sol[r];
+            }
+            return w;
+        }
+    }
+    fixed.iter().map(|f| f.unwrap_or(0.0)).collect()
+}
+
+/// Gaussian elimination with partial pivoting; `None` when the system is singular.
+fn solve(mut a: Vec<Vec<f64>>, mut b: Vec<f64>) -> Option<Vec<f64>> {
+    let n = b.len();
+    for col in 0..n {
+        let piv = (col..n).max_by(|i, j| a[*i][col].abs().total_cmp(&a[*j][col].abs()))?;
+        if a[piv][col].abs() < 1e-9 * a[piv][col].abs().max(1.0) || a[piv][col] == 0.0 {
+            return None;
+        }
+        a.swap(col, piv);
+        b.swap(col, piv);
+        for r in col + 1..n {
+            let f = a[r][col] / a[col][col];
+            let pivot_row = a[col].clone();
+            for (x, p) in a[r].iter_mut().zip(&pivot_row).skip(col) {
+                *x -= f * p;
+            }
+            b[r] -= f * b[col];
+        }
+    }
+    let mut x = vec![0.0; n];
+    for r in (0..n).rev() {
+        x[r] = (b[r] - (r + 1..n).map(|c| a[r][c] * x[c]).sum::<f64>()) / a[r][r];
+    }
+    Some(x)
 }
 
 /// Reads all frames and judges the clip. `launch_counter` is the overlay frame during which the
@@ -1009,6 +1252,13 @@ pub fn analyse(
         x >= bx0 && x <= bx1 && y >= by0 && y <= by1
     };
 
+    // The window itself, for the open animation's pivot: the largest connected part of the
+    // settled change. The box above can also hold a dock that appeared at the screen's edge
+    // (Chrome, round 3 of FLASH-TRUTH-MISSED-PLANTS-01).
+    let win = largest_component(&region, sw, sh).unwrap_or((x0, y0, x1, y1));
+    let mut last_p = 0.0_f64;
+    let mut prev_flash = false;
+
     let mut flagged: Vec<(f64, usize, Vec<bool>)> = Vec::new();
     for (gi, g) in groups
         .iter()
@@ -1061,23 +1311,59 @@ pub fn analyse(
             kinds.push("content".to_string());
         }
         let mut opening = None;
+        let mut opening_model = None;
+        let mut opening_ghost = None;
         if opts.allow_opening && kinds == ["content"] {
-            let fit = opening_fit(
-                &g.stage,
-                &before.stage,
-                &fin.stage,
-                (sw, sh),
-                (x0, y0, x1, y1),
-                (bx0, by0, bx1, by1),
-                t,
-            );
-            if fit.2 <= opts.content_share {
-                opening = Some([fit.0, fit.1]);
+            // Fitted twice: on the group's middle picture, and on the stage put together from
+            // pictures that read this frame at each end (the camera sees the top of the screen
+            // about a frame early, so one picture can hold two steps of the animation).
+            let fit_on = |frame: &[u8], prev: &[u8]| {
+                opening_fit(
+                    frame,
+                    &before.stage,
+                    &fin.stage,
+                    prev,
+                    &foreign,
+                    (sw, sh),
+                    win,
+                    (bx0, by0, bx1, by1),
+                    t,
+                )
+            };
+            // The after-image may only come from a frame that was not a flash itself: otherwise
+            // the second frame of a 2-frame black flash is "explained" by the first.
+            let (a, b) = if prev_flash {
+                let none = before.stage.clone();
+                (fit_on(&g.stage, &none), fit_on(&g.composed(sw, sh), &none))
+            } else {
+                (
+                    fit_on(&g.stage, &groups[gi - 1].stage),
+                    fit_on(&g.composed(sw, sh), &groups[gi - 1].composed(sw, sh)),
+                )
+            };
+            let fit = if b.share < a.share { b } else { a };
+            // GNOME's animation only grows: a frame whose progress is clearly below that of an
+            // earlier animation frame is not explained by it.
+            let grows = fit.model != OpeningModel::BottomCentre || fit.scale + 0.05 >= last_p;
+            if fit.share <= opts.content_share && grows {
+                if fit.model == OpeningModel::BottomCentre {
+                    last_p = last_p.max(fit.scale2.unwrap_or(fit.scale));
+                }
+                opening = Some([fit.scale, fit.alpha]);
+                opening_ghost = Some(fit.ghost);
+                opening_model = Some(
+                    match fit.model {
+                        OpeningModel::Centre => "centre",
+                        OpeningModel::BottomCentre => "bottom-centre",
+                    }
+                    .to_string(),
+                );
                 kinds = vec!["opening".to_string()];
                 v.opening_counters.push(g.counter);
             }
         }
-        if kinds.iter().any(|k| k != "opening") {
+        prev_flash = kinds.iter().any(|k| k != "opening");
+        if prev_flash {
             v.flash_counters.push(g.counter);
             for k in &kinds {
                 if !v.kinds.contains(k) {
@@ -1093,6 +1379,8 @@ pub fn analyse(
             content,
             kinds,
             opening,
+            opening_model,
+            opening_ghost,
         });
     }
 

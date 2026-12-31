@@ -30,6 +30,37 @@ pub enum Scenario {
     /// For `flash_frames` screen frames it grows from 85% about its centre and fades in over the
     /// background, as a desktop open animation does; this is not a flash.
     Opening,
+    /// GNOME Shell 50.1's map animation (`windowManager.js`, `_mapWindow`): for `flash_frames`
+    /// screen frames the window grows from its bottom centre, width `0.01 + 0.99 p` and height
+    /// `0.05 + 0.95 p`, and fades in by `p`, where `p` is Clutter's ease-out-expo of the time
+    /// over 150 ms. Each frame keeps 30% of the previous one, as a slow panel does. Not a flash.
+    GnomeOpening,
+    /// For `flash_frames` screen frames the window is drawn at its final top-left corner but at
+    /// 60% of its final width and height (revealed before the resize), then at its final size.
+    /// A flash inside the final box: `content`.
+    WrongSize,
+}
+
+/// GNOME Shell's open animation at screen frame `k` (1 for the first frame shown) at `hz`:
+/// the progress `p` (Clutter's `EASE_OUT_EXPO` over 150 ms) and the rectangle of the window
+/// scaled about the bottom centre of `w`.
+pub fn gnome_opening(w: Rect, k: usize, hz: f64) -> (f64, Rect) {
+    let t = (k as f64 * 1000.0 / hz / 150.0).min(1.0);
+    let p = if t >= 1.0 {
+        1.0
+    } else {
+        1.0 - 2f64.powf(-10.0 * t)
+    };
+    let (sx, sy) = (0.01 + 0.99 * p, 0.05 + 0.95 * p);
+    (
+        p,
+        Rect {
+            x: w.x + w.w * (1.0 - sx) / 2.0,
+            y: w.y + w.h * (1.0 - sy),
+            w: w.w * sx,
+            h: w.h * sy,
+        },
+    )
 }
 
 /// Everything about one synthetic clip.
@@ -277,6 +308,39 @@ pub fn synth_clip(spec: &SynthSpec) -> SynthClip {
                     for (o, n) in img.data.iter_mut().zip(&full.data) {
                         *o = (*o as f64 * (1.0 - p) + *n as f64 * p).round() as u8;
                     }
+                }
+                Scenario::GnomeOpening if flashing => {
+                    // The picture of frame k over the bare screen `base`, faded in by p.
+                    let base = img.clone();
+                    let shown = |k: usize| {
+                        let mut out = base.clone();
+                        if k == 0 {
+                            return out;
+                        }
+                        let (p, r) = gnome_opening(w, k, spec.hz as f64);
+                        let mut full = base.clone();
+                        draw_window(&mut full, r);
+                        for (o, n) in out.data.iter_mut().zip(&full.data) {
+                            *o = (*o as f64 * (1.0 - p) + *n as f64 * p).round() as u8;
+                        }
+                        out
+                    };
+                    let k = i - first_show + 1;
+                    let (now, prev) = (shown(k), shown(k - 1));
+                    for ((o, n), q) in img.data.iter_mut().zip(&now.data).zip(&prev.data) {
+                        *o = (*n as f64 * 0.7 + *q as f64 * 0.3).round() as u8;
+                    }
+                }
+                Scenario::WrongSize if flashing => {
+                    flash_counters.push(counter);
+                    draw_window(
+                        &mut img,
+                        Rect {
+                            w: w.w * 0.6,
+                            h: w.h * 0.6,
+                            ..w
+                        },
+                    );
                 }
                 Scenario::WhiteBlank if flashing => {
                     flash_counters.push(counter);
