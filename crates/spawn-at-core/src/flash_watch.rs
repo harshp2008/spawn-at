@@ -89,7 +89,11 @@ pub struct FrameDiff {
     pub t_ms: f64,
     pub share: f64,
     pub size_changed: bool,
+    /// The picture is a flash: its size changed or enough of it differs (`minFlashShare`).
     pub differs: bool,
+    /// The picture differs, but by less than `minFlashShare`: not a flash. Absent before 2026-12-31.
+    #[serde(default)]
+    pub minor: bool,
 }
 
 /// What the watch cost inside the Shell, in milliseconds.
@@ -130,6 +134,9 @@ pub struct WatchResult {
     pub captures: u32,
     #[serde(default)]
     pub flash_frames: u32,
+    /// Pictures that differ by less than `minFlashShare` of the window (not flashes).
+    #[serde(default)]
+    pub minor_frames: u32,
     #[serde(default)]
     pub first_frame_flash: Option<bool>,
     #[serde(default)]
@@ -223,6 +230,9 @@ pub struct Record {
     pub shell_version: Option<String>,
     pub extension_protocol: Option<u32>,
     pub flash_frames: u32,
+    /// Small redraws after the reveal that are not flashes (0 in records made before 2026-12-31).
+    #[serde(default)]
+    pub minor_frames: u32,
     pub first_frame_flash: Option<bool>,
     pub worst: Option<Worst>,
     pub captures: u32,
@@ -357,7 +367,10 @@ pub fn guess_cause(
         };
     };
     match verdict {
-        "clean" => known(if r.captures <= 1 {
+        "clean" => known(if r.minor_frames > 0 {
+            "only small redraws after the reveal (under a quarter of the window, such as a cursor, \
+             a caret, a spinner or a list filling in); not counted as a flash"
+        } else if r.captures <= 1 {
             "nothing changed: the window did not redraw after it was shown"
         } else {
             "nothing changed: every picture after the reveal matched the settled window"
@@ -438,6 +451,7 @@ pub fn merge(ctx: &SpawnContext, result: Option<&WatchResult>, machine: &Machine
         shell_version: result.and_then(|r| r.shell_version.clone()),
         extension_protocol: result.and_then(|r| r.protocol),
         flash_frames: result.map_or(0, |r| r.flash_frames),
+        minor_frames: result.map_or(0, |r| r.minor_frames),
         first_frame_flash: result.and_then(|r| r.first_frame_flash),
         worst: result.and_then(|r| r.worst.clone()),
         captures: result.map_or(0, |r| r.captures),

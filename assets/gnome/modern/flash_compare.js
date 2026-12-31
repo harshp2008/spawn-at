@@ -27,6 +27,13 @@
  *   (all of R, G, B at `dark` or less) or see-through (alpha below `clearAlpha`) is "dark or
  *   clear". When nothing changed in such a window we cannot tell a dark app from one that has not
  *   drawn yet, so the result is "cannot judge", never "clean" and never "flash".
+ * - minFlashShare: a picture that differs is a flash only when its size changed or at least this
+ *   share of the compared pixels differ. A smaller difference is a "minor" picture: counted in
+ *   `minorFrames`, never a flash. 0.25 is the `large` size class below. Set on 2026-12-31 from
+ *   FLASH-MATRIX-DETECTOR-01: every app flash the phone camera also saw changed 96% to 100% of
+ *   the window (Tauri on Wayland, Electron on XWayland), every redraw the camera did not count as
+ *   a flash changed 0.5% to 6% (Ptyxis' bottom-right corner, Nautilus' file list). 0 gives back
+ *   the strict rule of the 25 Dec proof, where an 8x8 change was a flash.
  */
 export const RULE = Object.freeze({
     channel: 24,
@@ -36,6 +43,7 @@ export const RULE = Object.freeze({
     dark: 8,
     clearAlpha: 250,
     darkShare: 0.9,
+    minFlashShare: 0.25,
 });
 
 /** Size classes of the largest difference, by share of the compared pixels. */
@@ -142,29 +150,42 @@ const round4 = v => Math.round(v * 10000) / 10000;
  *   'no-capture' (no picture), 'still-changing' (`quiet` is false: an animation or video, so
  *   there is no settled window to compare with), 'dark-or-clear' (nothing changed and the window
  *   is dark or see-through).
- * - 'flash': at least one earlier picture differs from the settled one.
- * - 'clean': every earlier picture equals the settled one, or there was only one picture (the
- *   app did not redraw after the reveal, so what was shown first is what stayed).
+ * - 'flash': at least one earlier picture differs from the settled one by a size change or by at
+ *   least `rule.minFlashShare` of its pixels.
+ * - 'clean': no earlier picture is a flash. Pictures that differ by less (a caret, a spinner, a
+ *   list filling in) are counted in `minorFrames`. Also clean: only one picture (the app did not
+ *   redraw after the reveal, so what was shown first is what stayed).
  *
- * The result has counts and shares only: `captures`, `flashFrames`, `firstFrameFlash`,
- * `worst` ({t, share, maxDelta, sizeChanged, bbox, sizeClass}), `frames` (one {t, share,
- * sizeChanged} per earlier picture), `darkShare` of the settled picture, `shrink` and
- * `minDiffPixels`.
+ * The result has counts and shares only: `captures`, `flashFrames`, `minorFrames`,
+ * `firstFrameFlash`, `worst` ({t, share, maxDelta, sizeChanged, bbox, sizeClass}; of the flash
+ * pictures, or of the minor ones when there is no flash), `frames` (one {t, share, sizeChanged,
+ * differs, minor} per earlier picture; `differs` means a flash picture), `darkShare` of the
+ * settled picture, `shrink` and `minDiffPixels`.
  */
 export function judge(frames, s = 1, { quiet = true, rule = RULE } = {}) {
     const base = { captures: frames?.length ?? 0, shrink: s, minDiffPixels: minDiffPixels(s, rule) };
     if (!frames || frames.length === 0)
-        return { ...base, verdict: 'cannot_judge', reason: 'no-capture', flashFrames: 0, frames: [] };
+        return { ...base, verdict: 'cannot_judge', reason: 'no-capture', flashFrames: 0, minorFrames: 0, frames: [] };
 
     const settled = frames[frames.length - 1];
     const need = minDiffPixels(s, rule);
+    const minShare = rule.minFlashShare ?? 0;
     const per = [];
-    let flashFrames = 0, worst = null;
+    let flashFrames = 0, minorFrames = 0, worst = null, minorWorst = null;
     for (let i = 0; i < frames.length - 1; i++) {
         const d = diffFrames(frames[i], settled, s, rule);
         const share = d.comparedPixels > 0 ? d.diffPixels / d.comparedPixels : 0;
-        const differs = d.sizeChanged || d.diffPixels >= need;
-        per.push({ t: round4(frames[i].t ?? 0), share: round4(share), sizeChanged: d.sizeChanged, differs });
+        const changed = d.sizeChanged || d.diffPixels >= need;
+        const differs = changed && (d.sizeChanged || share >= minShare);
+        const minor = changed && !differs;
+        per.push({ t: round4(frames[i].t ?? 0), share: round4(share), sizeChanged: d.sizeChanged, differs, minor });
+        if (minor) {
+            minorFrames++;
+            if (!minorWorst || share > minorWorst.share)
+                minorWorst = { t: round4(frames[i].t ?? 0), share: round4(share), maxDelta: d.maxDelta,
+                    sizeChanged: false, bbox: d.bbox && Object.fromEntries(
+                        Object.entries(d.bbox).map(([k, v]) => [k, round4(v)])) };
+        }
         if (differs) {
             flashFrames++;
             const score = d.sizeChanged ? 2 : share;
@@ -179,16 +200,20 @@ export function judge(frames, s = 1, { quiet = true, rule = RULE } = {}) {
     // The window was still redrawing when the watch ended (the watcher says so): there is no
     // settled picture to compare with.
     if (quiet === false) {
-        return { ...base, verdict: 'cannot_judge', reason: 'still-changing', flashFrames, darkShare,
-            frames: per };
+        return { ...base, verdict: 'cannot_judge', reason: 'still-changing', flashFrames, minorFrames,
+            darkShare, frames: per };
     }
     if (flashFrames > 0) {
         delete worst.score;
         worst.sizeClass = sizeClass(worst.share, worst.sizeChanged);
-        return { ...base, verdict: 'flash', flashFrames, firstFrameFlash: per[0].differs, worst,
-            darkShare, frames: per };
+        return { ...base, verdict: 'flash', flashFrames, minorFrames, firstFrameFlash: per[0].differs,
+            worst, darkShare, frames: per };
     }
-    if (darkShare >= rule.darkShare)
-        return { ...base, verdict: 'cannot_judge', reason: 'dark-or-clear', flashFrames: 0, darkShare, frames: per };
-    return { ...base, verdict: 'clean', flashFrames: 0, firstFrameFlash: false, darkShare, frames: per };
+    if (darkShare >= rule.darkShare && minorFrames === 0)
+        return { ...base, verdict: 'cannot_judge', reason: 'dark-or-clear', flashFrames: 0, minorFrames,
+            darkShare, frames: per };
+    if (minorWorst)
+        minorWorst.sizeClass = sizeClass(minorWorst.share);
+    return { ...base, verdict: 'clean', flashFrames: 0, minorFrames, firstFrameFlash: false,
+        worst: minorWorst, darkShare, frames: per };
 }

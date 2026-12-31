@@ -143,31 +143,98 @@ for (const [w, h] of SIZES) {
         '8x8 pixels, each colour moved by 40': settled => nudge(clone(settled), 101, 203, 8, 8, 40),
         'see-through first frame (nothing drawn)': () => picture(w, h, [0, 0, 0, 0]),
     };
+    // The strict rule (minFlashShare 0) is the 25 Dec proof's: all six are flashes.
+    const STRICT = { ...RULE, minFlashShare: 0 };
+    // With the default rule (0.25 of the window) the three small ones are minor pictures.
+    const small = new Set(['grey patch, 5% of the window', 'light patch, 1% of the window',
+        '8x8 pixels, each colour moved by 40']);
     for (const [name, make] of Object.entries(planted)) {
-        test(`planted flash is found: ${name} at ${w}x${h}`, () => {
+        test(`planted flash is found by the strict rule: ${name} at ${w}x${h}`, () => {
             const settled = settledWindow(w, h);
             const { s, frames } = watch([make(settled), settled, clone(settled)]);
-            const r = judge(frames, s);
+            const r = judge(frames, s, { rule: STRICT });
             assert.equal(r.verdict, 'flash', JSON.stringify(r));
             assert.equal(r.flashFrames, 1);
             assert.equal(r.firstFrameFlash, true);
             assert.equal(r.frames[1].differs, false);
+        });
+        test(`default rule: ${name} at ${w}x${h} is ${small.has(name) ? 'a minor picture' : 'a flash'}`, () => {
+            const settled = settledWindow(w, h);
+            const { s, frames } = watch([make(settled), settled, clone(settled)]);
+            const r = judge(frames, s);
+            if (small.has(name)) {
+                assert.equal(r.verdict, 'clean', JSON.stringify(r));
+                assert.equal(r.flashFrames, 0);
+                assert.equal(r.minorFrames, 1);
+                assert.equal(r.frames[0].minor, true);
+                assert.equal(r.frames[0].differs, false);
+            } else {
+                assert.equal(r.verdict, 'flash', JSON.stringify(r));
+                assert.equal(r.flashFrames, 1);
+                assert.equal(r.minorFrames, 0);
+            }
         });
     }
 }
 
 test('the 8x8 change is found wherever it sits against the shrink grid (1920x1080, shrink 4)', () => {
     const settled = settledWindow(1920, 1080);
-    let found = 0, tried = 0;
+    let found = 0, minor = 0, tried = 0;
     for (let off = 0; off < 4; off++) {
         for (const [x, y] of [[100, 200], [900, 500], [1500, 900]]) {
             tried++;
             const { s, frames } = watch([nudge(clone(settled), x + off, y + off, 8, 8, 40), settled]);
-            if (judge(frames, s).verdict === 'flash')
+            if (judge(frames, s, { rule: { ...RULE, minFlashShare: 0 } }).verdict === 'flash')
                 found++;
+            if (judge(frames, s).minorFrames === 1)
+                minor++;
         }
     }
     assert.equal(found, tried);
+    assert.equal(minor, tried);
+});
+
+// Shapes measured in FLASH-MATRIX-DETECTOR-01 (private GNOME Shell 50.1, 800x500 windows, shrink 2;
+// docs/evidence/flash-matrix-detector-01). The phone camera counted none of the first two as a
+// flash, and both of the last two.
+test('a 0.5% redraw in the bottom-right corner in 6 pictures (Ptyxis) is clean with 6 minor pictures', () => {
+    const settled = settledWindow(800, 500);
+    // bbox x 0.9025 to 0.995, y 0.94 to 0.992 of the window, share 0.0051 of the compared pixels.
+    const corner = () => rect(clone(settled), 722, 470, 74, 26, [250, 250, 250, 255]);
+    const { s, frames } = watch([corner(), corner(), corner(), corner(), corner(), corner(), settled]);
+    const r = judge(frames, s);
+    assert.equal(r.verdict, 'clean', JSON.stringify(r));
+    assert.equal(r.minorFrames, 6);
+    assert.equal(r.flashFrames, 0);
+    assert.equal(r.worst.sizeClass, 'tiny');
+});
+
+test('a 6% patch of a list filling in (Nautilus) is clean with a minor picture of class patch', () => {
+    const settled = settledWindow(800, 500);
+    const empty = rect(clone(settled), 252, 120, 420, 48, [250, 250, 250, 255]);
+    const { s, frames } = watch([empty, settled]);
+    const r = judge(frames, s);
+    assert.equal(r.verdict, 'clean', JSON.stringify(r));
+    assert.equal(r.minorFrames, 1);
+    assert.equal(r.worst.sizeClass, 'patch');
+});
+
+test('a body drawn late over the whole window (Tauri, Electron on XWayland: 96 to 100%) is a flash', () => {
+    const settled = settledWindow(800, 500);
+    const blank = rect(clone(settled), 0, 46, 800, 454, [40, 40, 40, 255]);
+    const { s, frames } = watch([blank, settled]);
+    const r = judge(frames, s);
+    assert.equal(r.verdict, 'flash', JSON.stringify(r));
+    assert.equal(r.flashFrames, 1);
+    assert.equal(r.worst.sizeClass, 'large');
+});
+
+test('a dark window with only a minor redraw is clean, not "cannot judge" (the app drew)', () => {
+    const black = rect(picture(640, 480, [0, 0, 0, 255]), 0, 0, 640, 30, [200, 200, 200, 255]);
+    const caret = rect(clone(black), 300, 300, 8, 16, [255, 255, 255, 255]);
+    const r = judge(watch([caret, black]).frames, 2);
+    assert.equal(r.verdict, 'clean', JSON.stringify(r));
+    assert.equal(r.minorFrames, 1);
 });
 
 test('a change only inside the top band (title bar) is not a flash', () => {
@@ -230,7 +297,9 @@ test('the worst frame, its size class and box are reported, first-frame flag onl
     const { s, frames } = watch([settled, small, white, settled]);
     const r = judge(frames, s);
     assert.equal(r.verdict, 'flash');
-    assert.equal(r.flashFrames, 2);
+    // The 20x20 grey square is 0.13% of the window: a minor picture, not a flash.
+    assert.equal(r.flashFrames, 1);
+    assert.equal(r.minorFrames, 1);
     assert.equal(r.firstFrameFlash, false);
     assert.equal(r.worst.sizeClass, 'large');
     assert.equal(r.worst.t, frames[2].t);
