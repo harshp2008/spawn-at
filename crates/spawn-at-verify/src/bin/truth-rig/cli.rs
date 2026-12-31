@@ -37,6 +37,10 @@ struct JudgeArgs {
     /// from every pixel this close in the before and the final picture.
     #[arg(long, default_value_t = 0)]
     shift_px: usize,
+    /// Count a full-size window fading in, or partly drawn, at its own place as a flash
+    /// (`content`) instead of an opening: the rule before 2026-12-31.
+    #[arg(long)]
+    no_own_place: bool,
 }
 
 impl JudgeArgs {
@@ -45,6 +49,7 @@ impl JudgeArgs {
             threshold: self.threshold,
             luma: self.luma,
             shift_px: self.shift_px,
+            own_place: !self.no_own_place,
             ..Options::default()
         }
     }
