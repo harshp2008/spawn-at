@@ -72,6 +72,14 @@ pub struct SynthSpec {
     /// Where [`Scenario::Misplaced`] draws the window while it flashes; `None`: the final size,
     /// 20 px right of and 10 px below the screen's top-left corner.
     pub flash_rect: Option<Rect>,
+    /// `(n, share)`: the last `n` pictures of every screen frame see the top `share` of the
+    /// screen already showing the next frame, with the top frame-code strip caught mid-change
+    /// (an even mix of the two frames, so it does not decode). Such a picture reads only from
+    /// the bottom strip and is filed under the current frame. This is what the Galaxy A55 saw
+    /// on the old laptop's panel (FLASH-TRUTH-SESSION-01, round 2): 2 of about 4 pictures per
+    /// screen frame read "bottom strip c, top strip unreadable" while the planted window at the
+    /// top left was already lit for frame c + 1.
+    pub lead_top: Option<(usize, f64)>,
 }
 
 impl SynthSpec {
@@ -101,6 +109,7 @@ impl SynthSpec {
             seed: 7,
             drift: (0.0, 0.0),
             flash_rect: None,
+            lead_top: None,
         }
     }
 }
@@ -170,6 +179,9 @@ enum Exposure<'a> {
     Blend(&'a RgbImage, f32),
     /// Rolling shutter across a change: screen rows below `cut` come from `next`.
     Torn(&'a RgbImage, f64),
+    /// The panel ahead of the camera at the top: screen rows above `cut` come from `next`, and
+    /// inside `strip` (the top frame-code strip) the two frames are mixed evenly.
+    Lead(&'a RgbImage, f64, Rect),
 }
 
 impl Camera {
@@ -188,6 +200,11 @@ impl Camera {
                     None => room,
                     Some(a) => match exposure {
                         Exposure::Torn(b, cut) if sy >= cut => b.sample(sx, sy).unwrap_or(a),
+                        Exposure::Lead(b, _, strip) if strip.contains(ex, ey) => {
+                            let bb = b.sample(sx, sy).unwrap_or(a);
+                            [0, 1, 2].map(|c| (a[c] + bb[c]) / 2.0)
+                        }
+                        Exposure::Lead(b, cut, _) if sy < cut => b.sample(sx, sy).unwrap_or(a),
                         Exposure::Blend(b, mix) => {
                             let bb = b.sample(sx, sy).unwrap_or(a);
                             [0, 1, 2].map(|c| a[c] * (1.0 - mix) + bb[c] * mix)
@@ -308,6 +325,14 @@ pub fn synth_clip(spec: &SynthSpec) -> SynthClip {
             shot += 1;
             let last_of_frame = k + 1 == spec.phone_per_screen;
             let exposure = match screens.get(i + 1) {
+                Some(next)
+                    if spec
+                        .lead_top
+                        .is_some_and(|(n, _)| k + n >= spec.phone_per_screen) =>
+                {
+                    let share = spec.lead_top.map_or(0.0, |l| l.1);
+                    Exposure::Lead(next, spec.screen.1 as f64 * share, layout.strip_top)
+                }
                 Some(next) if spec.tear_every.is_some_and(|n| shot.is_multiple_of(n)) => {
                     Exposure::Torn(next, spec.screen.1 as f64 / 2.0)
                 }

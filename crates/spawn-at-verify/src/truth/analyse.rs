@@ -878,12 +878,21 @@ pub fn analyse(
 
     // 4. Before, final, window box.
     let (sw, sh) = (sampler.stage_w, sampler.stage_h);
+    // "Before" is the last screen frame before the launch frame, not the launch frame itself. A
+    // picture is filed under the counter of the one strip that read, and the camera sees the top
+    // of the screen about one frame ahead of the bottom (on the filmed clips the top strip read
+    // one more than the bottom in most two-strip pictures). So a picture filed under counter c
+    // by its bottom strip can show frame c + 1 at the top. With "before" at the launch frame L,
+    // such a picture showed frame L + 1, the first one a window can be in: in 3 of 10 filmed
+    // clips (FLASH-TRUTH-SESSION-01, round 2) "before" already held the planted flash at 0,0,
+    // so the flash did not count as new and the clip was called clean. Frame L - 1's pictures
+    // show at most frame L, which is still the screen before the launch.
     let before_idx = match launch_counter {
-        Some(l) => match groups.iter().rposition(|g| g.counter <= l && !g.torn) {
+        Some(l) => match groups.iter().rposition(|g| g.counter < l && !g.torn) {
             Some(i) => i,
             None => {
                 v.reasons.push(format!(
-                    "the clip starts after the launch (first counter {} > launch {l})",
+                    "the clip starts too late: no screen frame before the launch frame was seen (first counter {}, launch {l})",
                     groups[0].counter
                 ));
                 return Ok(v);
