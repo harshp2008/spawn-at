@@ -79,6 +79,12 @@ called "opening", while 5 VS Code frames that look the same are called flashes.
 
 - 2026-12-31: 6.64's cause of the 3 misses and its "first paint" for Chrome; see the corrections
   on that page.
+- 2026-12-31 (FLASH-MATRIX-DETECTOR-01): Harsh decided that a full-size window fading in at its
+  own place for a frame is an opening, not a flash. With that rule (`own-place`), the 5 VS Code
+  frames and the 1 Chrome frame counted as flashes above are openings. The planted flash judged in
+  the same batch is still found. New counts: Chrome 20 of 20 clean; VS Code of 10: 7 clean,
+  0 flash, 2 no window, 1 cannot judge; Calculator 10 of 10. The "Not sure" point about the
+  full-size fade is settled.
 
 ## Files
 

@@ -1,0 +1,4 @@
+chrome-cold-001-1798677152428: clean 2 screen frames looked like the open animation at the final place (not counted); 91 screen frames in the judged range were not seen cleanly (0 of them only in torn pictures); a flash could hide there
+vscode-005-1798678414252: clean 1 screen frames looked like the open animation at the final place (not counted); 91 screen frames in the judged range were not seen cleanly (91 of them only in torn pictures); a flash could hide there
+plant1-topleft-b-001-1798677232439: flash 2 screen frames flashed (misplaced, content)
+3 clips judged, 1 flash; see sub-round3/verdicts.jsonl

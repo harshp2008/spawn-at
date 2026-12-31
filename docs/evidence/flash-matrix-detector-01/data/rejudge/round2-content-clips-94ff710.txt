@@ -1,0 +1,5 @@
+vscode-001-1798668821137: clean 1 screen frames looked like the open animation at the final place (not counted); 50 screen frames in the judged range were not seen cleanly (48 of them only in torn pictures); a flash could hide there
+vscode-002-1798668963294: clean 1 screen frames looked like the open animation at the final place (not counted); 62 screen frames in the judged range were not seen cleanly (60 of them only in torn pictures); a flash could hide there
+vscode-004-1798669246459: clean 1 screen frames looked like the open animation at the final place (not counted); 65 screen frames in the judged range were not seen cleanly (65 of them only in torn pictures); a flash could hide there
+vscode-005-1798669384182: clean 1 screen frames looked like the open animation at the final place (not counted); 55 screen frames in the judged range were not seen cleanly (55 of them only in torn pictures); a flash could hide there
+4 clips judged, 0 flash; see sub-round2/verdicts.jsonl
