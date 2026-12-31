@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { register } from 'node:module';
+import { computeAnchoredPosition } from '../assets/gnome/modern/anchor.js';
 
 // Register the custom gi:// and resource:/// module loader stub
 register('./gi_loader.js', import.meta.url);
@@ -1529,3 +1530,57 @@ test('dispatcher (modern): disable() leaves skipped effects set clean', async ()
 
 
 
+
+// FLASH-MATRIX-DETECTOR-01 (31 Dec 2026, GNOME 50.1): VS Code's frame was already 800x500, the
+// size spawn-at asked for, while it reported a minimum of 800x832 (private Shell) or 801x1139
+// (live desktop). Centring for the minimum put it at y=140 instead of 306 (work area y=32,
+// height 1048) and at the top (y=56 instead of 309) when the minimum did not fit.
+test('anchor: a stale minimum larger than the frame is ignored once the frame is at the requested size', () => {
+    const bounds = { x: 0, y: 32, width: 1920, height: 1048 };
+    const payload = { screen_anchor_x: 960, screen_anchor_y: 556, pivot_u: 0.5, pivot_v: 0.5 };
+    const frame = { width: 800, height: 500 };
+    const old = computeAnchoredPosition(bounds, frame, [800, 832], payload);
+    assert.equal(old.y, 140, 'without trustFrame the 832 minimum decides (the bug)');
+    const fixed = computeAnchoredPosition(bounds, frame, [800, 832], payload, { trustFrame: true });
+    assert.equal(fixed.x, 560);
+    assert.equal(fixed.y, 306);
+    assert.equal(fixed.effH, 500);
+    assert.equal(fixed.trustedFrame, true);
+    // A frame with no size yet still uses the minimum.
+    const empty = computeAnchoredPosition(bounds, { width: 0, height: 0 }, [800, 832], payload, { trustFrame: true });
+    assert.equal(empty.effH, 832);
+    assert.equal(empty.trustedFrame, false);
+});
+
+test('anchor: the live-desktop minimum 801x1139 no longer sends an 801x501 frame to the top', () => {
+    const bounds = { x: 0, y: 40, width: 1920, height: 1040 };
+    const payload = { screen_anchor_x: 960, screen_anchor_y: 560, pivot_u: 0.5, pivot_v: 0.5 };
+    const frame = { width: 801, height: 501 };
+    const old = computeAnchoredPosition(bounds, frame, [801, 1139], payload);
+    assert.equal(old.oversized, true);
+    assert.equal(old.y, 40);
+    const fixed = computeAnchoredPosition(bounds, frame, [801, 1139], payload, { trustFrame: true });
+    assert.equal(fixed.oversized, false);
+    // spawn-at's own line on the live desktop: "expected position was (559, 309)".
+    assert.equal(fixed.x, 559);
+    assert.equal(fixed.y, 309);
+});
+
+test('dispatcher: _applyAnchoredPosition trusts the frame only when it has the requested size', () => {
+    const ext = new SpawnAtExtension({ path: '/dummy' });
+    ext.enable();
+    const { window } = createMockWindowAndActor();
+    window.move_resize_frame(false, 100, 100, 800, 500);
+    window.get_min_size = () => [800, 832];
+    const payload = { screen_anchor_x: 960, screen_anchor_y: 560, pivot_u: 0.5, pivot_v: 0.5, area: 'workarea' };
+    // Frame at the requested size: placed for 800x500 in the work area (0, 40, 1920x1040).
+    ext._applyAnchoredPosition(window, payload, { clampedSafeSize: { w: 800, h: 500 } });
+    assert.equal(window.get_frame_rect().y, 310);
+    // Frame not at the requested size yet (the toolkit may still grow to its minimum): as before.
+    ext._applyAnchoredPosition(window, payload, { clampedSafeSize: { w: 900, h: 600 } });
+    assert.equal(window.get_frame_rect().y, 560 - 416);
+    // No context (callers without a SetSize step): as before.
+    ext._applyAnchoredPosition(window, payload);
+    assert.equal(window.get_frame_rect().y, 560 - 416);
+    ext.disable();
+});

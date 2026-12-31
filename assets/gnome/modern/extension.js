@@ -1035,7 +1035,7 @@ export default class SpawnAtExtension extends Extension {
         const preFrame = window.get_frame_rect();
         const preBuf = window.get_buffer_rect ? window.get_buffer_rect() : preFrame;
 
-        this._applyAnchoredPosition(window, payload);
+        this._applyAnchoredPosition(window, payload, ctx);
 
         const postFrame = window.get_frame_rect();
         const postBuf = window.get_buffer_rect ? window.get_buffer_rect() : postFrame;
@@ -1172,7 +1172,7 @@ export default class SpawnAtExtension extends Extension {
 
         if (this._isMaximized(window)) {
             this._unmaximize(window);
-            this._applyAnchoredPosition(window, ctx.anchorPayload);
+            this._applyAnchoredPosition(window, ctx.anchorPayload, ctx);
             const after = window.get_frame_rect();
             ctx.positionedW = after.width;
             ctx.positionedH = after.height;
@@ -1189,7 +1189,7 @@ export default class SpawnAtExtension extends Extension {
             return;
 
         this.logTime('REANCHOR_TRIGGERED', `newBounds=(${cur.width}x${cur.height})`, window);
-        this._applyAnchoredPosition(window, ctx.anchorPayload);
+        this._applyAnchoredPosition(window, ctx.anchorPayload, ctx);
         const after = window.get_frame_rect();
         ctx.positionedW = after.width;
         ctx.positionedH = after.height;
@@ -1209,7 +1209,7 @@ export default class SpawnAtExtension extends Extension {
         this.logTime('LATE_RESIZE_CORRECTED',
             `positioned=(${ctx.positionedW}x${ctx.positionedH}) actual=(${cur.width}x${cur.height})`,
             window);
-        this._applyAnchoredPosition(window, ctx.anchorPayload);
+        this._applyAnchoredPosition(window, ctx.anchorPayload, ctx);
         const after = window.get_frame_rect();
         ctx.positionedW = after.width;
         ctx.positionedH = after.height;
@@ -1280,7 +1280,7 @@ export default class SpawnAtExtension extends Extension {
     // 7. ANCHORED POSITIONING & REACTIVE ANCHORS
     // =======================================================================
 
-    _computeAnchoredPosition(window, payload) {
+    _computeAnchoredPosition(window, payload, opts = {}) {
         const frame = window.get_frame_rect();
         const minSize = this._getMinSize(window);
         const monitor = window.get_monitor();
@@ -1288,14 +1288,30 @@ export default class SpawnAtExtension extends Extension {
             ? global.display.get_monitor_geometry(monitor)
             : window.get_work_area_for_monitor(monitor);
 
-        return computeAnchoredPosition(bounds, frame, minSize, payload);
+        return computeAnchoredPosition(bounds, frame, minSize, payload, opts);
     }
 
-    _applyAnchoredPosition(window, payload) {
+    // True when the window's frame already has the size spawn-at asked for (after the toolkit
+    // floor), so that frame is what will be shown and a larger reported minimum is stale.
+    _frameAtRequestedSize(window, ctx) {
+        const want = ctx?.clampedSafeSize;
+        if (!want)
+            return false;
+        const f = window.get_frame_rect();
+        return f.width === want.w && f.height === want.h;
+    }
+
+    _applyAnchoredPosition(window, payload, ctx = null) {
         const actor = this._getActor(window);
         actor?.remove_all_transitions?.();
 
-        const pos = this._computeAnchoredPosition(window, payload);
+        const trustFrame = this._frameAtRequestedSize(window, ctx);
+        const pos = this._computeAnchoredPosition(window, payload, { trustFrame });
+        if (pos.trustedFrame && (pos.minW > pos.effW || pos.minH > pos.effH)) {
+            this.logTime('STALE_MIN_SIZE_IGNORED',
+                `frame=(${pos.effW}x${pos.effH}) reportedMinSize=(${pos.minW}x${pos.minH})`,
+                window);
+        }
 
         if (pos.minW === 0 && pos.minH === 0) {
             this.logTime('FALLBACK_USED',
@@ -1341,7 +1357,8 @@ export default class SpawnAtExtension extends Extension {
             return;
 
         const cur = window.get_frame_rect();
-        const pos = this._computeAnchoredPosition(window, state.payload);
+        // The client committed this size (that is why size-changed fired): place for it.
+        const pos = this._computeAnchoredPosition(window, state.payload, { trustFrame: true });
 
         if (pos.x === cur.x && pos.y === cur.y)
             return;
