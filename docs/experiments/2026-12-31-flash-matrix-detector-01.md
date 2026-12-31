@@ -164,14 +164,64 @@ Evidence folder: `docs/evidence/flash-matrix-detector-01/`.
   is not filmed: its viewer is a full-screen window on the live desktop. Written to
   `state/flash-matrix-needs-harsh.txt`. Choice: compare camera and watch per app instead, with
   the watch in the private headless Shell (no window on the live desktop).
-- 16:45 A1x and A2 judged (2 parts each).
+- 16:45 started judging A1x and A2 (2 parts each). Both done by 17:30 (findings, Part 4).
+- 17:36 to 17:51 flash watch W1 in the private headless Shell (scratch build `963d4f0-dirty`),
+  17 cells x 10 runs, 170 of 170 records paired to a launch (findings, Part 5).
+- 17:55 to 18:30 watch fix round 2 (count a redraw only when a quarter of the window changes):
+  branch `fix/flash-watch-minor-changes` commit `3cda25f`, node 380 of 380, cargo tests pass.
+  Pushed 19:55 (no PR yet).
+- 17:58 to 18:01 Harsh's yes (17:55): 9 control clips through the full-screen viewer (`ctlB`).
+  The live Shell logged the known stack_position assertion and one new line naming the viewer,
+  not spawn-at: "Buggy client (gst-launch-1.0) committed initial non-empty content without
+  acknowledging configuration, working around." Then the usage limit; resumed 19:51.
+- 19:18 orchestrator: session B held until Harsh says go; VS Code placement first. 19:45: AI
+  review of flags and marked pictures as a standard step. 20:03: Harsh's half-drawn frame and
+  the full-frame wait. All three are in To do.
+- 19:55 to 20:00 VS Code cause found (bug 7, corrected). In the private Shell with logging on,
+  SetSize asked for 800x500; the frame reached 800x500 in 16.9 ms, but the extension read a
+  minimum size of 800x832 and centred for that: `APPLY_ANCHOR eff=(800x832) ... final=(560,140)`.
+  The buffer was still 1232x842 (the old 1200x800 picture plus its shadow edge) at the reveal.
+  Without spawn-at, VS Code opens at 1200x800 at (360,156), GNOME's own centre: nothing odd.
+- 20:00 to 20:10 fix on branch `fix/oversized-window-placement` from `origin/main` 963d4f0:
+  `3d29910` (place for the frame once it has the asked size; the size-changed anchor always
+  does) and `e079293` (call unmaximize and maximize without the flag on GNOME 50: gjs reads their
+  length as 0 from `mutter-18`). Node 309 of 309 (305 before, 4 new tests).
+- 20:01 to 20:08 before, private Shell state4 (old extension), `scratch/place/`: VS Code 10 of 10
+  at (560,140), asked (560,306), off by 166 px up; the 16 other cells 48 of 48 at offset (0,0).
+- 20:10 private Shell restarted as state5 with the fixed extension (`scratch/fixext`: the scratch
+  build's extension plus the two commits; same binary).
+- 20:10 to 20:17 after, private Shell state5 (fixed extension), same script and size: VS Code
+  10 of 10 at (560,306), offset (0,0), no spawn-at warning; log line `STALE_MIN_SIZE_IGNORED
+  frame=(800x500) reportedMinSize=(0x832)`. The 16 other cells 48 of 48 at (0,0), as before.
+  Load 0.45 before, 0.55 after (`data/place/`).
+- 20:19 unmaximize check on the fixed extension: a GTK 4 test window maximized, restored,
+  maximized again, then `transform --anchor center -s 700 450` from maximized: all placed as
+  asked (610,331), and 0 "Too many arguments" lines in the private Shell's log. Not checked on
+  the old extension in this Shell; the live Shell logged it at 14:07:36 and 14:50:00.
+- 20:15 Harsh's half-drawn still is `qt6-x-001` counter 2838 (A1x, the Qt 6 test window on
+  XWayland, not Electron). It is a real screen frame: seen in 6 camera pictures in a row (25 ms),
+  while a torn camera picture lasts one. The window is at its final place and size, the title
+  bar drawn, the top band and the test box of the body missing, and the title bar about 28 px
+  wider than the body. Next frame (2839) is almost final (content 0.009). Not GNOME's open
+  animation (not scaled; `opening` null). Video deleted at 16:05 after judging, so the raw
+  neighbouring pictures are gone; only the marked still is left. GUESS: on XWayland GNOME draws
+  the title bar, so GNOME's frame was at the new width before the app's picture was.
+- Electron XWayland (10 of 10) is another kind: the whole body empty dark grey for 6 to 12 frames,
+  title bar drawn, then the page. That is "late content", not half-drawn.
 
 ### To do
 
-- Part 4: judge A1x and A2 (running), then hash, keep stills and delete their videos.
-- Part 5: the flash watch per app in the private headless Shell (no viewer), quiet machine.
-- Part 6: camera against watch per app; fix the watch where they disagree and re-test.
-- Session B (launch by launch, viewer on the live screen): waits for Harsh (NEEDS_HARSH).
+- VS Code fix: after batch in the private Shell (running 20:11), then tests, push, draft PR.
+  The live-desktop re-test needs the fixed extension in the live Shell, which the project rules
+  forbid without Harsh's word (NEEDS_HARSH).
+- Firefox too wide at reveal (10 of 10): cannot run in the private Shell (snap). GUESS: the same
+  early reveal as VS Code's old buffer; measure with the full-frame wait below.
+- Harsh 20:03: find the half-drawn Qt 6 / Electron frame and say what it is; measure a wait for
+  the app's first full-size picture against no wait and a fixed 2 to 3 frame wait. Report first.
+- Harsh 19:45: AI review of every flag (agy), calibrated on the planted flashes; marked pictures
+  with the expected box; one plain review page per run replacing the two old ones.
+- ctlB: 9 viewer control clips judged; counts to write up.
+- Session B (launch by launch, viewer on the live screen): held until Harsh says go.
 - Part 7: report, docs, README, site page, the delete commands Harsh needs to run, cleanup,
   phone DND back to `zen_mode` 0.
 
@@ -210,6 +260,14 @@ Evidence folder: `docs/evidence/flash-matrix-detector-01/`.
    keep top-left reachable" once per launch, 10 of 10 runs (16:24 to 16:41). GUESS: VS Code first
    maps 1139 pixels tall, the extension clamps the position for that height, and then VS Code
    shrinks to 801x501 at the clamped spot. The previous run saw the same line once (06:04:44).
+   Correction 2026-12-31 20:10: the guess was wrong. VS Code never maps 1139 tall. It takes the
+   asked 800x500 (801x501 on the desktop) but keeps reporting a larger minimum size, and the
+   extension centres for the minimum (MEASURED, private Shell session log, 19:57). Fixed on
+   branch `fix/oversized-window-placement`. Not a 0.2.4 to 0.2.5 regression: the placement code
+   is the same in both (READ: `git log 777867c..v0.2.5`), VS Code snap rev 287 has been installed
+   since 24 Dec, and the same command was centred under 0.2.4 in FLASH-TRUTH-SESSION-01 round 2
+   (still `round2-vscode-002-final-15303.jpg`). GUESS: whether the stale minimum is read depends
+   on timing.
 8. (Live Shell journal, stop rule) `meta_window_set_stack_position_no_sync: assertion
    'window->stack_position >= 0' failed` 12 times since the 13:46 login, at the start of each rig
    session and check clip and 4 times during A1; the previous boot has it during the earlier

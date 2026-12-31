@@ -1,0 +1,41 @@
+#!/bin/bash
+# Throwaway (scratch/, FLASH-MATRIX-DETECTOR-01): where does each app end up? Launch through
+# apps/launch.sh (spawn-at spawn --anchor center), wait, read the frame from the extension's
+# GetWindows, compare with the centre of the work area (anchor.js: x = cx - round(w/2)).
+# One TSV line per launch, appended as it is produced; a rerun skips lines already written.
+# Usage: placecheck.sh OUT.tsv REPS "app:be app:be ..."   (env: the private Shell's env sourced)
+set -u
+OUT=$1; REPS=$2; CELLS=$3; WAIT=${WAIT:-4}
+S="$(cd "$(dirname "$0")/.." && pwd)"
+[ -f "$OUT" ] || printf 'cell\trep\tclock\trc\tx\ty\tw\th\texp_x\texp_y\tdx\tdy\twarning\n' > "$OUT"
+wa=$(gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell/Extensions/SpawnAt \
+     --method org.gnome.Shell.Extensions.SpawnAt.GetWorkareas)
+read -r WX WY WW WH <<< "$(grep -o '"x":[0-9-]*,"y":[0-9-]*,"w":[0-9]*,"h":[0-9]*' <<< "$wa" | head -1 | sed 's/"[a-z]*"://g' | tr ',' ' ')"
+[ -n "$WH" ] || { echo "no work area: $wa" >&2; exit 2; }
+for cell in $CELLS; do
+  app=${cell%%:*}; be=${cell##*:}
+  for rep in $(seq 1 "$REPS"); do
+    grep -q "^$cell	$rep	" "$OUT" && continue
+    export MTMP=$(mktemp -d /tmp/w11c-sandbox.XXXXXX)
+    "$S/apps/launch.sh" "$app" "$be" > "$MTMP/out" 2> "$MTMP/err"; rc=$?
+    sleep "$WAIT"
+    pid=$(cat "$MTMP/$app.pid" 2>/dev/null)
+    j=$(gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell/Extensions/SpawnAt \
+        --method org.gnome.Shell.Extensions.SpawnAt.GetWindows)
+    # The window whose pid is the app's (VS Code: the pid in its lock file).
+    [ "$app" = vscode ] && [ -f "$MTMP/code/code.lock" ] && pid=$(cat "$MTMP/code/code.lock")
+    rec=$(grep -o "{[^{}]*\"pid\":${pid:-0},[^{}]*}" <<< "$j" | head -1)
+    g() { grep -o "\"$1\":[0-9-]*" <<< "$rec" | head -1 | cut -d: -f2; }
+    x=$(g x); y=$(g y); w=$(g w); h=$(g h)
+    if [ -n "$w" ]; then
+      ex=$(( WX + WW/2 - (w + 1)/2 )); ey=$(( WY + WH/2 - (h + 1)/2 ))
+      dx=$(( x - ex )); dy=$(( y - ey ))
+    else ex=; ey=; dx=; dy=; fi
+    warn=$(grep -o 'Window mapped at.*Window was not positioned at target\|Timed out[^.]*' "$MTMP/err" | head -1 | tr '\t' ' ')
+    printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$cell" "$rep" "$(date +%T)" "$rc" \
+      "$x" "$y" "$w" "$h" "$ex" "$ey" "$dx" "$dy" "$warn" >> "$OUT"
+    "$S/apps/close.sh" "$app" > /dev/null 2>&1
+    sleep 1.5
+    [ -z "$(findmnt -rn | grep -F "$MTMP")" ] && rm -rf --one-file-system "$MTMP"
+  done
+done
