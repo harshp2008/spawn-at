@@ -1584,3 +1584,19 @@ test('dispatcher: _applyAnchoredPosition trusts the frame only when it has the r
     assert.equal(window.get_frame_rect().y, 560 - 416);
     ext.disable();
 });
+
+test('dispatcher: maximize and unmaximize pass the flag only to methods that take it (GNOME 50 takes none)', () => {
+    const ext = new SpawnAtExtension({ path: '/dummy' });
+    const calls = [];
+    // GNOME 50 (Mutter 18): no argument.
+    const w50 = { unmaximize() { calls.push(['50', arguments.length]); }, maximize() { calls.push(['50max', arguments.length]); } };
+    ext._unmaximize(w50);
+    ext._maximize(w50);
+    // GNOME 45 to 49: one flags argument.
+    const w49 = { unmaximize(flags) { calls.push(['49', arguments.length, flags]); } };
+    ext._unmaximize(w49);
+    // No usable length and a method that needs the flag: the bare call throws, then the flag is passed.
+    const wOld = { unmaximize: (...a) => { if (a.length === 0) throw new Error('Expected 1 arguments'); calls.push(['old', a.length]); } };
+    ext._unmaximize(wOld);
+    assert.deepEqual(calls.map(c => c.slice(0, 2)), [['50', 0], ['50max', 0], ['49', 1], ['old', 1]]);
+});

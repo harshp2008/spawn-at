@@ -346,12 +346,28 @@ export default class SpawnAtExtension extends Extension {
         return Boolean(window.fullscreen);
     }
 
+    // Mutter 18 (GNOME 50) dropped the flags argument of maximize and unmaximize (their
+    // introspected `length` is 0 there); GNOME 45 to 49 still take Meta.MaximizeFlags. Passing
+    // the flag to GNOME 50 works but logs "JS WARNING: Too many arguments" on every call, so the
+    // flag goes only where the method takes it. Without a `length`, try the bare call first and
+    // fall back to the flag when it throws.
+    _callMaximizeMethod(window, name) {
+        const fn = window[name];
+        if (typeof fn !== 'function')
+            return;
+        if ((fn.length ?? 0) >= 1) {
+            fn.call(window, Meta.MaximizeFlags.BOTH);
+            return;
+        }
+        try { fn.call(window); } catch (_e) { fn.call(window, Meta.MaximizeFlags.BOTH); }
+    }
+
     _maximize(window) {
-        try { window.maximize(Meta.MaximizeFlags.BOTH); } catch (_e) { window.maximize(); }
+        this._callMaximizeMethod(window, 'maximize');
     }
 
     _unmaximize(window) {
-        try { window.unmaximize(Meta.MaximizeFlags.BOTH); } catch (_e) { window.unmaximize(); }
+        this._callMaximizeMethod(window, 'unmaximize');
     }
 
     _getMinSize(window) {
