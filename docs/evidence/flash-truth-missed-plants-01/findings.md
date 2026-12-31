@@ -9,12 +9,12 @@ GUESS = reasoning, not tested.
 | :-- | :-- |
 | 1. Why 3 of 10 planted flashes were missed | done (05:04 to 05:30): one cause for all 3, proof pictures in `data/proof/` |
 | 2. Fix the analysis, tests from the clips | done: commits `755f870`, `c3c4a44`, `6a230af` |
-| 2. Re-run on every saved clip | running (started 05:39) |
-| 3. Plan for the next tripod session | to do |
-| 5. Short re-film (planted 1- and 2-frame, Chrome, VS Code, Calculator) | to do: phone reachable, camera open in Slow motion |
+| 2. Re-run on every saved clip | round 2 done (10 of 10 planted found); long session running, paused 06:00 while filming |
+| 3. Plan for the next tripod session | done: `docs/DESIGN_FLASH_TRUTH_RIG.md` section 8a, commit `3c1794a` |
+| 5. Short re-film (planted 1- and 2-frame, Chrome, VS Code, Calculator) | 1-clip check done 05:58 (found); 70-clip round 3 filming from 06:01 |
 | 6. Final counts with the version measured | to do |
-| 7. Docs, website, README, PRs | to do |
-| 8. `docs/PAUSED.md` | to do |
+| 7. Docs, website, README, PRs | in progress: KNOWLEDGE, site page 6.64 written |
+| 8. `docs/PAUSED.md` | written on branch `docs/spawn-at-paused` (from `main`) |
 
 ## What was asked, in short
 
@@ -106,6 +106,103 @@ Tests added:
   a `content` flash with the box stretched to 0,0, clean plant clean. New build: all 3
   `misplaced` at the planted frame (and the next, while the plant fades), clean plant clean.
 
+The binary used for the re-run (`scratch/truth-rig-fix2`) was built before a formatting-only and
+test-only change, so its sha256 differs from the build of `6a230af`. On the 4 excerpts both give
+the same `verdict.json` apart from the proof paths (4 of 4 equal, MEASURED 05:57).
+
+## Part 2: every saved clip judged again (MEASURED)
+
+Same options as before (`--luma --shift-px 1`), the saved clips of FLASH-TRUTH-SESSION-01, read
+in place through links (nothing written into that run's folders).
+
+Round 2 (35 clips, 5 s each, DEV BUILD 0.2.4 under test). Old verdicts:
+`data/reanalysis/round2-verdicts-old.jsonl`; new: `data/reanalysis/round2-verdicts-fixed.jsonl`.
+
+| App | Clips | Old build | Fixed build |
+| :-- | --: | :-- | :-- |
+| Planted flash at 0,0, 1 frame | 10 | 7 flash (4 misplaced, 2 content, 1 both), 3 clean | 10 flash, all `misplaced` |
+| Planted clean | 5 | 5 clean | 5 clean |
+| Chrome, new profile | 5 | 5 flash (content) | same |
+| Chrome, same profile | 5 | 4 flash (content), 1 clean | same |
+| VS Code | 5 | 4 flash (content), 1 cannot judge | same |
+| GNOME Calculator | 5 | 5 clean | same |
+
+Old planted verdicts in detail: 3 clean (a-004, b-003, b-004), 2 `content` only (a-003, b-002:
+the plant was seen, but filed as a change inside a box stretched to 0,0), 1 `misplaced+content`
+(a-005) and 4 `misplaced`. New: 10 of 10 `misplaced`, each at the planted frame and the next.
+Only those 6 planted clips changed; the other 29 verdicts are identical.
+
+## Harsh's sighting at about 06:03:55 (MEASURED unless marked)
+
+Harsh (note relayed 06:04): he saw by eye a window appear at the bottom right and then jump to
+the centre, at about 06:03:55, "the one run before" or "two runs before" the one on screen.
+
+Which runs (from `runs.jsonl` of round 3 and the overlay's `frames.tsv`; times IST):
+
+| Run | Launch | Clip covers (real time) | What it drew |
+| :-- | :-- | :-- | :-- |
+| `plant1-lowright-a-001-1798677193320` | 06:03:18.971 | 06:03:17.4 to about 06:03:25.2 | the rig's planted window at 1250,540 (bottom right) for 1 frame (counter 6641, drawn 06:03:18.976), then the window at the centre |
+| `chrome-warm-001-1798677212431` | 06:03:38.106 | 06:03:36.5 to about 06:03:44.4 | Chrome through spawn-at, centre, 800x500 asked |
+| `plant1-topleft-b-001-1798677232439` | 06:03:59.070 | 06:03:57.5 to about 06:04:05.2 | planted window at 0,0 (top left) for 1 frame, counter 9041 |
+| `plant2-lowright-b-001-1798677252730` | 06:04:18.314 | 06:04:16.7 to about 06:04:24.6 | planted window at the bottom right for 2 frames, counters 10195 and 10196 |
+
+A clip lasts 52 s of playback at 30 pictures per second, about 7.8 s of real time at 200 pictures
+per second. No clip covers 06:03:45 to 06:03:57: at 06:03:55 itself nothing was filmed.
+
+The only bottom-right-then-centre picture in that stretch is the planted flash of
+`plant1-lowright-a-001`. It is a test flash the rig drew on purpose. GUESS: that is what Harsh
+saw; his "about 06:03:55" is about 37 s after it.
+
+What the checker said (binary of `3c1794a`, `--luma --shift-px 1`; `data/harsh-0603/`):
+
+- `plant1-lowright-a-001`: flash, `misplaced`, counters 6640 and 6641. Caught.
+- `plant2-lowright-b-001`: flash, `misplaced`, counters 10194 to 10197. Caught.
+- `plant1-topleft-b-001`: flash, `misplaced` and `content`, counters 9040 and 9041. Caught.
+- `chrome-warm-001`: flash, `content` only, counters 7840 to 7842. Wrong: see below.
+
+Kept: the 4 pulled clips stay in `scratch/round3/session/` (`KEEP.txt` there and in
+`data/harsh-0603/`). Their phone copies had already been deleted by the runner after a checked
+pull, before the note arrived.
+
+## GNOME's open animation was called a flash
+
+The Chrome frames 7840 to 7842 show a smaller copy of the window whose bottom edge is already on
+the final bottom edge, growing up to the final size (`data/harsh-0603/chrome-warm-001-flash-*.jpg`).
+GNOME Shell 50.1 opens a normal window that way (READ: `windowManager.js`, `_mapWindow`, taken
+from `/usr/lib/gnome-shell/libshell-18.so`; copy in
+`data/harsh-0603/gnome-50.1-windowManager-mapWindow.js.txt`): pivot at the bottom centre, width
+scale `0.01 + 0.99 p`, height scale `0.05 + 0.95 p`, opacity `p`, over 150 ms with
+`EASE_OUT_EXPO`. For frames 1, 2 and 3 of the animation, `p` is 0.54, 0.79 and 0.90. The
+analysis only knew growth about the centre from 70%, so it never matched. The same shape is in
+the round 2 proof picture of FLASH-TRUTH-SESSION-01 (`chrome-cold-001-flash-marked-final.png`).
+Harsh (06:08) asked for exactly this: an app's own grow animation must not count as a flash, a
+window that shows elsewhere first must.
+
+How the two are told apart now (commit `7a337fd`, `truth/analyse.rs`):
+
+1. Anything foreign outside the final window's box is `misplaced`, always. The animation rule never
+   looks at those pixels. A window shown at the bottom right first is caught this way.
+2. A frame with changes only inside the box is the open animation when a scaled copy of the
+   final window explains it to within the content share (5% of the box): about the centre (0.70 to
+   1.00, as before) or about the bottom centre with GNOME's scales (progress 0.20 to 1.00, alone
+   or mixed with a step up to 0.30 further on, because one camera picture can hold two steps).
+3. The fit may add the previous frame's picture (the panel's after-image), but only when that
+   frame was not a flash.
+4. GNOME's animation only grows: a bottom-centre fit whose progress is more than 0.05 below an
+   earlier animation frame's does not count.
+5. The pivot comes from the window's own connected area, not the box of every change (Chrome's
+   final picture also had the dock at the bottom of the screen).
+
+No frame is skipped by count. Tests (synthetic, `truth_analyse_test.rs`): GNOME's curve with a 30%
+after-image, 9 frames, is clean; a window shown for 2 frames at its final corner at 60% size stays
+a `content` flash; black and white frames stay `content`; a window at the bottom right then the
+centre (1 and 2 frames) stays `misplaced`. The first version of the rule let the second frame of a
+2-frame black or wrong-size flash pass as an after-image of the first; the tests caught that, and
+rule 3 fixed it.
+
+On the Chrome clip the new rule gives clean with 3 frames taken as the animation: progress 0.53,
+then 0.57 mixed with 0.77, then 0.80 mixed with 0.88.
+
 ## Bugs found
 
 1. The miss above (fixed, `755f870`, `6a230af`).
@@ -119,6 +216,17 @@ Tests added:
    its "App updates" page (05:48). Nothing was pressed there and nothing was installed; I left it
    with Back. The screen dump that held the notification texts was deleted at once. After this I
    left the camera's voice commands as they were (choice 3).
+5. The camera app closed itself while idle between 05:50 and 05:56: the runner's first check clip
+   was refused ("Samsung's camera is not in front", launcher in front) and nothing was filmed. The
+   round script (`scratch/run-round3.sh`, not committed) now wakes the phone and opens the camera
+   just before the runner starts. The runner's own check did its job.
+6. A false `misplaced` frame (MEASURED, the check clip `check-plant1-topleft-001`, frame 1066,
+   picture `data/round3/check-flash-1066-marked.jpg`): a dark band the camera sees across the screen
+   reached the left and right edges for one frame, 3.5% of the area outside the window, with no
+   window there. In that clip the planted flash was also found, so the verdict was right, but in a
+   clean clip this band alone would make a false "flash". Not fixed in this run (see "Not sure").
+7. Mine, process: two more one-line `sed -i` edits (the mirror list's length and a count in
+   `writing-docs.md`, on branch `docs/spawn-at-paused`); the diff was checked.
 
 ## Choices made (and how to undo each)
 
@@ -130,6 +238,13 @@ Tests added:
 3. Camera voice commands left ON for the re-film (last session turned them off for filming). The
    runner already refuses to press when the camera is not idle and confirms each start from the
    camera's log (`6ec2f20`). Undo: none needed; nothing was changed on the phone.
+4. My own re-analysis (6 processes, PIDs recorded in the scratchpad's `paused-pids.txt`) was
+   paused with SIGSTOP from 06:00 while filming, so the apps open on an idle laptop as in round 2
+   (load 1.78 at the start of filming, it was near 6 with the analysis). Resumed with SIGCONT
+   after filming. Undo: none needed.
+5. The docs-only close-out (`docs/PAUSED.md`, the README note) is on its own branch
+   `docs/spawn-at-paused` from `main`, not on this stacked branch, so it can be merged without the
+   rig. Undo: close that pull request.
 
 ## Corrections
 
